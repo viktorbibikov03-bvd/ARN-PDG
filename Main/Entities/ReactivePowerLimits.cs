@@ -8,8 +8,12 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает пределы реактивной мощности.
         /// </summary>
-        /// <param name="min">Нижний предел, Мвар</param>
-        /// <param name="max">Верхний предел, Мвар</param>
+        /// <param name="min">
+        /// Нижний предел, Мвар
+        /// </param>
+        /// <param name="max">
+        /// Верхний предел, Мвар
+        /// </param>
         public ReactivePowerLimits(double min, double max)
         {
             Min = min;

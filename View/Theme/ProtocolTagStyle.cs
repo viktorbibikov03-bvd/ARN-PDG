@@ -12,7 +12,8 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Серый цвет меток ЧАС и INFO.
         /// </summary>
-        private static readonly Color _grayText = Color.FromArgb(200, 200, 200);
+        private static readonly Color _grayText = Color.FromArgb(200, 200,
+            200);
 
         /// <summary>
         /// Серый фон меток ЧАС и INFO.
@@ -27,8 +28,12 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Возвращает цвет текста метки.
         /// </summary>
-        /// <param name="tag">Метка.</param>
-        /// <returns>Цвет текста.</returns>
+        /// <param name="tag">
+        /// Метка.
+        /// </param>
+        /// <returns>
+        /// Цвет текста.
+        /// </returns>
         public static Color GetForeColor(ProtocolTag tag)
         {
             switch (tag)
@@ -51,8 +56,12 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Возвращает цвет фона метки.
         /// </summary>
-        /// <param name="tag">Метка.</param>
-        /// <returns>Цвет фона.</returns>
+        /// <param name="tag">
+        /// Метка.
+        /// </param>
+        /// <returns>
+        /// Цвет фона.
+        /// </returns>
         public static Color GetBackColor(ProtocolTag tag)
         {
             switch (tag)

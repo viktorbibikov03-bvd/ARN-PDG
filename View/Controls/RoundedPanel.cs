@@ -9,9 +9,9 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View.Controls
 {
     /// <summary>
-    /// Панель со скругленными углами, заливкой и рамкой. Фон панели прозрачен,
-    /// поэтому под скругленными углами виден фон родителя, а вложенные элементы
-    /// с прозрачным фоном выводятся поверх заливки панели.
+    /// Панель со скругленными углами, заливкой и рамкой. Фон панели
+    /// прозрачен, поэтому под скругленными углами виден фон родителя, а
+    /// вложенные элементы с прозрачным фоном выводятся поверх заливки панели.
     /// </summary>
     internal class RoundedPanel : Panel
     {
@@ -50,18 +50,16 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         public RoundedPanel()
         {
-            SetStyle(
-                ControlStyles.UserPaint
-                    | ControlStyles.AllPaintingInWmPaint
-                    | ControlStyles.OptimizedDoubleBuffer
-                    | ControlStyles.ResizeRedraw
-                    | ControlStyles.SupportsTransparentBackColor,
-                true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.
+                AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw | ControlStyles.
+                SupportsTransparentBackColor, true);
             BackColor = Color.Transparent;
         }
 
         /// <summary>
-        /// Цвет фона под скругленными углами; по умолчанию прозрачный — виден фон родителя.
+        /// Цвет фона под скругленными углами; по умолчанию прозрачный — виден
+        /// фон родителя.
         /// </summary>
         [DefaultValue(typeof(Color), "Transparent")]
         public override Color BackColor
@@ -180,53 +178,67 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Возвращает цвет рамки для текущего состояния панели.
         /// </summary>
-        /// <returns>Цвет рамки.</returns>
+        /// <returns>
+        /// Цвет рамки.
+        /// </returns>
         protected virtual Color GetCurrentBorderColor()
         {
             return _borderColor;
         }
 
         /// <summary>
-        /// Перерисовывает панель и вложенные элементы при изменении цвета заливки.
+        /// Перерисовывает панель и вложенные элементы при изменении цвета
+        /// заливки.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected virtual void OnFillColorChanged(EventArgs e)
         {
             Invalidate(true);
         }
 
         /// <summary>
-        /// Рисует фон родителя под скругленными углами, заливку и рамку панели.
+        /// Рисует фон родителя под скругленными углами, заливку и рамку
+        /// панели.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             base.OnPaintBackground(e);
-
             Graphics graphics = e.Graphics;
             SmoothingMode smoothingMode = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             float radius = LogicalToDeviceUnits(_borderRadius);
-
             if (_fillColor.A > 0)
             {
-                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(UiDrawing.GetFillBounds(Size), radius))
-                using (SolidBrush brush = new SolidBrush(_fillColor))
+                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                    UiDrawing.GetFillBounds(Size), radius))
                 {
-                    graphics.FillPath(brush, path);
+                    using (SolidBrush brush = new SolidBrush(_fillColor))
+                    {
+                        graphics.FillPath(brush, path);
+                    }
                 }
             }
 
             Color borderColor = GetCurrentBorderColor();
             if (borderColor.A > 0 && _borderThickness > 0)
             {
-                RectangleF bounds = UiDrawing.GetStrokeBounds(Size, _borderThickness, 0f);
-                float pathRadius = Math.Max(0f, radius - (_borderThickness / 2f));
-                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(bounds, pathRadius))
-                using (Pen pen = new Pen(borderColor, _borderThickness))
+                RectangleF bounds = UiDrawing.GetStrokeBounds(Size,
+                    _borderThickness, 0f);
+                float pathRadius = Math.Max(0f,
+                    radius - (_borderThickness / 2f));
+                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                    bounds, pathRadius))
                 {
-                    pen.DashStyle = _borderDashStyle;
-                    graphics.DrawPath(pen, path);
+                    using (Pen pen = new Pen(borderColor, _borderThickness))
+                    {
+                        pen.DashStyle = _borderDashStyle;
+                        graphics.DrawPath(pen, path);
+                    }
                 }
             }
 

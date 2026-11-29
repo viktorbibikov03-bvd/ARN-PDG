@@ -24,8 +24,12 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Возвращает подпись метки
         /// </summary>
-        /// <param name="tag">Метка записи</param>
-        /// <returns>Подпись метки: ВРДО, ЧАС, СКРМ, УР, WARN, INFO или ERR</returns>
+        /// <param name="tag">
+        /// Метка записи
+        /// </param>
+        /// <returns>
+        /// Подпись метки: ВРДО, ЧАС, СКРМ, УР, WARN, INFO или ERR
+        /// </returns>
         public static string GetLabel(ProtocolTag tag)
         {
             switch (tag)

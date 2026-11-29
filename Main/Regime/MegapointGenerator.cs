@@ -8,9 +8,15 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Создает генератор
         /// </summary>
-        /// <param name="number">Номер генератора (Num)</param>
-        /// <param name="nodeNumber">Номер узла подключения (Node) — номер узла ny таблицы «Узлы»</param>
-        /// <param name="name">Наименование генератора</param>
+        /// <param name="number">
+        /// Номер генератора (Num)
+        /// </param>
+        /// <param name="nodeNumber">
+        /// Номер узла подключения (Node) — номер узла ny таблицы «Узлы»
+        /// </param>
+        /// <param name="name">
+        /// Наименование генератора
+        /// </param>
         public MegapointGenerator(int number, int nodeNumber, string name)
         {
             Number = number;

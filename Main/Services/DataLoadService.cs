@@ -13,13 +13,13 @@ using VrdoPdg.Model.Storage;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Сервис загрузки данных: проверяет исходные файлы, считывает МТ, smp_smzu.csv и smp_vzd.csv,
-    /// получает границы графиков напряжений, сохраняет данные в БД и передает исходные
-    /// данные в сеанс.
+    /// Сервис загрузки данных: проверяет исходные файлы, считывает МТ,
+    /// smp_smzu.csv и smp_vzd.csv, получает границы графиков напряжений,
+    /// сохраняет данные в БД и передает исходные данные в сеанс.
     /// </summary>
     /// <remarks>
-    /// Методы сервиса обращаются к ПО «Барс» и должны вызываться из потока,
-    /// в котором работает модуль взаимодействия с ПО «Барс».
+    /// Методы сервиса обращаются к ПО «Барс» и должны вызываться из потока, в
+    /// котором работает модуль взаимодействия с ПО «Барс».
     /// </remarks>
     public sealed class DataLoadService
     {
@@ -31,12 +31,14 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Сообщение об ошибке обращения к БД.
         /// </summary>
-        public const string DatabaseErrorMessage = "Ошибка обращения к базе данных";
+        public const string DatabaseErrorMessage =
+            "Ошибка обращения к базе данных";
 
         /// <summary>
         /// Предупреждение о недоступности ОИК «СК-11».
         /// </summary>
-        public const string ScheduleNotUpdatedMessage = "Не обновлены данные для проведения расчета";
+        public const string ScheduleNotUpdatedMessage =
+            "Не обновлены данные для проведения расчета";
 
         /// <summary>
         /// Модуль взаимодействия с ПО «Барс».
@@ -64,116 +66,151 @@ namespace VrdoPdg.Model.Services
         private readonly CalculationProtocol _protocol;
 
         /// <summary>
-        /// Объекты МТ, значения которых считываются для форм просмотра режима.
+        /// Объекты МТ, значения которых считываются для форм просмотра
+        /// режима.
         /// </summary>
         private readonly ObservedObjects _observedObjects;
 
         /// <summary>
         /// Создает сервис загрузки данных.
         /// </summary>
-        /// <param name="rastrAdapter">Модуль взаимодействия с ПО «Барс».</param>
-        /// <param name="repository">Репозиторий БД.</param>
-        /// <param name="ckModel">Модуль взаимодействия с ОИК «СК-11».</param>
-        /// <param name="smpSmzuReader">Модуль чтения файла smp_smzu.csv.</param>
-        /// <param name="protocol">Протокол расчета.</param>
-        /// <param name="observedObjects">Объекты МТ, значения которых считываются для форм просмотра режима.</param>
-        public DataLoadService(
-            IRastrAdapter rastrAdapter,
-            IModelDataRepository repository,
-            ICkModel ckModel,
-            ISmpSmzuCsvReader smpSmzuReader,
-            CalculationProtocol protocol,
+        /// <param name="rastrAdapter">
+        /// Модуль взаимодействия с ПО «Барс».
+        /// </param>
+        /// <param name="repository">
+        /// Репозиторий БД.
+        /// </param>
+        /// <param name="ckModel">
+        /// Модуль взаимодействия с ОИК «СК-11».
+        /// </param>
+        /// <param name="smpSmzuReader">
+        /// Модуль чтения файла smp_smzu.csv.
+        /// </param>
+        /// <param name="protocol">
+        /// Протокол расчета.
+        /// </param>
+        /// <param name="observedObjects">
+        /// Объекты МТ, значения которых считываются для форм просмотра
+        /// режима.
+        /// </param>
+        public DataLoadService(IRastrAdapter rastrAdapter,
+            IModelDataRepository repository, ICkModel ckModel,
+            ISmpSmzuCsvReader smpSmzuReader, CalculationProtocol protocol,
             ObservedObjects observedObjects)
         {
-            _rastrAdapter = rastrAdapter ?? throw new ArgumentNullException(nameof(rastrAdapter));
-            _repository = repository ?? throw new ArgumentNullException(nameof(repository));
-            _ckModel = ckModel ?? throw new ArgumentNullException(nameof(ckModel));
-            _smpSmzuReader = smpSmzuReader ?? throw new ArgumentNullException(nameof(smpSmzuReader));
-            _protocol = protocol ?? throw new ArgumentNullException(nameof(protocol));
-            _observedObjects = observedObjects ?? throw new ArgumentNullException(nameof(observedObjects));
+            _rastrAdapter = rastrAdapter ?? throw new ArgumentNullException(
+                nameof(rastrAdapter));
+            _repository = repository ?? throw new ArgumentNullException(
+                nameof(repository));
+            _ckModel = ckModel ?? throw new ArgumentNullException(
+                nameof(ckModel));
+            _smpSmzuReader = smpSmzuReader ?? throw new ArgumentNullException(
+                nameof(smpSmzuReader));
+            _protocol = protocol ?? throw new ArgumentNullException(
+                nameof(protocol));
+            _observedObjects = observedObjects
+                ?? throw new ArgumentNullException(nameof(observedObjects));
         }
 
         /// <summary>
-        /// Загружает исходные данные для ввода режима по напряжению в допустимую область.
+        /// Загружает исходные данные для ввода режима по напряжению в
+        /// допустимую область.
         /// </summary>
-        /// <param name="megapointPath">Путь к файлу МТ (smzu_mega_act.mptsmz).</param>
-        /// <param name="smpSmzuPath">Путь к файлу smp_smzu.csv.</param>
-        /// <param name="smpVzdPath">Файл почасовых заданий напряжения; null — совместимость со старым вызовом.</param>
-        /// <returns>Исходные данные сеанса.</returns>
-        /// <exception cref="VrdoException">Ошибка загрузки; ошибка записана в протокол.</exception>
-        public SessionData Load(string megapointPath, string smpSmzuPath, string? smpVzdPath = null)
+        /// <param name="megapointPath">
+        /// Путь к файлу МТ (smzu_mega_act.mptsmz).
+        /// </param>
+        /// <param name="smpSmzuPath">
+        /// Путь к файлу smp_smzu.csv.
+        /// </param>
+        /// <param name="smpVzdPath">
+        /// Файл почасовых заданий напряжения; null — совместимость со старым
+        /// вызовом.
+        /// </param>
+        /// <returns>
+        /// Исходные данные сеанса.
+        /// </returns>
+        /// <exception cref="VrdoException">
+        /// Ошибка загрузки; ошибка записана в протокол.
+        /// </exception>
+        public SessionData Load(string megapointPath, string smpSmzuPath,
+            string? smpVzdPath = null)
         {
-            ProtocolEntry group = _protocol.Add(
-                ProtocolTag.Info,
-                "Загрузка исходных данных",
-                Path.GetFileName(megapointPath) + ", " + Path.GetFileName(smpSmzuPath)
-                    + (smpVzdPath == null ? string.Empty : ", " + Path.GetFileName(smpVzdPath)));
+            ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
+                "Загрузка исходных данных", Path.GetFileName(megapointPath)
+                + ", " + Path.GetFileName(smpSmzuPath) + (smpVzdPath == null
+                ? string.Empty : ", " + Path.GetFileName(smpVzdPath)));
             try
             {
-                _protocol.Add(ProtocolTag.Info, "Проверка файлов исходных данных", null, group);
-                SourceFileValidator.Validate(megapointPath, SourceFileValidator.MegapointExtension);
-                SourceFileValidator.Validate(smpSmzuPath, SourceFileValidator.SmpSmzuExtension);
+                _protocol.Add(ProtocolTag.Info,
+                    "Проверка файлов исходных данных", null, group);
+                SourceFileValidator.Validate(megapointPath,
+                    SourceFileValidator.MegapointExtension);
+                SourceFileValidator.Validate(smpSmzuPath,
+                    SourceFileValidator.SmpSmzuExtension);
                 if (smpVzdPath != null)
                 {
-                    SourceFileValidator.Validate(smpVzdPath, SourceFileValidator.SmpSmzuExtension);
+                    SourceFileValidator.Validate(smpVzdPath,
+                        SourceFileValidator.SmpSmzuExtension);
                 }
 
-                SmpSmzuDocument? smpVzdDocument = smpVzdPath == null ? null : ReadSmpVzd(smpVzdPath, group);
-
+                SmpSmzuDocument? smpVzdDocument =
+                    smpVzdPath == null ? null : ReadSmpVzd(smpVzdPath, group);
                 ReferenceData reference = ReadReferenceData(group);
                 SmpSmzuDocument document = ReadSmpSmzu(smpSmzuPath, group);
-                HashSet<(int DeviceId, int Hour)> fixedDeviceHours = GetFixedDeviceHours(document, reference.Devices);
-                MegapointData megapoint = ReadMegapoint(megapointPath, reference, fixedDeviceHours, group);
-                VoltageSchedule schedule = ReadVoltageSchedule(reference.ControlPoints, group);
+                HashSet<(int DeviceId, int Hour)> fixedDeviceHours =
+                    GetFixedDeviceHours(document, reference.Devices);
+                MegapointData megapoint = ReadMegapoint(megapointPath,
+                    reference, fixedDeviceHours, group);
+                VoltageSchedule schedule =
+                    ReadVoltageSchedule(reference.ControlPoints, group);
                 SaveMegapointData(megapoint, group);
-
-                SessionData session = new SessionData(
-                    megapointPath,
-                    smpSmzuPath,
-                    document,
-                    reference.PowerSystems,
-                    reference.ControlPoints,
-                    reference.Devices,
-                    schedule,
-                    megapoint.Regime,
-                    megapoint.GeneratorNodes,
-                    fixedDeviceHours,
-                    DateTime.Now,
-                    megapoint.Catalog,
-                    smpVzdPath,
-                    smpVzdDocument);
-                _protocol.Add(
-                    ProtocolTag.Info,
+                SessionData session = new SessionData(megapointPath,
+                    smpSmzuPath, document, reference.PowerSystems,
+                    reference.ControlPoints, reference.Devices, schedule,
+                    megapoint.Regime, megapoint.GeneratorNodes,
+                    fixedDeviceHours, DateTime.Now, megapoint.Catalog,
+                    smpVzdPath, smpVzdDocument);
+                _protocol.Add(ProtocolTag.Info,
                     "Загрузка исходных данных завершена",
-                    "КП: " + reference.ControlPoints.Count + "; СКРМ: " + reference.Devices.Count,
-                    group);
+                    "КП: " + reference.ControlPoints.Count + "; СКРМ: "
+                    + reference.Devices.Count, group);
                 return session;
             }
             catch (VrdoException exception)
             {
-                _protocol.Add(ProtocolTag.Error, exception.Message, exception.Details, group);
+                _protocol.Add(ProtocolTag.Error, exception.Message,
+                    exception.Details, group);
                 throw;
             }
         }
 
         /// <summary>
-        /// Определяет часы, в которых состояние коммутируемых СКРМ задано в файле smp_smzu.csv.
+        /// Определяет часы, в которых состояние коммутируемых СКРМ задано в
+        /// файле smp_smzu.csv.
         /// </summary>
-        /// <param name="document">Содержимое файла smp_smzu.csv.</param>
-        /// <param name="devices">Справочник СКРМ.</param>
-        /// <returns>Пары «код СКРМ — час».</returns>
+        /// <param name="document">
+        /// Содержимое файла smp_smzu.csv.
+        /// </param>
+        /// <param name="devices">
+        /// Справочник СКРМ.
+        /// </param>
+        /// <returns>
+        /// Пары «код СКРМ — час».
+        /// </returns>
         internal static HashSet<(int DeviceId, int Hour)> GetFixedDeviceHours(
-            SmpSmzuDocument document,
-            IReadOnlyList<Device> devices)
+            SmpSmzuDocument document, IReadOnlyList<Device> devices)
         {
             Dictionary<int, Device> reactors = new Dictionary<int, Device>();
-            foreach (Device device in devices.Where(item => item.Type == DeviceType.Switched))
+            foreach (Device device in devices.Where(item =>
+                item.Type == DeviceType.Switched))
             {
                 reactors[device.Number] = device;
             }
 
-            HashSet<(int DeviceId, int Hour)> result = new HashSet<(int DeviceId, int Hour)>();
-            foreach (SmpSmzuRecord record in document.Records.Where(item => item.Type == SmpSmzuRecordType.Reactor))
+            HashSet<(int DeviceId, int Hour)> result =
+                new HashSet<(int DeviceId, int Hour)>();
+            foreach (SmpSmzuRecord record in document.Records.Where(item =>
+                item.Type == SmpSmzuRecordType.Reactor))
             {
                 Device? device;
                 if (!reactors.TryGetValue(record.Address1, out device))
@@ -182,7 +219,8 @@ namespace VrdoPdg.Model.Services
                 }
 
                 int startHour = Math.Max(1, record.StartHour);
-                int endHour = Math.Min(RegimeSnapshot.HourCount, record.EndHour);
+                int endHour = Math.Min(RegimeSnapshot.HourCount,
+                    record.EndHour);
                 for (int hour = startHour; hour <= endHour; hour++)
                 {
                     result.Add((device.Id, hour));
@@ -195,109 +233,146 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Считывает и проверяет задания напряжения smp_vzd.csv.
         /// </summary>
-        /// <param name="path">Путь к файлу.</param>
-        /// <param name="group">Запись протокола о загрузке.</param>
-        /// <returns>Документ с командами 01, включая интервалы часов.</returns>
+        /// <param name="path">
+        /// Путь к файлу.
+        /// </param>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        /// <returns>
+        /// Документ с командами 01, включая интервалы часов.
+        /// </returns>
         private SmpSmzuDocument ReadSmpVzd(string path, ProtocolEntry group)
         {
-            _protocol.Add(ProtocolTag.Info, "Начало чтения файла smp_vzd.csv", path, group);
+            _protocol.Add(ProtocolTag.Info, "Начало чтения файла smp_vzd.csv",
+                path, group);
             SmpSmzuDocument document;
             try
             {
                 document = _smpSmzuReader.Read(path);
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception)when (!(exception is VrdoException))
             {
-                throw new DataFileException(DataFileError.InvalidContent, path, exception.Message, exception);
+                throw new DataFileException(DataFileError.InvalidContent,
+                    path, exception.Message, exception);
             }
 
             foreach (SmpSmzuRecord record in document.Records)
             {
-                if (record.Type != SmpSmzuRecordType.NodeVoltage || record.Address1 <= 0
-                    || !record.Value1.HasValue || !double.IsFinite(record.Value1.Value)
-                    || record.Value1.Value <= 0 || record.Address2 != 0 || record.Address3 != 0)
+                if (record.Type != SmpSmzuRecordType.NodeVoltage
+                    || record.Address1 <= 0 || !record.Value1.HasValue
+                    || !double.IsFinite(record.Value1.Value)
+                    || record.Value1.Value <= 0 || record.Address2 != 0
+                    || record.Address3 != 0)
                 {
-                    throw new DataFileException(DataFileError.InvalidContent, path,
-                        "строка " + record.LineNumber + ": ожидается команда 01 с положительным номером узла"
-                        + " и положительным заданным напряжением; адреса 2 и 3 должны быть нулевыми");
+                    throw new DataFileException(DataFileError.InvalidContent,
+                        path, "строка " + record.LineNumber
+                        + (": ожидается команда 01 с положительным номером "
+                        + "узла") + (
+                        " и положительным заданным напряжением; адреса 2 "
+                        + "и 3 должны быть нулевыми"));
                 }
             }
 
-            _protocol.Add(ProtocolTag.Info, "Окончание чтения файла smp_vzd.csv",
-                "записей: " + document.Records.Count
-                    + "; узлов: " + document.Records.Select(record => record.Address1).Distinct().Count()
-                    + "; управляемые СКРМ и генераторы исключаются только в часы действия записей", group);
+            _protocol.Add(ProtocolTag.Info,
+                "Окончание чтения файла smp_vzd.csv",
+                "записей: " + document.Records.Count + "; узлов: "
+                + document.Records.Select(record =>
+                record.Address1).Distinct().Count()
+                + ("; управляемые СКРМ и генераторы исключаются только "
+                + "в часы действия записей"), group);
             return document;
         }
 
         /// <summary>
         /// Считывает из БД справочные данные: энергосистемы, КП и СКРМ.
         /// </summary>
-        /// <param name="group">Запись протокола о загрузке.</param>
-        /// <returns>Справочные данные.</returns>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        /// <returns>
+        /// Справочные данные.
+        /// </returns>
         private ReferenceData ReadReferenceData(ProtocolEntry group)
         {
             try
             {
-                ReferenceData reference = new ReferenceData(
-                    _repository.GetPowerSystems(),
-                    _repository.GetControlPoints(),
-                    _repository.GetDevices());
+                ReferenceData reference =
+                    new ReferenceData(_repository.GetPowerSystems(),
+                    _repository.GetControlPoints(), _repository.GetDevices());
                 if (reference.ControlPoints.Count == 0)
                 {
-                    _protocol.Add(
-                        ProtocolTag.Warning,
+                    _protocol.Add(ProtocolTag.Warning,
                         "В базе данных нет контрольных пунктов",
-                        "ввод режима выполняться не будет",
-                        group);
+                        "ввод режима выполняться не будет", group);
                 }
 
                 return reference;
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception)when (!(exception is VrdoException))
             {
-                throw new VrdoException(DatabaseErrorMessage, exception.Message, exception);
+                throw new VrdoException(DatabaseErrorMessage,
+                    exception.Message, exception);
             }
         }
 
         /// <summary>
         /// Считывает файл smp_smzu.csv.
         /// </summary>
-        /// <param name="path">Путь к файлу.</param>
-        /// <param name="group">Запись протокола о загрузке.</param>
-        /// <returns>Содержимое файла.</returns>
+        /// <param name="path">
+        /// Путь к файлу.
+        /// </param>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        /// <returns>
+        /// Содержимое файла.
+        /// </returns>
         private SmpSmzuDocument ReadSmpSmzu(string path, ProtocolEntry group)
         {
-            _protocol.Add(ProtocolTag.Info, "Начало чтения файла smp_smzu.csv", path, group);
+            _protocol.Add(ProtocolTag.Info, "Начало чтения файла smp_smzu.csv"
+                , path, group);
             SmpSmzuDocument document;
             try
             {
                 document = _smpSmzuReader.Read(path);
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception)when (!(exception is VrdoException))
             {
-                throw new DataFileException(DataFileError.InvalidContent, path, exception.Message, exception);
+                throw new DataFileException(DataFileError.InvalidContent,
+                    path, exception.Message, exception);
             }
 
-            int reactorRecordCount = document.Records.Count(record => record.Type == SmpSmzuRecordType.Reactor);
-            _protocol.Add(
-                ProtocolTag.Info,
+            int reactorRecordCount = document.Records.Count(record =>
+                record.Type == SmpSmzuRecordType.Reactor);
+            _protocol.Add(ProtocolTag.Info,
                 "Окончание чтения файла smp_smzu.csv",
-                "записей: " + document.Records.Count + "; записей о состоянии реакторов и БСК: " + reactorRecordCount,
-                group);
+                "записей: " + document.Records.Count
+                + "; записей о состоянии реакторов и БСК: "
+                + reactorRecordCount, group);
             return document;
         }
 
         /// <summary>
-        /// Считывает из МТ напряжения в узлах КП и режимы СКРМ по каждому часу.
+        /// Считывает из МТ напряжения в узлах КП и режимы СКРМ по каждому
+        /// часу.
         /// </summary>
-        /// <param name="path">Путь к файлу МТ.</param>
-        /// <param name="reference">Справочные данные.</param>
-        /// <param name="fixedDeviceHours">Часы, в которых состояние СКРМ задано в файле smp_smzu.csv.</param>
-        /// <param name="group">Запись протокола о загрузке.</param>
-        /// <returns>Данные МТ.</returns>
-        private MegapointData ReadMegapoint(
-            string path,
+        /// <param name="path">
+        /// Путь к файлу МТ.
+        /// </param>
+        /// <param name="reference">
+        /// Справочные данные.
+        /// </param>
+        /// <param name="fixedDeviceHours">
+        /// Часы, в которых состояние СКРМ задано в файле smp_smzu.csv.
+        /// </param>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        /// <returns>
+        /// Данные МТ.
+        /// </returns>
+        private MegapointData ReadMegapoint(string path,
             ReferenceData reference,
             HashSet<(int DeviceId, int Hour)> fixedDeviceHours,
             ProtocolEntry group)
@@ -307,67 +382,64 @@ namespace VrdoPdg.Model.Services
             {
                 _rastrAdapter.Open(path);
                 MegapointCatalog catalog = _rastrAdapter.ReadCatalog();
-
                 RegimeSnapshot regime = new RegimeSnapshot();
-                Dictionary<int, int> generatorNodes = new Dictionary<int, int>();
+                Dictionary<int, int> generatorNodes =
+                    new Dictionary<int, int>();
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
                     if (!_rastrAdapter.SelectHour(hour))
                     {
-                        _protocol.Add(
-                            ProtocolTag.Warning,
+                        _protocol.Add(ProtocolTag.Warning,
                             "Час " + hour + ": расчет режима МТ не сошелся",
-                            "значения напряжений часа могут быть недостоверны",
-                            group);
+                            ("значения напряжений часа могут быть "
+                            + "недостоверны"), group);
                     }
 
                     if (hour == 1)
                     {
-                        CheckMegapointObjects(reference, generatorNodes, group);
+                        CheckMegapointObjects(reference, generatorNodes,
+                            group);
                     }
 
-                    RegimeReader.ReadHour(
-                        _rastrAdapter,
-                        hour,
-                        reference.ControlPoints,
-                        reference.Devices,
-                        fixedDeviceHours,
-                        _observedObjects,
-                        regime);
+                    RegimeReader.ReadHour(_rastrAdapter, hour,
+                        reference.ControlPoints, reference.Devices,
+                        fixedDeviceHours, _observedObjects, regime);
                 }
 
-                _protocol.Add(
-                    ProtocolTag.Info,
-                    "Окончание чтения МТ",
+                _protocol.Add(ProtocolTag.Info, "Окончание чтения МТ",
                     "часов: " + RegimeSnapshot.HourCount
-                        + "; значений напряжения: " + regime.Voltages.Count
-                        + "; режимов СКРМ: " + regime.Modes.Count,
-                    group);
+                    + "; значений напряжения: " + regime.Voltages.Count
+                    + "; режимов СКРМ: " + regime.Modes.Count, group);
                 return new MegapointData(regime, generatorNodes, catalog);
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception)when (!(exception is VrdoException))
             {
-                throw new VrdoException(BarsErrorMessage, exception.Message, exception);
+                throw new VrdoException(BarsErrorMessage, exception.Message,
+                    exception);
             }
         }
 
         /// <summary>
-        /// Проверяет наличие узлов КП и СКРМ в МТ и считывает узлы подключения генераторов.
+        /// Проверяет наличие узлов КП и СКРМ в МТ и считывает узлы
+        /// подключения генераторов.
         /// </summary>
-        /// <param name="reference">Справочные данные.</param>
-        /// <param name="generatorNodes">Узлы подключения генераторов по коду СКРМ.</param>
-        /// <param name="group">Запись протокола о загрузке.</param>
-        private void CheckMegapointObjects(
-            ReferenceData reference,
-            Dictionary<int, int> generatorNodes,
-            ProtocolEntry group)
+        /// <param name="reference">
+        /// Справочные данные.
+        /// </param>
+        /// <param name="generatorNodes">
+        /// Узлы подключения генераторов по коду СКРМ.
+        /// </param>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        private void CheckMegapointObjects(ReferenceData reference,
+            Dictionary<int, int> generatorNodes, ProtocolEntry group)
         {
             foreach (ControlPoint controlPoint in reference.ControlPoints)
             {
                 if (controlPoint.MainNode == null)
                 {
-                    _protocol.Add(
-                        ProtocolTag.Warning,
+                    _protocol.Add(ProtocolTag.Warning,
                         "Не задан основной узел КП",
                         controlPoint.Name + " — КП не участвует в расчете",
                         group);
@@ -377,8 +449,7 @@ namespace VrdoPdg.Model.Services
                 {
                     if (_rastrAdapter.GetNodeVoltage(node.Number) == null)
                     {
-                        _protocol.Add(
-                            ProtocolTag.Warning,
+                        _protocol.Add(ProtocolTag.Warning,
                             "Узел КП не найден в МТ или отключен",
                             controlPoint.Name + ": узел " + node.Number,
                             group);
@@ -392,10 +463,12 @@ namespace VrdoPdg.Model.Services
                 switch (device.Type)
                 {
                     case DeviceType.Controlled:
-                        isFound = _rastrAdapter.GetControlledDevice(device.Number) != null;
+                        isFound = _rastrAdapter.GetControlledDevice(
+                            device.Number) != null;
                         break;
                     case DeviceType.Switched:
-                        isFound = _rastrAdapter.GetSwitchedDevice(device.Number) != null;
+                        isFound = _rastrAdapter.GetSwitchedDevice(
+                            device.Number) != null;
                         break;
                     default:
                         isFound = ReadGenerator(device, generatorNodes);
@@ -404,7 +477,8 @@ namespace VrdoPdg.Model.Services
 
                 if (!isFound)
                 {
-                    _protocol.Add(ProtocolTag.Warning, "СКРМ не найдено в МТ", device.ToString(), group);
+                    _protocol.Add(ProtocolTag.Warning, "СКРМ не найдено в МТ",
+                        device.ToString(), group);
                 }
             }
         }
@@ -412,12 +486,20 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Считывает узел подключения генератора.
         /// </summary>
-        /// <param name="device">СКРМ генератора.</param>
-        /// <param name="generatorNodes">Узлы подключения генераторов по коду СКРМ.</param>
-        /// <returns><c>true</c>, если генератор найден в МТ.</returns>
-        private bool ReadGenerator(Device device, Dictionary<int, int> generatorNodes)
+        /// <param name="device">
+        /// СКРМ генератора.
+        /// </param>
+        /// <param name="generatorNodes">
+        /// Узлы подключения генераторов по коду СКРМ.
+        /// </param>
+        /// <returns>
+        /// <c>true</c> , если генератор найден в МТ.
+        /// </returns>
+        private bool ReadGenerator(Device device,
+            Dictionary<int, int> generatorNodes)
         {
-            GeneratorState? generator = _rastrAdapter.GetGenerator(device.Number);
+            GeneratorState? generator = _rastrAdapter.GetGenerator(
+                device.Number);
             if (generator == null)
             {
                 return false;
@@ -428,24 +510,34 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Получает границы графиков напряжений в КП из ОИК «СК-11», а при его
-        /// недоступности — последние сохраненные в БД границы.
+        /// Получает границы графиков напряжений в КП из ОИК «СК-11», а при
+        /// его недоступности — последние сохраненные в БД границы.
         /// </summary>
-        /// <param name="controlPoints">КП.</param>
-        /// <param name="group">Запись протокола о загрузке.</param>
-        /// <returns>Графики напряжений в КП.</returns>
-        private VoltageSchedule ReadVoltageSchedule(IReadOnlyList<ControlPoint> controlPoints, ProtocolEntry group)
+        /// <param name="controlPoints">
+        /// КП.
+        /// </param>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        /// <returns>
+        /// Графики напряжений в КП.
+        /// </returns>
+        private VoltageSchedule ReadVoltageSchedule(
+            IReadOnlyList<ControlPoint> controlPoints, ProtocolEntry group)
         {
-            _protocol.Add(ProtocolTag.Info, "Запрос границ графиков напряжений в КП", _ckModel.SourceName, group);
-
+            _protocol.Add(ProtocolTag.Info,
+                "Запрос границ графиков напряжений в КП", _ckModel.SourceName,
+                group);
             IReadOnlyList<VoltageBounds>? received = null;
             try
             {
-                received = _ckModel.GetVoltageSchedule(controlPoints, DateTime.Today);
+                received = _ckModel.GetVoltageSchedule(controlPoints,
+                    DateTime.Today);
             }
             catch (Exception exception)
             {
-                _protocol.Add(ProtocolTag.Warning, ScheduleNotUpdatedMessage, exception.Message, group);
+                _protocol.Add(ProtocolTag.Warning, ScheduleNotUpdatedMessage,
+                    exception.Message, group);
             }
 
             IReadOnlyList<VoltageBounds> bounds;
@@ -455,37 +547,36 @@ namespace VrdoPdg.Model.Services
                 {
                     _repository.SaveVoltageSchedule(received);
                     bounds = received;
-                    _protocol.Add(
-                        ProtocolTag.Info,
-                        "Границы графиков напряжений получены и сохранены в БД",
-                        _ckModel.SourceName + "; КП: " + controlPoints.Count,
-                        group);
+                    _protocol.Add(ProtocolTag.Info,
+                        ("Границы графиков напряжений получены и "
+                        + "сохранены в БД"), _ckModel.SourceName + "; КП: "
+                        + controlPoints.Count, group);
                 }
                 else
                 {
                     bounds = _repository.GetVoltageSchedule();
-                    string receivedAt = bounds.Count == 0
-                        ? "сохраненных границ нет"
-                        : "получены " + bounds.Max(item => item.ReceivedAt).ToString("dd.MM.yyyy HH:mm:ss");
-                    _protocol.Add(
-                        ProtocolTag.Info,
+                    string receivedAt =
+                        bounds.Count == 0 ? "сохраненных границ нет"
+                        : "получены " + bounds.Max(item =>
+                        item.ReceivedAt).ToString("dd.MM.yyyy HH:mm:ss");
+                    _protocol.Add(ProtocolTag.Info,
                         "Использованы границы графиков, сохраненные в БД",
-                        receivedAt,
-                        group);
+                        receivedAt, group);
                 }
             }
             catch (Exception exception)
             {
-                throw new VrdoException(DatabaseErrorMessage, exception.Message, exception);
+                throw new VrdoException(DatabaseErrorMessage,
+                    exception.Message, exception);
             }
 
             VoltageSchedule schedule = new VoltageSchedule(bounds);
             foreach (ControlPoint controlPoint in controlPoints)
             {
-                if (!schedule.IsComplete(controlPoint.Id, RegimeSnapshot.HourCount))
+                if (!schedule.IsComplete(controlPoint.Id,
+                    RegimeSnapshot.HourCount))
                 {
-                    _protocol.Add(
-                        ProtocolTag.Warning,
+                    _protocol.Add(ProtocolTag.Warning,
                         "Не задан график напряжения КП",
                         controlPoint.Name + " — КП не участвует в расчете",
                         group);
@@ -498,24 +589,29 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Сохраняет данные МТ в БД.
         /// </summary>
-        /// <param name="megapoint">Данные МТ.</param>
-        /// <param name="group">Запись протокола о загрузке.</param>
-        private void SaveMegapointData(MegapointData megapoint, ProtocolEntry group)
+        /// <param name="megapoint">
+        /// Данные МТ.
+        /// </param>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        private void SaveMegapointData(MegapointData megapoint,
+            ProtocolEntry group)
         {
             try
             {
-                IReadOnlyList<NodeVoltage> voltages = megapoint.Regime.Voltages;
+                IReadOnlyList<NodeVoltage> voltages =
+                    megapoint.Regime.Voltages;
                 IReadOnlyList<DeviceMode> modes = megapoint.Regime.Modes;
                 _repository.SaveRegime(voltages, modes);
-                _protocol.Add(
-                    ProtocolTag.Info,
-                    "Данные МТ сохранены в БД",
-                    "напряжений: " + voltages.Count + "; режимов СКРМ: " + modes.Count,
-                    group);
+                _protocol.Add(ProtocolTag.Info, "Данные МТ сохранены в БД",
+                    "напряжений: " + voltages.Count + "; режимов СКРМ: "
+                    + modes.Count, group);
             }
             catch (Exception exception)
             {
-                throw new VrdoException(DatabaseErrorMessage, exception.Message, exception);
+                throw new VrdoException(DatabaseErrorMessage,
+                    exception.Message, exception);
             }
         }
 
@@ -527,11 +623,16 @@ namespace VrdoPdg.Model.Services
             /// <summary>
             /// Создает справочные данные.
             /// </summary>
-            /// <param name="powerSystems">Энергосистемы.</param>
-            /// <param name="controlPoints">КП.</param>
-            /// <param name="devices">СКРМ.</param>
-            public ReferenceData(
-                IReadOnlyList<PowerSystem> powerSystems,
+            /// <param name="powerSystems">
+            /// Энергосистемы.
+            /// </param>
+            /// <param name="controlPoints">
+            /// КП.
+            /// </param>
+            /// <param name="devices">
+            /// СКРМ.
+            /// </param>
+            public ReferenceData(IReadOnlyList<PowerSystem> powerSystems,
                 IReadOnlyList<ControlPoint> controlPoints,
                 IReadOnlyList<Device> devices)
             {
@@ -564,11 +665,16 @@ namespace VrdoPdg.Model.Services
             /// <summary>
             /// Создает данные МТ.
             /// </summary>
-            /// <param name="regime">Режим по часам.</param>
-            /// <param name="generatorNodes">Узлы подключения генераторов.</param>
-            /// <param name="catalog">Перечень объектов МТ</param>
-            public MegapointData(
-                RegimeSnapshot regime,
+            /// <param name="regime">
+            /// Режим по часам.
+            /// </param>
+            /// <param name="generatorNodes">
+            /// Узлы подключения генераторов.
+            /// </param>
+            /// <param name="catalog">
+            /// Перечень объектов МТ
+            /// </param>
+            public MegapointData(RegimeSnapshot regime,
                 IReadOnlyDictionary<int, int> generatorNodes,
                 MegapointCatalog catalog)
             {

@@ -11,7 +11,8 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Форма «Архив расчетов»: список расчетов текущего сеанса с выбором двух расчетов для сравнения.
+    /// Форма «Архив расчетов»: список расчетов текущего сеанса с выбором двух
+    /// расчетов для сравнения.
     /// </summary>
     internal sealed partial class ArchiveForm : Form
     {
@@ -38,31 +39,41 @@ namespace VrdoPdg.View
         /// <summary>
         /// Расчеты архива в порядке строк списка.
         /// </summary>
-        private IReadOnlyList<CalculationResult> _results = new CalculationResult[0];
+        private IReadOnlyList<CalculationResult> _results =
+            new CalculationResult[0];
 
         /// <summary>
         /// Создает форму «Архив расчетов».
         /// </summary>
-        /// <param name="archive">Сеанс и архив расчетов.</param>
-        /// <param name="layout">Схема таблиц по часам для сравнения расчетов.</param>
-        public ArchiveForm(CalculationArchiveService archive, HourlyLayout layout)
+        /// <param name="archive">
+        /// Сеанс и архив расчетов.
+        /// </param>
+        /// <param name="layout">
+        /// Схема таблиц по часам для сравнения расчетов.
+        /// </param>
+        public ArchiveForm(CalculationArchiveService archive,
+            HourlyLayout layout)
         {
             InitializeComponent();
-            _archive = archive ?? throw new ArgumentNullException(nameof(archive));
-            _layout = layout ?? throw new ArgumentNullException(nameof(layout));
-
+            _archive = archive ?? throw new ArgumentNullException(
+                nameof(archive));
+            _layout = layout ?? throw new ArgumentNullException(
+                nameof(layout));
             UiStyle.ApplyOutlined(_backButton, IconGlyph.Back);
             UiStyle.ApplyFlat(_resetButton, null);
             UiStyle.ApplyPrimary(_compareButton, IconGlyph.Compare);
             UiStyle.ApplyGrid(_grid);
             _grid.ColumnHeadersHeight = 44;
             _grid.RowTemplate.Height = 52;
-            _grid.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            _grid.CellBorderStyle =
+                DataGridViewCellBorderStyle.SingleHorizontal;
             _grid.DefaultCellStyle.Font = UiFonts.MonospaceBold(11f);
             _grid.DefaultCellStyle.SelectionBackColor = Palette.Background;
             _startColumn.DefaultCellStyle.Font = UiFonts.Monospace(11f);
-            _startColumn.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
-            _startColumn.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+            _startColumn.DefaultCellStyle.Alignment =
+                DataGridViewContentAlignment.MiddleRight;
+            _startColumn.HeaderCell.Style.Alignment =
+                DataGridViewContentAlignment.MiddleRight;
             RefreshResults();
         }
 
@@ -72,11 +83,13 @@ namespace VrdoPdg.View
         public void RefreshResults()
         {
             _results = _archive.GetResults();
-            _selection.RemoveAll(number => _results.All(result => result.Number != number));
+            _selection.RemoveAll(number => _results.All(result =>
+                result.Number != number));
             _grid.Rows.Clear();
             foreach (CalculationResult result in _results)
             {
-                _grid.Rows.Add(string.Empty, "№" + result.Number, result.StartedAt.ToString("dd.MM | HH:mm"));
+                _grid.Rows.Add(string.Empty, "№" + result.Number,
+                    result.StartedAt.ToString("dd.MM | HH:mm"));
             }
 
             _grid.ClearSelection();
@@ -88,7 +101,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Включает темный заголовок окна.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
@@ -106,11 +121,17 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Отмечает расчет или снимает отметку. Одновременно может быть отмечено не более двух расчетов.
+        /// Отмечает расчет или снимает отметку. Одновременно может быть
+        /// отмечено не более двух расчетов.
         /// </summary>
-        /// <param name="sender">Список расчетов.</param>
-        /// <param name="e">Аргументы события.</param>
-        private void Grid_CellClick(object? sender, DataGridViewCellEventArgs e)
+        /// <param name="sender">
+        /// Список расчетов.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        private void Grid_CellClick(object? sender,
+            DataGridViewCellEventArgs e)
         {
             if (e.RowIndex < 0 || e.RowIndex >= _results.Count)
             {
@@ -128,34 +149,37 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Рисует отметку расчета: зеленую для первого, фиолетовую для второго выбранного расчета.
+        /// Рисует отметку расчета: зеленую для первого, фиолетовую для
+        /// второго выбранного расчета.
         /// </summary>
-        /// <param name="sender">Список расчетов.</param>
-        /// <param name="e">Аргументы события.</param>
-        private void Grid_CellPainting(object? sender, DataGridViewCellPaintingEventArgs e)
+        /// <param name="sender">
+        /// Список расчетов.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        private void Grid_CellPainting(object? sender,
+            DataGridViewCellPaintingEventArgs e)
         {
-            if (e.RowIndex < 0 || e.ColumnIndex != _selectColumn.Index || e.Graphics == null
-                || e.RowIndex >= _results.Count)
+            if (e.RowIndex < 0 || e.ColumnIndex != _selectColumn.Index
+                || e.Graphics == null || e.RowIndex >= _results.Count)
             {
                 return;
             }
 
             e.PaintBackground(e.CellBounds, false);
             int index = _selection.IndexOf(_results[e.RowIndex].Number);
-            Rectangle box = new Rectangle(
-                e.CellBounds.Left + 22,
-                e.CellBounds.Top + (e.CellBounds.Height - 20) / 2,
-                20,
-                20);
+            Rectangle box = new Rectangle(e.CellBounds.Left + 22,
+                e.CellBounds.Top + (e.CellBounds.Height - 20) / 2, 20, 20);
             if (index >= 0)
             {
-                UiDrawing.FillRoundedRectangle(e.Graphics, index == 0 ? Palette.Accent : Palette.Purple, box, 10);
+                UiDrawing.FillRoundedRectangle(e.Graphics,
+                    index == 0 ? Palette.Accent : Palette.Purple, box, 10);
             }
             else
             {
                 Color border = _selection.Count >= MaxSelection
-                    ? Palette.SurfaceRaised
-                    : Palette.TextMuted;
+                    ? Palette.SurfaceRaised : Palette.TextMuted;
                 UiDrawing.DrawRoundedRectangle(e.Graphics, border, box, 6);
             }
 
@@ -165,8 +189,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Снимает все отметки.
         /// </summary>
-        /// <param name="sender">Кнопка «Сбросить выбор».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Сбросить выбор».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void ResetButton_Click(object? sender, EventArgs e)
         {
             _selection.Clear();
@@ -174,10 +202,15 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Открывает форму «Сравнение расчетов»: сверху — расчет с меньшим номером.
+        /// Открывает форму «Сравнение расчетов»: сверху — расчет с меньшим
+        /// номером.
         /// </summary>
-        /// <param name="sender">Кнопка «Сравнить».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Сравнить».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void CompareButton_Click(object? sender, EventArgs e)
         {
             if (_selection.Count != MaxSelection)
@@ -185,11 +218,11 @@ namespace VrdoPdg.View
                 return;
             }
 
-            List<CalculationResult> selected = _results
-                .Where(result => _selection.Contains(result.Number))
-                .OrderBy(result => result.Number)
-                .ToList();
-            using (ComparisonForm form = new ComparisonForm(selected[0], selected[1], _layout))
+            List<CalculationResult> selected = _results.Where(result =>
+                _selection.Contains(result.Number)).OrderBy(result =>
+                result.Number).ToList();
+            using (ComparisonForm form = new ComparisonForm(selected[0],
+                selected[1], _layout))
             {
                 form.ShowDialog(this);
             }
@@ -198,8 +231,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Возвращает к главному окну.
         /// </summary>
-        /// <param name="sender">Кнопка «К расчёту».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «К расчёту».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void BackButton_Click(object? sender, EventArgs e)
         {
             Close();
@@ -208,8 +245,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Закрывает форму клавишей Esc.
         /// </summary>
-        /// <param name="sender">Форма.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Форма.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void ArchiveForm_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)

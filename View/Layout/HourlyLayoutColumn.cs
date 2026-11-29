@@ -8,8 +8,12 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Создает столбец.
         /// </summary>
-        /// <param name="kind">Вид значения.</param>
-        /// <param name="number">Номер узла (ny) или реактора (Id).</param>
+        /// <param name="kind">
+        /// Вид значения.
+        /// </param>
+        /// <param name="number">
+        /// Номер узла (ny) или реактора (Id).
+        /// </param>
         public HourlyLayoutColumn(HourlyLayoutColumnKind kind, int number)
         {
             Kind = kind;

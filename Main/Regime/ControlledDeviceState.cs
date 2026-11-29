@@ -8,16 +8,23 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Создает состояние управляемого СКРМ
         /// </summary>
-        /// <param name="isOn">Признак состояния «Включено»</param>
-        /// <param name="reactivePower">Загрузка по реактивной мощности, Мвар</param>
-        /// <param name="minReactivePower">Нижний предел реактивной мощности, Мвар</param>
-        /// <param name="maxReactivePower">Верхний предел реактивной мощности, Мвар</param>
-        /// <param name="setVoltage">Заданное напряжение в узле, кВ</param>
-        public ControlledDeviceState(
-            bool isOn,
-            double reactivePower,
-            double minReactivePower,
-            double maxReactivePower,
+        /// <param name="isOn">
+        /// Признак состояния «Включено»
+        /// </param>
+        /// <param name="reactivePower">
+        /// Загрузка по реактивной мощности, Мвар
+        /// </param>
+        /// <param name="minReactivePower">
+        /// Нижний предел реактивной мощности, Мвар
+        /// </param>
+        /// <param name="maxReactivePower">
+        /// Верхний предел реактивной мощности, Мвар
+        /// </param>
+        /// <param name="setVoltage">
+        /// Заданное напряжение в узле, кВ
+        /// </param>
+        public ControlledDeviceState(bool isOn, double reactivePower,
+            double minReactivePower, double maxReactivePower,
             double setVoltage)
         {
             IsOn = isOn;

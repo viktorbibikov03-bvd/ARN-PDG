@@ -8,8 +8,12 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Создает состояние коммутируемого СКРМ
         /// </summary>
-        /// <param name="isOn">Признак состояния «Включено»</param>
-        /// <param name="reactivePower">Расчетная реактивная мощность, Мвар</param>
+        /// <param name="isOn">
+        /// Признак состояния «Включено»
+        /// </param>
+        /// <param name="reactivePower">
+        /// Расчетная реактивная мощность, Мвар
+        /// </param>
         public SwitchedDeviceState(bool isOn, double reactivePower)
         {
             IsOn = isOn;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Entities;
+
 using System.Linq;
 
 namespace VrdoPdg.Model.Services
@@ -15,22 +16,39 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Создает результат расчета.
         /// </summary>
-        /// <param name="number">Порядковый номер расчета в сессии.</param>
-        /// <param name="startedAt">Дата и время запуска.</param>
-        /// <param name="finishedAt">Дата и время окончания.</param>
-        /// <param name="session">Исходные данные сеанса.</param>
-        /// <param name="after">Режим после расчета.</param>
-        /// <param name="unresolvedViolations">КП и часы, в которых напряжение не введено в допустимую область.</param>
-        /// <param name="regulationAfter">Режим до итоговой актуализации, используемый для экспорта воздействий.</param>
-        /// <param name="actualizedMegapointPath">Путь к МТ после Actualize.</param>
-        /// <param name="actualizationCsvPath">Путь к CSV принятых воздействий.</param>
-        /// <param name="mandatoryStates">Снимок эффективных обязательных положений этого расчета.</param>
-        public CalculationResult(
-            int number,
-            DateTime startedAt,
-            DateTime finishedAt,
-            SessionData session,
-            RegimeSnapshot after,
+        /// <param name="number">
+        /// Порядковый номер расчета в сессии.
+        /// </param>
+        /// <param name="startedAt">
+        /// Дата и время запуска.
+        /// </param>
+        /// <param name="finishedAt">
+        /// Дата и время окончания.
+        /// </param>
+        /// <param name="session">
+        /// Исходные данные сеанса.
+        /// </param>
+        /// <param name="after">
+        /// Режим после расчета.
+        /// </param>
+        /// <param name="unresolvedViolations">
+        /// КП и часы, в которых напряжение не введено в допустимую область.
+        /// </param>
+        /// <param name="regulationAfter">
+        /// Режим до итоговой актуализации, используемый для экспорта
+        /// воздействий.
+        /// </param>
+        /// <param name="actualizedMegapointPath">
+        /// Путь к МТ после Actualize.
+        /// </param>
+        /// <param name="actualizationCsvPath">
+        /// Путь к CSV принятых воздействий.
+        /// </param>
+        /// <param name="mandatoryStates">
+        /// Снимок эффективных обязательных положений этого расчета.
+        /// </param>
+        public CalculationResult(int number, DateTime startedAt,
+            DateTime finishedAt, SessionData session, RegimeSnapshot after,
             IReadOnlyList<UnresolvedViolation> unresolvedViolations,
             RegimeSnapshot? regulationAfter = null,
             string? actualizedMegapointPath = null,
@@ -46,7 +64,8 @@ namespace VrdoPdg.Model.Services
             RegulationAfter = regulationAfter ?? after;
             ActualizedMegapointPath = actualizedMegapointPath;
             ActualizationCsvPath = actualizationCsvPath;
-            MandatoryStates = mandatoryStates?.ToArray() ?? Array.Empty<MandatoryDeviceState>();
+            MandatoryStates = mandatoryStates?.ToArray()
+                ?? Array.Empty<MandatoryDeviceState>();
         }
 
         /// <summary>
@@ -79,21 +98,34 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         public RegimeSnapshot After { get; }
 
-        /// <summary>Режим принятых воздействий ВРДО до Actualize; используется при формировании CSV.</summary>
+        /// <summary>
+        /// Режим принятых воздействий ВРДО до Actualize; используется при
+        /// формировании CSV.
+        /// </summary>
         public RegimeSnapshot RegulationAfter { get; }
 
-        /// <summary>Путь к отдельной МТ после итоговой актуализации.</summary>
+        /// <summary>
+        /// Путь к сохраненной МТ или null: расчет не создает файлы.
+        /// </summary>
         public string? ActualizedMegapointPath { get; }
 
-        /// <summary>Путь к CSV воздействий итоговой актуализации.</summary>
+        /// <summary>
+        /// Путь к сохраненному CSV или null: расчет не создает файлы.
+        /// </summary>
         public string? ActualizationCsvPath { get; }
 
-        /// <summary>Эффективные положения на момент запуска, независимые от будущих правок БД.</summary>
+        /// <summary>
+        /// Эффективные положения на момент запуска, независимые от будущих
+        /// правок БД.
+        /// </summary>
         public IReadOnlyList<MandatoryDeviceState> MandatoryStates { get; }
 
         /// <summary>
         /// КП и часы, в которых напряжение не введено в допустимую область.
         /// </summary>
-        public IReadOnlyList<UnresolvedViolation> UnresolvedViolations { get; }
+        public IReadOnlyList<UnresolvedViolation> UnresolvedViolations
+        {
+            get;
+        }
     }
 }

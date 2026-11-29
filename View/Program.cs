@@ -15,15 +15,16 @@ using VrdoPdg.View.Threading;
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Точка входа АС «ВРДО ПДГ»: создание модулей инфраструктуры, сервисов прикладного уровня
-    /// и главной формы
+    /// Точка входа АС «ВРДО ПДГ»: создание модулей инфраструктуры, сервисов
+    /// прикладного уровня и главной формы
     /// </summary>
     internal static class Program
     {
         /// <summary>
         /// Время ожидания освобождения ASTRALib при завершении программы
         /// </summary>
-        private static readonly TimeSpan _shutdownTimeout = TimeSpan.FromSeconds(10);
+        private static readonly TimeSpan _shutdownTimeout =
+            TimeSpan.FromSeconds(10);
 
         /// <summary>
         /// Запускает приложение
@@ -34,9 +35,10 @@ namespace VrdoPdg.View
             Application.SetHighDpiMode(HighDpiMode.SystemAware);
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-
-            AppSettings settings = AppSettings.Load(Path.Combine(AppContext.BaseDirectory, AppSettings.FileName));
-            ModelDataRepository repository = new ModelDataRepository(settings.GetDatabasePath());
+            AppSettings settings = AppSettings.Load(Path.Combine(
+                AppContext.BaseDirectory, AppSettings.FileName));
+            ModelDataRepository repository = new ModelDataRepository(
+                settings.GetDatabasePath());
             try
             {
                 repository.CheckDatabase();
@@ -44,46 +46,46 @@ namespace VrdoPdg.View
             catch (Exception exception)
             {
                 string details = exception is VrdoException vrdoException
-                    ? exception.Message + Environment.NewLine + vrdoException.Details
-                    : exception.Message;
-                MessageBox.Show(
-                    "Не удалось открыть базу данных " + repository.DatabasePath
-                        + Environment.NewLine + details,
-                    "АС «ВРДО ПДГ»",
-                    MessageBoxButtons.OK,
+                    ? exception.Message + Environment.NewLine
+                    + vrdoException.Details : exception.Message;
+                MessageBox.Show("Не удалось открыть базу данных "
+                    + repository.DatabasePath + Environment.NewLine + details,
+                    "АС «ВРДО ПДГ»", MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
                 return;
             }
 
-            HourlyLayout hourlyLayout = LoadHourlyLayout(settings.GetHourlyLayoutPath());
-            ObservedObjects observedObjects = hourlyLayout.GetObservedObjects();
+            HourlyLayout hourlyLayout =
+                LoadHourlyLayout(settings.GetHourlyLayoutPath());
+            ObservedObjects observedObjects = hourlyLayout.GetObservedObjects(
+                );
             using (StaWorker worker = new StaWorker())
             {
                 RastrAdapter rastrAdapter = new RastrAdapter();
                 try
                 {
                     CalculationProtocol protocol = new CalculationProtocol();
-                    CalculationArchiveService archive = new CalculationArchiveService();
-                    SmpSmzuCsvWriter csvWriter = new SmpSmzuCsvWriter(settings.GetCsvDecimalSeparator());
-                    FinalActualizationService finalActualization = new FinalActualizationService(
-                        rastrAdapter, csvWriter, protocol, observedObjects);
-                    AppServices services = new AppServices(
-                        settings,
-                        worker,
-                        protocol,
-                        archive,
-                        new DataLoadService(
-                            rastrAdapter,
-                            repository,
-                            CreateCkModel(settings),
-                            new SmpSmzuCsvReader(),
-                            protocol,
-                            observedObjects),
-                        new VoltageRegulationService(rastrAdapter, repository, archive, protocol, observedObjects, finalActualization),
-                        new ResultExportService(csvWriter, protocol),
+                    CalculationArchiveService archive =
+                        new CalculationArchiveService();
+                    SmpSmzuCsvWriter csvWriter =
+                        new SmpSmzuCsvWriter(settings.GetCsvDecimalSeparator(
+                        ));
+                    FinalActualizationService finalActualization =
+                        new FinalActualizationService(rastrAdapter, csvWriter,
+                        protocol, observedObjects);
+                    AppServices services = new AppServices(settings, worker,
+                        protocol, archive, new DataLoadService(rastrAdapter,
+                        repository, CreateCkModel(settings),
+                        new SmpSmzuCsvReader(), protocol, observedObjects),
+                        new VoltageRegulationService(rastrAdapter, repository,
+                        archive, protocol, observedObjects,
+                        finalActualization), new ResultExportService(
+                        csvWriter, protocol),
                         new EfficiencyTableService(repository, protocol),
-                        hourlyLayout,
-                        new MandatoryPositionService(repository, protocol));
+                        hourlyLayout, new MandatoryPositionService(repository,
+                        protocol), new ControlPointNodeService(repository,
+                        settings.GetHourlyLayoutPath(), protocol),
+                        observedObjects);
                     Application.Run(new MainForm(services));
                 }
                 finally
@@ -94,47 +96,62 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает модуль взаимодействия с ОИК «СК-11» с границами графиков из настроек.
-        /// Неправильно заполненные границы отдельных КП пропускаются с предупреждением
+        /// Создает модуль взаимодействия с ОИК «СК-11» с границами графиков
+        /// из настроек. Неправильно заполненные границы отдельных КП
+        /// пропускаются с предупреждением
         /// </summary>
-        /// <param name="settings">Настройки системы</param>
-        /// <returns>Модуль взаимодействия с ОИК «СК-11»</returns>
+        /// <param name="settings">
+        /// Настройки системы
+        /// </param>
+        /// <returns>
+        /// Модуль взаимодействия с ОИК «СК-11»
+        /// </returns>
         private static CkModel CreateCkModel(AppSettings settings)
         {
-            List<ControlPointBounds> controlPointBounds = new List<ControlPointBounds>();
+            List<ControlPointBounds> controlPointBounds =
+                new List<ControlPointBounds>();
             List<string> errors = new List<string>();
-            foreach (ControlPointBoundsSetting setting in settings.ControlPointBounds)
+            foreach (ControlPointBoundsSetting setting in settings.
+                ControlPointBounds)
             {
                 try
                 {
-                    controlPointBounds.Add(
-                        new ControlPointBounds(setting.ControlPoint, setting.LowerBound, setting.UpperBound));
+                    controlPointBounds.Add(new ControlPointBounds(
+                        setting.ControlPoint, setting.LowerBound,
+                        setting.UpperBound));
                 }
                 catch (ArgumentException exception)
                 {
-                    errors.Add("«" + setting.ControlPoint + "»: " + exception.Message);
+                    errors.Add("«" + setting.ControlPoint + "»: "
+                        + exception.Message);
                 }
             }
 
             if (errors.Count > 0)
             {
-                MessageBox.Show(
-                    "Границы графиков отдельных объектов в " + AppSettings.FileName + " заполнены неправильно и пропущены:"
-                        + Environment.NewLine + string.Join(Environment.NewLine, errors),
-                    "АС «ВРДО ПДГ»",
-                    MessageBoxButtons.OK,
+                MessageBox.Show("Границы графиков отдельных объектов в "
+                    + AppSettings.FileName
+                    + " заполнены неправильно и пропущены:"
+                    + Environment.NewLine + string.Join(Environment.NewLine,
+                    errors), "АС «ВРДО ПДГ»", MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
 
-            return new CkModel(settings.LowerVoltageBound, settings.UpperVoltageBound, controlPointBounds);
+            return new CkModel(settings.LowerVoltageBound,
+                settings.UpperVoltageBound, controlPointBounds);
         }
 
         /// <summary>
-        /// Загружает схему таблиц по часам. Если файл не найден или заполнен неправильно,
-        /// выводится предупреждение и таблицы форм просмотра режима остаются пустыми
+        /// Загружает схему таблиц по часам. Если файл не найден или заполнен
+        /// неправильно, выводится предупреждение и таблицы форм просмотра
+        /// режима остаются пустыми
         /// </summary>
-        /// <param name="path">Путь к файлу схемы таблиц.</param>
-        /// <returns>Схема таблиц</returns>
+        /// <param name="path">
+        /// Путь к файлу схемы таблиц.
+        /// </param>
+        /// <returns>
+        /// Схема таблиц
+        /// </returns>
         private static HourlyLayout LoadHourlyLayout(string path)
         {
             try
@@ -143,14 +160,12 @@ namespace VrdoPdg.View
             }
             catch (InvalidDataException exception)
             {
-                MessageBox.Show(
-                    "Не удалось загрузить схему таблиц по часам " + path
-                        + Environment.NewLine + exception.Message
-                        + Environment.NewLine + Environment.NewLine
-                        + "Таблицы форм «Напряжение по часам» и «Сравнение расчётов» будут пустыми.",
-                    "АС «ВРДО ПДГ»",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Warning);
+                MessageBox.Show("Не удалось загрузить схему таблиц по часам "
+                    + path + Environment.NewLine + exception.Message
+                    + Environment.NewLine + Environment.NewLine
+                    + ("Таблицы форм «Напряжение по часам» и «Сравнение "
+                    + "расчётов» будут пустыми."), "АС «ВРДО ПДГ»",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return HourlyLayout.Empty;
             }
         }

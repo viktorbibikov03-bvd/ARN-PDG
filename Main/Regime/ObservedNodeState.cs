@@ -8,19 +8,26 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Создает значения узла.
         /// </summary>
-        /// <param name="nodeNumber">Номер узла</param>
-        /// <param name="hour">Час суток</param>
-        /// <param name="isOn">Признак включенного узла</param>
-        /// <param name="voltage">Расчетное напряжение, кВ; 0 для отключенного узла</param>
-        /// <param name="setVoltage">Заданное напряжение, кВ</param>
-        /// <param name="minReactivePower">Минимальная генерация Q, Мвар</param>
-        public ObservedNodeState(
-            int nodeNumber,
-            int hour,
-            bool isOn,
-            double voltage,
-            double setVoltage,
-            double minReactivePower)
+        /// <param name="nodeNumber">
+        /// Номер узла
+        /// </param>
+        /// <param name="hour">
+        /// Час суток
+        /// </param>
+        /// <param name="isOn">
+        /// Признак включенного узла
+        /// </param>
+        /// <param name="voltage">
+        /// Расчетное напряжение, кВ; 0 для отключенного узла
+        /// </param>
+        /// <param name="setVoltage">
+        /// Заданное напряжение, кВ
+        /// </param>
+        /// <param name="minReactivePower">
+        /// Минимальная генерация Q, Мвар
+        /// </param>
+        public ObservedNodeState(int nodeNumber, int hour, bool isOn,
+            double voltage, double setVoltage, double minReactivePower)
         {
             NodeNumber = nodeNumber;
             Hour = hour;

@@ -4,8 +4,8 @@ using System.Windows.Forms;
 namespace VrdoPdg.View.Theme
 {
     /// <summary>
-    /// Оформление окон средствами DWM: темный заголовок (Windows 10 20H1 и новее)
-    /// и скругленные углы окон без рамки (Windows 11).
+    /// Оформление окон средствами DWM: темный заголовок (Windows 10 20H1 и
+    /// новее) и скругленные углы окон без рамки (Windows 11).
     /// </summary>
     internal static class WindowTheme
     {
@@ -42,7 +42,9 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Включает темный заголовок окна.
         /// </summary>
-        /// <param name="form">Окно.</param>
+        /// <param name="form">
+        /// Окно.
+        /// </param>
         public static void ApplyDarkTitleBar(Form form)
         {
             if (!form.IsHandleCreated)
@@ -51,22 +53,32 @@ namespace VrdoPdg.View.Theme
             }
 
             int enabled = 1;
-            if (NativeMethods.DwmSetWindowAttribute(form.Handle, DarkModeAttribute, ref enabled, sizeof(int)) != 0)
+            if (NativeMethods.DwmSetWindowAttribute(form.Handle,
+                DarkModeAttribute, ref enabled, sizeof(int)) != 0)
             {
-                NativeMethods.DwmSetWindowAttribute(form.Handle, DarkModeAttributeLegacy, ref enabled, sizeof(int));
+                NativeMethods.DwmSetWindowAttribute(form.Handle,
+                    DarkModeAttributeLegacy, ref enabled, sizeof(int));
             }
 
             int captionColor = ToColorRef(Palette.Background);
-            NativeMethods.DwmSetWindowAttribute(form.Handle, CaptionColorAttribute, ref captionColor, sizeof(int));
+            NativeMethods.DwmSetWindowAttribute(form.Handle,
+                CaptionColorAttribute, ref captionColor, sizeof(int));
         }
 
         /// <summary>
-        /// Включает системное скругление углов окна и задает цвет его рамки (Windows 11).
+        /// Включает системное скругление углов окна и задает цвет его рамки
+        /// (Windows 11).
         /// </summary>
-        /// <param name="form">Окно.</param>
-        /// <param name="borderColor">Цвет рамки окна.</param>
-        /// <returns><c>true</c>, если углы окна скругляет система; <c>false</c>, если система
-        /// этого не поддерживает (Windows 10).</returns>
+        /// <param name="form">
+        /// Окно.
+        /// </param>
+        /// <param name="borderColor">
+        /// Цвет рамки окна.
+        /// </param>
+        /// <returns>
+        /// <c>true</c> , если углы окна скругляет система; <c>false</c> ,
+        /// если система этого не поддерживает (Windows 10).
+        /// </returns>
         public static bool ApplyRoundedCorners(Form form, Color borderColor)
         {
             if (!form.IsHandleCreated)
@@ -75,22 +87,27 @@ namespace VrdoPdg.View.Theme
             }
 
             int preference = RoundCorners;
-            if (NativeMethods.DwmSetWindowAttribute(form.Handle, CornerPreferenceAttribute, ref preference, sizeof(int))
-                != 0)
+            if (NativeMethods.DwmSetWindowAttribute(form.Handle,
+                CornerPreferenceAttribute, ref preference, sizeof(int)) != 0)
             {
                 return false;
             }
 
             int color = ToColorRef(borderColor);
-            NativeMethods.DwmSetWindowAttribute(form.Handle, BorderColorAttribute, ref color, sizeof(int));
+            NativeMethods.DwmSetWindowAttribute(form.Handle,
+                BorderColorAttribute, ref color, sizeof(int));
             return true;
         }
 
         /// <summary>
         /// Возвращает цвет в формате COLORREF.
         /// </summary>
-        /// <param name="color">Цвет.</param>
-        /// <returns>Значение COLORREF.</returns>
+        /// <param name="color">
+        /// Цвет.
+        /// </param>
+        /// <returns>
+        /// Значение COLORREF.
+        /// </returns>
         private static int ToColorRef(Color color)
         {
             return color.R | (color.G << 8) | (color.B << 16);

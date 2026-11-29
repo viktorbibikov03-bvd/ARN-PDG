@@ -3,7 +3,8 @@ using System;
 namespace VrdoPdg.Model.Entities
 {
     /// <summary>
-    /// Наименования типов и видов СКРМ, принятые в БД и пользовательском интерфейсе.
+    /// Наименования типов и видов СКРМ, принятые в БД и пользовательском
+    /// интерфейсе.
     /// </summary>
     public static class DeviceNames
     {
@@ -35,8 +36,12 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Возвращает наименование типа СКРМ.
         /// </summary>
-        /// <param name="type">Тип СКРМ.</param>
-        /// <returns>Наименование типа СКРМ.</returns>
+        /// <param name="type">
+        /// Тип СКРМ.
+        /// </param>
+        /// <returns>
+        /// Наименование типа СКРМ.
+        /// </returns>
         public static string GetTypeName(DeviceType type)
         {
             switch (type)
@@ -48,16 +53,23 @@ namespace VrdoPdg.Model.Entities
                 case DeviceType.Generator:
                     return Generator;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(type), type, "Неизвестный тип СКРМ");
+                    throw new ArgumentOutOfRangeException(nameof(type), type,
+                        "Неизвестный тип СКРМ");
             }
         }
 
         /// <summary>
         /// Определяет тип СКРМ по наименованию.
         /// </summary>
-        /// <param name="name">Наименование типа СКРМ.</param>
-        /// <param name="type">Тип СКРМ.</param>
-        /// <returns><c>true</c>, если наименование распознано.</returns>
+        /// <param name="name">
+        /// Наименование типа СКРМ.
+        /// </param>
+        /// <param name="type">
+        /// Тип СКРМ.
+        /// </param>
+        /// <returns>
+        /// <c>true</c> , если наименование распознано.
+        /// </returns>
         public static bool TryParseType(string? name, out DeviceType type)
         {
             switch (name)
@@ -80,10 +92,17 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Определяет вид коммутируемого СКРМ по наименованию.
         /// </summary>
-        /// <param name="name">Наименование вида.</param>
-        /// <param name="kind">Вид коммутируемого СКРМ.</param>
-        /// <returns><c>true</c>, если наименование распознано.</returns>
-        public static bool TryParseKind(string? name, out SwitchedDeviceKind kind)
+        /// <param name="name">
+        /// Наименование вида.
+        /// </param>
+        /// <param name="kind">
+        /// Вид коммутируемого СКРМ.
+        /// </param>
+        /// <returns>
+        /// <c>true</c> , если наименование распознано.
+        /// </returns>
+        public static bool TryParseKind(string? name,
+            out SwitchedDeviceKind kind)
         {
             switch (name)
             {
@@ -100,10 +119,15 @@ namespace VrdoPdg.Model.Entities
         }
 
         /// <summary>
-        /// Возвращает подпись номера СКРМ в МТ: «узел», «реактор» или «генератор».
+        /// Возвращает подпись номера СКРМ в МТ: «узел», «реактор» или
+        /// «генератор».
         /// </summary>
-        /// <param name="type">Тип СКРМ.</param>
-        /// <returns>Подпись номера.</returns>
+        /// <param name="type">
+        /// Тип СКРМ.
+        /// </param>
+        /// <returns>
+        /// Подпись номера.
+        /// </returns>
         public static string GetNumberCaption(DeviceType type)
         {
             switch (type)

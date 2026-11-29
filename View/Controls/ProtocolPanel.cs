@@ -10,8 +10,9 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View.Controls
 {
     /// <summary>
-    /// Панель «Протокол расчета»: записи протокола в реальном времени в виде дерева
-    /// «КП → час → действия с СКРМ и результаты расчета УР» с фильтром по меткам.
+    /// Панель «Протокол расчета»: записи протокола в реальном времени в виде
+    /// дерева «КП → час → действия с СКРМ и результаты расчета УР» с фильтром
+    /// по меткам.
     /// </summary>
     internal sealed class ProtocolPanel : UserControl
     {
@@ -26,8 +27,9 @@ namespace VrdoPdg.View.Controls
         private const int LevelIndent = 30;
 
         /// <summary>
-        /// Отступ содержимого от рамки, пикселей. При радиусе скругления 14 пикселей отступ 5 пикселей
-        /// не дает прямоугольным углам заголовка и дерева перекрыть скругленную рамку.
+        /// Отступ содержимого от рамки, пикселей. При радиусе скругления 14
+        /// пикселей отступ 5 пикселей не дает прямоугольным углам заголовка и
+        /// дерева перекрыть скругленную рамку.
         /// </summary>
         private const int FramePadding = 5;
 
@@ -39,17 +41,20 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Записи, полученные от сервисов и еще не выведенные на панель.
         /// </summary>
-        private readonly ConcurrentQueue<ProtocolEntry> _pending = new ConcurrentQueue<ProtocolEntry>();
+        private readonly ConcurrentQueue<ProtocolEntry> _pending =
+            new ConcurrentQueue<ProtocolEntry>();
 
         /// <summary>
         /// Узлы дерева по записям протокола.
         /// </summary>
-        private readonly Dictionary<ProtocolEntry, TreeNode> _nodes = new Dictionary<ProtocolEntry, TreeNode>();
+        private readonly Dictionary<ProtocolEntry, TreeNode> _nodes =
+            new Dictionary<ProtocolEntry, TreeNode>();
 
         /// <summary>
         /// Количество вложенных записей групп.
         /// </summary>
-        private readonly Dictionary<ProtocolEntry, int> _descendantCounts = new Dictionary<ProtocolEntry, int>();
+        private readonly Dictionary<ProtocolEntry, int> _descendantCounts =
+            new Dictionary<ProtocolEntry, int>();
 
         /// <summary>
         /// Номера обработанных записей.
@@ -59,12 +64,14 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Развернутые группы.
         /// </summary>
-        private readonly HashSet<ProtocolEntry> _expanded = new HashSet<ProtocolEntry>();
+        private readonly HashSet<ProtocolEntry> _expanded =
+            new HashSet<ProtocolEntry>();
 
         /// <summary>
         /// Отображаемые метки.
         /// </summary>
-        private readonly HashSet<ProtocolTag> _enabledTags = new HashSet<ProtocolTag>(ProtocolTags.All);
+        private readonly HashSet<ProtocolTag> _enabledTags =
+            new HashSet<ProtocolTag>(ProtocolTags.All);
 
         /// <summary>
         /// Переключатели меток на панели фильтров.
@@ -124,7 +131,6 @@ namespace VrdoPdg.View.Controls
         {
             BackColor = Palette.Background;
             DoubleBuffered = true;
-
             _frame = new RoundedPanel
             {
                 Dock = DockStyle.Fill,
@@ -134,7 +140,6 @@ namespace VrdoPdg.View.Controls
                 FillColor = Palette.SurfaceSunken,
                 Padding = new Padding(FramePadding)
             };
-
             _tree = new ProtocolTreeView
             {
                 Dock = DockStyle.Fill,
@@ -155,7 +160,6 @@ namespace VrdoPdg.View.Controls
             _tree.NodeMouseClick += Tree_NodeMouseClick;
             _tree.AfterExpand += Tree_AfterExpand;
             _tree.AfterCollapse += Tree_AfterCollapse;
-
             _emptyLabel = new Label
             {
                 Dock = DockStyle.Top,
@@ -167,10 +171,8 @@ namespace VrdoPdg.View.Controls
                 Font = UiFonts.Regular(10f),
                 Visible = false
             };
-
             Panel filterPanel = CreateFilterPanel(out _allButton);
             Panel header = CreateHeader(out _expandButton);
-
             _frame.Controls.Add(_tree);
             _frame.Controls.Add(_emptyLabel);
             _frame.Controls.Add(CreateLine());
@@ -178,22 +180,26 @@ namespace VrdoPdg.View.Controls
             _frame.Controls.Add(CreateLine());
             _frame.Controls.Add(header);
             Controls.Add(_frame);
-
-            _flushTimer = new Timer { Interval = FlushInterval };
+            _flushTimer = new Timer
+            {
+                Interval = FlushInterval
+            };
             _flushTimer.Tick += FlushTimer_Tick;
         }
 
+        /// <summary>
+        /// Подключает протокол расчета и обновление его записей в панели.
+        /// </summary>
+        /// <param name="protocol">
+        /// Протокол, записи которого отображаются на панели.
+        /// </param>
         public void Attach(CalculationProtocol protocol)
         {
             Detach();
-
-            _protocol = protocol
-                ?? throw new ArgumentNullException(nameof(protocol));
-
+            _protocol = protocol ?? throw new ArgumentNullException(
+                nameof(protocol));
             _clearedThroughId = 0;
-
             _protocol.EntryAdded += Protocol_EntryAdded;
-
             Rebuild();
             _flushTimer.Start();
         }
@@ -201,7 +207,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Освобождает ресурсы панели.
         /// </summary>
-        /// <param name="disposing">Признак освобождения управляемых ресурсов.</param>
+        /// <param name="disposing">
+        /// Признак освобождения управляемых ресурсов.
+        /// </param>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -216,7 +224,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Создает горизонтальную линию-разделитель.
         /// </summary>
-        /// <returns>Разделитель.</returns>
+        /// <returns>
+        /// Разделитель.
+        /// </returns>
         private static Control CreateLine()
         {
             return new Panel
@@ -230,13 +240,26 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Возвращает текст количества записей.
         /// </summary>
-        /// <param name="count">Количество записей.</param>
-        /// <returns>Строка вида «43 записи».</returns>
+        /// <param name="count">
+        /// Количество записей.
+        /// </param>
+        /// <returns>
+        /// Строка вида «43 записи».
+        /// </returns>
         private static string FormatRecordCount(int count)
         {
             return TextFormat.Plural(count, "запись", "записи", "записей");
         }
 
+        /// <summary>
+        /// Создает заголовок протокола и кнопки очистки и раскрытия.
+        /// </summary>
+        /// <param name="expandButton">
+        /// Созданная кнопка раскрытия всех записей протокола.
+        /// </param>
+        /// <returns>
+        /// Панель заголовка протокола расчета.
+        /// </returns>
         private Panel CreateHeader(out RoundedButton expandButton)
         {
             Panel header = new Panel
@@ -246,7 +269,6 @@ namespace VrdoPdg.View.Controls
                 BackColor = Palette.SurfaceSunken,
                 Padding = new Padding(16, 0, 12, 0)
             };
-
             Label title = new Label
             {
                 Dock = DockStyle.Left,
@@ -257,47 +279,43 @@ namespace VrdoPdg.View.Controls
                 ForeColor = Palette.TextSecondary,
                 Font = UiFonts.Monospace(10.5f)
             };
-
             expandButton = new RoundedButton
             {
                 Dock = DockStyle.Right,
                 Width = 220,
                 Text = "Развернуть всё"
             };
-
             UiStyle.ApplyFlat(expandButton, null);
             expandButton.Click += ExpandButton_Click;
-
             RoundedButton clearButton = new RoundedButton
             {
                 Dock = DockStyle.Left,
                 Width = 140,
                 Text = "Очистить"
             };
-
             UiStyle.ApplyFlat(clearButton, null);
             clearButton.Click += ClearButton_Click;
-
             Panel actions = new Panel
             {
                 Dock = DockStyle.Right,
                 Width = 360
             };
-
             actions.Controls.Add(expandButton);
             actions.Controls.Add(clearButton);
-
             header.Controls.Add(actions);
             header.Controls.Add(title);
-
             return header;
         }
 
         /// <summary>
         /// Создает панель фильтров по меткам.
         /// </summary>
-        /// <param name="allButton">Кнопка «Все».</param>
-        /// <returns>Панель фильтров.</returns>
+        /// <param name="allButton">
+        /// Кнопка «Все».
+        /// </param>
+        /// <returns>
+        /// Панель фильтров.
+        /// </returns>
         private Panel CreateFilterPanel(out RoundedButton allButton)
         {
             FlowLayoutPanel panel = new FlowLayoutPanel
@@ -309,19 +327,18 @@ namespace VrdoPdg.View.Controls
                 WrapContents = false,
                 AutoScroll = true
             };
-
             allButton = new RoundedButton
             {
                 Size = new Size(170, 50),
                 Margin = new Padding(0, 0, 10, 0),
                 Text = "Все 0"
             };
-            UiStyle.ApplyPill(allButton, Palette.Text, Palette.SurfaceRaised, null);
+            UiStyle.ApplyPill(allButton, Palette.Text, Palette.SurfaceRaised,
+                null);
             allButton.Cursor = Cursors.Hand;
             allButton.Font = UiFonts.MonospaceBold(10f);
             allButton.Click += AllButton_Click;
             panel.Controls.Add(allButton);
-
             foreach (ProtocolTag tag in ProtocolTags.All)
             {
                 RoundedButton button = new RoundedButton
@@ -344,8 +361,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Оформляет переключатель метки.
         /// </summary>
-        /// <param name="button">Переключатель.</param>
-        /// <param name="tag">Метка.</param>
+        /// <param name="button">
+        /// Переключатель.
+        /// </param>
+        /// <param name="tag">
+        /// Метка.
+        /// </param>
         private void StyleTagButton(RoundedButton button, ProtocolTag tag)
         {
             Color color = ProtocolTagStyle.GetForeColor(tag);
@@ -357,10 +378,12 @@ namespace VrdoPdg.View.Controls
             button.BorderColor = Palette.Border;
             button.BorderThickness = 1;
             button.HoverState.FillColor = Palette.SurfaceRaised;
-            button.CheckedState.FillColor = ProtocolTagStyle.GetBackColor(tag);
+            button.CheckedState.FillColor = ProtocolTagStyle.GetBackColor(
+                tag);
             button.CheckedState.ForeColor = color;
             button.CheckedState.BorderColor = color;
-            button.CheckedState.Image = IconFactory.Create(IconGlyph.CheckMark, color, 32);
+            button.CheckedState.Image = IconFactory.Create(
+                IconGlyph.CheckMark, color, 32);
         }
 
         /// <summary>
@@ -404,7 +427,8 @@ namespace VrdoPdg.View.Controls
                 }
                 else
                 {
-                    foreach (KeyValuePair<ProtocolEntry, TreeNode> pair in _nodes)
+                    foreach (KeyValuePair<ProtocolEntry, TreeNode> pair in
+                        _nodes)
                     {
                         if (_expanded.Contains(pair.Key))
                         {
@@ -422,10 +446,13 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Учитывает новую запись: обновляет количество вложенных записей групп
-        /// и добавляет запись в дерево, если ее метка выбрана в фильтре.
+        /// Учитывает новую запись: обновляет количество вложенных записей
+        /// групп и добавляет запись в дерево, если ее метка выбрана в
+        /// фильтре.
         /// </summary>
-        /// <param name="entry">Запись протокола.</param>
+        /// <param name="entry">
+        /// Запись протокола.
+        /// </param>
         private void AddEntry(ProtocolEntry entry)
         {
             if (entry.Id <= _clearedThroughId || !_processed.Add(entry.Id))
@@ -433,7 +460,8 @@ namespace VrdoPdg.View.Controls
                 return;
             }
 
-            for (ProtocolEntry? parent = entry.Parent; parent != null; parent = parent.Parent)
+            for (ProtocolEntry? parent = entry.Parent; parent != null; parent
+                = parent.Parent)
             {
                 int count;
                 _descendantCounts.TryGetValue(parent, out count);
@@ -447,11 +475,15 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Возвращает узел дерева записи, создавая его и узлы родительских записей,
-        /// которые сохраняются для контекста.
+        /// Возвращает узел дерева записи, создавая его и узлы родительских
+        /// записей, которые сохраняются для контекста.
         /// </summary>
-        /// <param name="entry">Запись протокола.</param>
-        /// <returns>Узел дерева.</returns>
+        /// <param name="entry">
+        /// Запись протокола.
+        /// </param>
+        /// <returns>
+        /// Узел дерева.
+        /// </returns>
         private TreeNode EnsureNode(ProtocolEntry entry)
         {
             TreeNode? node;
@@ -460,26 +492,25 @@ namespace VrdoPdg.View.Controls
                 return node;
             }
 
-            TreeNode? parentNode = entry.Parent == null
-                ? null
+            TreeNode? parentNode = entry.Parent == null ? null
                 : EnsureNode(entry.Parent);
-            TreeNodeCollection collection = parentNode == null
-                ? _tree.Nodes
+            TreeNodeCollection collection = parentNode == null ? _tree.Nodes
                 : parentNode.Nodes;
-
             node = new TreeNode(entry.Message)
             {
                 Tag = entry
             };
             int index = collection.Count;
-            while (index > 0 && ((ProtocolEntry)collection[index - 1].Tag!).Id > entry.Id)
+            while (index > 0 && ((ProtocolEntry)collection[index - 1].Tag!).Id
+                > entry.Id)
             {
                 index--;
             }
 
             collection.Insert(index, node);
             _nodes[entry] = node;
-            if (parentNode != null && (_isExpandAllMode || _expanded.Contains(entry.Parent!)))
+            if (parentNode != null && (_isExpandAllMode
+                || _expanded.Contains(entry.Parent!)))
             {
                 parentNode.Expand();
             }
@@ -488,7 +519,8 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Обновляет количество записей на кнопках фильтра и сообщение об отсутствии записей.
+        /// Обновляет количество записей на кнопках фильтра и сообщение об
+        /// отсутствии записей.
         /// </summary>
         private void UpdateCounters()
         {
@@ -498,21 +530,29 @@ namespace VrdoPdg.View.Controls
             }
 
             _allButton.Text = "Все " + _protocol.Count;
-            foreach (KeyValuePair<ProtocolTag, RoundedButton> pair in _tagButtons)
+            foreach (KeyValuePair<ProtocolTag, RoundedButton> pair in
+                _tagButtons)
             {
-                pair.Value.Text = ProtocolTags.GetLabel(pair.Key) + " " + _protocol.GetCount(pair.Key);
+                pair.Value.Text = ProtocolTags.GetLabel(pair.Key) + " "
+                    + _protocol.GetCount(pair.Key);
                 pair.Value.Checked = _enabledTags.Contains(pair.Key);
             }
 
-            _emptyLabel.Visible = _tree.Nodes.Count == 0 && _protocol.Count > 0;
+            _emptyLabel.Visible = _tree.Nodes.Count == 0
+                && _protocol.Count > 0;
         }
 
         /// <summary>
         /// Принимает новую запись протокола из потока сервиса.
         /// </summary>
-        /// <param name="sender">Протокол расчета.</param>
-        /// <param name="e">Аргументы события.</param>
-        private void Protocol_EntryAdded(object? sender, ProtocolEntryEventArgs e)
+        /// <param name="sender">
+        /// Протокол расчета.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        private void Protocol_EntryAdded(object? sender,
+            ProtocolEntryEventArgs e)
         {
             _pending.Enqueue(e.Entry);
         }
@@ -520,8 +560,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Выводит на панель накопленные записи.
         /// </summary>
-        /// <param name="sender">Таймер.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Таймер.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void FlushTimer_Tick(object? sender, EventArgs e)
         {
             if (_pending.IsEmpty)
@@ -544,7 +588,8 @@ namespace VrdoPdg.View.Controls
             }
 
             UpdateCounters();
-            if (_tree.Nodes.Count > 0 && !_isExpandAllMode && _tree.SelectedNode == null)
+            if (_tree.Nodes.Count > 0 && !_isExpandAllMode
+                && _tree.SelectedNode == null)
             {
                 _tree.Nodes[_tree.Nodes.Count - 1].EnsureVisible();
             }
@@ -555,28 +600,35 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Очищает протокол от записей
         /// </summary>
-        /// <param name="sender">Кнопка</param>
-        /// <param name="e">Аргументы события</param>
+        /// <param name="sender">
+        /// Кнопка
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события
+        /// </param>
         private void ClearButton_Click(object? sender, EventArgs e)
         {
             if (_protocol == null)
             {
                 return;
             }
-            _clearedThroughId = _protocol.Clear();
 
+            _clearedThroughId = _protocol.Clear();
             _expanded.Clear();
             _isExpandAllMode = false;
             _expandButton.Text = "Развернуть всё";
-
             Rebuild();
         }
 
         /// <summary>
         /// Переключает режим «Развернуть всё» / «Свернуть всё».
         /// </summary>
-        /// <param name="sender">Кнопка.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void ExpandButton_Click(object? sender, EventArgs e)
         {
             _isExpandAllMode = !_isExpandAllMode;
@@ -592,16 +644,19 @@ namespace VrdoPdg.View.Controls
             }
 
             _tree.EndUpdate();
-            _expandButton.Text = _isExpandAllMode
-                ? "Свернуть всё"
+            _expandButton.Text = _isExpandAllMode ? "Свернуть всё"
                 : "Развернуть всё";
         }
 
         /// <summary>
         /// Включает отображение записей всех типов.
         /// </summary>
-        /// <param name="sender">Кнопка «Все».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Все».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void AllButton_Click(object? sender, EventArgs e)
         {
             foreach (ProtocolTag tag in ProtocolTags.All)
@@ -615,8 +670,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Включает или отключает отображение записей с меткой.
         /// </summary>
-        /// <param name="sender">Переключатель метки.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Переключатель метки.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void TagButton_Click(object? sender, EventArgs e)
         {
             RoundedButton? button = sender as RoundedButton;
@@ -637,9 +696,14 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Раскрывает или сворачивает группу записей по щелчку.
         /// </summary>
-        /// <param name="sender">Дерево.</param>
-        /// <param name="e">Аргументы события.</param>
-        private void Tree_NodeMouseClick(object? sender, TreeNodeMouseClickEventArgs e)
+        /// <param name="sender">
+        /// Дерево.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        private void Tree_NodeMouseClick(object? sender,
+            TreeNodeMouseClickEventArgs e)
         {
             if (e.Button != MouseButtons.Left || e.Node == null)
             {
@@ -656,8 +720,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Запоминает развернутую группу.
         /// </summary>
-        /// <param name="sender">Дерево.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Дерево.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void Tree_AfterExpand(object? sender, TreeViewEventArgs e)
         {
             if (e.Node?.Tag is ProtocolEntry entry)
@@ -669,8 +737,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Забывает свернутую группу.
         /// </summary>
-        /// <param name="sender">Дерево.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Дерево.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void Tree_AfterCollapse(object? sender, TreeViewEventArgs e)
         {
             if (e.Node?.Tag is ProtocolEntry entry)
@@ -683,8 +755,12 @@ namespace VrdoPdg.View.Controls
         /// Рисует строку протокола: стрелку группы, время, цветную метку,
         /// текст сообщения, пояснение и количество записей свернутой группы.
         /// </summary>
-        /// <param name="sender">Дерево.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Дерево.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void Tree_DrawNode(object? sender, DrawTreeNodeEventArgs e)
         {
             ProtocolEntry? entry = e.Node?.Tag as ProtocolEntry;
@@ -694,13 +770,12 @@ namespace VrdoPdg.View.Controls
             }
 
             Graphics graphics = e.Graphics;
-            Rectangle row = new Rectangle(0, e.Bounds.Top, _tree.ClientSize.Width, e.Bounds.Height);
+            Rectangle row = new Rectangle(0, e.Bounds.Top,
+                _tree.ClientSize.Width, e.Bounds.Height);
             bool isSelected = (e.State & TreeNodeStates.Selected) != 0;
-            Color background = isSelected
-                ? Palette.SurfaceRaised
-                : entry.Tag == ProtocolTag.Vrdo
-                    ? Color.FromArgb(22, 22, 22)
-                    : Palette.SurfaceSunken;
+            Color background = isSelected ? Palette.SurfaceRaised
+                : entry.Tag == ProtocolTag.Vrdo ? Color.FromArgb(22, 22,
+                22) : Palette.SurfaceSunken;
             using (SolidBrush brush = new SolidBrush(background))
             {
                 graphics.FillRectangle(brush, row);
@@ -711,69 +786,79 @@ namespace VrdoPdg.View.Controls
             int centerY = row.Top + row.Height / 2;
             if (hasChildren)
             {
-                UiDrawing.DrawChevron(graphics, Palette.TextSecondary, new Point(x + 4, centerY), e.Node.IsExpanded);
+                UiDrawing.DrawChevron(graphics, Palette.TextSecondary,
+                    new Point(x + 4, centerY), e.Node.IsExpanded);
             }
 
             x += 22;
-            TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter
-                | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding;
-
+            TextFormatFlags flags = TextFormatFlags.Left | TextFormatFlags.
+                VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.
+                NoPrefix | TextFormatFlags.NoPadding;
             Font timeFont = UiFonts.Monospace(9.5f);
             string time = entry.Time.ToString("HH:mm:ss");
-            Size timeSize = TextRenderer.MeasureText(graphics, time, timeFont, Size.Empty, flags);
-            TextRenderer.DrawText(graphics, time, timeFont, new Rectangle(x, row.Top, timeSize.Width, row.Height),
-                Palette.TextMuted, flags);
+            Size timeSize = TextRenderer.MeasureText(graphics, time, timeFont,
+                Size.Empty, flags);
+            TextRenderer.DrawText(graphics, time, timeFont, new Rectangle(x,
+                row.Top, timeSize.Width, row.Height), Palette.TextMuted,
+                flags);
             x += timeSize.Width + 14;
-
             Font badgeFont = UiFonts.MonospaceBold(9f);
             string label = ProtocolTags.GetLabel(entry.Tag);
-            Size labelSize = TextRenderer.MeasureText(graphics, label, badgeFont, Size.Empty, flags);
-            Rectangle badge = new Rectangle(x, centerY - 11, Math.Max(labelSize.Width + 16, 48), 22);
-            UiDrawing.FillRoundedRectangle(graphics, ProtocolTagStyle.GetBackColor(entry.Tag), badge, 5);
-            TextRenderer.DrawText(graphics, label, badgeFont, badge, ProtocolTagStyle.GetForeColor(entry.Tag),
-                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine
-                | TextFormatFlags.NoPrefix);
+            Size labelSize = TextRenderer.MeasureText(graphics, label,
+                badgeFont, Size.Empty, flags);
+            Rectangle badge = new Rectangle(x, centerY - 11,
+                Math.Max(labelSize.Width + 16, 48), 22);
+            UiDrawing.FillRoundedRectangle(graphics,
+                ProtocolTagStyle.GetBackColor(entry.Tag), badge, 5);
+            TextRenderer.DrawText(graphics, label, badgeFont, badge,
+                ProtocolTagStyle.GetForeColor(entry.Tag),
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.
+                VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.
+                NoPrefix);
             x = badge.Right + 12;
-
             int rightReserve = 16;
             string countText = string.Empty;
             int count;
-            if (hasChildren && !e.Node.IsExpanded && _descendantCounts.TryGetValue(entry, out count))
+            if (hasChildren && !e.Node.IsExpanded
+                && _descendantCounts.TryGetValue(entry, out count))
             {
                 countText = FormatRecordCount(count);
-                rightReserve = TextRenderer.MeasureText(graphics, countText, UiFonts.Regular(9.5f)).Width + 28;
-                TextRenderer.DrawText(graphics, countText, UiFonts.Regular(9.5f),
-                    new Rectangle(row.Right - rightReserve, row.Top, rightReserve - 16, row.Height),
-                    Palette.TextMuted,
-                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+                rightReserve = TextRenderer.MeasureText(graphics, countText,
+                    UiFonts.Regular(9.5f)).Width + 28;
+                TextRenderer.DrawText(graphics, countText,
+                    UiFonts.Regular(9.5f),
+                    new Rectangle(row.Right - rightReserve, row.Top,
+                    rightReserve - 16, row.Height), Palette.TextMuted,
+                    TextFormatFlags.Right | TextFormatFlags.VerticalCenter |
+                    TextFormatFlags.SingleLine);
             }
 
             Font messageFont = entry.Tag == ProtocolTag.Vrdo
-                ? UiFonts.Semibold(11f)
-                : UiFonts.Monospace(10f);
+                ? UiFonts.Semibold(11f) : UiFonts.Monospace(10f);
             Color messageColor = entry.Tag == ProtocolTag.Warning
-                ? Palette.Warning
-                : entry.Tag == ProtocolTag.Error
-                    ? Palette.Danger
-                    : Palette.Text;
+                ? Palette.Warning : entry.Tag == ProtocolTag.Error
+                ? Palette.Danger : Palette.Text;
             int available = row.Right - rightReserve - x;
             if (available <= 0)
             {
                 return;
             }
 
-            Size messageSize = TextRenderer.MeasureText(graphics, entry.Message, messageFont, Size.Empty, flags);
+            Size messageSize = TextRenderer.MeasureText(graphics,
+                entry.Message, messageFont, Size.Empty, flags);
             int messageWidth = Math.Min(messageSize.Width, available);
-            Rectangle messageBounds = new Rectangle(x, row.Top, messageWidth, row.Height);
-            TextRenderer.DrawText(graphics, entry.Message, messageFont, messageBounds, messageColor,
+            Rectangle messageBounds = new Rectangle(x, row.Top, messageWidth,
+                row.Height);
+            TextRenderer.DrawText(graphics, entry.Message, messageFont,
+                messageBounds, messageColor,
                 flags | TextFormatFlags.EndEllipsis);
             x += messageWidth + 12;
-
             available = row.Right - rightReserve - x;
             if (entry.Details.Length > 0 && available > 40)
             {
-                TextRenderer.DrawText(graphics, entry.Details, UiFonts.Regular(9.5f),
-                    new Rectangle(x, row.Top, available, row.Height), Palette.TextSecondary,
+                TextRenderer.DrawText(graphics, entry.Details,
+                    UiFonts.Regular(9.5f), new Rectangle(x, row.Top,
+                    available, row.Height), Palette.TextSecondary,
                     flags | TextFormatFlags.EndEllipsis);
             }
         }

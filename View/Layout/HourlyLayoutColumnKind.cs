@@ -6,7 +6,8 @@ namespace VrdoPdg.View.Layout
     internal enum HourlyLayoutColumnKind
     {
         /// <summary>
-        /// Напряжение на шинах: расчетное напряжение узла (vras таблицы «Узлы»).
+        /// Напряжение на шинах: расчетное напряжение узла (vras таблицы
+        /// «Узлы»).
         /// </summary>
         BusVoltage,
 
@@ -16,7 +17,8 @@ namespace VrdoPdg.View.Layout
         SetVoltage,
 
         /// <summary>
-        /// Загрузка управляемого СКРМ: минимальная генерация Q узла (qmin таблицы «Узлы»).
+        /// Загрузка управляемого СКРМ: минимальная генерация Q узла (qmin
+        /// таблицы «Узлы»).
         /// </summary>
         ReactivePower,
 
@@ -26,7 +28,8 @@ namespace VrdoPdg.View.Layout
         Reactor,
 
         /// <summary>
-        /// Напряжение генератора: заданное напряжение узла генератора (vzd), если узел включен.
+        /// Напряжение генератора: заданное напряжение узла генератора (vzd),
+        /// если узел включен.
         /// </summary>
         GeneratorVoltage
     }

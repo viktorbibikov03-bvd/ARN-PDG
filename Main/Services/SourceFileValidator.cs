@@ -21,39 +21,50 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Проверяет файл исходных данных.
         /// </summary>
-        /// <param name="path">Путь к файлу.</param>
-        /// <param name="expectedExtension">Ожидаемое расширение файла.</param>
-        /// <exception cref="DataFileException">Файл не прошел проверку.</exception>
+        /// <param name="path">
+        /// Путь к файлу.
+        /// </param>
+        /// <param name="expectedExtension">
+        /// Ожидаемое расширение файла.
+        /// </param>
+        /// <exception cref="DataFileException">
+        /// Файл не прошел проверку.
+        /// </exception>
         public static void Validate(string path, string expectedExtension)
         {
             if (string.IsNullOrWhiteSpace(path))
             {
-                throw new DataFileException(DataFileError.NotFound, string.Empty, "путь к файлу не задан");
+                throw new DataFileException(DataFileError.NotFound,
+                    string.Empty, "путь к файлу не задан");
             }
 
             string extension = Path.GetExtension(path);
-            if (!string.Equals(extension, expectedExtension, StringComparison.OrdinalIgnoreCase))
+            if (!string.Equals(extension, expectedExtension,
+                StringComparison.OrdinalIgnoreCase))
             {
-                throw new DataFileException(
-                    DataFileError.UnknownFormat,
-                    path,
+                throw new DataFileException(DataFileError.UnknownFormat, path,
                     "ожидается файл с расширением " + expectedExtension);
             }
 
             if (!File.Exists(path))
             {
-                throw new DataFileException(DataFileError.NotFound, path, null);
+                throw new DataFileException(DataFileError.NotFound, path,
+                    null);
             }
 
             try
             {
-                using (new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+                using (new FileStream(path, FileMode.Open, FileAccess.Read,
+                    FileShare.ReadWrite))
                 {
                 }
             }
-            catch (Exception exception) when (exception is UnauthorizedAccessException || exception is IOException)
+            catch (Exception exception)when (
+                exception is UnauthorizedAccessException
+                || exception is IOException)
             {
-                throw new DataFileException(DataFileError.AccessDenied, path, exception.Message, exception);
+                throw new DataFileException(DataFileError.AccessDenied, path,
+                    exception.Message, exception);
             }
         }
     }

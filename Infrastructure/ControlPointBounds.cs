@@ -3,26 +3,36 @@ using System;
 namespace VrdoPdg.Infrastructure
 {
     /// <summary>
-    /// Постоянные границы графика напряжения отдельного КП, например КП класса напряжения 220 кВ
+    /// Постоянные границы графика напряжения отдельного КП, например КП
+    /// класса напряжения 220 кВ
     /// </summary>
     public sealed class ControlPointBounds
     {
         /// <summary>
         /// Создает границы графика КП
         /// </summary>
-        /// <param name="controlPointName">Наименование КП в БД</param>
-        /// <param name="lowerBound">Нижняя граница графика, кВ</param>
-        /// <param name="upperBound">Верхняя граница графика, кВ</param>
-        public ControlPointBounds(string controlPointName, double lowerBound, double upperBound)
+        /// <param name="controlPointName">
+        /// Наименование КП в БД
+        /// </param>
+        /// <param name="lowerBound">
+        /// Нижняя граница графика, кВ
+        /// </param>
+        /// <param name="upperBound">
+        /// Верхняя граница графика, кВ
+        /// </param>
+        public ControlPointBounds(string controlPointName, double lowerBound,
+            double upperBound)
         {
             if (string.IsNullOrWhiteSpace(controlPointName))
             {
-                throw new ArgumentException("Не задано наименование КП", nameof(controlPointName));
+                throw new ArgumentException("Не задано наименование КП",
+                    nameof(controlPointName));
             }
 
             if (lowerBound > upperBound)
             {
-                throw new ArgumentException("Нижняя граница графика напряжения больше верхней");
+                throw new ArgumentException(
+                    "Нижняя граница графика напряжения больше верхней");
             }
 
             ControlPointName = controlPointName.Trim();

@@ -1,7 +1,9 @@
 #nullable disable
-
 namespace VrdoPdg.View
 {
+    /// <summary>
+    /// Определяет элементы интерфейса окна подтверждения действия.
+    /// </summary>
     partial class ConfirmationForm
     {
         /// <summary>
@@ -12,7 +14,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Освобождает ресурсы формы.
         /// </summary>
-        /// <param name="disposing">Признак освобождения управляемых ресурсов.</param>
+        /// <param name="disposing">
+        /// Признак освобождения управляемых ресурсов.
+        /// </param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -53,15 +57,18 @@ namespace VrdoPdg.View
             _icon.BackColor = System.Drawing.Color.Transparent;
             _icon.Dock = System.Windows.Forms.DockStyle.Fill;
             _icon.Name = "_icon";
-            _icon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            _icon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.
+                CenterImage;
             _icon.TabIndex = 0;
             _icon.TabStop = false;
             //
             // _titleLabel
             //
             _titleLabel.AutoEllipsis = true;
-            _titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 16F);
-            _titleLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236, 236);
+            _titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold",
+                16F);
+            _titleLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236,
+                236);
             _titleLabel.Location = new System.Drawing.Point(22, 82);
             _titleLabel.Name = "_titleLabel";
             _titleLabel.Size = new System.Drawing.Size(376, 36);
@@ -71,7 +78,8 @@ namespace VrdoPdg.View
             // _messageLabel
             //
             _messageLabel.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            _messageLabel.ForeColor = System.Drawing.Color.FromArgb(140, 140, 140);
+            _messageLabel.ForeColor = System.Drawing.Color.FromArgb(140, 140,
+                140);
             _messageLabel.Location = new System.Drawing.Point(24, 122);
             _messageLabel.Name = "_messageLabel";
             _messageLabel.Size = new System.Drawing.Size(372, 66);
@@ -111,7 +119,8 @@ namespace VrdoPdg.View
             KeyPreview = true;
             Name = "ConfirmationForm";
             ShowInTaskbar = false;
-            StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            StartPosition = System.Windows.Forms.FormStartPosition.
+                CenterParent;
             Text = "Подтверждение";
             KeyDown += ConfirmationForm_KeyDown;
             _iconBox.ResumeLayout(false);

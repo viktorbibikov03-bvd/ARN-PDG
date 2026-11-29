@@ -7,12 +7,14 @@ using System.Windows.Forms;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Services;
 using VrdoPdg.View.Theme;
+using VrdoPdg.View.Layout;
 
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Главная форма: панель инструментов, строка хода расчета и панель протокола расчета.
-    /// Загрузка данных и расчет выполняются асинхронно в рабочем потоке ASTRALib.
+    /// Главная форма: панель инструментов, строка хода расчета и панель
+    /// протокола расчета. Загрузка данных и расчет выполняются асинхронно в
+    /// рабочем потоке ASTRALib.
     /// </summary>
     internal sealed partial class MainForm : Form
     {
@@ -74,11 +76,14 @@ namespace VrdoPdg.View
         /// <summary>
         /// Создает главную форму.
         /// </summary>
-        /// <param name="services">Сервисы прикладного уровня.</param>
+        /// <param name="services">
+        /// Сервисы прикладного уровня.
+        /// </param>
         public MainForm(AppServices services)
         {
             InitializeComponent();
-            _services = services ?? throw new ArgumentNullException(nameof(services));
+            _services = services ?? throw new ArgumentNullException(
+                nameof(services));
             ApplyTheme();
             _protocolPanel.Attach(services.Protocol);
             UpdateCommands();
@@ -87,7 +92,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Включает темный заголовок окна.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
@@ -106,7 +113,8 @@ namespace VrdoPdg.View
             UiStyle.ApplyOutlined(_archiveButton, IconGlyph.Archive);
             UiStyle.ApplyOutlined(_mandatoryButton, IconGlyph.List);
             UiStyle.ApplyFlat(_settingsButton, IconGlyph.Settings);
-            _progressIcon.Image = IconFactory.Create(IconGlyph.Refresh, Palette.Purple, 32);
+            _progressIcon.Image = IconFactory.Create(IconGlyph.Refresh,
+                Palette.Purple, 32);
             SetRunButtonState(false);
             UpdateIndicators();
         }
@@ -114,7 +122,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Заменяет кнопку «Запустить» кнопкой «Остановить» и обратно.
         /// </summary>
-        /// <param name="isCalculating">Признак выполнения расчета.</param>
+        /// <param name="isCalculating">
+        /// Признак выполнения расчета.
+        /// </param>
         private void SetRunButtonState(bool isCalculating)
         {
             if (isCalculating)
@@ -130,26 +140,24 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Обновляет индикаторы загруженных файлов: зеленый с флажком — файл загружен, серый — не загружен.
+        /// Обновляет индикаторы загруженных файлов: зеленый с флажком — файл
+        /// загружен, серый — не загружен.
         /// </summary>
         private void UpdateIndicators()
         {
             bool isLoaded = _session != null;
-            Color foreColor = isLoaded
-                ? Palette.Accent
-                : Palette.TextMuted;
-            Color fillColor = isLoaded
-                ? Palette.AccentDark
+            Color foreColor = isLoaded ? Palette.Accent : Palette.TextMuted;
+            Color fillColor = isLoaded ? Palette.AccentDark
                 : Palette.SurfaceRaised;
-            char? glyph = isLoaded
-                ? IconGlyph.CheckMark
-                : (char?)null;
-            UiStyle.ApplyPill(_megapointIndicator, foreColor, fillColor, glyph);
+            char? glyph = isLoaded ? IconGlyph.CheckMark : (char? )null;
+            UiStyle.ApplyPill(_megapointIndicator, foreColor, fillColor,
+                glyph);
             UiStyle.ApplyPill(_smpSmzuIndicator, foreColor, fillColor, glyph);
         }
 
         /// <summary>
-        /// Устанавливает доступность команд по состоянию системы (таблица 2.2.4.2).
+        /// Устанавливает доступность команд по состоянию системы (таблица
+        /// 2.2.4.2).
         /// </summary>
         private void UpdateCommands()
         {
@@ -157,9 +165,9 @@ namespace VrdoPdg.View
             bool isLoaded = _session != null;
             _loadButton.Enabled = !isBusy;
             _saveButton.Enabled = !isBusy && _lastResult != null;
-            _runButton.Enabled = _isCalculating
-                ? _cancellation != null && !_cancellation.IsCancellationRequested
-                : !_isLoading && isLoaded;
+            _runButton.Enabled = _isCalculating ? _cancellation != null
+                && !_cancellation.IsCancellationRequested : !_isLoading
+                && isLoaded;
             _previewButton.Enabled = isLoaded && !_isLoading;
             _archiveButton.Enabled = true;
             _settingsButton.Enabled = !isBusy;
@@ -169,7 +177,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Показывает или скрывает строку хода расчета.
         /// </summary>
-        /// <param name="isVisible">Признак отображения.</param>
+        /// <param name="isVisible">
+        /// Признак отображения.
+        /// </param>
         private void ShowProgress(bool isVisible)
         {
             UpdateProgress(0);
@@ -179,7 +189,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Обновляет процент выполнения расчета.
         /// </summary>
-        /// <param name="percent">Процент выполнения.</param>
+        /// <param name="percent">
+        /// Процент выполнения.
+        /// </param>
         private void UpdateProgress(int percent)
         {
             int value = Math.Max(0, Math.Min(100, percent));
@@ -190,34 +202,38 @@ namespace VrdoPdg.View
         /// <summary>
         /// Выводит сообщение об ошибке.
         /// </summary>
-        /// <param name="message">Сообщение.</param>
-        /// <param name="details">Пояснение.</param>
+        /// <param name="message">
+        /// Сообщение.
+        /// </param>
+        /// <param name="details">
+        /// Пояснение.
+        /// </param>
         private void ShowError(string message, string? details)
         {
-            string text = string.IsNullOrEmpty(details)
-                ? message
-                : message + Environment.NewLine + Environment.NewLine + details;
-            MessageBox.Show(this, text, MessageCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            string text = string.IsNullOrEmpty(details) ? message : message
+                + Environment.NewLine + Environment.NewLine + details;
+            MessageBox.Show(this, text, MessageCaption, MessageBoxButtons.OK,
+                MessageBoxIcon.Error);
         }
 
         /// <summary>
-        /// Запрашивает подтверждение и останавливает расчет после текущего расчета УР.
+        /// Запрашивает подтверждение и останавливает расчет после текущего
+        /// расчета УР.
         /// </summary>
         private void RequestStop()
         {
-            if (_cancellation == null || _cancellation.IsCancellationRequested)
+            if (_cancellation == null || _cancellation.IsCancellationRequested
+                )
             {
                 return;
             }
 
-            bool isConfirmed = ConfirmationForm.Confirm(
-                this,
+            bool isConfirmed = ConfirmationForm.Confirm(this,
                 "Остановить расчёт?",
-                "Расчёт будет остановлен после завершения текущего расчёта установившегося режима. "
-                    + "Результаты незавершённого расчёта в архив не сохраняются.",
-                "Остановить",
-                "Продолжить расчёт",
-                true);
+                ("Расчёт будет остановлен после завершения текущего "
+                + "расчёта установившегося режима. ")
+                + ("Результаты незавершённого расчёта в архив не "
+                + "сохраняются."), "Остановить", "Продолжить расчёт", true);
             if (isConfirmed && _cancellation != null)
             {
                 _cancellation.Cancel();
@@ -226,28 +242,47 @@ namespace VrdoPdg.View
             }
         }
 
-        /// <summary>Открывает таблицу обязательных положений СКРМ.</summary>
+        /// <summary>
+        /// Открывает таблицу обязательных положений СКРМ.
+        /// </summary>
+        /// <param name="sender">
+        /// Элемент управления, вызвавший событие.
+        /// </param>
+        /// <param name="e">
+        /// Данные события интерфейса.
+        /// </param>
         private void MandatoryButton_Click(object? sender, EventArgs e)
         {
-            if (_isLoading || _isCalculating) return;
+            if (_isLoading || _isCalculating)
+            {
+                return;
+            }
+
             try
             {
-                using var form = new MandatoryPositionsForm(_services.MandatoryPositions, _session?.Catalog);
+                using var form = new MandatoryPositionsForm(
+                    _services.MandatoryPositions, _session?.Catalog);
                 form.ShowDialog(this);
             }
             catch (Exception exception)
             {
                 ShowError("Не удалось открыть обязательные положения СКРМ",
-                    exception is VrdoException error ? error.Message + Environment.NewLine + error.Details : exception.Message);
+                    exception is VrdoException error ? error.Message
+                    + Environment.NewLine + error.Details
+                    : exception.Message);
             }
         }
 
         /// <summary>
-        /// Загружает исходные данные: открывает окно «Загрузка данных» и передает пути
-        /// к файлам сервису загрузки данных.
+        /// Загружает исходные данные: открывает окно «Загрузка данных» и
+        /// передает пути к файлам сервису загрузки данных.
         /// </summary>
-        /// <param name="sender">Кнопка «Загрузить».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Загрузить».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private async void LoadButton_Click(object? sender, EventArgs e)
         {
             if (_isLoading || _isCalculating)
@@ -258,10 +293,9 @@ namespace VrdoPdg.View
             string? megapointPath;
             string? smpSmzuPath;
             string? smpVzdPath;
-            using (LoadDataForm form = new LoadDataForm(
-                _session?.MegapointPath,
-                _session?.SmpSmzuPath,
-                _services.Settings.ResultsDirectory,
+            using (LoadDataForm form =
+                new LoadDataForm(_session?.MegapointPath,
+                _session?.SmpSmzuPath, _services.Settings.ResultsDirectory,
                 _session?.SmpVzdPath))
             {
                 if (form.ShowDialog(this) != DialogResult.OK)
@@ -274,7 +308,8 @@ namespace VrdoPdg.View
                 smpVzdPath = form.SmpVzdPath;
             }
 
-            if (megapointPath == null || smpSmzuPath == null || smpVzdPath == null)
+            if (megapointPath == null || smpSmzuPath == null
+                || smpVzdPath == null)
             {
                 return;
             }
@@ -284,8 +319,9 @@ namespace VrdoPdg.View
             UseWaitCursor = true;
             try
             {
-                SessionData session = await _services.Worker.Run(
-                    () => _services.DataLoad.Load(megapointPath, smpSmzuPath, smpVzdPath));
+                SessionData session = await _services.Worker.Run(() =>
+                    _services.DataLoad.Load(megapointPath, smpSmzuPath,
+                    smpVzdPath));
                 _session = session;
                 _lastResult = null;
                 _previewForm?.Close();
@@ -296,7 +332,8 @@ namespace VrdoPdg.View
             }
             catch (Exception exception)
             {
-                ShowError("Ошибка загрузки исходных данных", exception.Message);
+                ShowError("Ошибка загрузки исходных данных",
+                    exception.Message);
             }
             finally
             {
@@ -310,8 +347,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Запускает расчет или останавливает выполняющийся расчет.
         /// </summary>
-        /// <param name="sender">Кнопка «Запустить» / «Остановить».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Запустить» / «Остановить».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private async void RunButton_Click(object? sender, EventArgs e)
         {
             if (_isCalculating)
@@ -323,17 +364,16 @@ namespace VrdoPdg.View
             SessionData? session = _session;
             if (session == null)
             {
-                MessageBox.Show(
-                    this,
+                MessageBox.Show(this,
                     "Необходимо загрузить данные форматов .csv и .mptsmz.",
-                    MessageCaption,
-                    MessageBoxButtons.OK,
+                    MessageCaption, MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 LoadButton_Click(sender, e);
                 return;
             }
 
-            CancellationTokenSource cancellation = new CancellationTokenSource();
+            CancellationTokenSource cancellation =
+                new CancellationTokenSource();
             CancellationToken token = cancellation.Token;
             _cancellation = cancellation;
             _isCalculating = true;
@@ -343,8 +383,8 @@ namespace VrdoPdg.View
             Progress<int> progress = new Progress<int>(UpdateProgress);
             try
             {
-                CalculationResult result = await _services.Worker.Run(
-                    () => _services.Regulation.Run(session, progress, token));
+                CalculationResult result = await _services.Worker.Run(() =>
+                    _services.Regulation.Run(session, progress, token));
                 _lastResult = result;
                 if (_previewForm != null && !_previewForm.IsDisposed)
                 {
@@ -356,7 +396,9 @@ namespace VrdoPdg.View
                     _archiveForm.RefreshResults();
                 }
             }
-            catch (OperationCanceledException) { }
+            catch (OperationCanceledException)
+            {
+            }
             catch (VrdoException exception)
             {
                 ShowError(exception.Message, exception.Details);
@@ -382,20 +424,23 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Сохраняет результаты последнего завершенного расчета в файл smp_smzu.csv.
+        /// Сохраняет результаты последнего завершенного расчета в файл
+        /// smp_smzu.csv.
         /// </summary>
-        /// <param name="sender">Кнопка «Сохранить».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Сохранить».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void SaveButton_Click(object? sender, EventArgs e)
         {
             CalculationResult? result = _lastResult;
             if (result == null)
             {
-                MessageBox.Show(
-                    this,
-                    "Результаты для сохранения отсутствуют: расчёт не выполнялся.",
-                    MessageCaption,
-                    MessageBoxButtons.OK,
+                MessageBox.Show(this,
+                    ("Результаты для сохранения отсутствуют: расчёт не "
+                    + "выполнялся."), MessageCaption, MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 return;
             }
@@ -403,13 +448,15 @@ namespace VrdoPdg.View
             string defaultPath = ResultExportService.GetDefaultPath(result);
             using (SaveFileDialog dialog = new SaveFileDialog())
             {
-                dialog.Title = "Сохранение результатов расчёта №" + result.Number;
+                dialog.Title = "Сохранение результатов расчёта №"
+                    + result.Number;
                 dialog.Filter = "Топология сети (*.csv)|*.csv";
                 dialog.DefaultExt = "csv";
                 dialog.AddExtension = true;
                 dialog.OverwritePrompt = true;
                 string? directory = Path.GetDirectoryName(defaultPath);
-                if (!string.IsNullOrEmpty(directory) && Directory.Exists(directory))
+                if (!string.IsNullOrEmpty(directory)
+                    && Directory.Exists(directory))
                 {
                     dialog.InitialDirectory = directory;
                 }
@@ -419,14 +466,13 @@ namespace VrdoPdg.View
                 {
                     try
                     {
-                        int count = _services.ResultExport.Export(result, dialog.FileName);
-                        MessageBox.Show(
-                            this,
-                            "Результаты расчёта №" + result.Number + " сохранены."
-                                + Environment.NewLine + dialog.FileName
-                                + Environment.NewLine + "Добавлено записей: " + count,
-                            MessageCaption,
-                            MessageBoxButtons.OK,
+                        int count = _services.ResultExport.Export(result,
+                            dialog.FileName);
+                        MessageBox.Show(this, "Результаты расчёта №"
+                            + result.Number + " сохранены."
+                            + Environment.NewLine + dialog.FileName
+                            + Environment.NewLine + "Добавлено записей: "
+                            + count, MessageCaption, MessageBoxButtons.OK,
                             MessageBoxIcon.Information);
                         return;
                     }
@@ -441,8 +487,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Открывает окно справки.
         /// </summary>
-        /// <param name="sender">Кнопка «Справка».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Справка».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void HelpButton_Click(object? sender, EventArgs e)
         {
             if (_helpForm == null || _helpForm.IsDisposed)
@@ -459,8 +509,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Открывает форму «Напряжение по часам».
         /// </summary>
-        /// <param name="sender">Кнопка «Предпросмотр».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Предпросмотр».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void PreviewButton_Click(object? sender, EventArgs e)
         {
             SessionData? session = _session;
@@ -477,20 +531,26 @@ namespace VrdoPdg.View
 
             try
             {
-                _previewForm = new HourlyVoltageForm(session, _lastResult, _services.HourlyLayout);
+                _previewForm = new HourlyVoltageForm(session, _lastResult,
+                    _services.HourlyLayout);
                 _previewForm.Show(this);
             }
             catch (Exception exception)
             {
-                ShowError(DataLoadService.DatabaseErrorMessage, exception.Message);
+                ShowError(DataLoadService.DatabaseErrorMessage,
+                    exception.Message);
             }
         }
 
         /// <summary>
         /// Открывает форму «Архив расчетов».
         /// </summary>
-        /// <param name="sender">Кнопка «Архив».</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Кнопка «Архив».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void ArchiveButton_Click(object? sender, EventArgs e)
         {
             if (_archiveForm != null && !_archiveForm.IsDisposed)
@@ -500,16 +560,21 @@ namespace VrdoPdg.View
                 return;
             }
 
-            _archiveForm = new ArchiveForm(_services.Archive, _services.HourlyLayout);
+            _archiveForm = new ArchiveForm(_services.Archive,
+                _services.HourlyLayout);
             _archiveForm.Show(this);
         }
 
         /// <summary>
         /// Открывает окно «Таблица эффективности».
         /// </summary>
-        /// <param name="sender">Кнопка «Настройка».</param>
-        /// <param name="e">Аргументы события.</param>
-        private void SettingsButton_Click(object? sender, EventArgs e)
+        /// <param name="sender">
+        /// Кнопка «Настройка».
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        private async void SettingsButton_Click(object? sender, EventArgs e)
         {
             if (_isCalculating || _isLoading)
             {
@@ -518,23 +583,67 @@ namespace VrdoPdg.View
 
             try
             {
-                using (EfficiencyTableForm form = new EfficiencyTableForm(_services.EfficiencyTable, _session?.Catalog))
+                HourlyLayout? layout;
+                using (var form = new EfficiencyTableForm(
+                    _services.EfficiencyTable, _session?.Catalog,
+                    _services.ControlPointNodes))
                 {
                     form.ShowDialog(this);
+                    layout = form.UpdatedLayout;
                 }
+
+                if (layout == null)
+                {
+                    return;
+                }
+
+                _services.UpdateHourlyLayout(layout);
+                _previewForm?.Close();
+                _archiveForm?.Close();
+                _lastResult = null;
+                SessionData? previous = _session;
+                _session = null;
+                if (previous != null)
+                {
+                    _isLoading = true;
+                    UseWaitCursor = true;
+                    UpdateCommands();
+                    _session = await _services.Worker.Run(() =>
+                        _services.DataLoad.Load(
+                            previous.MegapointPath, previous.SmpSmzuPath,
+                            previous.SmpVzdPath));
+                }
+            }
+            catch (VrdoException exception)
+            {
+                ShowError(exception.Message, exception.Details);
             }
             catch (Exception exception)
             {
-                ShowError(DataLoadService.DatabaseErrorMessage, exception.Message);
+                ShowError("Не удалось обновить данные после смены узла",
+                    exception.Message);
+            }
+            finally
+            {
+                _isLoading = false;
+                UseWaitCursor = false;
+                UpdateIndicators();
+                UpdateCommands();
             }
         }
 
         /// <summary>
-        /// При закрытии во время расчета запрашивает подтверждение и останавливает расчет.
+        /// При закрытии во время расчета запрашивает подтверждение и
+        /// останавливает расчет.
         /// </summary>
-        /// <param name="sender">Форма.</param>
-        /// <param name="e">Аргументы события.</param>
-        private void MainForm_FormClosing(object? sender, FormClosingEventArgs e)
+        /// <param name="sender">
+        /// Форма.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        private void MainForm_FormClosing(object? sender,
+            FormClosingEventArgs e)
         {
             if (!_isCalculating && !_isLoading)
             {
@@ -544,13 +653,11 @@ namespace VrdoPdg.View
             e.Cancel = true;
             if (_isCalculating && !_isCloseRequested)
             {
-                bool isConfirmed = ConfirmationForm.Confirm(
-                    this,
+                bool isConfirmed = ConfirmationForm.Confirm(this,
                     "Закрыть программу?",
-                    "Идёт расчёт. Расчёт будет остановлен, результаты незавершённого расчёта не сохранятся.",
-                    "Закрыть",
-                    "Продолжить расчёт",
-                    true);
+                    ("Идёт расчёт. Расчёт будет остановлен, результаты "
+                    + "незавершённого расчёта не сохранятся."), "Закрыть",
+                    "Продолжить расчёт", true);
                 if (isConfirmed)
                 {
                     _isCloseRequested = true;

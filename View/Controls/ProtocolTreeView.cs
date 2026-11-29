@@ -5,8 +5,9 @@ using System.Windows.Forms;
 namespace VrdoPdg.View.Controls
 {
     /// <summary>
-    /// Дерево записей протокола с двойной буферизацией. Двойной щелчок не раскрывает
-    /// группу повторно: группы раскрываются и сворачиваются одним щелчком.
+    /// Дерево записей протокола с двойной буферизацией. Двойной щелчок не
+    /// раскрывает группу повторно: группы раскрываются и сворачиваются одним
+    /// щелчком.
     /// </summary>
     internal sealed class ProtocolTreeView : TreeView
     {
@@ -28,17 +29,22 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Включает двойную буферизацию после создания окна дерева.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            SendMessage(Handle, SetExtendedStyleMessage, (IntPtr)DoubleBufferStyle, (IntPtr)DoubleBufferStyle);
+            SendMessage(Handle, SetExtendedStyleMessage,
+                (IntPtr)DoubleBufferStyle, (IntPtr)DoubleBufferStyle);
         }
 
         /// <summary>
         /// Пропускает двойной щелчок, чтобы группа не раскрывалась повторно.
         /// </summary>
-        /// <param name="m">Сообщение окна.</param>
+        /// <param name="m">
+        /// Сообщение окна.
+        /// </param>
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == DoubleClickMessage)
@@ -52,12 +58,23 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Отправляет сообщение окну.
         /// </summary>
-        /// <param name="hwnd">Дескриптор окна.</param>
-        /// <param name="message">Сообщение.</param>
-        /// <param name="wParam">Первый параметр.</param>
-        /// <param name="lParam">Второй параметр.</param>
-        /// <returns>Результат обработки сообщения.</returns>
+        /// <param name="hwnd">
+        /// Дескриптор окна.
+        /// </param>
+        /// <param name="message">
+        /// Сообщение.
+        /// </param>
+        /// <param name="wParam">
+        /// Первый параметр.
+        /// </param>
+        /// <param name="lParam">
+        /// Второй параметр.
+        /// </param>
+        /// <returns>
+        /// Результат обработки сообщения.
+        /// </returns>
         [DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
+        private static extern IntPtr SendMessage(IntPtr hwnd, int message,
+            IntPtr wParam, IntPtr lParam);
     }
 }

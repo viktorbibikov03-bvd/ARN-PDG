@@ -1,28 +1,37 @@
 namespace VrdoPdg.Model.Regime
 {
     /// <summary>
-    /// Состояние и загрузка генератора: таблица «Генераторы УР» и строка узла подключения
-    /// в таблице «Узлы» МТ.
+    /// Состояние и загрузка генератора: таблица «Генераторы УР» и строка узла
+    /// подключения в таблице «Узлы» МТ.
     /// </summary>
     public sealed class GeneratorState
     {
         /// <summary>
         /// Создает состояние генератора.
         /// </summary>
-        /// <param name="isOn">Признак состояния «Включено».</param>
-        /// <param name="nodeNumber">Номер узла подключения генератора.</param>
-        /// <param name="activePower">Активная мощность, МВт.</param>
-        /// <param name="reactivePower">Реактивная мощность генерации узла (qg), Мвар.</param>
-        /// <param name="setVoltage">Заданное напряжение узла (vzd), кВ.</param>
-        /// <param name="minReactivePower">Минимальная генерация Q узла (qmin), Мвар.</param>
-        /// <param name="maxReactivePower">Максимальная генерация Q узла (qmax), Мвар.</param>
-        public GeneratorState(
-            bool isOn,
-            int nodeNumber,
-            double activePower,
-            double reactivePower,
-            double setVoltage,
-            double minReactivePower,
+        /// <param name="isOn">
+        /// Признак состояния «Включено».
+        /// </param>
+        /// <param name="nodeNumber">
+        /// Номер узла подключения генератора.
+        /// </param>
+        /// <param name="activePower">
+        /// Активная мощность, МВт.
+        /// </param>
+        /// <param name="reactivePower">
+        /// Реактивная мощность генерации узла (qg), Мвар.
+        /// </param>
+        /// <param name="setVoltage">
+        /// Заданное напряжение узла (vzd), кВ.
+        /// </param>
+        /// <param name="minReactivePower">
+        /// Минимальная генерация Q узла (qmin), Мвар.
+        /// </param>
+        /// <param name="maxReactivePower">
+        /// Максимальная генерация Q узла (qmax), Мвар.
+        /// </param>
+        public GeneratorState(bool isOn, int nodeNumber, double activePower,
+            double reactivePower, double setVoltage, double minReactivePower,
             double maxReactivePower)
         {
             IsOn = isOn;

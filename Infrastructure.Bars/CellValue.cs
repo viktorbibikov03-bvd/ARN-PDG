@@ -10,9 +10,15 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Создает запомненное значение ячейки
         /// </summary>
-        /// <param name="column">Столбец таблицы</param>
-        /// <param name="row">Индекс строки</param>
-        /// <param name="value">Исходное значение</param>
+        /// <param name="column">
+        /// Столбец таблицы
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки
+        /// </param>
+        /// <param name="value">
+        /// Исходное значение
+        /// </param>
         public CellValue(ICol column, int row, object value)
         {
             Column = column;

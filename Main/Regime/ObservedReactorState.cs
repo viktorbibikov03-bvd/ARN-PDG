@@ -1,16 +1,23 @@
 namespace VrdoPdg.Model.Regime
 {
     /// <summary>
-    /// Состояние наблюдаемого реактора таблицы «Реакторы» МТ в определенном часе суток
+    /// Состояние наблюдаемого реактора таблицы «Реакторы» МТ в определенном
+    /// часе суток
     /// </summary>
     public sealed class ObservedReactorState
     {
         /// <summary>
         /// Создает состояние реактора
         /// </summary>
-        /// <param name="reactorNumber">Номер реактора</param>
-        /// <param name="hour">Час суток</param>
-        /// <param name="isOn">Признак состояния «Включено»</param>
+        /// <param name="reactorNumber">
+        /// Номер реактора
+        /// </param>
+        /// <param name="hour">
+        /// Час суток
+        /// </param>
+        /// <param name="isOn">
+        /// Признак состояния «Включено»
+        /// </param>
         public ObservedReactorState(int reactorNumber, int hour, bool isOn)
         {
             ReactorNumber = reactorNumber;

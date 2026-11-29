@@ -9,10 +9,11 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View.Controls
 {
     /// <summary>
-    /// Кнопка со скругленными углами: заливка, рамка, значок и текст с отдельным оформлением
-    /// при наведении указателя, при нажатии, в отмеченном и в недоступном состояниях.
-    /// Отмеченное состояние используется для переключателей и задается программно.
-    /// Кнопка рисуется средствами GDI+ и не требует сторонних библиотек.
+    /// Кнопка со скругленными углами: заливка, рамка, значок и текст с
+    /// отдельным оформлением при наведении указателя, при нажатии, в
+    /// отмеченном и в недоступном состояниях. Отмеченное состояние
+    /// используется для переключателей и задается программно. Кнопка рисуется
+    /// средствами GDI+ и не требует сторонних библиотек.
     /// </summary>
     internal sealed class RoundedButton : Control, IButtonControl
     {
@@ -27,7 +28,8 @@ namespace VrdoPdg.View.Controls
         private const int ImageSpacing = 8;
 
         /// <summary>
-        /// Доля затемнения заливки нажатой кнопки, если оформление нажатия не задано.
+        /// Доля затемнения заливки нажатой кнопки, если оформление нажатия не
+        /// задано.
         /// </summary>
         private const float PressedShade = 0.12f;
 
@@ -39,9 +41,10 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Параметры вывода текста кнопки.
         /// </summary>
-        private const TextFormatFlags TextFlags = TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter
-            | TextFormatFlags.Left | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding
-            | TextFormatFlags.EndEllipsis;
+        private const TextFormatFlags TextFlags =
+            TextFormatFlags.SingleLine | TextFormatFlags.VerticalCenter |
+            TextFormatFlags.Left | TextFormatFlags.NoPrefix | TextFormatFlags.
+            NoPadding | TextFormatFlags.EndEllipsis;
 
         /// <summary>
         /// Радиус скругления углов, пикселей.
@@ -103,15 +106,11 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         public RoundedButton()
         {
-            SetStyle(
-                ControlStyles.UserPaint
-                    | ControlStyles.UserMouse
-                    | ControlStyles.AllPaintingInWmPaint
-                    | ControlStyles.OptimizedDoubleBuffer
-                    | ControlStyles.ResizeRedraw
-                    | ControlStyles.SupportsTransparentBackColor
-                    | ControlStyles.StandardClick,
-                true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.UserMouse |
+                ControlStyles.AllPaintingInWmPaint | ControlStyles.
+                OptimizedDoubleBuffer | ControlStyles.ResizeRedraw |
+                ControlStyles.SupportsTransparentBackColor | ControlStyles.
+                StandardClick, true);
             SetStyle(ControlStyles.StandardDoubleClick, false);
             BackColor = Color.Transparent;
             AccessibleRole = AccessibleRole.PushButton;
@@ -127,7 +126,8 @@ namespace VrdoPdg.View.Controls
         public event EventHandler? CheckedChanged;
 
         /// <summary>
-        /// Цвет фона под скругленными углами; по умолчанию прозрачный — виден фон родителя.
+        /// Цвет фона под скругленными углами; по умолчанию прозрачный — виден
+        /// фон родителя.
         /// </summary>
         [DefaultValue(typeof(Color), "Transparent")]
         public override Color BackColor
@@ -144,11 +144,13 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Признак подбора ширины кнопки по значку и тексту; высота кнопки не меняется.
+        /// Признак подбора ширины кнопки по значку и тексту; высота кнопки не
+        /// меняется.
         /// </summary>
         [Browsable(true)]
         [EditorBrowsable(EditorBrowsableState.Always)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.
+            Visible)]
         [DefaultValue(false)]
         public override bool AutoSize
         {
@@ -248,7 +250,8 @@ namespace VrdoPdg.View.Controls
         /// Значок слева от текста; без текста значок выводится по центру.
         /// </summary>
         [Category("Appearance")]
-        [Description("Значок слева от текста; без текста значок выводится по центру.")]
+        [Description(("Значок слева от текста; без текста значок выводится "
+            + "по центру."))]
         [DefaultValue(null)]
         public Image? Image
         {
@@ -316,15 +319,18 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         [Category("Appearance")]
         [Description("Оформление при наведении указателя мыши.")]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.
+            Content)]
         public ButtonStateStyle HoverState { get; }
 
         /// <summary>
-        /// Оформление при нажатии; если заливка не задана, затемняется заливка при наведении.
+        /// Оформление при нажатии; если заливка не задана, затемняется
+        /// заливка при наведении.
         /// </summary>
         [Category("Appearance")]
         [Description("Оформление при нажатии.")]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.
+            Content)]
         public ButtonStateStyle PressedState { get; }
 
         /// <summary>
@@ -332,7 +338,8 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         [Category("Appearance")]
         [Description("Оформление в отмеченном состоянии.")]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.
+            Content)]
         public ButtonStateStyle CheckedState { get; }
 
         /// <summary>
@@ -340,14 +347,16 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         [Category("Appearance")]
         [Description("Оформление недоступной кнопки.")]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.
+            Content)]
         public ButtonStateStyle DisabledState { get; }
 
         /// <summary>
         /// Результат диалога, устанавливаемый окну при нажатии кнопки.
         /// </summary>
         [Category("Behavior")]
-        [Description("Результат диалога, устанавливаемый окну при нажатии кнопки.")]
+        [Description(("Результат диалога, устанавливаемый окну при нажатии "
+            + "кнопки."))]
         [DefaultValue(DialogResult.None)]
         public DialogResult DialogResult
         {
@@ -365,7 +374,8 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Отступы содержимого по умолчанию.
         /// </summary>
-        protected override Padding DefaultPadding => new Padding(14, 0, 14, 0);
+        protected override Padding DefaultPadding => new Padding(14, 0, 14,
+            0);
 
         /// <summary>
         /// Размер кнопки по умолчанию.
@@ -373,17 +383,23 @@ namespace VrdoPdg.View.Controls
         protected override Size DefaultSize => new Size(120, 40);
 
         /// <summary>
-        /// Возвращает размер кнопки, вмещающий значок и текст, при текущей высоте кнопки.
+        /// Возвращает размер кнопки, вмещающий значок и текст, при текущей
+        /// высоте кнопки.
         /// </summary>
-        /// <param name="proposedSize">Предлагаемый размер.</param>
-        /// <returns>Предпочтительный размер.</returns>
+        /// <param name="proposedSize">
+        /// Предлагаемый размер.
+        /// </param>
+        /// <returns>
+        /// Предпочтительный размер.
+        /// </returns>
         public override Size GetPreferredSize(Size proposedSize)
         {
             string text = Text;
             int width = Padding.Horizontal;
             if (text.Length > 0)
             {
-                width += TextRenderer.MeasureText(text, Font, new Size(int.MaxValue, int.MaxValue), TextFlags).Width;
+                width += TextRenderer.MeasureText(text, Font,
+                    new Size(int.MaxValue, int.MaxValue), TextFlags).Width;
             }
 
             if (_image != null)
@@ -399,9 +415,12 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Сообщает кнопке, что она стала кнопкой окна по умолчанию. Оформление при этом не меняется.
+        /// Сообщает кнопке, что она стала кнопкой окна по умолчанию.
+        /// Оформление при этом не меняется.
         /// </summary>
-        /// <param name="value">Признак кнопки по умолчанию.</param>
+        /// <param name="value">
+        /// Признак кнопки по умолчанию.
+        /// </param>
         public void NotifyDefault(bool value)
         {
         }
@@ -420,7 +439,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Устанавливает окну результат диалога и вызывает событие нажатия.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnClick(EventArgs e)
         {
             Form? form = FindForm();
@@ -433,9 +454,12 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Запрещает получение фокуса кнопке, исключенной из обхода по клавише Tab.
+        /// Запрещает получение фокуса кнопке, исключенной из обхода по
+        /// клавише Tab.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnTabStopChanged(EventArgs e)
         {
             SetStyle(ControlStyles.Selectable, TabStop);
@@ -445,7 +469,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Перерисовывает кнопку при изменении текста.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnTextChanged(EventArgs e)
         {
             AdjustWidth();
@@ -456,7 +482,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Подбирает ширину кнопки при изменении шрифта.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnFontChanged(EventArgs e)
         {
             AdjustWidth();
@@ -466,7 +494,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Подбирает ширину кнопки при изменении отступов содержимого.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnPaddingChanged(EventArgs e)
         {
             AdjustWidth();
@@ -476,7 +506,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Сбрасывает наведение и нажатие при изменении доступности кнопки.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnEnabledChanged(EventArgs e)
         {
             _isHovered = false;
@@ -489,7 +521,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Перерисовывает кнопку при получении фокуса.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnGotFocus(EventArgs e)
         {
             Invalidate();
@@ -497,9 +531,12 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Сбрасывает нажатие клавишей и перерисовывает кнопку при потере фокуса.
+        /// Сбрасывает нажатие клавишей и перерисовывает кнопку при потере
+        /// фокуса.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnLostFocus(EventArgs e)
         {
             _isKeyPressed = false;
@@ -510,7 +547,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Отмечает наведение указателя мыши.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnMouseEnter(EventArgs e)
         {
             _isHovered = true;
@@ -521,7 +560,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Снимает отметку наведения указателя мыши.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnMouseLeave(EventArgs e)
         {
             _isHovered = false;
@@ -532,7 +573,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Отмечает нажатие кнопки мышью.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnMouseDown(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
@@ -547,7 +590,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Снимает отметку нажатия кнопки мышью.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnMouseUp(MouseEventArgs e)
         {
             if (e.Button == MouseButtons.Left)
@@ -562,7 +607,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Отмечает нажатие кнопки клавишей «Пробел».
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnKeyDown(KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Space && !e.Alt && !e.Control)
@@ -578,7 +625,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Нажимает кнопку при отпускании клавиши «Пробел».
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnKeyUp(KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Space && _isKeyPressed)
@@ -594,39 +643,46 @@ namespace VrdoPdg.View.Controls
 
         /// <summary>
         /// Рисует кнопку: заливку, рамку, значок, текст и рамку фокуса ввода.
-        /// Фон под скругленными углами рисуется до вызова метода с учетом прозрачности.
+        /// Фон под скругленными углами рисуется до вызова метода с учетом
+        /// прозрачности.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnPaint(PaintEventArgs e)
         {
             Color fillColor;
             Color foreColor;
             Color borderColor;
             Image? image;
-            ResolveAppearance(out fillColor, out foreColor, out borderColor, out image);
-
+            ResolveAppearance(out fillColor, out foreColor, out borderColor,
+                out image);
             Graphics graphics = e.Graphics;
             SmoothingMode smoothingMode = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             float radius = LogicalToDeviceUnits(_borderRadius);
-
             if (fillColor.A > 0)
             {
-                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(UiDrawing.GetFillBounds(Size), radius))
-                using (SolidBrush brush = new SolidBrush(fillColor))
+                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                    UiDrawing.GetFillBounds(Size), radius))
                 {
-                    graphics.FillPath(brush, path);
+                    using (SolidBrush brush = new SolidBrush(fillColor))
+                    {
+                        graphics.FillPath(brush, path);
+                    }
                 }
             }
 
             if (borderColor.A > 0 && _borderThickness > 0)
             {
-                DrawFrame(graphics, borderColor, _borderThickness, 0f, radius);
+                DrawFrame(graphics, borderColor, _borderThickness, 0f,
+                    radius);
             }
 
             if (Focused && ShowFocusCues)
             {
-                DrawFrame(graphics, Color.FromArgb(FocusFrameAlpha, foreColor), 1, 2f, radius - 2f);
+                DrawFrame(graphics, Color.FromArgb(FocusFrameAlpha,
+                    foreColor), 1, 2f, radius - 2f);
             }
 
             graphics.SmoothingMode = smoothingMode;
@@ -635,7 +691,8 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Устанавливает ширину кнопки по значку и тексту, если включен подбор размера.
+        /// Устанавливает ширину кнопки по значку и тексту, если включен
+        /// подбор размера.
         /// </summary>
         private void AdjustWidth()
         {
@@ -646,9 +703,12 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Создает оформление состояния, при изменении которого кнопка перерисовывается.
+        /// Создает оформление состояния, при изменении которого кнопка
+        /// перерисовывается.
         /// </summary>
-        /// <returns>Оформление состояния.</returns>
+        /// <returns>
+        /// Оформление состояния.
+        /// </returns>
         private ButtonStateStyle CreateStateStyle()
         {
             ButtonStateStyle style = new ButtonStateStyle();
@@ -659,63 +719,79 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Определяет цвета и значок кнопки по ее текущему состоянию.
         /// </summary>
-        /// <param name="fillColor">Цвет заливки.</param>
-        /// <param name="foreColor">Цвет текста.</param>
-        /// <param name="borderColor">Цвет рамки.</param>
-        /// <param name="image">Значок.</param>
-        private void ResolveAppearance(
-            out Color fillColor,
-            out Color foreColor,
-            out Color borderColor,
-            out Image? image)
+        /// <param name="fillColor">
+        /// Цвет заливки.
+        /// </param>
+        /// <param name="foreColor">
+        /// Цвет текста.
+        /// </param>
+        /// <param name="borderColor">
+        /// Цвет рамки.
+        /// </param>
+        /// <param name="image">
+        /// Значок.
+        /// </param>
+        private void ResolveAppearance(out Color fillColor,
+            out Color foreColor, out Color borderColor, out Image? image)
         {
             fillColor = _fillColor;
             foreColor = ForeColor;
             borderColor = _borderColor;
             image = _image;
-
             if (!Enabled)
             {
-                ApplyStateStyle(DisabledState, ref fillColor, ref foreColor, ref borderColor, ref image);
+                ApplyStateStyle(DisabledState, ref fillColor, ref foreColor,
+                    ref borderColor, ref image);
                 return;
             }
 
             if (_checked)
             {
-                ApplyStateStyle(CheckedState, ref fillColor, ref foreColor, ref borderColor, ref image);
+                ApplyStateStyle(CheckedState, ref fillColor, ref foreColor,
+                    ref borderColor, ref image);
                 return;
             }
 
             bool isPressed = _isKeyPressed || (_isMousePressed && _isHovered);
             if (_isHovered || isPressed)
             {
-                ApplyStateStyle(HoverState, ref fillColor, ref foreColor, ref borderColor, ref image);
+                ApplyStateStyle(HoverState, ref fillColor, ref foreColor,
+                    ref borderColor, ref image);
             }
 
             if (isPressed)
             {
                 if (PressedState.FillColor.IsEmpty)
                 {
-                    fillColor = UiDrawing.Blend(fillColor, Color.Black, PressedShade);
+                    fillColor = UiDrawing.Blend(fillColor, Color.Black,
+                        PressedShade);
                 }
 
-                ApplyStateStyle(PressedState, ref fillColor, ref foreColor, ref borderColor, ref image);
+                ApplyStateStyle(PressedState, ref fillColor, ref foreColor,
+                    ref borderColor, ref image);
             }
         }
 
         /// <summary>
         /// Заменяет цвета и значок заданными в оформлении состояния.
         /// </summary>
-        /// <param name="style">Оформление состояния.</param>
-        /// <param name="fillColor">Цвет заливки.</param>
-        /// <param name="foreColor">Цвет текста.</param>
-        /// <param name="borderColor">Цвет рамки.</param>
-        /// <param name="image">Значок.</param>
-        private static void ApplyStateStyle(
-            ButtonStateStyle style,
-            ref Color fillColor,
-            ref Color foreColor,
-            ref Color borderColor,
+        /// <param name="style">
+        /// Оформление состояния.
+        /// </param>
+        /// <param name="fillColor">
+        /// Цвет заливки.
+        /// </param>
+        /// <param name="foreColor">
+        /// Цвет текста.
+        /// </param>
+        /// <param name="borderColor">
+        /// Цвет рамки.
+        /// </param>
+        /// <param name="image">
+        /// Значок.
+        /// </param>
+        private static void ApplyStateStyle(ButtonStateStyle style,
+            ref Color fillColor, ref Color foreColor, ref Color borderColor,
             ref Image? image)
         {
             if (!style.FillColor.IsEmpty)
@@ -742,67 +818,80 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Рисует рамку со скругленными углами внутри границ кнопки.
         /// </summary>
-        /// <param name="graphics">Поверхность рисования.</param>
-        /// <param name="color">Цвет рамки.</param>
-        /// <param name="thickness">Толщина рамки, пикселей.</param>
-        /// <param name="inset">Отступ рамки от края кнопки, пикселей.</param>
-        /// <param name="radius">Радиус скругления по внешнему краю рамки.</param>
-        private void DrawFrame(Graphics graphics, Color color, float thickness, float inset, float radius)
+        /// <param name="graphics">
+        /// Поверхность рисования.
+        /// </param>
+        /// <param name="color">
+        /// Цвет рамки.
+        /// </param>
+        /// <param name="thickness">
+        /// Толщина рамки, пикселей.
+        /// </param>
+        /// <param name="inset">
+        /// Отступ рамки от края кнопки, пикселей.
+        /// </param>
+        /// <param name="radius">
+        /// Радиус скругления по внешнему краю рамки.
+        /// </param>
+        private void DrawFrame(Graphics graphics, Color color,
+            float thickness, float inset, float radius)
         {
-            RectangleF bounds = UiDrawing.GetStrokeBounds(Size, thickness, inset);
+            RectangleF bounds = UiDrawing.GetStrokeBounds(Size, thickness,
+                inset);
             if (bounds.Width <= 0 || bounds.Height <= 0)
             {
                 return;
             }
 
             float pathRadius = Math.Max(0f, radius - (thickness / 2f));
-            using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(bounds, pathRadius))
-            using (Pen pen = new Pen(color, thickness))
+            using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                bounds, pathRadius))
             {
-                graphics.DrawPath(pen, path);
+                using (Pen pen = new Pen(color, thickness))
+                {
+                    graphics.DrawPath(pen, path);
+                }
             }
         }
 
         /// <summary>
         /// Рисует значок и текст кнопки.
         /// </summary>
-        /// <param name="graphics">Поверхность рисования.</param>
-        /// <param name="foreColor">Цвет текста.</param>
-        /// <param name="image">Значок.</param>
-        private void DrawContent(Graphics graphics, Color foreColor, Image? image)
+        /// <param name="graphics">
+        /// Поверхность рисования.
+        /// </param>
+        /// <param name="foreColor">
+        /// Цвет текста.
+        /// </param>
+        /// <param name="image">
+        /// Значок.
+        /// </param>
+        private void DrawContent(Graphics graphics, Color foreColor,
+            Image? image)
         {
             string text = Text;
             if (text.Length == 0)
             {
                 if (image != null)
                 {
-                    Rectangle imageBounds = new Rectangle(
-                        (Width - image.Width) / 2,
-                        (Height - image.Height) / 2,
-                        image.Width,
-                        image.Height);
+                    Rectangle imageBounds = new Rectangle((
+                        Width - image.Width) / 2, (Height - image.Height) / 2,
+                        image.Width, image.Height);
                     graphics.DrawImage(image, imageBounds);
                 }
 
                 return;
             }
 
-            Rectangle area = new Rectangle(
-                Padding.Left,
-                Padding.Top,
-                Math.Max(0, Width - Padding.Horizontal),
-                Math.Max(0, Height - Padding.Vertical));
-            Size textSize = TextRenderer.MeasureText(
-                graphics,
-                text,
-                Font,
-                new Size(int.MaxValue, int.MaxValue),
-                TextFlags);
-            int imageWidth = image == null
-                ? 0
-                : image.Width + LogicalToDeviceUnits(ImageSpacing);
-            int contentWidth = Math.Min(area.Width, imageWidth + textSize.Width);
-
+            Rectangle area = new Rectangle(Padding.Left, Padding.Top,
+                Math.Max(0, Width - Padding.Horizontal), Math.Max(0,
+                Height - Padding.Vertical));
+            Size textSize = TextRenderer.MeasureText(graphics, text, Font,
+                new Size(int.MaxValue, int.MaxValue), TextFlags);
+            int imageWidth = image == null ? 0 : image.Width
+                + LogicalToDeviceUnits(ImageSpacing);
+            int contentWidth = Math.Min(area.Width,
+                imageWidth + textSize.Width);
             int left = area.Left;
             if (_textAlign == HorizontalAlignment.Center)
             {
@@ -815,21 +904,26 @@ namespace VrdoPdg.View.Controls
 
             if (image != null)
             {
-                graphics.DrawImage(
-                    image,
-                    new Rectangle(left, (Height - image.Height) / 2, image.Width, image.Height));
+                graphics.DrawImage(image, new Rectangle(left,
+                    (Height - image.Height) / 2, image.Width, image.Height));
                 left += imageWidth;
             }
 
-            Rectangle textBounds = new Rectangle(left, area.Top, Math.Max(0, area.Right - left), area.Height);
-            TextRenderer.DrawText(graphics, text, Font, textBounds, foreColor, TextFlags);
+            Rectangle textBounds = new Rectangle(left, area.Top, Math.Max(0,
+                area.Right - left), area.Height);
+            TextRenderer.DrawText(graphics, text, Font, textBounds, foreColor,
+                TextFlags);
         }
 
         /// <summary>
         /// Перерисовывает кнопку при изменении оформления состояния.
         /// </summary>
-        /// <param name="sender">Оформление состояния.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Оформление состояния.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void StateStyle_Changed(object? sender, EventArgs e)
         {
             Invalidate();

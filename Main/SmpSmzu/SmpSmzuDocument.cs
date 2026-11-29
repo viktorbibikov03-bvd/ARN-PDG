@@ -11,17 +11,24 @@ namespace VrdoPdg.Model.SmpSmzu
         /// <summary>
         /// Создает содержимое файла smp_smzu.csv
         /// </summary>
-        /// <param name="lines">Исходные строки файла без символов перевода строки</param>
-        /// <param name="records">Разобранные записи</param>
-        /// <param name="newLine">Последовательность перевода строки, используемая в файле</param>
-        /// <param name="encoding">Кодировка файла.</param>
-        /// <param name="decimalSeparator">Десятичный разделитель значений; <c>null</c>, если не определен</param>
-        public SmpSmzuDocument(
-            IReadOnlyList<string> lines,
-            IReadOnlyList<SmpSmzuRecord> records,
-            string newLine,
-            Encoding encoding,
-            char? decimalSeparator)
+        /// <param name="lines">
+        /// Исходные строки файла без символов перевода строки
+        /// </param>
+        /// <param name="records">
+        /// Разобранные записи
+        /// </param>
+        /// <param name="newLine">
+        /// Последовательность перевода строки, используемая в файле
+        /// </param>
+        /// <param name="encoding">
+        /// Кодировка файла.
+        /// </param>
+        /// <param name="decimalSeparator">
+        /// Десятичный разделитель значений; <c>null</c> , если не определен
+        /// </param>
+        public SmpSmzuDocument(IReadOnlyList<string> lines,
+            IReadOnlyList<SmpSmzuRecord> records, string newLine,
+            Encoding encoding, char? decimalSeparator)
         {
             Lines = lines;
             Records = records;
@@ -51,8 +58,8 @@ namespace VrdoPdg.Model.SmpSmzu
         public Encoding Encoding { get; }
 
         /// <summary>
-        /// Десятичный разделитель значений, определенный по содержимому файла;
-        /// <c>null</c>, если в файле нет дробных значений
+        /// Десятичный разделитель значений, определенный по содержимому
+        /// файла; <c>null</c> , если в файле нет дробных значений
         /// </summary>
         public char? DecimalSeparator { get; }
     }

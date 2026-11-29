@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+
 using VrdoPdg.Model.Regime;
 
 namespace VrdoPdg.Model.Services
@@ -11,13 +12,21 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Создает результат актуализации
         /// </summary>
-        /// <param name="regime">Сохраненные точки после Actualize.</param>
-        /// <param name="violations">Выходы за границы графиков после актуализации.</param>
-        /// <param name="megapointPath">Путь к сохраненной актуализированной МТ.</param>
-        /// <param name="csvPath">Путь к CSV принятых воздействий ВРДО.</param>
+        /// <param name="regime">
+        /// Сохраненные точки после Actualize.
+        /// </param>
+        /// <param name="violations">
+        /// Выходы за границы графиков после актуализации.
+        /// </param>
+        /// <param name="megapointPath">
+        /// Необязательный путь к МТ; при актуализации в памяти равен null.
+        /// </param>
+        /// <param name="csvPath">
+        /// Необязательный путь к CSV; автоматический расчет возвращает null.
+        /// </param>
         public FinalActualizationOutcome(RegimeSnapshot regime,
             IReadOnlyList<UnresolvedViolation> violations,
-            string? megapointPath, string csvPath)
+            string? megapointPath, string? csvPath)
         {
             Regime = regime;
             Violations = violations;
@@ -36,13 +45,13 @@ namespace VrdoPdg.Model.Services
         public IReadOnlyList<UnresolvedViolation> Violations { get; }
 
         /// <summary>
-        /// Путь к сохраненной МТ
+        /// Путь к ранее сохраненной МТ или null при работе в памяти.
         /// </summary>
         public string? MegapointPath { get; }
 
         /// <summary>
-        /// Путь к CSV принятых воздействий
+        /// Путь к ранее сохраненному CSV или null при работе в памяти.
         /// </summary>
-        public string CsvPath { get; }
+        public string? CsvPath { get; }
     }
 }

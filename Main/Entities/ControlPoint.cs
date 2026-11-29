@@ -12,18 +12,25 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает КП
         /// </summary>
-        /// <param name="id">Код КП.</param>
-        /// <param name="powerSystemId">Код энергосистемы.</param>
-        /// <param name="name">Наименование КП.</param>
-        /// <param name="nodes">Узлы КП.</param>
-        public ControlPoint(int id, int powerSystemId, string name, IEnumerable<ControlPointNode> nodes)
+        /// <param name="id">
+        /// Код КП.
+        /// </param>
+        /// <param name="powerSystemId">
+        /// Код энергосистемы.
+        /// </param>
+        /// <param name="name">
+        /// Наименование КП.
+        /// </param>
+        /// <param name="nodes">
+        /// Узлы КП.
+        /// </param>
+        public ControlPoint(int id, int powerSystemId, string name,
+            IEnumerable<ControlPointNode> nodes)
         {
             Id = id;
             PowerSystemId = powerSystemId;
             Name = name ?? string.Empty;
-            Nodes = nodes
-                .OrderBy(node => node.Number)
-                .ToList();
+            Nodes = nodes.OrderBy(node => node.Number).ToList();
             MainNode = Nodes.FirstOrDefault(node => node.IsMain);
         }
 
@@ -48,8 +55,8 @@ namespace VrdoPdg.Model.Entities
         public IReadOnlyList<ControlPointNode> Nodes { get; }
 
         /// <summary>
-        /// Основной узел КП, в котором осуществляется ввод режима;
-        /// <c>null</c>, если основной узел не задан.
+        /// Основной узел КП, в котором осуществляется ввод режима; <c>null
+        ///</c> , если основной узел не задан.
         /// </summary>
         public ControlPointNode? MainNode { get; }
     }

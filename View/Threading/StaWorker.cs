@@ -6,16 +6,18 @@ using System.Threading.Tasks;
 namespace VrdoPdg.View.Threading
 {
     /// <summary>
-    /// Рабочий поток с однопоточным подразделением (STA) для обращений к ASTRALib.
-    /// Загрузка данных и расчет выполняются в этом потоке асинхронно, не блокируя
-    /// главное окно; объект ASTRALib создается и используется только в нем.
+    /// Рабочий поток с однопоточным подразделением (STA) для обращений к
+    /// ASTRALib. Загрузка данных и расчет выполняются в этом потоке
+    /// асинхронно, не блокируя главное окно; объект ASTRALib создается и
+    /// используется только в нем.
     /// </summary>
     internal sealed class StaWorker : IDisposable
     {
         /// <summary>
         /// Очередь операций рабочего потока.
         /// </summary>
-        private readonly BlockingCollection<Action> _queue = new BlockingCollection<Action>();
+        private readonly BlockingCollection<Action> _queue =
+            new BlockingCollection<Action>();
 
         /// <summary>
         /// Рабочий поток.
@@ -39,12 +41,19 @@ namespace VrdoPdg.View.Threading
         /// <summary>
         /// Выполняет функцию в рабочем потоке.
         /// </summary>
-        /// <typeparam name="T">Тип результата.</typeparam>
-        /// <param name="function">Функция.</param>
-        /// <returns>Задача с результатом функции.</returns>
+        /// <typeparam name="T">
+        /// Тип результата.
+        /// </typeparam>
+        /// <param name="function">
+        /// Функция.
+        /// </param>
+        /// <returns>
+        /// Задача с результатом функции.
+        /// </returns>
         public Task<T> Run<T>(Func<T> function)
         {
-            TaskCompletionSource<T> completion = new TaskCompletionSource<T>(
+            TaskCompletionSource<T> completion =
+                new TaskCompletionSource<T>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
             _queue.Add(() =>
             {
@@ -67,8 +76,12 @@ namespace VrdoPdg.View.Threading
         /// <summary>
         /// Выполняет действие в рабочем потоке.
         /// </summary>
-        /// <param name="action">Действие.</param>
-        /// <returns>Задача выполнения действия.</returns>
+        /// <param name="action">
+        /// Действие.
+        /// </param>
+        /// <returns>
+        /// Задача выполнения действия.
+        /// </returns>
         public Task Run(Action action)
         {
             return Run(() =>

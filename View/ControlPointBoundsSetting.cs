@@ -1,7 +1,8 @@
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Настройка постоянных границ графика напряжения отдельного КП в файле appsettings.json
+    /// Настройка постоянных границ графика напряжения отдельного КП в файле
+    /// appsettings.json
     /// </summary>
     internal sealed class ControlPointBoundsSetting
     {

@@ -8,9 +8,15 @@ namespace VrdoPdg.Model.SmpSmzu
         /// <summary>
         /// Читает и разбирает файл smp_smzu.csv
         /// </summary>
-        /// <param name="path">Путь к файлу</param>
-        /// <returns>Содержимое файла</returns>
-        /// <exception cref="DataFileException">Файл не найден, недоступен или неправильно заполнен</exception>
+        /// <param name="path">
+        /// Путь к файлу
+        /// </param>
+        /// <returns>
+        /// Содержимое файла
+        /// </returns>
+        /// <exception cref="DataFileException">
+        /// Файл не найден, недоступен или неправильно заполнен
+        /// </exception>
         SmpSmzuDocument Read(string path);
     }
 }

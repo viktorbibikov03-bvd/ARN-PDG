@@ -66,7 +66,6 @@ namespace VrdoPdg.View.Controls
             _textBox.MouseEnter += Part_MouseHoverChanged;
             _textBox.MouseLeave += Part_MouseHoverChanged;
             Controls.Add(_textBox);
-
             BorderRadius = 10;
             BorderThickness = 1;
             FillColor = Palette.Surface;
@@ -97,7 +96,8 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         [Browsable(true)]
         [EditorBrowsable(EditorBrowsableState.Always)]
-        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.
+            Visible)]
         [AllowNull]
         public override string Text
         {
@@ -154,7 +154,8 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет рамки при наведении указателя; пустой цвет — цвет обычного состояния.
+        /// Цвет рамки при наведении указателя; пустой цвет — цвет обычного
+        /// состояния.
         /// </summary>
         [Category("Appearance")]
         [Description("Цвет рамки при наведении указателя.")]
@@ -174,7 +175,8 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет рамки при вводе текста; пустой цвет — цвет обычного состояния.
+        /// Цвет рамки при вводе текста; пустой цвет — цвет обычного
+        /// состояния.
         /// </summary>
         [Category("Appearance")]
         [Description("Цвет рамки при вводе текста.")]
@@ -196,7 +198,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Возвращает цвет рамки с учетом ввода текста и наведения указателя.
         /// </summary>
-        /// <returns>Цвет рамки.</returns>
+        /// <returns>
+        /// Цвет рамки.
+        /// </returns>
         protected override Color GetCurrentBorderColor()
         {
             if (_textBox.Focused && !_focusedBorderColor.IsEmpty)
@@ -213,13 +217,15 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Передает цвет заливки полю ввода, которое не поддерживает прозрачный фон.
+        /// Передает цвет заливки полю ввода, которое не поддерживает
+        /// прозрачный фон.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnFillColorChanged(EventArgs e)
         {
-            _textBox.BackColor = FillColor.A == byte.MaxValue
-                ? FillColor
+            _textBox.BackColor = FillColor.A == byte.MaxValue ? FillColor
                 : Palette.Surface;
             base.OnFillColorChanged(e);
         }
@@ -227,7 +233,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Размещает поле ввода по центру по вертикали правее значка.
         /// </summary>
-        /// <param name="levent">Аргументы события.</param>
+        /// <param name="levent">
+        /// Аргументы события.
+        /// </param>
         protected override void OnLayout(LayoutEventArgs levent)
         {
             base.OnLayout(levent);
@@ -237,14 +245,18 @@ namespace VrdoPdg.View.Controls
                 left += _image.Width + LogicalToDeviceUnits(ImageSpacing);
             }
 
-            int width = Math.Max(0, Width - left - LogicalToDeviceUnits(HorizontalPadding));
-            _textBox.SetBounds(left, (Height - _textBox.Height) / 2, width, _textBox.Height);
+            int width = Math.Max(0, Width - left - LogicalToDeviceUnits(
+                HorizontalPadding));
+            _textBox.SetBounds(left, (Height - _textBox.Height) / 2, width,
+                _textBox.Height);
         }
 
         /// <summary>
         /// Пересчитывает размещение поля ввода при изменении шрифта.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnFontChanged(EventArgs e)
         {
             base.OnFontChanged(e);
@@ -254,7 +266,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Рисует значок слева от текста.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
@@ -263,18 +277,18 @@ namespace VrdoPdg.View.Controls
                 return;
             }
 
-            Rectangle bounds = new Rectangle(
-                LogicalToDeviceUnits(HorizontalPadding),
-                (Height - _image.Height) / 2,
-                _image.Width,
-                _image.Height);
+            Rectangle bounds = new Rectangle(LogicalToDeviceUnits(
+                HorizontalPadding), (Height - _image.Height) / 2,
+                _image.Width, _image.Height);
             e.Graphics.DrawImage(_image, bounds);
         }
 
         /// <summary>
         /// Переводит ввод в поле при щелчке по рамке или значку.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
@@ -284,7 +298,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Отмечает наведение указателя мыши.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnMouseEnter(EventArgs e)
         {
             base.OnMouseEnter(e);
@@ -292,9 +308,12 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Снимает отметку наведения указателя мыши, если указатель покинул поле
+        /// Снимает отметку наведения указателя мыши, если указатель покинул
+        /// поле
         /// </summary>
-        /// <param name="e">Аргументы события</param>
+        /// <param name="e">
+        /// Аргументы события
+        /// </param>
         protected override void OnMouseLeave(EventArgs e)
         {
             base.OnMouseLeave(e);
@@ -304,11 +323,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Цвет вводимых символов при поиске КП в таблице
         /// </summary>
-        /// <param name="e">Аргументы события</param>
+        /// <param name="e">
+        /// Аргументы события
+        /// </param>
         protected override void OnForeColorChanged(EventArgs e)
         {
             base.OnForeColorChanged(e);
-
             if (_textBox != null)
             {
                 _textBox.ForeColor = ForeColor;
@@ -316,11 +336,13 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Определяет, находится ли указатель мыши над полем, и перерисовывает рамку.
+        /// Определяет, находится ли указатель мыши над полем, и
+        /// перерисовывает рамку.
         /// </summary>
         private void UpdateHover()
         {
-            bool isHovered = ClientRectangle.Contains(PointToClient(MousePosition));
+            bool isHovered = ClientRectangle.Contains(PointToClient(
+                MousePosition));
             if (_isHovered != isHovered)
             {
                 _isHovered = isHovered;
@@ -331,8 +353,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Передает изменение текста подписчикам поля поиска.
         /// </summary>
-        /// <param name="sender">Поле ввода.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Поле ввода.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void TextBox_TextChanged(object? sender, EventArgs e)
         {
             OnTextChanged(e);
@@ -341,18 +367,27 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Перерисовывает рамку при начале и окончании ввода текста.
         /// </summary>
-        /// <param name="sender">Поле ввода.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Поле ввода.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void TextBox_FocusChanged(object? sender, EventArgs e)
         {
             Invalidate();
         }
 
         /// <summary>
-        /// Обновляет признак наведения при перемещении указателя над полем ввода.
+        /// Обновляет признак наведения при перемещении указателя над полем
+        /// ввода.
         /// </summary>
-        /// <param name="sender">Поле ввода.</param>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="sender">
+        /// Поле ввода.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         private void Part_MouseHoverChanged(object? sender, EventArgs e)
         {
             UpdateHover();

@@ -10,11 +10,20 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Создает сведения о невведенном режиме.
         /// </summary>
-        /// <param name="controlPoint">КП.</param>
-        /// <param name="hour">Час суток (1–24).</param>
-        /// <param name="voltage">Напряжение после расчета, кВ.</param>
-        /// <param name="bounds">Границы графика напряжения.</param>
-        public UnresolvedViolation(ControlPoint controlPoint, int hour, double voltage, VoltageBounds bounds)
+        /// <param name="controlPoint">
+        /// КП.
+        /// </param>
+        /// <param name="hour">
+        /// Час суток (1–24).
+        /// </param>
+        /// <param name="voltage">
+        /// Напряжение после расчета, кВ.
+        /// </param>
+        /// <param name="bounds">
+        /// Границы графика напряжения.
+        /// </param>
+        public UnresolvedViolation(ControlPoint controlPoint, int hour,
+            double voltage, VoltageBounds bounds)
         {
             ControlPoint = controlPoint;
             Hour = hour;

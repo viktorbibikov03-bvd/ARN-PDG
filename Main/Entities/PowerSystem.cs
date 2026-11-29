@@ -1,16 +1,20 @@
 namespace VrdoPdg.Model.Entities
 {
     /// <summary>
-    /// Энергосистема. По энергосистемам КП распределяются по вкладкам
-    /// форм «Напряжение по часам» и «Сравнение расчетов»
+    /// Энергосистема. По энергосистемам КП распределяются по вкладкам форм
+    /// «Напряжение по часам» и «Сравнение расчетов»
     /// </summary>
     public sealed class PowerSystem
     {
         /// <summary>
         /// Создает энергосистему
         /// </summary>
-        /// <param name="id">Код энергосистемы.</param>
-        /// <param name="name">Наименование энергосистемы.</param>
+        /// <param name="id">
+        /// Код энергосистемы.
+        /// </param>
+        /// <param name="name">
+        /// Наименование энергосистемы.
+        /// </param>
         public PowerSystem(int id, string name)
         {
             Id = id;

@@ -3,15 +3,17 @@ using VrdoPdg.Model.Entities;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// СКРМ строки таблицы эффективности: СКРМ из БД или СКРМ МТ, которого еще нет в БД
-    /// и которое будет добавлено в БД при сохранении таблицы
+    /// СКРМ строки таблицы эффективности: СКРМ из БД или СКРМ МТ, которого
+    /// еще нет в БД и которое будет добавлено в БД при сохранении таблицы
     /// </summary>
     public sealed class EfficiencyDeviceMatch
     {
         /// <summary>
         /// Создает СКРМ, найденное в БД
         /// </summary>
-        /// <param name="device">СКРМ из БД</param>
+        /// <param name="device">
+        /// СКРМ из БД
+        /// </param>
         public EfficiencyDeviceMatch(Device device)
         {
             Device = device;
@@ -24,11 +26,20 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Создает СКРМ МТ, которого нет в БД
         /// </summary>
-        /// <param name="type">Тип СКРМ</param>
-        /// <param name="number">Номер СКРМ в БД: номер узла, реактора или генератора (Num)</param>
-        /// <param name="name">Наименование СКРМ из МТ</param>
-        /// <param name="switchedKind">Вид коммутируемого СКРМ</param>
-        public EfficiencyDeviceMatch(DeviceType type, int number, string name, SwitchedDeviceKind? switchedKind)
+        /// <param name="type">
+        /// Тип СКРМ
+        /// </param>
+        /// <param name="number">
+        /// Номер СКРМ в БД: номер узла, реактора или генератора (Num)
+        /// </param>
+        /// <param name="name">
+        /// Наименование СКРМ из МТ
+        /// </param>
+        /// <param name="switchedKind">
+        /// Вид коммутируемого СКРМ
+        /// </param>
+        public EfficiencyDeviceMatch(DeviceType type, int number, string name,
+            SwitchedDeviceKind? switchedKind)
         {
             Type = type;
             Number = number;

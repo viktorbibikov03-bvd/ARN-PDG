@@ -5,9 +5,10 @@ using System.Drawing;
 namespace VrdoPdg.View.Controls
 {
     /// <summary>
-    /// Оформление кнопки <see cref="RoundedButton"/> в одном из состояний: при наведении указателя,
-    /// при нажатии, в отмеченном и в недоступном состояниях. Незаданные цвета и значок
-    /// берутся из обычного состояния кнопки.
+    /// Оформление кнопки <see cref="RoundedButton" /> в одном из состояний:
+    /// при наведении указателя, при нажатии, в отмеченном и в недоступном
+    /// состояниях. Незаданные цвета и значок берутся из обычного состояния
+    /// кнопки.
     /// </summary>
     [TypeConverter(typeof(ExpandableObjectConverter))]
     internal sealed class ButtonStateStyle
@@ -114,9 +115,12 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Возвращает пустую строку, чтобы в окне свойств не выводилось имя типа.
+        /// Возвращает пустую строку, чтобы в окне свойств не выводилось имя
+        /// типа.
         /// </summary>
-        /// <returns>Пустая строка.</returns>
+        /// <returns>
+        /// Пустая строка.
+        /// </returns>
         public override string ToString()
         {
             return string.Empty;

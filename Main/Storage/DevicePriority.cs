@@ -8,8 +8,12 @@ namespace VrdoPdg.Model.Storage
         /// <summary>
         /// Создает приоритет СКРМ
         /// </summary>
-        /// <param name="deviceId">Код СКРМ</param>
-        /// <param name="priority">Действующий приоритет</param>
+        /// <param name="deviceId">
+        /// Код СКРМ
+        /// </param>
+        /// <param name="priority">
+        /// Действующий приоритет
+        /// </param>
         public DevicePriority(int deviceId, int priority)
         {
             DeviceId = deviceId;

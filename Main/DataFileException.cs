@@ -3,19 +3,26 @@ using System;
 namespace VrdoPdg.Model
 {
     /// <summary>
-    /// Ошибка файла исходных данных: файл не найден, формат не распознан,
-    /// нет доступа к файлу или файл неправильно заполнен.
+    /// Ошибка файла исходных данных: файл не найден, формат не распознан, нет
+    /// доступа к файлу или файл неправильно заполнен.
     /// </summary>
     public sealed class DataFileException : VrdoException
     {
         /// <summary>
         /// Создает исключение.
         /// </summary>
-        /// <param name="error">Вид ошибки.</param>
-        /// <param name="filePath">Путь к файлу.</param>
-        /// <param name="details">Пояснение к ошибке.</param>
-        public DataFileException(DataFileError error, string filePath, string? details)
-            : base(GetMessage(error), BuildDetails(filePath, details))
+        /// <param name="error">
+        /// Вид ошибки.
+        /// </param>
+        /// <param name="filePath">
+        /// Путь к файлу.
+        /// </param>
+        /// <param name="details">
+        /// Пояснение к ошибке.
+        /// </param>
+        public DataFileException(DataFileError error, string filePath,
+            string? details) : base(GetMessage(error), BuildDetails(filePath,
+            details))
         {
             Error = error;
             FilePath = filePath ?? string.Empty;
@@ -24,12 +31,22 @@ namespace VrdoPdg.Model
         /// <summary>
         /// Создает исключение с внутренним исключением.
         /// </summary>
-        /// <param name="error">Вид ошибки.</param>
-        /// <param name="filePath">Путь к файлу.</param>
-        /// <param name="details">Пояснение к ошибке.</param>
-        /// <param name="innerException">Исключение, вызвавшее ошибку.</param>
-        public DataFileException(DataFileError error, string filePath, string? details, Exception innerException)
-            : base(GetMessage(error), BuildDetails(filePath, details), innerException)
+        /// <param name="error">
+        /// Вид ошибки.
+        /// </param>
+        /// <param name="filePath">
+        /// Путь к файлу.
+        /// </param>
+        /// <param name="details">
+        /// Пояснение к ошибке.
+        /// </param>
+        /// <param name="innerException">
+        /// Исключение, вызвавшее ошибку.
+        /// </param>
+        public DataFileException(DataFileError error, string filePath,
+            string? details, Exception innerException)
+            : base(GetMessage(error), BuildDetails(filePath, details),
+            innerException)
         {
             Error = error;
             FilePath = filePath ?? string.Empty;
@@ -48,8 +65,12 @@ namespace VrdoPdg.Model
         /// <summary>
         /// Возвращает сообщение об ошибке файла для протокола и пользователя.
         /// </summary>
-        /// <param name="error">Вид ошибки.</param>
-        /// <returns>Текст сообщения.</returns>
+        /// <param name="error">
+        /// Вид ошибки.
+        /// </param>
+        /// <returns>
+        /// Текст сообщения.
+        /// </returns>
         public static string GetMessage(DataFileError error)
         {
             switch (error)
@@ -68,14 +89,19 @@ namespace VrdoPdg.Model
         /// <summary>
         /// Формирует пояснение из пути к файлу и дополнительного текста.
         /// </summary>
-        /// <param name="filePath">Путь к файлу.</param>
-        /// <param name="details">Дополнительный текст.</param>
-        /// <returns>Пояснение к ошибке.</returns>
+        /// <param name="filePath">
+        /// Путь к файлу.
+        /// </param>
+        /// <param name="details">
+        /// Дополнительный текст.
+        /// </param>
+        /// <returns>
+        /// Пояснение к ошибке.
+        /// </returns>
         private static string BuildDetails(string filePath, string? details)
         {
-            return string.IsNullOrEmpty(details)
-                ? filePath ?? string.Empty
-                : filePath + " — " + details;
+            return string.IsNullOrEmpty(details) ? filePath
+                ?? string.Empty : filePath + " — " + details;
         }
     }
 }

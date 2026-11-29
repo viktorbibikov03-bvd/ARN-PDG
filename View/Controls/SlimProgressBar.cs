@@ -9,7 +9,8 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View.Controls
 {
     /// <summary>
-    /// Тонкая полоса хода расчета со скругленными краями, выводимая по центру элемента по вертикали.
+    /// Тонкая полоса хода расчета со скругленными краями, выводимая по центру
+    /// элемента по вертикали.
     /// </summary>
     internal sealed class SlimProgressBar : Control
     {
@@ -53,19 +54,16 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         public SlimProgressBar()
         {
-            SetStyle(
-                ControlStyles.UserPaint
-                    | ControlStyles.AllPaintingInWmPaint
-                    | ControlStyles.OptimizedDoubleBuffer
-                    | ControlStyles.ResizeRedraw,
-                true);
+            SetStyle(ControlStyles.UserPaint | ControlStyles.
+                AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer |
+                ControlStyles.ResizeRedraw, true);
             SetStyle(ControlStyles.Selectable, false);
             TabStop = false;
             AccessibleRole = AccessibleRole.ProgressBar;
         }
 
         /// <summary>
-        /// Текущее значение от 0 до <see cref="Maximum"/>.
+        /// Текущее значение от 0 до <see cref="Maximum" /> .
         /// </summary>
         [Category("Behavior")]
         [Description("Текущее значение от 0 до максимального.")]
@@ -170,20 +168,23 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Рисует незаполненную и заполненную части полосы.
         /// </summary>
-        /// <param name="e">Аргументы события.</param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics graphics = e.Graphics;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
-
             float height = Math.Min(Height, LogicalToDeviceUnits(_barHeight));
-            RectangleF track = new RectangleF(-0.5f, ((Height - height) / 2f) - 0.5f, Width, height);
+            RectangleF track = new RectangleF(-0.5f,
+                ((Height - height) / 2f) - 0.5f, Width, height);
             FillBar(graphics, _trackColor, track);
-
             if (_value > 0)
             {
-                float width = Math.Max(height, Width * (float)_value / _maximum);
-                FillBar(graphics, _progressColor, new RectangleF(track.X, track.Y, Math.Min(Width, width), height));
+                float width = Math.Max(height,
+                    Width * (float)_value / _maximum);
+                FillBar(graphics, _progressColor, new RectangleF(track.X,
+                    track.Y, Math.Min(Width, width), height));
             }
 
             base.OnPaint(e);
@@ -192,15 +193,25 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Заливает участок полосы со скругленными краями.
         /// </summary>
-        /// <param name="graphics">Поверхность рисования.</param>
-        /// <param name="color">Цвет заливки.</param>
-        /// <param name="bounds">Участок полосы.</param>
-        private static void FillBar(Graphics graphics, Color color, RectangleF bounds)
+        /// <param name="graphics">
+        /// Поверхность рисования.
+        /// </param>
+        /// <param name="color">
+        /// Цвет заливки.
+        /// </param>
+        /// <param name="bounds">
+        /// Участок полосы.
+        /// </param>
+        private static void FillBar(Graphics graphics, Color color,
+            RectangleF bounds)
         {
-            using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(bounds, bounds.Height / 2f))
-            using (SolidBrush brush = new SolidBrush(color))
+            using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                bounds, bounds.Height / 2f))
             {
-                graphics.FillPath(brush, path);
+                using (SolidBrush brush = new SolidBrush(color))
+                {
+                    graphics.FillPath(brush, path);
+                }
             }
         }
     }

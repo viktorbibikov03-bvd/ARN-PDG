@@ -10,7 +10,9 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Создает аргументы события
         /// </summary>
-        /// <param name="entry">Добавленная запись</param>
+        /// <param name="entry">
+        /// Добавленная запись
+        /// </param>
         public ProtocolEntryEventArgs(ProtocolEntry entry)
         {
             Entry = entry;

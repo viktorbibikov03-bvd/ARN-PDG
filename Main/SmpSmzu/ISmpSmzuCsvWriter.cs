@@ -8,12 +8,20 @@ namespace VrdoPdg.Model.SmpSmzu
     public interface ISmpSmzuCsvWriter
     {
         /// <summary>
-        /// Записывает файл smp_smzu.csv: строки исходного файла сохраняются без изменений,
-        /// новые записи добавляются во второй блок файла (записи о ручных изменениях)
+        /// Записывает файл smp_smzu.csv: строки исходного файла сохраняются
+        /// без изменений, новые записи добавляются во второй блок файла
+        /// (записи о ручных изменениях)
         /// </summary>
-        /// <param name="path">Путь к сохраняемому файлу</param>
-        /// <param name="source">Содержимое исходного файла</param>
-        /// <param name="addedRecords">Добавляемые записи</param>
-        void Write(string path, SmpSmzuDocument source, IReadOnlyList<SmpSmzuRecord> addedRecords);
+        /// <param name="path">
+        /// Выбранный пользователем путь; каталог должен существовать.
+        /// </param>
+        /// <param name="source">
+        /// Содержимое исходного файла
+        /// </param>
+        /// <param name="addedRecords">
+        /// Добавляемые записи
+        /// </param>
+        void Write(string path, SmpSmzuDocument source,
+            IReadOnlyList<SmpSmzuRecord> addedRecords);
     }
 }

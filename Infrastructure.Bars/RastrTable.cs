@@ -20,18 +20,24 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Столбцы таблицы по имени
         /// </summary>
-        private readonly Dictionary<string, ICol> _columns = new Dictionary<string, ICol>(StringComparer.Ordinal);
+        private readonly Dictionary<string, ICol> _columns =
+            new Dictionary<string, ICol>(StringComparer.Ordinal);
 
         /// <summary>
         /// Индексы строк по значению ключевого столбца
         /// </summary>
-        private readonly Dictionary<int, int> _rows = new Dictionary<int, int>();
+        private readonly Dictionary<int, int> _rows =
+            new Dictionary<int, int>();
 
         /// <summary>
         /// Создает таблицу и строит индекс строк
         /// </summary>
-        /// <param name="table">Таблица ASTRALib</param>
-        /// <param name="keyColumn">Имя ключевого столбца</param>
+        /// <param name="table">
+        /// Таблица ASTRALib
+        /// </param>
+        /// <param name="keyColumn">
+        /// Имя ключевого столбца
+        /// </param>
         private RastrTable(ITable table, string keyColumn)
         {
             _table = table;
@@ -55,11 +61,20 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Открывает таблицу МТ
         /// </summary>
-        /// <param name="rastr">Объект ASTRALib</param>
-        /// <param name="tableName">Имя таблицы</param>
-        /// <param name="keyColumn">Имя ключевого столбца</param>
-        /// <returns>Таблица или <c>null</c>, если таблицы нет в МТ</returns>
-        public static RastrTable? TryOpen(IRastr rastr, string tableName, string keyColumn)
+        /// <param name="rastr">
+        /// Объект ASTRALib
+        /// </param>
+        /// <param name="tableName">
+        /// Имя таблицы
+        /// </param>
+        /// <param name="keyColumn">
+        /// Имя ключевого столбца
+        /// </param>
+        /// <returns>
+        /// Таблица или <c>null</c> , если таблицы нет в МТ
+        /// </returns>
+        public static RastrTable? TryOpen(IRastr rastr, string tableName,
+            string keyColumn)
         {
             ITable? table;
             try
@@ -71,17 +86,21 @@ namespace VrdoPdg.Infrastructure.Bars
                 return null;
             }
 
-            return table == null
-                ? null
-                : new RastrTable(table, keyColumn);
+            return table == null ? null : new RastrTable(table, keyColumn);
         }
 
         /// <summary>
         /// Ищет строку по значению ключевого столбца
         /// </summary>
-        /// <param name="key">Значение ключа</param>
-        /// <param name="row">Индекс строки</param>
-        /// <returns><c>true</c>, если строка найдена</returns>
+        /// <param name="key">
+        /// Значение ключа
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки
+        /// </param>
+        /// <returns>
+        /// <c>true</c> , если строка найдена
+        /// </returns>
         public bool TryFindRow(int key, out int row)
         {
             return _rows.TryGetValue(key, out row);
@@ -90,8 +109,12 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Возвращает столбец таблицы.
         /// </summary>
-        /// <param name="name">Имя столбца.</param>
-        /// <returns>Столбец.</returns>
+        /// <param name="name">
+        /// Имя столбца.
+        /// </param>
+        /// <returns>
+        /// Столбец.
+        /// </returns>
         public ICol GetColumn(string name)
         {
             ICol? column;
@@ -107,34 +130,52 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Читает вещественное значение.
         /// </summary>
-        /// <param name="name">Имя столбца.</param>
-        /// <param name="row">Индекс строки.</param>
-        /// <returns>Значение.</returns>
+        /// <param name="name">
+        /// Имя столбца.
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки.
+        /// </param>
+        /// <returns>
+        /// Значение.
+        /// </returns>
         public double ReadDouble(string name, int row)
         {
             object? value = Read(GetColumn(name), row);
-            return value == null || value is DBNull
-                ? 0
+            return value == null || value is DBNull ? 0
                 : Convert.ToDouble(value, CultureInfo.InvariantCulture);
         }
 
         /// <summary>
         /// Читает целое значение.
         /// </summary>
-        /// <param name="name">Имя столбца.</param>
-        /// <param name="row">Индекс строки.</param>
-        /// <returns>Значение.</returns>
+        /// <param name="name">
+        /// Имя столбца.
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки.
+        /// </param>
+        /// <returns>
+        /// Значение.
+        /// </returns>
         public int ReadInteger(string name, int row)
         {
             return ReadInteger(GetColumn(name), row);
         }
 
         /// <summary>
-        /// Считывает текстовое значение ячейки; при отсутствии столбца возвращает пустую строку
+        /// Считывает текстовое значение ячейки; при отсутствии столбца
+        /// возвращает пустую строку
         /// </summary>
-        /// <param name="name">Имя столбца</param>
-        /// <param name="row">Индекс строки</param>
-        /// <returns>Значение без пробелов по краям</returns>
+        /// <param name="name">
+        /// Имя столбца
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки
+        /// </param>
+        /// <returns>
+        /// Значение без пробелов по краям
+        /// </returns>
         public string ReadString(string name, int row)
         {
             ICol? column;
@@ -148,31 +189,42 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             object? value = Read(column, row);
-            return value == null || value is DBNull
-                ? string.Empty
-                : Convert.ToString(value, CultureInfo.InvariantCulture)?.Trim() ?? string.Empty;
+            return value == null || value is DBNull ? string.Empty
+                : Convert.ToString(value, CultureInfo.InvariantCulture)
+                ?.Trim() ?? string.Empty;
         }
 
         /// <summary>
         /// Читает логическое значение (например, признак отключения «sta»).
         /// </summary>
-        /// <param name="name">Имя столбца.</param>
-        /// <param name="row">Индекс строки.</param>
-        /// <returns>Значение.</returns>
+        /// <param name="name">
+        /// Имя столбца.
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки.
+        /// </param>
+        /// <returns>
+        /// Значение.
+        /// </returns>
         public bool ReadBoolean(string name, int row)
         {
             object? value = Read(GetColumn(name), row);
-            return value != null
-                && !(value is DBNull)
+            return value != null && !(value is DBNull)
                 && Convert.ToBoolean(value, CultureInfo.InvariantCulture);
         }
 
         /// <summary>
         /// Читает значение ячейки в исходном виде.
         /// </summary>
-        /// <param name="column">Столбец.</param>
-        /// <param name="row">Индекс строки.</param>
-        /// <returns>Значение ячейки.</returns>
+        /// <param name="column">
+        /// Столбец.
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки.
+        /// </param>
+        /// <returns>
+        /// Значение ячейки.
+        /// </returns>
         public static object? Read(ICol column, int row)
         {
             return column.get_ZN(row);
@@ -181,9 +233,15 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Записывает значение ячейки.
         /// </summary>
-        /// <param name="column">Столбец.</param>
-        /// <param name="row">Индекс строки.</param>
-        /// <param name="value">Значение.</param>
+        /// <param name="column">
+        /// Столбец.
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки.
+        /// </param>
+        /// <param name="value">
+        /// Значение.
+        /// </param>
         public static void Write(ICol column, int row, object value)
         {
             column.set_Z(row, value);
@@ -192,14 +250,19 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Читает целое значение ячейки.
         /// </summary>
-        /// <param name="column">Столбец.</param>
-        /// <param name="row">Индекс строки.</param>
-        /// <returns>Значение.</returns>
+        /// <param name="column">
+        /// Столбец.
+        /// </param>
+        /// <param name="row">
+        /// Индекс строки.
+        /// </param>
+        /// <returns>
+        /// Значение.
+        /// </returns>
         private static int ReadInteger(ICol column, int row)
         {
             object? value = Read(column, row);
-            return value == null || value is DBNull
-                ? 0
+            return value == null || value is DBNull ? 0
                 : Convert.ToInt32(value, CultureInfo.InvariantCulture);
         }
     }

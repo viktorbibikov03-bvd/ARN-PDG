@@ -20,12 +20,14 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Фон приподнятых элементов: заголовков таблиц, выделенных строк.
         /// </summary>
-        public static Color SurfaceRaised { get; } = Color.FromArgb(32, 32, 32);
+        public static Color SurfaceRaised { get; } = Color.FromArgb(32, 32,
+            32);
 
         /// <summary>
         /// Фон панели протокола.
         /// </summary>
-        public static Color SurfaceSunken { get; } = Color.FromArgb(12, 12, 12);
+        public static Color SurfaceSunken { get; } = Color.FromArgb(12, 12,
+            12);
 
         /// <summary>
         /// Цвет рамок и разделителей.
@@ -40,7 +42,8 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Цвет пояснений.
         /// </summary>
-        public static Color TextSecondary { get; } = Color.FromArgb(140, 140, 140);
+        public static Color TextSecondary { get; } = Color.FromArgb(140, 140,
+            140);
 
         /// <summary>
         /// Цвет недоступных команд.
@@ -115,6 +118,7 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Цвет значений второго сравниваемого расчета.
         /// </summary>
-        public static Color SecondRun { get; } = Color.FromArgb(206, 192, 255);
+        public static Color SecondRun { get; } = Color.FromArgb(206, 192,
+            255);
     }
 }

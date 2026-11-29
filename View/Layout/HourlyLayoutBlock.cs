@@ -10,8 +10,11 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Создает блок.
         /// </summary>
-        /// <param name="controlPoints">КП блока.</param>
-        public HourlyLayoutBlock(IReadOnlyList<HourlyLayoutControlPoint> controlPoints)
+        /// <param name="controlPoints">
+        /// КП блока.
+        /// </param>
+        public HourlyLayoutBlock(
+            IReadOnlyList<HourlyLayoutControlPoint> controlPoints)
         {
             ControlPoints = controlPoints;
         }

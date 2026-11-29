@@ -3,20 +3,25 @@ using VrdoPdg.View.Layout;
 namespace VrdoPdg.View.Controls
 {
     /// <summary>
-    /// Столбец таблицы по часам: столбец «Час» или столбец значения КП из схемы таблиц.
+    /// Столбец таблицы по часам: столбец «Час» или столбец значения КП из
+    /// схемы таблиц.
     /// </summary>
     internal sealed class HourlyColumn
     {
         /// <summary>
         /// Создает столбец.
         /// </summary>
-        /// <param name="controlPoint">КП; <c>null</c> для столбца «Час».</param>
-        /// <param name="group">Раздел КП; <c>null</c> для столбца «Час».</param>
-        /// <param name="source">Столбец схемы таблиц; <c>null</c> для столбца «Час».</param>
-        public HourlyColumn(
-            HourlyLayoutControlPoint? controlPoint,
-            HourlyLayoutGroup? group,
-            HourlyLayoutColumn? source)
+        /// <param name="controlPoint">
+        /// КП; <c>null</c> для столбца «Час».
+        /// </param>
+        /// <param name="group">
+        /// Раздел КП; <c>null</c> для столбца «Час».
+        /// </param>
+        /// <param name="source">
+        /// Столбец схемы таблиц; <c>null</c> для столбца «Час».
+        /// </param>
+        public HourlyColumn(HourlyLayoutControlPoint? controlPoint,
+            HourlyLayoutGroup? group, HourlyLayoutColumn? source)
         {
             ControlPoint = controlPoint;
             Group = group;
@@ -44,12 +49,13 @@ namespace VrdoPdg.View.Controls
         public bool IsHour => Source == null;
 
         /// <summary>
-        /// Номер в нижней строке заголовка. Для столбца загрузки управляемого СКРМ номер не выводится:
-        /// он относится к столбцу заданного напряжения слева, как в файле «Анализ.xlsx».
+        /// Номер в нижней строке заголовка. Для столбца загрузки управляемого
+        /// СКРМ номер не выводится: он относится к столбцу заданного
+        /// напряжения слева, как в файле «Анализ.xlsx».
         /// </summary>
-        public string NumberText => Source == null || Source.Kind == HourlyLayoutColumnKind.ReactivePower
-            ? string.Empty
-            : Source.Number.ToString();
+        public string NumberText => Source == null
+            || Source.Kind == HourlyLayoutColumnKind.ReactivePower
+            ? string.Empty : Source.Number.ToString();
 
         /// <summary>
         /// Подсказка к столбцу: КП, раздел и объект МТ.
@@ -63,19 +69,25 @@ namespace VrdoPdg.View.Controls
                     return string.Empty;
                 }
 
-                string prefix = ControlPoint.Name + " · " + Group?.Caption + " · ";
+                string prefix = ControlPoint.Name + " · " + Group?.Caption
+                    + " · ";
                 switch (Source.Kind)
                 {
                     case HourlyLayoutColumnKind.BusVoltage:
-                        return prefix + "напряжение узла " + Source.Number + " (vras)";
+                        return prefix + "напряжение узла " + Source.Number
+                            + " (vras)";
                     case HourlyLayoutColumnKind.SetVoltage:
-                        return prefix + "заданное напряжение узла " + Source.Number + " (vzd)";
+                        return prefix + "заданное напряжение узла "
+                            + Source.Number + " (vzd)";
                     case HourlyLayoutColumnKind.ReactivePower:
-                        return prefix + "загрузка узла " + Source.Number + " (qmin), Мвар";
+                        return prefix + "загрузка узла " + Source.Number
+                            + " (qmin), Мвар";
                     case HourlyLayoutColumnKind.Reactor:
                         return prefix + "реактор " + Source.Number;
                     default:
-                        return prefix + "заданное напряжение генератора, узел " + Source.Number + " (vzd)";
+                        return prefix
+                            + "заданное напряжение генератора, узел "
+                            + Source.Number + " (vzd)";
                 }
             }
         }

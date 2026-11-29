@@ -1,7 +1,9 @@
 #nullable disable
-
 namespace VrdoPdg.View
 {
+    /// <summary>
+    /// Определяет элементы интерфейса окна таблицы эффективности.
+    /// </summary>
     partial class EfficiencyTableForm
     {
         /// <summary>
@@ -12,7 +14,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Освобождает ресурсы формы.
         /// </summary>
-        /// <param name="disposing">Признак освобождения управляемых ресурсов.</param>
+        /// <param name="disposing">
+        /// Признак освобождения управляемых ресурсов.
+        /// </param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -49,20 +53,29 @@ namespace VrdoPdg.View
             _leftLine = new System.Windows.Forms.Panel();
             _rightPanel = new System.Windows.Forms.Panel();
             _grid = new System.Windows.Forms.DataGridView();
-            _handleColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            _priorityColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            _typeColumn = new System.Windows.Forms.DataGridViewComboBoxColumn();
-            _numberColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            _nameColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            _handleColumn = new System.Windows.Forms.DataGridViewTextBoxColumn
+                ();
+            _priorityColumn =
+                new System.Windows.Forms.DataGridViewTextBoxColumn();
+            _typeColumn = new System.Windows.Forms.DataGridViewComboBoxColumn(
+                );
+            _numberColumn = new System.Windows.Forms.DataGridViewTextBoxColumn
+                ();
+            _nameColumn = new System.Windows.Forms.DataGridViewTextBoxColumn(
+                );
             _upColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            _downColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            _deleteColumn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            _downColumn = new System.Windows.Forms.DataGridViewTextBoxColumn(
+                );
+            _deleteColumn = new System.Windows.Forms.DataGridViewTextBoxColumn
+                ();
             _errorBanner = new VrdoPdg.View.Controls.RoundedPanel();
             _errorLabel = new System.Windows.Forms.Label();
             _errorIcon = new System.Windows.Forms.PictureBox();
             _tableHeaderPanel = new System.Windows.Forms.Panel();
             _controlPointLabel = new System.Windows.Forms.Label();
             _addButton = new VrdoPdg.View.Controls.RoundedButton();
+            _nodeButton = new VrdoPdg.View.Controls.RoundedButton();
+            _nodeSpacer = new System.Windows.Forms.Panel();
             _headerPanel.SuspendLayout();
             _titlePanel.SuspendLayout();
             _iconBox.SuspendLayout();
@@ -72,7 +85,8 @@ namespace VrdoPdg.View
             _rightPanel.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)_grid).BeginInit();
             _errorBanner.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)_errorIcon).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)_errorIcon).BeginInit(
+                );
             _tableHeaderPanel.SuspendLayout();
             SuspendLayout();
             //
@@ -84,7 +98,8 @@ namespace VrdoPdg.View
             _headerPanel.Controls.Add(_iconBox);
             _headerPanel.Dock = System.Windows.Forms.DockStyle.Top;
             _headerPanel.Name = "_headerPanel";
-            _headerPanel.Padding = new System.Windows.Forms.Padding(20, 14, 16, 14);
+            _headerPanel.Padding = new System.Windows.Forms.Padding(20, 14,
+                16, 14);
             _headerPanel.Size = new System.Drawing.Size(1000, 74);
             _headerPanel.TabIndex = 0;
             //
@@ -94,23 +109,29 @@ namespace VrdoPdg.View
             _titlePanel.Controls.Add(_titleLabel);
             _titlePanel.Dock = System.Windows.Forms.DockStyle.Fill;
             _titlePanel.Name = "_titlePanel";
-            _titlePanel.Padding = new System.Windows.Forms.Padding(14, 0, 0, 0);
+            _titlePanel.Padding = new System.Windows.Forms.Padding(14, 0, 0,
+                0);
             _titlePanel.TabIndex = 1;
             //
             // _subtitleLabel
             //
             _subtitleLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             _subtitleLabel.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            _subtitleLabel.ForeColor = System.Drawing.Color.FromArgb(140, 140, 140);
+            _subtitleLabel.ForeColor = System.Drawing.Color.FromArgb(140, 140,
+                140);
             _subtitleLabel.Name = "_subtitleLabel";
             _subtitleLabel.TabIndex = 1;
-            _subtitleLabel.Text = "Порядок задействования СКРМ при вводе режима по напряжению на объекте";
+            _subtitleLabel.Text =
+                ("Порядок задействования СКРМ при вводе режима по "
+                + "напряжению на объекте");
             //
             // _titleLabel
             //
             _titleLabel.Dock = System.Windows.Forms.DockStyle.Top;
-            _titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 15F);
-            _titleLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236, 236);
+            _titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold",
+                15F);
+            _titleLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236,
+                236);
             _titleLabel.Name = "_titleLabel";
             _titleLabel.Size = new System.Drawing.Size(500, 28);
             _titleLabel.TabIndex = 0;
@@ -148,7 +169,8 @@ namespace VrdoPdg.View
             _icon.BackColor = System.Drawing.Color.Transparent;
             _icon.Dock = System.Windows.Forms.DockStyle.Fill;
             _icon.Name = "_icon";
-            _icon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            _icon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.
+                CenterImage;
             _icon.TabIndex = 0;
             _icon.TabStop = false;
             //
@@ -167,7 +189,8 @@ namespace VrdoPdg.View
             _footerPanel.Controls.Add(_saveButton);
             _footerPanel.Dock = System.Windows.Forms.DockStyle.Bottom;
             _footerPanel.Name = "_footerPanel";
-            _footerPanel.Padding = new System.Windows.Forms.Padding(20, 14, 20, 14);
+            _footerPanel.Padding = new System.Windows.Forms.Padding(20, 14,
+                20, 14);
             _footerPanel.Size = new System.Drawing.Size(1000, 72);
             _footerPanel.TabIndex = 5;
             //
@@ -220,16 +243,20 @@ namespace VrdoPdg.View
             //
             // _controlPointList
             //
-            _controlPointList.BackColor = System.Drawing.Color.FromArgb(20, 20, 20);
-            _controlPointList.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            _controlPointList.BackColor = System.Drawing.Color.FromArgb(20,
+                20, 20);
+            _controlPointList.BorderStyle = System.Windows.Forms.BorderStyle.
+                None;
             _controlPointList.Dock = System.Windows.Forms.DockStyle.Fill;
-            _controlPointList.DrawMode = System.Windows.Forms.DrawMode.OwnerDrawFixed;
+            _controlPointList.DrawMode =
+                System.Windows.Forms.DrawMode.OwnerDrawFixed;
             _controlPointList.IntegralHeight = false;
             _controlPointList.ItemHeight = 54;
             _controlPointList.Name = "_controlPointList";
             _controlPointList.TabIndex = 1;
             _controlPointList.DrawItem += ControlPointList_DrawItem;
-            _controlPointList.SelectedIndexChanged += ControlPointList_SelectedIndexChanged;
+            _controlPointList.SelectedIndexChanged +=
+                ControlPointList_SelectedIndexChanged;
             //
             // _searchSpacer
             //
@@ -262,32 +289,28 @@ namespace VrdoPdg.View
             _rightPanel.Controls.Add(_tableHeaderPanel);
             _rightPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             _rightPanel.Name = "_rightPanel";
-            _rightPanel.Padding = new System.Windows.Forms.Padding(24, 12, 24, 12);
+            _rightPanel.Padding = new System.Windows.Forms.Padding(24, 12, 24,
+                12);
             _rightPanel.TabIndex = 6;
             //
             // _grid
             //
             _grid.AllowDrop = true;
-            _grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[]
-            {
-                _handleColumn,
-                _priorityColumn,
-                _typeColumn,
-                _numberColumn,
-                _nameColumn,
-                _upColumn,
-                _downColumn,
-                _deleteColumn
-            });
+            _grid.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn
+                [] { _handleColumn, _priorityColumn, _typeColumn,
+                _numberColumn, _nameColumn, _upColumn, _downColumn,
+                _deleteColumn });
             _grid.Dock = System.Windows.Forms.DockStyle.Fill;
             _grid.MultiSelect = false;
             _grid.Name = "_grid";
-            _grid.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
+            _grid.SelectionMode =
+                System.Windows.Forms.DataGridViewSelectionMode.CellSelect;
             _grid.TabIndex = 2;
             _grid.CellClick += Grid_CellClick;
             _grid.CellPainting += Grid_CellPainting;
             _grid.CellValueChanged += Grid_CellValueChanged;
-            _grid.CurrentCellDirtyStateChanged += Grid_CurrentCellDirtyStateChanged;
+            _grid.CurrentCellDirtyStateChanged +=
+                Grid_CurrentCellDirtyStateChanged;
             _grid.DataError += Grid_DataError;
             _grid.EditingControlShowing += Grid_EditingControlShowing;
             _grid.DragDrop += Grid_DragDrop;
@@ -311,10 +334,12 @@ namespace VrdoPdg.View
             //
             // _typeColumn
             //
-            _typeColumn.DisplayStyle = System.Windows.Forms.DataGridViewComboBoxDisplayStyle.Nothing;
+            _typeColumn.DisplayStyle =
+                System.Windows.Forms.DataGridViewComboBoxDisplayStyle.Nothing;
             _typeColumn.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             _typeColumn.HeaderText = "ТИП СКРМ";
-            _typeColumn.Items.AddRange(new object[] { "Управляемые", "Коммутируемые", "Генераторы" });
+            _typeColumn.Items.AddRange(new object[] { "Управляемые",
+                "Коммутируемые", "Генераторы" });
             _typeColumn.Name = "_typeColumn";
             _typeColumn.Width = 176;
             //
@@ -327,7 +352,8 @@ namespace VrdoPdg.View
             //
             // _nameColumn
             //
-            _nameColumn.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            _nameColumn.AutoSizeMode =
+                System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
             _nameColumn.HeaderText = "НАИМЕНОВАНИЕ";
             _nameColumn.Name = "_nameColumn";
             _nameColumn.ReadOnly = true;
@@ -358,15 +384,18 @@ namespace VrdoPdg.View
             //
             // _errorBanner
             //
-            _errorBanner.BorderColor = System.Drawing.Color.FromArgb(255, 92, 102);
+            _errorBanner.BorderColor = System.Drawing.Color.FromArgb(255, 92,
+                102);
             _errorBanner.BorderRadius = 12;
             _errorBanner.BorderThickness = 1;
             _errorBanner.Controls.Add(_errorLabel);
             _errorBanner.Controls.Add(_errorIcon);
             _errorBanner.Dock = System.Windows.Forms.DockStyle.Top;
-            _errorBanner.FillColor = System.Drawing.Color.FromArgb(64, 22, 28);
+            _errorBanner.FillColor = System.Drawing.Color.FromArgb(64, 22,
+                28);
             _errorBanner.Name = "_errorBanner";
-            _errorBanner.Padding = new System.Windows.Forms.Padding(14, 8, 14, 8);
+            _errorBanner.Padding = new System.Windows.Forms.Padding(14, 8, 14,
+                8);
             _errorBanner.Size = new System.Drawing.Size(682, 56);
             _errorBanner.TabIndex = 1;
             _errorBanner.Visible = false;
@@ -375,13 +404,17 @@ namespace VrdoPdg.View
             //
             _errorLabel.BackColor = System.Drawing.Color.Transparent;
             _errorLabel.Dock = System.Windows.Forms.DockStyle.Fill;
-            _errorLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10.5F);
-            _errorLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236, 236);
+            _errorLabel.Font = new System.Drawing.Font("Segoe UI Semibold",
+                10.5F);
+            _errorLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236,
+                236);
             _errorLabel.Name = "_errorLabel";
-            _errorLabel.Padding = new System.Windows.Forms.Padding(10, 0, 0, 0);
+            _errorLabel.Padding = new System.Windows.Forms.Padding(10, 0, 0,
+                0);
             _errorLabel.TabIndex = 1;
             _errorLabel.Text = "Изменения не сохранены: данные некорректны";
-            _errorLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            _errorLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+                ;
             //
             // _errorIcon
             //
@@ -389,17 +422,21 @@ namespace VrdoPdg.View
             _errorIcon.Dock = System.Windows.Forms.DockStyle.Left;
             _errorIcon.Name = "_errorIcon";
             _errorIcon.Size = new System.Drawing.Size(28, 40);
-            _errorIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            _errorIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.
+                CenterImage;
             _errorIcon.TabIndex = 0;
             _errorIcon.TabStop = false;
             //
             // _tableHeaderPanel
             //
             _tableHeaderPanel.Controls.Add(_controlPointLabel);
+            _tableHeaderPanel.Controls.Add(_nodeButton);
+            _tableHeaderPanel.Controls.Add(_nodeSpacer);
             _tableHeaderPanel.Controls.Add(_addButton);
             _tableHeaderPanel.Dock = System.Windows.Forms.DockStyle.Top;
             _tableHeaderPanel.Name = "_tableHeaderPanel";
-            _tableHeaderPanel.Padding = new System.Windows.Forms.Padding(0, 6, 0, 10);
+            _tableHeaderPanel.Padding = new System.Windows.Forms.Padding(0, 6,
+                0, 10);
             _tableHeaderPanel.Size = new System.Drawing.Size(682, 62);
             _tableHeaderPanel.TabIndex = 0;
             //
@@ -407,11 +444,14 @@ namespace VrdoPdg.View
             //
             _controlPointLabel.AutoEllipsis = true;
             _controlPointLabel.Dock = System.Windows.Forms.DockStyle.Fill;
-            _controlPointLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 18F);
-            _controlPointLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236, 236);
+            _controlPointLabel.Font =
+                new System.Drawing.Font("Segoe UI Semibold", 18F);
+            _controlPointLabel.ForeColor = System.Drawing.Color.FromArgb(236,
+                236, 236);
             _controlPointLabel.Name = "_controlPointLabel";
             _controlPointLabel.TabIndex = 0;
-            _controlPointLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            _controlPointLabel.TextAlign = System.Drawing.ContentAlignment.
+                MiddleLeft;
             //
             // _addButton
             //
@@ -421,6 +461,17 @@ namespace VrdoPdg.View
             _addButton.TabIndex = 1;
             _addButton.Text = "Добавить СКРМ";
             _addButton.Click += AddButton_Click;
+            //
+            // _nodeButton
+            //
+            _nodeButton.Dock = System.Windows.Forms.DockStyle.Right;
+            _nodeButton.Name = "_nodeButton";
+            _nodeButton.Size = new System.Drawing.Size(100, 46);
+            _nodeButton.TabIndex = 2;
+            _nodeButton.Text = "Узел";
+            _nodeButton.Click += NodeButton_Click;
+            _nodeSpacer.Dock = System.Windows.Forms.DockStyle.Right;
+            _nodeSpacer.Width = 12;
             //
             // EfficiencyTableForm
             //
@@ -439,7 +490,8 @@ namespace VrdoPdg.View
             KeyPreview = true;
             Name = "EfficiencyTableForm";
             ShowInTaskbar = false;
-            StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            StartPosition = System.Windows.Forms.FormStartPosition.
+                CenterParent;
             Text = "Таблица эффективности";
             FormClosing += EfficiencyTableForm_FormClosing;
             KeyDown += EfficiencyTableForm_KeyDown;
@@ -572,6 +624,12 @@ namespace VrdoPdg.View
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _addButton;
 
+        /// <summary>Кнопка редактирования основного узла КП.</summary>
+        private VrdoPdg.View.Controls.RoundedButton _nodeButton;
+
+        /// <summary>Отступ между кнопками узла и добавления СКРМ.</summary>
+        private System.Windows.Forms.Panel _nodeSpacer;
+
         /// <summary>
         /// Сообщение об ошибках сохранения.
         /// </summary>
@@ -600,7 +658,8 @@ namespace VrdoPdg.View
         /// <summary>
         /// Столбец «Приоритет».
         /// </summary>
-        private System.Windows.Forms.DataGridViewTextBoxColumn _priorityColumn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn _priorityColumn
+            ;
 
         /// <summary>
         /// Столбец «Тип СКРМ».
