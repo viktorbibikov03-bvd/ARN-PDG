@@ -66,10 +66,10 @@ namespace VrdoPdg.View
             _toolbarPanel.Controls.Add(_leftToolbar);
             _toolbarPanel.Dock = System.Windows.Forms.DockStyle.Top;
             _toolbarPanel.Location = new System.Drawing.Point(0, 0);
-            _toolbarPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _toolbarPanel.Margin = new System.Windows.Forms.Padding(4);
             _toolbarPanel.Name = "_toolbarPanel";
             _toolbarPanel.Padding = new System.Windows.Forms.Padding(24, 18, 24, 18);
-            _toolbarPanel.Size = new System.Drawing.Size(1896, 99);
+            _toolbarPanel.Size = new System.Drawing.Size(1978, 99);
             _toolbarPanel.TabIndex = 0;
             // 
             // _rightToolbar
@@ -79,8 +79,8 @@ namespace VrdoPdg.View
             _rightToolbar.Controls.Add(_smpSmzuIndicator);
             _rightToolbar.Controls.Add(_settingsButton);
             _rightToolbar.Dock = System.Windows.Forms.DockStyle.Right;
-            _rightToolbar.Location = new System.Drawing.Point(1443, 18);
-            _rightToolbar.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _rightToolbar.Location = new System.Drawing.Point(1525, 18);
+            _rightToolbar.Margin = new System.Windows.Forms.Padding(4);
             _rightToolbar.Name = "_rightToolbar";
             _rightToolbar.Size = new System.Drawing.Size(429, 63);
             _rightToolbar.TabIndex = 1;
@@ -136,9 +136,9 @@ namespace VrdoPdg.View
             _leftToolbar.Controls.Add(_mandatoryButton);
             _leftToolbar.Dock = System.Windows.Forms.DockStyle.Left;
             _leftToolbar.Location = new System.Drawing.Point(24, 18);
-            _leftToolbar.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _leftToolbar.Margin = new System.Windows.Forms.Padding(4);
             _leftToolbar.Name = "_leftToolbar";
-            _leftToolbar.Size = new System.Drawing.Size(932, 63);
+            _leftToolbar.Size = new System.Drawing.Size(985, 63);
             _leftToolbar.TabIndex = 0;
             _leftToolbar.WrapContents = false;
             // 
@@ -210,7 +210,7 @@ namespace VrdoPdg.View
             _previewButton.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
             _previewButton.Name = "_previewButton";
             _previewButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
-            _previewButton.Size = new System.Drawing.Size(167, 60);
+            _previewButton.Size = new System.Drawing.Size(119, 60);
             _previewButton.TabIndex = 5;
             _previewButton.Text = "Результат";
             _previewButton.Click += PreviewButton_Click;
@@ -219,7 +219,7 @@ namespace VrdoPdg.View
             // 
             _archiveButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
             _archiveButton.AutoSize = true;
-            _archiveButton.Location = new System.Drawing.Point(839, 0);
+            _archiveButton.Location = new System.Drawing.Point(791, 0);
             _archiveButton.Margin = new System.Windows.Forms.Padding(0);
             _archiveButton.Name = "_archiveButton";
             _archiveButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
@@ -227,15 +227,18 @@ namespace VrdoPdg.View
             _archiveButton.TabIndex = 6;
             _archiveButton.Text = "Архив";
             _archiveButton.Click += ArchiveButton_Click;
+            // 
             // _mandatoryButton
+            // 
             _mandatoryButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
             _mandatoryButton.AutoSize = true;
-            _mandatoryButton.Name = "_mandatoryButton";
-            _mandatoryButton.Text = "СКРМ";
+            _mandatoryButton.Location = new System.Drawing.Point(896, 0);
             _mandatoryButton.Margin = new System.Windows.Forms.Padding(12, 0, 0, 0);
+            _mandatoryButton.Name = "_mandatoryButton";
             _mandatoryButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
-            _mandatoryButton.Size = new System.Drawing.Size(120, 60);
+            _mandatoryButton.Size = new System.Drawing.Size(89, 60);
             _mandatoryButton.TabIndex = 7;
+            _mandatoryButton.Text = "СКРМ";
             _mandatoryButton.Click += MandatoryButton_Click;
             // 
             // _toolbarLine
@@ -243,9 +246,9 @@ namespace VrdoPdg.View
             _toolbarLine.BackColor = System.Drawing.Color.FromArgb(48, 48, 48);
             _toolbarLine.Dock = System.Windows.Forms.DockStyle.Top;
             _toolbarLine.Location = new System.Drawing.Point(0, 99);
-            _toolbarLine.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _toolbarLine.Margin = new System.Windows.Forms.Padding(4);
             _toolbarLine.Name = "_toolbarLine";
-            _toolbarLine.Size = new System.Drawing.Size(1896, 2);
+            _toolbarLine.Size = new System.Drawing.Size(1978, 2);
             _toolbarLine.TabIndex = 1;
             // 
             // _progressPanel
@@ -257,10 +260,10 @@ namespace VrdoPdg.View
             _progressPanel.Controls.Add(_progressIcon);
             _progressPanel.Dock = System.Windows.Forms.DockStyle.Top;
             _progressPanel.Location = new System.Drawing.Point(0, 101);
-            _progressPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _progressPanel.Margin = new System.Windows.Forms.Padding(4);
             _progressPanel.Name = "_progressPanel";
             _progressPanel.Padding = new System.Windows.Forms.Padding(30, 18, 30, 18);
-            _progressPanel.Size = new System.Drawing.Size(1896, 69);
+            _progressPanel.Size = new System.Drawing.Size(1978, 69);
             _progressPanel.TabIndex = 2;
             _progressPanel.Visible = false;
             // 
@@ -269,10 +272,10 @@ namespace VrdoPdg.View
             _progressBar.AccessibleRole = System.Windows.Forms.AccessibleRole.ProgressBar;
             _progressBar.Dock = System.Windows.Forms.DockStyle.Fill;
             _progressBar.Location = new System.Drawing.Point(300, 18);
-            _progressBar.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _progressBar.Margin = new System.Windows.Forms.Padding(4);
             _progressBar.Name = "_progressBar";
             _progressBar.ProgressColor = System.Drawing.Color.FromArgb(176, 150, 255);
-            _progressBar.Size = new System.Drawing.Size(1476, 33);
+            _progressBar.Size = new System.Drawing.Size(1558, 33);
             _progressBar.TabIndex = 0;
             _progressBar.TabStop = false;
             _progressBar.TrackColor = System.Drawing.Color.FromArgb(40, 40, 40);
@@ -282,7 +285,7 @@ namespace VrdoPdg.View
             _progressPercentLabel.Dock = System.Windows.Forms.DockStyle.Right;
             _progressPercentLabel.Font = new System.Drawing.Font("Consolas", 10F);
             _progressPercentLabel.ForeColor = System.Drawing.Color.FromArgb(176, 150, 255);
-            _progressPercentLabel.Location = new System.Drawing.Point(1776, 18);
+            _progressPercentLabel.Location = new System.Drawing.Point(1858, 18);
             _progressPercentLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             _progressPercentLabel.Name = "_progressPercentLabel";
             _progressPercentLabel.Size = new System.Drawing.Size(90, 33);
@@ -307,7 +310,7 @@ namespace VrdoPdg.View
             // 
             _progressIcon.Dock = System.Windows.Forms.DockStyle.Left;
             _progressIcon.Location = new System.Drawing.Point(30, 18);
-            _progressIcon.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _progressIcon.Margin = new System.Windows.Forms.Padding(4);
             _progressIcon.Name = "_progressIcon";
             _progressIcon.Size = new System.Drawing.Size(45, 33);
             _progressIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
@@ -320,10 +323,10 @@ namespace VrdoPdg.View
             _contentPanel.Controls.Add(_protocolPanel);
             _contentPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             _contentPanel.Location = new System.Drawing.Point(0, 170);
-            _contentPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _contentPanel.Margin = new System.Windows.Forms.Padding(4);
             _contentPanel.Name = "_contentPanel";
-            _contentPanel.Padding = new System.Windows.Forms.Padding(30, 30, 30, 30);
-            _contentPanel.Size = new System.Drawing.Size(1896, 852);
+            _contentPanel.Padding = new System.Windows.Forms.Padding(30);
+            _contentPanel.Size = new System.Drawing.Size(1978, 852);
             _contentPanel.TabIndex = 3;
             // 
             // _protocolPanel
@@ -331,9 +334,9 @@ namespace VrdoPdg.View
             _protocolPanel.BackColor = System.Drawing.Color.FromArgb(17, 17, 17);
             _protocolPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             _protocolPanel.Location = new System.Drawing.Point(30, 30);
-            _protocolPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _protocolPanel.Margin = new System.Windows.Forms.Padding(4);
             _protocolPanel.Name = "_protocolPanel";
-            _protocolPanel.Size = new System.Drawing.Size(1836, 792);
+            _protocolPanel.Size = new System.Drawing.Size(1918, 792);
             _protocolPanel.TabIndex = 0;
             // 
             // MainForm
@@ -341,15 +344,15 @@ namespace VrdoPdg.View
             AutoScaleDimensions = new System.Drawing.SizeF(144F, 144F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             BackColor = System.Drawing.Color.FromArgb(17, 17, 17);
-            ClientSize = new System.Drawing.Size(1896, 1022);
+            ClientSize = new System.Drawing.Size(1978, 1022);
             Controls.Add(_contentPanel);
             Controls.Add(_progressPanel);
             Controls.Add(_toolbarLine);
             Controls.Add(_toolbarPanel);
             ForeColor = System.Drawing.Color.FromArgb(236, 236, 236);
             Icon = (System.Drawing.Icon)resources.GetObject("$this.Icon");
-            Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
-            MinimumSize = new System.Drawing.Size(1819, 812);
+            Margin = new System.Windows.Forms.Padding(4);
+            MinimumSize = new System.Drawing.Size(2000, 812);
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = "ВРДО ПДГ — Ввод режима по напряжению в допустимую область";
