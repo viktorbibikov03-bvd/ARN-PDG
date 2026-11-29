@@ -67,6 +67,9 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         public RegimeSnapshot After { get; } = new RegimeSnapshot();
 
+        /// <summary>Снимок обязательных положений с приоритетом CSV на текущий расчет.</summary>
+        public IReadOnlyList<MandatoryDeviceState> MandatoryStates { get; set; } = new MandatoryDeviceState[0];
+
         /// <summary>
         /// КП и часы, в которых напряжение не введено в допустимую область.
         /// </summary>

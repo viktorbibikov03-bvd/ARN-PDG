@@ -64,6 +64,9 @@ namespace VrdoPdg.View
                 {
                     CalculationProtocol protocol = new CalculationProtocol();
                     CalculationArchiveService archive = new CalculationArchiveService();
+                    SmpSmzuCsvWriter csvWriter = new SmpSmzuCsvWriter(settings.GetCsvDecimalSeparator());
+                    FinalActualizationService finalActualization = new FinalActualizationService(
+                        rastrAdapter, csvWriter, protocol, observedObjects);
                     AppServices services = new AppServices(
                         settings,
                         worker,
@@ -76,10 +79,11 @@ namespace VrdoPdg.View
                             new SmpSmzuCsvReader(),
                             protocol,
                             observedObjects),
-                        new VoltageRegulationService(rastrAdapter, repository, archive, protocol, observedObjects),
-                        new ResultExportService(new SmpSmzuCsvWriter(settings.GetCsvDecimalSeparator()), protocol),
+                        new VoltageRegulationService(rastrAdapter, repository, archive, protocol, observedObjects, finalActualization),
+                        new ResultExportService(csvWriter, protocol),
                         new EfficiencyTableService(repository, protocol),
-                        hourlyLayout);
+                        hourlyLayout,
+                        new MandatoryPositionService(repository, protocol));
                     Application.Run(new MainForm(services));
                 }
                 finally

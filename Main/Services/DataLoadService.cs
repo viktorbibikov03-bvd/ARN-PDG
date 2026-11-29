@@ -13,7 +13,7 @@ using VrdoPdg.Model.Storage;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Сервис загрузки данных: проверяет исходные файлы, считывает МТ и файл smp_smzu.csv,
+    /// Сервис загрузки данных: проверяет исходные файлы, считывает МТ, smp_smzu.csv и smp_vzd.csv,
     /// получает границы графиков напряжений, сохраняет данные в БД и передает исходные
     /// данные в сеанс.
     /// </summary>
@@ -98,19 +98,27 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         /// <param name="megapointPath">Путь к файлу МТ (smzu_mega_act.mptsmz).</param>
         /// <param name="smpSmzuPath">Путь к файлу smp_smzu.csv.</param>
+        /// <param name="smpVzdPath">Файл почасовых заданий напряжения; null — совместимость со старым вызовом.</param>
         /// <returns>Исходные данные сеанса.</returns>
         /// <exception cref="VrdoException">Ошибка загрузки; ошибка записана в протокол.</exception>
-        public SessionData Load(string megapointPath, string smpSmzuPath)
+        public SessionData Load(string megapointPath, string smpSmzuPath, string? smpVzdPath = null)
         {
             ProtocolEntry group = _protocol.Add(
                 ProtocolTag.Info,
                 "Загрузка исходных данных",
-                Path.GetFileName(megapointPath) + ", " + Path.GetFileName(smpSmzuPath));
+                Path.GetFileName(megapointPath) + ", " + Path.GetFileName(smpSmzuPath)
+                    + (smpVzdPath == null ? string.Empty : ", " + Path.GetFileName(smpVzdPath)));
             try
             {
                 _protocol.Add(ProtocolTag.Info, "Проверка файлов исходных данных", null, group);
                 SourceFileValidator.Validate(megapointPath, SourceFileValidator.MegapointExtension);
                 SourceFileValidator.Validate(smpSmzuPath, SourceFileValidator.SmpSmzuExtension);
+                if (smpVzdPath != null)
+                {
+                    SourceFileValidator.Validate(smpVzdPath, SourceFileValidator.SmpSmzuExtension);
+                }
+
+                SmpSmzuDocument? smpVzdDocument = smpVzdPath == null ? null : ReadSmpVzd(smpVzdPath, group);
 
                 ReferenceData reference = ReadReferenceData(group);
                 SmpSmzuDocument document = ReadSmpSmzu(smpSmzuPath, group);
@@ -131,7 +139,9 @@ namespace VrdoPdg.Model.Services
                     megapoint.GeneratorNodes,
                     fixedDeviceHours,
                     DateTime.Now,
-                    megapoint.Catalog);
+                    megapoint.Catalog,
+                    smpVzdPath,
+                    smpVzdDocument);
                 _protocol.Add(
                     ProtocolTag.Info,
                     "Загрузка исходных данных завершена",
@@ -180,6 +190,44 @@ namespace VrdoPdg.Model.Services
             }
 
             return result;
+        }
+
+        /// <summary>
+        /// Считывает и проверяет задания напряжения smp_vzd.csv.
+        /// </summary>
+        /// <param name="path">Путь к файлу.</param>
+        /// <param name="group">Запись протокола о загрузке.</param>
+        /// <returns>Документ с командами 01, включая интервалы часов.</returns>
+        private SmpSmzuDocument ReadSmpVzd(string path, ProtocolEntry group)
+        {
+            _protocol.Add(ProtocolTag.Info, "Начало чтения файла smp_vzd.csv", path, group);
+            SmpSmzuDocument document;
+            try
+            {
+                document = _smpSmzuReader.Read(path);
+            }
+            catch (Exception exception) when (!(exception is VrdoException))
+            {
+                throw new DataFileException(DataFileError.InvalidContent, path, exception.Message, exception);
+            }
+
+            foreach (SmpSmzuRecord record in document.Records)
+            {
+                if (record.Type != SmpSmzuRecordType.NodeVoltage || record.Address1 <= 0
+                    || !record.Value1.HasValue || !double.IsFinite(record.Value1.Value)
+                    || record.Value1.Value <= 0 || record.Address2 != 0 || record.Address3 != 0)
+                {
+                    throw new DataFileException(DataFileError.InvalidContent, path,
+                        "строка " + record.LineNumber + ": ожидается команда 01 с положительным номером узла"
+                        + " и положительным заданным напряжением; адреса 2 и 3 должны быть нулевыми");
+                }
+            }
+
+            _protocol.Add(ProtocolTag.Info, "Окончание чтения файла smp_vzd.csv",
+                "записей: " + document.Records.Count
+                    + "; узлов: " + document.Records.Select(record => record.Address1).Distinct().Count()
+                    + "; управляемые СКРМ и генераторы исключаются только в часы действия записей", group);
+            return document;
         }
 
         /// <summary>

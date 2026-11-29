@@ -42,6 +42,7 @@ namespace VrdoPdg.View
             _runButton = new VrdoPdg.View.Controls.RoundedButton();
             _previewButton = new VrdoPdg.View.Controls.RoundedButton();
             _archiveButton = new VrdoPdg.View.Controls.RoundedButton();
+            _mandatoryButton = new VrdoPdg.View.Controls.RoundedButton();
             _toolbarLine = new System.Windows.Forms.Panel();
             _progressPanel = new System.Windows.Forms.Panel();
             _progressBar = new VrdoPdg.View.Controls.SlimProgressBar();
@@ -132,6 +133,7 @@ namespace VrdoPdg.View
             _leftToolbar.Controls.Add(_runButton);
             _leftToolbar.Controls.Add(_previewButton);
             _leftToolbar.Controls.Add(_archiveButton);
+            _leftToolbar.Controls.Add(_mandatoryButton);
             _leftToolbar.Dock = System.Windows.Forms.DockStyle.Left;
             _leftToolbar.Location = new System.Drawing.Point(24, 18);
             _leftToolbar.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
@@ -225,6 +227,16 @@ namespace VrdoPdg.View
             _archiveButton.TabIndex = 6;
             _archiveButton.Text = "Архив";
             _archiveButton.Click += ArchiveButton_Click;
+            // _mandatoryButton
+            _mandatoryButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _mandatoryButton.AutoSize = true;
+            _mandatoryButton.Name = "_mandatoryButton";
+            _mandatoryButton.Text = "СКРМ";
+            _mandatoryButton.Margin = new System.Windows.Forms.Padding(12, 0, 0, 0);
+            _mandatoryButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _mandatoryButton.Size = new System.Drawing.Size(120, 60);
+            _mandatoryButton.TabIndex = 7;
+            _mandatoryButton.Click += MandatoryButton_Click;
             // 
             // _toolbarLine
             // 
@@ -403,6 +415,9 @@ namespace VrdoPdg.View
         /// Кнопка «Архив».
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _archiveButton;
+
+        /// <summary>Обязательные положения СКРМ.</summary>
+        private VrdoPdg.View.Controls.RoundedButton _mandatoryButton;
 
         /// <summary>
         /// Индикатор загрузки файла МТ.

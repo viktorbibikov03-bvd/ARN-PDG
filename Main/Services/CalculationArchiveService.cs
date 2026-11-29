@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 
 using VrdoPdg.Model.Regime;
+using VrdoPdg.Model.Entities;
 
 namespace VrdoPdg.Model.Services
 {
@@ -42,12 +43,20 @@ namespace VrdoPdg.Model.Services
         /// <param name="after">Режим после расчета.</param>
         /// <param name="unresolvedViolations">КП и часы с невведенным режимом.</param>
         /// <returns>Расчет, помещенный в архив.</returns>
+        /// <param name="regulationAfter">Режим до актуализации для экспорта воздействий.</param>
+        /// <param name="actualizedMegapointPath">Путь к актуализированной МТ.</param>
+        /// <param name="actualizationCsvPath">Путь к CSV воздействий.</param>
+        /// <param name="mandatoryStates">Снимок положений текущего расчета.</param>
         public CalculationResult Add(
             SessionData session,
             DateTime startedAt,
             DateTime finishedAt,
             RegimeSnapshot after,
-            IReadOnlyList<UnresolvedViolation> unresolvedViolations)
+            IReadOnlyList<UnresolvedViolation> unresolvedViolations,
+            RegimeSnapshot? regulationAfter = null,
+            string? actualizedMegapointPath = null,
+            string? actualizationCsvPath = null,
+            IReadOnlyList<MandatoryDeviceState>? mandatoryStates = null)
         {
             lock (_syncRoot)
             {
@@ -57,7 +66,11 @@ namespace VrdoPdg.Model.Services
                     finishedAt,
                     session,
                     after,
-                    unresolvedViolations);
+                    unresolvedViolations,
+                    regulationAfter,
+                    actualizedMegapointPath,
+                    actualizationCsvPath,
+                    mandatoryStates);
                 _results.Add(result);
                 return result;
             }

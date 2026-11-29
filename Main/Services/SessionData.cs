@@ -9,7 +9,7 @@ using VrdoPdg.Model.SmpSmzu;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Исходные данные сеанса: загруженные МТ и файл smp_smzu.csv, справочные данные БД,
+    /// Исходные данные сеанса: загруженные МТ, smp_smzu.csv и smp_vzd.csv, справочные данные БД,
     /// графики напряжений в КП и исходный режим по часам.
     /// </summary>
     public sealed class SessionData
@@ -44,6 +44,8 @@ namespace VrdoPdg.Model.Services
         /// <param name="fixedDeviceHours">Часы, в которых состояние СКРМ задано в файле smp_smzu.csv.</param>
         /// <param name="loadedAt">Дата и время загрузки.</param>
         /// <param name="catalog">Перечень объектов МТ; <c>null</c> — пустой перечень</param>
+        /// <param name="smpVzdPath">Путь к smp_vzd.csv; <c>null</c> — файл не загружен.</param>
+        /// <param name="smpVzdDocument">Почасовые задания напряжения внешнего эквивалента.</param>
         public SessionData(
             string megapointPath,
             string smpSmzuPath,
@@ -56,7 +58,9 @@ namespace VrdoPdg.Model.Services
             IReadOnlyDictionary<int, int> generatorNodes,
             IEnumerable<(int DeviceId, int Hour)> fixedDeviceHours,
             DateTime loadedAt,
-            MegapointCatalog? catalog = null)
+            MegapointCatalog? catalog = null,
+            string? smpVzdPath = null,
+            SmpSmzuDocument? smpVzdDocument = null)
         {
             MegapointPath = megapointPath;
             SmpSmzuPath = smpSmzuPath;
@@ -71,6 +75,23 @@ namespace VrdoPdg.Model.Services
             _generatorNodes = new Dictionary<int, int>(generatorNodes);
             FixedDeviceHours = new HashSet<(int DeviceId, int Hour)>(fixedDeviceHours);
             Catalog = catalog ?? MegapointCatalog.Empty;
+            SmpVzdPath = smpVzdPath;
+            SmpVzdDocument = smpVzdDocument;
+            HashSet<(int NodeNumber, int Hour)> fixedNodeHours = new HashSet<(int NodeNumber, int Hour)>();
+            if (smpVzdDocument != null)
+            {
+                foreach (SmpSmzuRecord record in smpVzdDocument.Records.Where(
+                    item => item.Type == SmpSmzuRecordType.NodeVoltage))
+                {
+                    for (int hour = Math.Max(1, record.StartHour);
+                        hour <= Math.Min(RegimeSnapshot.HourCount, record.EndHour); hour++)
+                    {
+                        fixedNodeHours.Add((record.Address1, hour));
+                    }
+                }
+            }
+
+            SmpVzdNodeHours = fixedNodeHours;
         }
 
         /// <summary>
@@ -92,6 +113,33 @@ namespace VrdoPdg.Model.Services
         /// Содержимое файла smp_smzu.csv.
         /// </summary>
         public SmpSmzuDocument SmpSmzuDocument { get; }
+
+        /// <summary>
+        /// Путь к загруженному файлу smp_vzd.csv.
+        /// </summary>
+        public string? SmpVzdPath { get; }
+
+        /// <summary>
+        /// Содержимое smp_vzd.csv. Используется только для исключения узлов из регулирования;
+        /// команды этого файла не применяются к МТ и не добавляются в smp_smzu.csv.
+        /// </summary>
+        public SmpSmzuDocument? SmpVzdDocument { get; }
+
+        /// <summary>
+        /// Узлы и часы действия заданий smp_vzd.csv. Приоритет записи не отменяет запрет.
+        /// </summary>
+        public IReadOnlySet<(int NodeNumber, int Hour)> SmpVzdNodeHours { get; }
+
+        /// <summary>
+        /// Проверяет, запрещено ли регулировать параметры узла в данном часе из-за smp_vzd.csv.
+        /// </summary>
+        /// <param name="nodeNumber">Номер узла, а не номер генератора или реактора.</param>
+        /// <param name="hour">Час суток (1–24).</param>
+        /// <returns>Признак наличия задания напряжения узла в этом часе.</returns>
+        public bool IsSmpVzdNodeFixed(int nodeNumber, int hour)
+        {
+            return SmpVzdNodeHours.Contains((nodeNumber, hour));
+        }
 
         /// <summary>
         /// Энергосистемы.

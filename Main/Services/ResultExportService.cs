@@ -125,7 +125,7 @@ namespace VrdoPdg.Model.Services
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
                     DeviceMode? before = result.Before.GetMode(device.Id, hour);
-                    DeviceMode? after = result.After.GetMode(device.Id, hour);
+                    DeviceMode? after = result.RegulationAfter.GetMode(device.Id, hour);
                     if (before == null || after == null)
                     {
                         continue;
@@ -145,6 +145,18 @@ namespace VrdoPdg.Model.Services
                     AddRecords(records, SmpSmzuRecordType.NodeVoltage, address.Value,
                         voltageValues, voltageSecondValues);
                 }
+            }
+
+            // Требования должны попасть в команды даже при совпадении с исходным состоянием:
+            // их действие требуется сохранить при последующей актуализации всех часов.
+            foreach (var group in result.MandatoryStates.Where(s => !s.FromCsv).GroupBy(s => s.Device.Id))
+            {
+                var device = group.First().Device;
+                double?[] positions = new double?[RegimeSnapshot.HourCount + 1];
+                double?[] zeros = new double?[RegimeSnapshot.HourCount + 1];
+                foreach (var state in group) { positions[state.Hour] = state.IsOn ? 1 : 0; zeros[state.Hour] = 0; }
+                AddRecords(records, device.Type == DeviceType.Switched ? SmpSmzuRecordType.Reactor : SmpSmzuRecordType.NodeState,
+                    device.Number, positions, zeros);
             }
 
             return records

@@ -16,7 +16,7 @@ namespace VrdoPdg.Infrastructure
     /// Работает с существующим файлом БД и не создает его. При открытии каждого соединения
     /// включается проверка внешних ключей.
     /// </summary>
-    public sealed class ModelDataRepository : IModelDataRepository
+    public sealed partial class ModelDataRepository : IModelDataRepository, IMandatoryPositionRepository
     {
         /// <summary>
         /// Сообщение об отсутствии файла БД.
@@ -419,8 +419,14 @@ namespace VrdoPdg.Infrastructure
             }
 
             using (SqliteConnection connection = OpenConnection())
-            using (SqliteTransaction transaction = connection.BeginTransaction())
             {
+                EnsurePositionColumn(connection);
+                bool hasActivePower = HasColumn(connection, "p_gen");
+                using (SqliteTransaction transaction = connection.BeginTransaction())
+                {
+                using (var backup = CreateCommand(connection, transaction,
+                    "CREATE TEMP TABLE _mandatory_backup AS SELECT id_dev,hour,position_dev FROM Device_mode WHERE position_dev<>2"))
+                    backup.ExecuteNonQuery();
                 using (SqliteCommand delete = CreateCommand(
                     connection,
                     transaction,
@@ -449,8 +455,10 @@ namespace VrdoPdg.Infrastructure
                 using (SqliteCommand insert = CreateCommand(
                     connection,
                     transaction,
-                    "INSERT INTO Device_mode (id_dev, hour, is_on, q_dev, q_min, q_max, u_set, p_gen, is_fixed) "
-                        + "VALUES ($dev, $hour, $on, $q, $qmin, $qmax, $u, $p, $fixed)"))
+                    "INSERT INTO Device_mode (id_dev,hour,is_on,q_dev,q_min,q_max,u_set,is_fixed,position_dev"
+                        + (hasActivePower ? ",p_gen" : "") + ") VALUES ($dev,$hour,$on,$q,$qmin,$qmax,$u,$fixed,"
+                        + "COALESCE((SELECT position_dev FROM _mandatory_backup WHERE id_dev=$dev AND hour=$hour),2)"
+                        + (hasActivePower ? ",$p" : "") + ")"))
                 {
                     SqliteParameter dev = insert.Parameters.Add("$dev", SqliteType.Integer);
                     SqliteParameter hour = insert.Parameters.Add("$hour", SqliteType.Integer);
@@ -459,7 +467,7 @@ namespace VrdoPdg.Infrastructure
                     SqliteParameter qmin = insert.Parameters.Add("$qmin", SqliteType.Real);
                     SqliteParameter qmax = insert.Parameters.Add("$qmax", SqliteType.Real);
                     SqliteParameter u = insert.Parameters.Add("$u", SqliteType.Real);
-                    SqliteParameter p = insert.Parameters.Add("$p", SqliteType.Real);
+                    SqliteParameter? p = hasActivePower ? insert.Parameters.Add("$p", SqliteType.Real) : null;
                     SqliteParameter isFixed = insert.Parameters.Add("$fixed", SqliteType.Integer);
                     foreach (DeviceMode item in modes)
                     {
@@ -470,13 +478,18 @@ namespace VrdoPdg.Infrastructure
                         qmin.Value = ToDbValue(item.MinReactivePower);
                         qmax.Value = ToDbValue(item.MaxReactivePower);
                         u.Value = ToDbValue(item.SetVoltage);
-                        p.Value = ToDbValue(item.ActivePower);
+                        if (p != null) p.Value = ToDbValue(item.ActivePower);
                         isFixed.Value = item.IsFixed ? 1 : 0;
                         insert.ExecuteNonQuery();
                     }
                 }
 
+                using (var restore = CreateCommand(connection, transaction,
+                    "INSERT OR IGNORE INTO Device_mode(id_dev,hour,is_on,is_fixed,position_dev) "
+                    + "SELECT id_dev,hour,CASE WHEN position_dev=0 THEN 1 ELSE 0 END,0,position_dev FROM _mandatory_backup; "
+                    + "DROP TABLE _mandatory_backup")) restore.ExecuteNonQuery();
                 transaction.Commit();
+                }
             }
         }
 

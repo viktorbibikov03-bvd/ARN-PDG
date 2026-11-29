@@ -28,9 +28,9 @@ namespace VrdoPdg.Infrastructure
         private const int MinFieldCount = 4;
 
         /// <summary>
-        /// Наибольшее число полей записи
+        /// Наибольшее число полей записи: девять основных полей и необязательный приоритет
         /// </summary>
-        private const int MaxFieldCount = 9;
+        private const int MaxFieldCount = 10;
 
         /// <summary>
         /// Наибольшее число ошибок, выводимых в сообщении
@@ -199,6 +199,13 @@ namespace VrdoPdg.Infrastructure
             if (fields.Length < MinFieldCount || fields.Length > MaxFieldCount)
             {
                 error = "ожидается от " + MinFieldCount + " до " + MaxFieldCount + " полей, получено " + fields.Length;
+                return null;
+            }
+
+            int priority;
+            if (fields.Length == 10 && !TryParseOptionalInteger(GetField(fields, 9), out priority))
+            {
+                error = "приоритет должен быть целым числом";
                 return null;
             }
 

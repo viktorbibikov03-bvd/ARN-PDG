@@ -33,6 +33,7 @@ namespace VrdoPdg.View
             _closeButton = new VrdoPdg.View.Controls.RoundedButton();
             _megapointCard = new VrdoPdg.View.Controls.FileCard();
             _smpSmzuCard = new VrdoPdg.View.Controls.FileCard();
+            _smpVzdCard = new VrdoPdg.View.Controls.FileCard();
             _hintPanel = new VrdoPdg.View.Controls.RoundedPanel();
             _hintLabel = new System.Windows.Forms.Label();
             _hintIcon = new System.Windows.Forms.PictureBox();
@@ -62,7 +63,7 @@ namespace VrdoPdg.View
             _closeButton.Name = "_closeButton";
             _closeButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
             _closeButton.Size = new System.Drawing.Size(54, 54);
-            _closeButton.TabIndex = 6;
+            _closeButton.TabIndex = 7;
             _closeButton.Click += CancelButton_Click;
             // 
             // _megapointCard
@@ -89,16 +90,28 @@ namespace VrdoPdg.View
             _smpSmzuCard.Title = "";
             _smpSmzuCard.ChooseRequested += SmpSmzuCard_ChooseRequested;
             // 
+            // _smpVzdCard
+            //
+            _smpVzdCard.BackColor = System.Drawing.Color.FromArgb(24, 24, 24);
+            _smpVzdCard.Extension = "";
+            _smpVzdCard.Location = new System.Drawing.Point(36, 450);
+            _smpVzdCard.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _smpVzdCard.Name = "_smpVzdCard";
+            _smpVzdCard.Size = new System.Drawing.Size(747, 144);
+            _smpVzdCard.TabIndex = 3;
+            _smpVzdCard.Title = "";
+            _smpVzdCard.ChooseRequested += SmpVzdCard_ChooseRequested;
+            //
             // _hintPanel
             // 
             _hintPanel.Controls.Add(_hintLabel);
             _hintPanel.Controls.Add(_hintIcon);
             _hintPanel.FillColor = System.Drawing.Color.FromArgb(32, 32, 32);
-            _hintPanel.Location = new System.Drawing.Point(36, 453);
+            _hintPanel.Location = new System.Drawing.Point(36, 618);
             _hintPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _hintPanel.Name = "_hintPanel";
             _hintPanel.Size = new System.Drawing.Size(747, 93);
-            _hintPanel.TabIndex = 3;
+            _hintPanel.TabIndex = 4;
             // 
             // _hintLabel
             // 
@@ -110,7 +123,7 @@ namespace VrdoPdg.View
             _hintLabel.Name = "_hintLabel";
             _hintLabel.Size = new System.Drawing.Size(654, 69);
             _hintLabel.TabIndex = 1;
-            _hintLabel.Text = "Серый — файл ещё не загружен, зелёный — загружен.";
+            _hintLabel.Text = "Выберите все три файла. Узлы smp_vzd.csv исключаются из регулирования в часы действия записей.";
             _hintLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             // 
             // _hintIcon
@@ -127,24 +140,24 @@ namespace VrdoPdg.View
             // _cancelButton
             // 
             _cancelButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
-            _cancelButton.Location = new System.Drawing.Point(429, 588);
+            _cancelButton.Location = new System.Drawing.Point(429, 753);
             _cancelButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _cancelButton.Name = "_cancelButton";
             _cancelButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
             _cancelButton.Size = new System.Drawing.Size(168, 63);
-            _cancelButton.TabIndex = 5;
+            _cancelButton.TabIndex = 6;
             _cancelButton.Text = "Отмена";
             _cancelButton.Click += CancelButton_Click;
             // 
             // _doneButton
             // 
             _doneButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
-            _doneButton.Location = new System.Drawing.Point(615, 588);
+            _doneButton.Location = new System.Drawing.Point(615, 753);
             _doneButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _doneButton.Name = "_doneButton";
             _doneButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
             _doneButton.Size = new System.Drawing.Size(168, 63);
-            _doneButton.TabIndex = 4;
+            _doneButton.TabIndex = 5;
             _doneButton.Text = "Готово";
             _doneButton.Click += DoneButton_Click;
             // 
@@ -153,10 +166,11 @@ namespace VrdoPdg.View
             AutoScaleDimensions = new System.Drawing.SizeF(144F, 144F);
             AutoScaleMode = System.Windows.Forms.AutoScaleMode.Dpi;
             BackColor = System.Drawing.Color.FromArgb(24, 24, 24);
-            ClientSize = new System.Drawing.Size(819, 687);
+            ClientSize = new System.Drawing.Size(819, 852);
             Controls.Add(_doneButton);
             Controls.Add(_cancelButton);
             Controls.Add(_hintPanel);
+            Controls.Add(_smpVzdCard);
             Controls.Add(_smpSmzuCard);
             Controls.Add(_megapointCard);
             Controls.Add(_closeButton);
@@ -194,6 +208,9 @@ namespace VrdoPdg.View
         /// Карточка файла smp_smzu.csv.
         /// </summary>
         private VrdoPdg.View.Controls.FileCard _smpSmzuCard;
+
+        /// <summary>Карточка файла smp_vzd.csv.</summary>
+        private VrdoPdg.View.Controls.FileCard _smpVzdCard;
 
         /// <summary>
         /// Подсказка о цветовой индикации.

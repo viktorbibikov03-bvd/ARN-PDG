@@ -6,6 +6,8 @@ namespace VrdoPdg.Model.SmpSmzu
     /// </summary>
     public enum SmpSmzuRecordType
     {
+        /// <summary>Узел: состояние, значение 1 означает Вкл, 0 — Откл (код 00).</summary>
+        NodeState = 0,
         /// <summary>
         /// Узел: изменено значение параметра «Напряжение» (код 01).
         /// </summary>

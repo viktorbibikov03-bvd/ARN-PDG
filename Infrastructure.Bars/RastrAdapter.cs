@@ -6,6 +6,7 @@ using System.Runtime.Versioning;
 using ASTRALib;
 
 using VrdoPdg.Model.Regime;
+using VrdoPdg.Model.SmpSmzu;
 
 namespace VrdoPdg.Infrastructure.Bars
 {
@@ -19,12 +20,15 @@ namespace VrdoPdg.Infrastructure.Bars
     /// из одного потока с однопоточным подразделением (STA), в котором открыта МТ.
     /// </remarks>
     [SupportedOSPlatform("windows")]
-    public sealed class RastrAdapter : IRastrAdapter
+    public sealed class RastrAdapter : IRastrAdapter, IFinalActualizationAdapter, IControlledDeviceStateAdapter
     {
         /// <summary>
         /// Таблица «Узлы».
         /// </summary>
         private const string NodeTableName = "node";
+
+        /// <summary>Постоянная папка диагностики рядом с открытой МТ.</summary>
+        private string? _actualizationDiagnosticDirectory;
 
         /// <summary>
         /// Таблица «Реакторы».
@@ -77,6 +81,8 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             _rastr = rastr;
+            _actualizationDiagnosticDirectory = System.IO.Path.Combine(
+                System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(megapointPath))!, "VRDO_Actualize_Diagnostics");
             RefreshTables();
         }
 
@@ -123,6 +129,33 @@ namespace VrdoPdg.Infrastructure.Bars
             rastr.RgmMpt(hour, hour, ref retCode);
             RefreshTables();
             return retCode == RastrRetCode.AST_OK;
+        }
+
+        /// <inheritdoc/>
+        public void Actualize(SmpSmzuDocument topology, SmpSmzuDocument? voltages,
+            IReadOnlyList<SmpSmzuRecord> changes)
+        {
+            _changes.Clear();
+            RastrFinalActualization.Run(GetRastr(), topology, voltages, changes, _actualizationDiagnosticDirectory);
+            RefreshTables();
+        }
+
+        /// <inheritdoc/>
+        public bool ReadSavedHour(int hour)
+        {
+            if (hour < 1 || hour > RegimeSnapshot.HourCount)
+                throw new ArgumentOutOfRangeException(nameof(hour));
+            _changes.Clear();
+            RastrRetCode code = GetRastr().ReadPnt(hour, 0);
+            if (code != RastrRetCode.AST_OK) return false;
+            RefreshTables();
+            return true;
+        }
+
+        /// <inheritdoc/>
+        public void SaveActualizedMegapoint(string path)
+        {
+            GetRastr().Save(path, string.Empty);
         }
 
         /// <inheritdoc/>
@@ -255,6 +288,16 @@ namespace VrdoPdg.Infrastructure.Bars
                 Restore(change);
                 throw;
             }
+            _changes.Push(change);
+        }
+
+        /// <inheritdoc/>
+        public void SetControlledDeviceState(int nodeNumber, bool isOn)
+        {
+            RastrTable nodes = GetNodes();
+            int row = FindRow(nodes, nodeNumber, "Узел управляемого СКРМ");
+            List<CellValue> change = new List<CellValue>();
+            SetValue(change, nodes.GetColumn("sta"), row, !isOn);
             _changes.Push(change);
         }
 

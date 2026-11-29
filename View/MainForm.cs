@@ -104,6 +104,7 @@ namespace VrdoPdg.View
             UiStyle.ApplyFlat(_helpButton, IconGlyph.Help);
             UiStyle.ApplyOutlined(_previewButton, IconGlyph.View);
             UiStyle.ApplyOutlined(_archiveButton, IconGlyph.Archive);
+            UiStyle.ApplyOutlined(_mandatoryButton, IconGlyph.List);
             UiStyle.ApplyFlat(_settingsButton, IconGlyph.Settings);
             _progressIcon.Image = IconFactory.Create(IconGlyph.Refresh, Palette.Purple, 32);
             SetRunButtonState(false);
@@ -162,6 +163,7 @@ namespace VrdoPdg.View
             _previewButton.Enabled = isLoaded && !_isLoading;
             _archiveButton.Enabled = true;
             _settingsButton.Enabled = !isBusy;
+            _mandatoryButton.Enabled = !isBusy;
         }
 
         /// <summary>
@@ -224,6 +226,22 @@ namespace VrdoPdg.View
             }
         }
 
+        /// <summary>Открывает таблицу обязательных положений СКРМ.</summary>
+        private void MandatoryButton_Click(object? sender, EventArgs e)
+        {
+            if (_isLoading || _isCalculating) return;
+            try
+            {
+                using var form = new MandatoryPositionsForm(_services.MandatoryPositions, _session?.Catalog);
+                form.ShowDialog(this);
+            }
+            catch (Exception exception)
+            {
+                ShowError("Не удалось открыть обязательные положения СКРМ",
+                    exception is VrdoException error ? error.Message + Environment.NewLine + error.Details : exception.Message);
+            }
+        }
+
         /// <summary>
         /// Загружает исходные данные: открывает окно «Загрузка данных» и передает пути
         /// к файлам сервису загрузки данных.
@@ -239,10 +257,12 @@ namespace VrdoPdg.View
 
             string? megapointPath;
             string? smpSmzuPath;
+            string? smpVzdPath;
             using (LoadDataForm form = new LoadDataForm(
                 _session?.MegapointPath,
                 _session?.SmpSmzuPath,
-                _services.Settings.ResultsDirectory))
+                _services.Settings.ResultsDirectory,
+                _session?.SmpVzdPath))
             {
                 if (form.ShowDialog(this) != DialogResult.OK)
                 {
@@ -251,9 +271,10 @@ namespace VrdoPdg.View
 
                 megapointPath = form.MegapointPath;
                 smpSmzuPath = form.SmpSmzuPath;
+                smpVzdPath = form.SmpVzdPath;
             }
 
-            if (megapointPath == null || smpSmzuPath == null)
+            if (megapointPath == null || smpSmzuPath == null || smpVzdPath == null)
             {
                 return;
             }
@@ -264,7 +285,7 @@ namespace VrdoPdg.View
             try
             {
                 SessionData session = await _services.Worker.Run(
-                    () => _services.DataLoad.Load(megapointPath, smpSmzuPath));
+                    () => _services.DataLoad.Load(megapointPath, smpSmzuPath, smpVzdPath));
                 _session = session;
                 _lastResult = null;
                 _previewForm?.Close();

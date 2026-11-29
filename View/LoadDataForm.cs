@@ -11,7 +11,7 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Модальное окно «Загрузка данных»: выбор файла МТ (*.mptsmz) и файла топологии (*.csv).
+    /// Модальное окно «Загрузка данных»: выбор МТ, топологии и файла заданий напряжения smp_vzd.csv.
     /// </summary>
     internal sealed partial class LoadDataForm : BorderlessForm
     {
@@ -24,6 +24,9 @@ namespace VrdoPdg.View
         /// Имя файла топологии по умолчанию.
         /// </summary>
         private const string SmpSmzuFileName = "smp_smzu.csv";
+
+        /// <summary>Имя файла заданий напряжения внешнего эквивалента.</summary>
+        private const string SmpVzdFileName = "smp_vzd.csv";
 
         /// <summary>
         /// Каталог файла топологии внутри каталога результатов суток.
@@ -45,13 +48,17 @@ namespace VrdoPdg.View
         /// <param name="megapointPath">Путь к ранее загруженному файлу МТ.</param>
         /// <param name="smpSmzuPath">Путь к ранее загруженному файлу smp_smzu.csv.</param>
         /// <param name="resultsDirectory">Каталог результатов ПО Барс-МДП.</param>
-        public LoadDataForm(string? megapointPath, string? smpSmzuPath, string resultsDirectory)
+        /// <param name="smpVzdPath">Путь к ранее загруженному smp_vzd.csv.</param>
+        public LoadDataForm(string? megapointPath, string? smpSmzuPath, string resultsDirectory, string? smpVzdPath = null)
             : this()
         {
             _megapointCard.Title = "Мегаточка";
             _megapointCard.Extension = SourceFileValidator.MegapointExtension;
             _smpSmzuCard.Title = "Топология сети";
             _smpSmzuCard.Extension = SourceFileValidator.SmpSmzuExtension;
+            _smpVzdCard.Title = "Задания напряжения";
+            _smpVzdCard.Extension = SourceFileValidator.SmpSmzuExtension;
+            _smpVzdCard.SetHint(SmpVzdFileName);
 
             string? dayDirectory = FindLatestDayDirectory(resultsDirectory);
             if (dayDirectory != null)
@@ -68,6 +75,11 @@ namespace VrdoPdg.View
             if (smpSmzuPath != null)
             {
                 _smpSmzuCard.SetLoaded(smpSmzuPath);
+            }
+
+            if (smpVzdPath != null)
+            {
+                _smpVzdCard.SetLoaded(smpVzdPath);
             }
 
             _closeButton.Text = string.Empty;
@@ -87,6 +99,9 @@ namespace VrdoPdg.View
         /// Путь к выбранному файлу smp_smzu.csv.
         /// </summary>
         public string? SmpSmzuPath => _smpSmzuCard.FilePath;
+
+        /// <summary>Путь к выбранному smp_vzd.csv.</summary>
+        public string? SmpVzdPath => _smpVzdCard.FilePath;
 
         /// <summary>
         /// Ищет последний по времени изменения каталог результатов суток.
@@ -159,11 +174,11 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Делает кнопку «Готово» доступной, когда выбраны оба файла.
+        /// Делает кнопку «Готово» доступной, когда выбраны все три файла.
         /// </summary>
         private void UpdateDoneButton()
         {
-            _doneButton.Enabled = _megapointCard.IsLoaded && _smpSmzuCard.IsLoaded;
+            _doneButton.Enabled = _megapointCard.IsLoaded && _smpSmzuCard.IsLoaded && _smpVzdCard.IsLoaded;
         }
 
         /// <summary>
@@ -195,13 +210,27 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
+        /// Выбирает файл почасовых заданий напряжения smp_vzd.csv.
+        /// </summary>
+        /// <param name="sender">Карточка.</param>
+        /// <param name="e">Аргументы события.</param>
+        private void SmpVzdCard_ChooseRequested(object? sender, EventArgs e)
+        {
+            ChooseFile(
+                _smpVzdCard,
+                "Задания напряжения smp_vzd (*.csv)|*.csv",
+                SourceFileValidator.SmpSmzuExtension,
+                _smpVzdCard.FilePath ?? _smpVzdCard.HintPath);
+        }
+
+        /// <summary>
         /// Подтверждает выбор файлов.
         /// </summary>
         /// <param name="sender">Кнопка «Готово».</param>
         /// <param name="e">Аргументы события.</param>
         private void DoneButton_Click(object? sender, EventArgs e)
         {
-            if (_megapointCard.IsLoaded && _smpSmzuCard.IsLoaded)
+            if (_megapointCard.IsLoaded && _smpSmzuCard.IsLoaded && _smpVzdCard.IsLoaded)
             {
                 DialogResult = DialogResult.OK;
             }

@@ -75,6 +75,9 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         private readonly ObservedObjects _observedObjects;
 
+        /// <summary>Итоговая актуализация; задается при создании приложения.</summary>
+        private readonly FinalActualizationService? _finalActualization;
+
         /// <summary>
         /// Создает сервис ввода режима.
         /// </summary>
@@ -83,18 +86,21 @@ namespace VrdoPdg.Model.Services
         /// <param name="archiveService">Сеанс и архив расчетов.</param>
         /// <param name="protocol">Протокол расчета.</param>
         /// <param name="observedObjects">Объекты МТ, значения которых считываются для форм просмотра режима.</param>
+        /// <param name="finalActualization">Итоговая актуализация; null оставляет только ВРДО для совместимости.</param>
         public VoltageRegulationService(
             IRastrAdapter rastrAdapter,
             IModelDataRepository repository,
             CalculationArchiveService archiveService,
             CalculationProtocol protocol,
-            ObservedObjects observedObjects)
+            ObservedObjects observedObjects,
+            FinalActualizationService? finalActualization = null)
         {
             _rastrAdapter = rastrAdapter ?? throw new ArgumentNullException(nameof(rastrAdapter));
             _repository = repository ?? throw new ArgumentNullException(nameof(repository));
             _archiveService = archiveService ?? throw new ArgumentNullException(nameof(archiveService));
             _protocol = protocol ?? throw new ArgumentNullException(nameof(protocol));
             _observedObjects = observedObjects ?? throw new ArgumentNullException(nameof(observedObjects));
+            _finalActualization = finalActualization;
         }
 
         /// <summary>
@@ -128,21 +134,40 @@ namespace VrdoPdg.Model.Services
                 IReadOnlyList<ControlPoint> controlPoints = SelectControlPoints(session);
                 RegulationRun run = new RegulationRun(session, tables, controlPoints, _protocol);
                 run.AddedDevices.AddRange(addedDevices);
+                if (_repository is IMandatoryPositionRepository)
+                    run.MandatoryStates = new MandatoryPositionService(_repository, _protocol).GetEffectiveStates(session);
 
+                IProgress<int>? regulationProgress = _finalActualization == null || progress == null
+                    ? progress : new RegulationProgress(progress);
                 OpenMegapoint(session.MegapointPath);
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ProcessHour(run, hour, progress, cancellationToken);
+                    ProcessHour(run, hour, regulationProgress, cancellationToken);
                 }
 
+                RegimeSnapshot finalRegime = run.After;
+                FinalActualizationOutcome? actualization = null;
+                if (_finalActualization != null)
+                {
+                    actualization = _finalActualization.Complete(session, run.After,
+                        value => progress?.Report(85 + value * 15 / 100), cancellationToken, run.MandatoryStates);
+                    finalRegime = actualization.Regime;
+                    run.Unresolved.Clear();
+                    run.Unresolved.AddRange(actualization.Violations);
+                }
+                cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report(100);
                 CalculationResult result = _archiveService.Add(
                     session,
                     startedAt,
                     DateTime.Now,
+                    finalRegime,
+                    run.Unresolved.ToList(),
                     run.After,
-                    run.Unresolved.ToList());
+                    actualization?.MegapointPath,
+                    actualization?.CsvPath,
+                    run.MandatoryStates);
                 WriteSummary(run, result);
                 return result;
             }
@@ -302,6 +327,9 @@ namespace VrdoPdg.Model.Services
         {
             if (!_rastrAdapter.SelectHour(hour))
             {
+                if (run.MandatoryStates.Any(s => s.Hour == hour))
+                    throw new VrdoException("Не удалось применить обязательные положения СКРМ",
+                        "Исходный режим часа " + hour + " не сошелся; результат не подтвержден.");
                 _protocol.Add(
                     ProtocolTag.Warning,
                     "Час " + hour + ": расчет режима МТ не сошелся",
@@ -315,6 +343,7 @@ namespace VrdoPdg.Model.Services
             HourState hourState = new HourState(hour);
             try
             {
+                ApplyMandatoryStates(run, hourState.Hour);
                 RunPasses(run, hourState, progress, cancellationToken);
                 if (hourState.HasDeferredChanges && HasViolations(run, hour))
                 {
@@ -327,6 +356,13 @@ namespace VrdoPdg.Model.Services
                     RunPasses(run, hourState, null, cancellationToken);
                 }
 
+                foreach (var required in run.MandatoryStates.Where(s => s.Hour == hour))
+                {
+                    var mode = RegimeReader.ReadMode(_rastrAdapter, required.Device, hour, run.Session.FixedDeviceHours);
+                    if (mode == null || mode.IsOn != required.IsOn)
+                        throw new VrdoException("Не выполнено обязательное положение СКРМ",
+                            required.Device + "; час " + hour + "; требуется " + (required.IsOn ? "Вкл" : "Откл"));
+                }
                 CheckControlPoints(run, hour);
                 RegimeReader.ReadHour(
                     _rastrAdapter,
@@ -341,6 +377,48 @@ namespace VrdoPdg.Model.Services
             finally
             {
                 _rastrAdapter.UndoAllChanges();
+            }
+        }
+
+        /// <summary>
+        /// Применяет эффективные положения до оптимизации, в том числе к СКРМ вне таблиц эффективности.
+        /// </summary>
+        private void ApplyMandatoryStates(RegulationRun run, int hour)
+        {
+            bool changed = false;
+            foreach (MandatoryDeviceState state in run.MandatoryStates.Where(s => s.Hour == hour))
+            {
+                DeviceMode? before = RegimeReader.ReadMode(_rastrAdapter, state.Device, hour, run.Session.FixedDeviceHours);
+                if (before == null) throw new VrdoException("СКРМ обязательного положения отсутствует в МТ", state.Device.ToString());
+                if (before.IsOn == state.IsOn) continue;
+                if (state.Device.Type == DeviceType.Switched)
+                    _rastrAdapter.SetSwitchedDeviceState(state.Device.Number, state.IsOn);
+                else if (_rastrAdapter is IControlledDeviceStateAdapter adapter)
+                    adapter.SetControlledDeviceState(state.Device.Number, state.IsOn);
+                else throw new VrdoException("Адаптер не поддерживает состояние управляемого СКРМ", state.Device.ToString());
+                changed = true;
+                _protocol.Add(ProtocolTag.Device, "Установлено обязательное положение СКРМ",
+                    state.Device + "; час " + hour + "; " + (state.IsOn ? "Вкл" : "Откл")
+                    + (state.FromCsv ? "; источник: smp_smzu.csv" : "; источник: БД"));
+            }
+            if (changed && !_rastrAdapter.CalculateRegime())
+                throw new VrdoException("Режим с обязательными положениями не сошелся", "Час " + hour);
+            if (changed)
+            {
+                foreach (var cp in run.ControlPoints)
+                    if (cp.MainNode != null && run.Session.InitialRegime.GetVoltage(cp.MainNode.Number, hour).HasValue
+                        && !_rastrAdapter.GetNodeVoltage(cp.MainNode.Number).HasValue)
+                    {
+                        if (run.MandatoryStates.Any(s => s.Hour == hour && s.Device.Type == DeviceType.Controlled
+                            && s.Device.Number == cp.MainNode.Number && !s.IsOn))
+                        {
+                            _protocol.Add(ProtocolTag.Info, "КП отключен заданным положением СКРМ",
+                                cp.Name + "; узел " + cp.MainNode.Number + "; час " + hour + "; напряжение не оценивается по графику");
+                            continue;
+                        }
+                        throw new VrdoException("После установки обязательных положений отсутствует напряжение КП",
+                            cp.Name + "; узел " + cp.MainNode.Number + "; час " + hour + ". Проверка графика невозможна.");
+                    }
             }
         }
 
@@ -445,7 +523,7 @@ namespace VrdoPdg.Model.Services
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
-                DeviceChange? change = FindNextChange(run, hourState, controlPoint, items, direction.Value);
+                DeviceChange? change = FindNextChange(run, hourState, controlPoint, items, direction.Value, hourEntry);
                 if (change == null)
                 {
                     break;
@@ -475,13 +553,15 @@ namespace VrdoPdg.Model.Services
         /// <param name="controlPoint">КП.</param>
         /// <param name="items">Таблица эффективности КП.</param>
         /// <param name="direction">Направление ввода режима.</param>
+        /// <param name="hourEntry">Запись протокола о регулируемом КП и часе.</param>
         /// <returns>Изменение СКРМ или <c>null</c>, если резервы исчерпаны.</returns>
         private DeviceChange? FindNextChange(
             RegulationRun run,
             HourState hourState,
             ControlPoint controlPoint,
             IReadOnlyList<EfficiencyItem> items,
-            RegulationDirection direction)
+            RegulationDirection direction,
+            ProtocolEntry hourEntry)
         {
             foreach (EfficiencyItem item in items)
             {
@@ -490,6 +570,24 @@ namespace VrdoPdg.Model.Services
                 {
                     continue;
                 }
+
+                int? nodeNumber = device.Type == DeviceType.Controlled
+                    ? device.Number
+                    : device.Type == DeviceType.Generator
+                        ? _rastrAdapter.GetGenerator(device.Number)?.NodeNumber
+                            ?? run.Session.GetGeneratorNode(device.Id)
+                        : (int?)null;
+                if (nodeNumber.HasValue && run.Session.IsSmpVzdNodeFixed(nodeNumber.Value, hourState.Hour))
+                {
+                    hourState.MarkExhausted(controlPoint.Id, device.Id);
+                    _protocol.Add(ProtocolTag.Info, "СКРМ пропущено: узел задан в smp_vzd.csv",
+                        device + "; узел " + nodeNumber.Value + "; час " + hourState.Hour,
+                        hourEntry);
+                    continue;
+                }
+
+                MandatoryDeviceState? mandatory = run.MandatoryStates.FirstOrDefault(s => s.Hour == hourState.Hour && s.Device.Id == device.Id);
+                if (mandatory != null && (device.Type == DeviceType.Switched || !mandatory.IsOn)) continue;
 
                 DeviceChange? change;
                 switch (device.Type)
@@ -1136,6 +1234,16 @@ namespace VrdoPdg.Model.Services
                 ProtocolTag.Info,
                 "Расчет №" + result.Number + " сохранен в архив",
                 result.StartedAt.ToString("dd.MM.yyyy HH:mm:ss"));
+        }
+
+        /// <summary>
+        /// Прогресс ВРДО занимает первые 85 процентов; остальное отведено актуализации.
+        /// </summary>
+        private sealed class RegulationProgress : IProgress<int>
+        {
+            private readonly IProgress<int> _target;
+            internal RegulationProgress(IProgress<int> target) { _target = target; }
+            public void Report(int value) { _target.Report(value * 85 / 100); }
         }
 
         /// <summary>

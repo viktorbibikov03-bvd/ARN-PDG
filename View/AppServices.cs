@@ -24,6 +24,7 @@ namespace VrdoPdg.View
         /// <param name="resultExport">Сервис сохранения результатов.</param>
         /// <param name="efficiencyTable">Сервис таблицы эффективности.</param>
         /// <param name="hourlyLayout">Схема таблиц форм «Напряжение по часам» и «Сравнение расчетов».</param>
+        /// <param name="mandatoryPositions">Сервис обязательных положений СКРМ.</param>
         public AppServices(
             AppSettings settings,
             StaWorker worker,
@@ -33,8 +34,10 @@ namespace VrdoPdg.View
             VoltageRegulationService regulation,
             ResultExportService resultExport,
             EfficiencyTableService efficiencyTable,
-            HourlyLayout hourlyLayout)
+            HourlyLayout hourlyLayout,
+            MandatoryPositionService mandatoryPositions)
         {
+            MandatoryPositions = mandatoryPositions ?? throw new ArgumentNullException(nameof(mandatoryPositions));
             Settings = settings ?? throw new ArgumentNullException(nameof(settings));
             Worker = worker ?? throw new ArgumentNullException(nameof(worker));
             Protocol = protocol ?? throw new ArgumentNullException(nameof(protocol));
@@ -50,6 +53,9 @@ namespace VrdoPdg.View
         /// Настройки системы.
         /// </summary>
         public AppSettings Settings { get; }
+
+        /// <summary>Сервис обязательных положений СКРМ.</summary>
+        public MandatoryPositionService MandatoryPositions { get; }
 
         /// <summary>
         /// Рабочий поток обращений к ASTRALib.
