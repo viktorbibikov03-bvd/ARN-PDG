@@ -284,7 +284,8 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Выводит подсказку с КП, разделом и объектом МТ.
+        /// Выводит название объекта из МТ; при его отсутствии показывает
+        /// пояснение вида объекта и номера из схемы таблиц.
         /// </summary>
         /// <param name="e">
         /// Аргументы события.
@@ -296,7 +297,8 @@ namespace VrdoPdg.View.Controls
             if (e.ColumnIndex >= 0 && Columns[e.ColumnIndex].Tag is
                 HourlyColumn column && !column.IsHour)
             {
-                e.ToolTipText = column.Description;
+                e.ToolTipText = _model?.GetObjectName(column.Source!)
+                    ?? column.Description;
             }
         }
 

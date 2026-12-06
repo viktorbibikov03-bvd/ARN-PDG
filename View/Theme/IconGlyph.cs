@@ -41,9 +41,9 @@ namespace VrdoPdg.View.Theme
         public const char Archive = '\uE7B8';
 
         /// <summary>
-        /// Настройка.
+        /// Настройка; базовый значок доступен и в Windows Server 2016.
         /// </summary>
-        public const char Settings = '\uE9E9';
+        public const char Settings = '\uE713';
 
         /// <summary>
         /// Флажок.

@@ -1,0 +1,336 @@
+rastr.printp "Старт: Макрос Актуализация МТ"
+
+StartTime = Now()
+
+PATH_ROOT = "D:\BarsMDP\"
+
+' Папка для файлов с датами.
+
+pathDt = PATH_ROOT & "Macro\Date"
+
+' Определяем дату ПДГ.
+
+Set spFSO = CreateObject("Scripting.FileSystemObject")
+
+fileDt = pathDt & "\tDATE.txt"
+
+If spFSO.FileExists(fileDt) Then
+
+    Set fDt = spFSO.OpenTextFile(fileDt, 1, False)
+
+    tDATE = fDt.ReadLine
+
+    fDt.Close
+
+Else
+
+    tDATE = ""
+
+    MsgBox "Файл " & fileDt & " не найден"
+
+End If
+
+' Определяем дату СМЗУ.
+
+fileDt = pathDt & "\tDATE_smzu.txt"
+
+If spFSO.FileExists(fileDt) Then
+
+    Set fDt = spFSO.OpenTextFile(fileDt, 1, False)
+
+    tDATE_smzu = fDt.ReadLine
+
+    fDt.Close
+
+Else
+
+    tDATE_smzu = ""
+
+    MsgBox "Файл " & fileDt & " не найден"
+
+End If
+
+' Выполняем макрос только при наличии обеих дат.
+
+If tDATE <> "" Then
+
+    If tDATE_smzu <> "" Then
+
+        PATH_TO_DATE = PATH_ROOT & _
+            "FilesRegim\" & tDATE_smzu & "\"
+
+        Rastr.PrintP "SMZU DATE (PATH_TO_DATE) = " & PATH_TO_DATE
+
+        Path_ResultsDate = PATH_ROOT & "Results\" & tDATE & "\"
+
+        PATH_CSV = Path_ResultsDate & "BarsCSV\"
+
+        PATH_TEMPLATE = PATH_ROOT & "SHABLON\"
+
+        PATH_Source = PATH_ROOT & "Source\"
+
+        Rastr.Load RG_REPL, _
+            PATH_TO_DATE & "smzu_mega.mptsmz", _
+            PATH_TEMPLATE & "мегаточка_смзу.mptsmz"
+
+        Rastr.Load RG_REPL, _
+            PATH_Source & "Vetvi_BMT_SMZU.bsmap", _
+            PATH_TEMPLATE & "bsmap.bsmap"
+
+        Set spAbsTime = _
+            Rastr.Tables("MltPntSettings").Cols("AbsTime")
+
+        AbsTime = spAbsTime.Z(0) + 0
+
+        CSVPath = PATH_CSV
+
+        Rastr.PrintP "Bars DATE (CSVPath) = " & CSVPath
+
+        Rastr.Tables("com_regim").Cols("gen_p").Z(0) = 1
+
+        Rastr.LockEvent = 1
+
+        Rastr.Tables("Pg").Key = "AgrNum;NPoint"
+
+        Rastr.Tables("PAgrLmts").Key = "AgrNum;NPoint"
+
+        SizePg = Rastr.Tables("Pg").Size
+
+        SizePAgrLmts = Rastr.Tables("PAgrLmts").Size
+
+        Rastr.Tables("Pg").ReadCSV CSV_ADD, _
+            CSVPath & "pgen.csv", _
+            "AgrNum,NPoint,P,sta", ";", ""
+
+        Rastr.Tables("PAgrLmts").ReadCSV CSV_ADD, _
+            CSVPath & "genlm.csv", _
+            "AgrNum,NPoint,dPmaxTech,dPminTech", ";", ""
+
+        Rastr.Tables("Pload").ReadCSV CSV_REPL, _
+            CSVPath & "pload.csv", _
+            "Num,NPoint,P", ";", ""
+
+        Rastr.Tables("Param").ReadCSV CSV_REPL, _
+            CSVPath & "Смена параметров.csv", _
+            "Type,NPoint1,NPoint2,Ad1,Ad2,Ad3,Value1,Value2,Value3", _
+            ";", ""
+
+        ' Предупреждения об отсутствии графиков генераторов.
+
+        Set spMPConfig = Rastr.Tables("MultiPntConfig")
+
+        Set spSrcTable = spMPConfig.Cols("SrcTable")
+
+        Set spSrcSignificance = spMPConfig.Cols("Significance")
+
+        TablesToSetSignificance = Split("PAgrLmts,Pg", ",")
+
+        For i = 0 To spMPConfig.Size - 1
+
+            For Each SignTable In TablesToSetSignificance
+
+                If SignTable = spSrcTable.ZS(i) Then
+
+                    spSrcSignificance.Z(i) = 2
+
+                    Exit For
+
+                End If
+
+            Next
+
+        Next
+
+        Set spGen = Rastr.Tables("Generator")
+
+        spGen.SetSel "ID_GenBars < 10"
+
+        spGen.Cols("ID_GenBars").Calc 0
+
+        Rastr.LockEvent = 0
+
+        Rastr.RemapMegapoint SizePg, SizePAgrLmts
+
+        ' Загружаем команды состояния и воздействия ВРДО.
+
+        File_smp_smzu = CSVPath & "smp_smzu.csv"
+
+        If spFSO.FileExists(File_smp_smzu) Then
+
+            Rastr.Tables("Param").ReadCSV CSV_ADD, _
+                File_smp_smzu, _
+                "Type,NPoint1,NPoint2,Ad1,Ad2,Ad3," & _
+                "Value1,Value2,Value3,Priority", ";", ""
+
+        Else
+
+            Rastr.PrintP "Файл [" & File_smp_smzu & "] не найден"
+
+        End If
+
+        ' Загружаем задания напряжения.
+
+        File_smzp_vzd = PATH_TO_DATE & "smp_vzd.csv"
+
+        If spFSO.FileExists(File_smzp_vzd) Then
+            Rastr.Tables("Param").ReadCSV CSV_ADD, _
+                File_smzp_vzd, _
+                "Type,NPoint1,NPoint2,Ad1,Ad2,Ad3," & _
+                "Value1,Value2,Value3,Priority", ";", ""
+
+        Else
+
+            Rastr.PrintP "Файл [" & File_smzp_vzd & "] не найден"
+
+        End If
+
+        Set spComActualize = Rastr.Tables("com_actualize").Cols
+
+        If spComActualize.Find("ExternalBase") < 0 Then
+
+            spComActualize.Add "ExternalBase", PR_BOOL
+
+        End If
+
+        Set spExtBase = spComActualize("ExternalBase")
+
+        spExtBase.Z(0) = 1
+
+        spComActualize("ForecastItCount").Z(0) = 3
+
+        Set spVetv = Rastr.Tables("vetv")
+
+        spVetv.Cols("sta").Calc "sta_bars"
+
+        spVetv.Cols("sta").Calc "abs(sta-1)"
+
+        load_megagrid_form
+
+        stop_calc_section 7
+
+        stop_calc_section 53
+
+        Rastr.Tables("com_actualize").Cols("CheckPgLimits").Z(0) = 0
+
+        Rastr.PrintP "Анализ завершен"
+
+        Rastr.Save _
+            Path_ResultsDate & "smzu_mega_before_Squash.mptsmz", ""
+
+        Rastr.SquashApplyParameters
+
+        Transform_16_comand_to_21
+
+        Rastr.Save _
+            Path_ResultsDate & "smzu_mega_before_act.mptsmz", ""
+
+        ' Актуализация по базовому режиму.
+
+        ActualizeCode = Rastr.Actualize(1, 24, 0)
+
+        If ActualizeCode <> 0 Then
+
+            Err.Raise vbObjectError + 2048, "Actualize", _
+                "Actualize(1,24,0): " & CStr(ActualizeCode)
+
+        End If
+
+        Rastr.Save Path_ResultsDate & "smzu_mega_act.mptsmz", ""
+
+        Rastr.PrintP "Сохранен файл результата: " & _
+            Path_ResultsDate & "smzu_mega_act.mptsmz"
+
+    End If
+
+End If
+
+Sub stop_calc_section(Ns_in)
+
+    Set T = Rastr.Tables("ut_vir_sech_vir")
+    Set cNs = T.Cols("SechNum")
+    Set cAct = T.Cols("Act")
+
+    For i = 0 To T.Size - 1
+
+        ns = cNs.Z(i)
+
+        If ns = Ns_in Then
+
+            cAct.Z(i) = 1
+
+        End If
+
+    Next
+
+End Sub
+
+Sub load_megagrid_form
+
+    ' Запасной абсолютный путь из рабочего каталога Барс-МДП.
+
+    path_shabl = spFSO.BuildPath( _
+        PATH_ROOT, "SHABLON\megagrid.form")
+
+    path_user = Rastr.SendCommandMain(3, "", "", 0)
+
+    ' В COM-экземпляре без главного окна путь может быть пустым.
+
+    If Not IsNull(path_user) Then
+
+        If Len(Trim(CStr(path_user))) > 0 Then
+
+            path_candidate = spFSO.BuildPath( _
+                CStr(path_user), "SHABLON\megagrid.form")
+
+            If spFSO.FileExists(path_candidate) Then
+                path_shabl = path_candidate
+            End If
+        End If
+    End If
+
+    If Not spFSO.FileExists(path_shabl) Then
+
+        Err.Raise vbObjectError + 2049, "load_megagrid_form", _
+            "Не найдена форма мегаточки: " & path_shabl & _
+            ". Скопируйте megagrid.form из SHABLON установленного Барс."
+
+    End If
+
+    Rastr.PrintP "Загрузка формы мегаточки: " & path_shabl
+
+    Rastr.Load RG_REPL, "", path_shabl
+
+End Sub
+
+Sub Transform_16_comand_to_21
+
+    Set TParam = Rastr.Tables("Param")
+    Set CType = TParam.Cols("Type")
+    Set CVal1 = TParam.Cols("Value1")
+    Set CVal2 = TParam.Cols("Value2")
+    Set CVal3 = TParam.Cols("Value3")
+
+    TParam.SetSel "Type=16"
+
+    cnt = TParam.Count
+
+    CVal1.Calc "Value2"
+
+    CVal2.Calc "0"
+
+    CVal3.Calc "0"
+
+    CType.Calc "21"
+
+    Rastr.PrintP "Выполнено преобразование команды 16 -> 21 для " & _
+        CStr(cnt) & " записей"
+
+End Sub
+
+EndTime = Now()
+
+total_sec = DateDiff("s", StartTime, EndTime)
+
+Rastr.PrintP "Конец: Макрос Актуализация МТ"
+
+Rastr.PrintP "Время работы (сек.): " & CStr(total_sec)

@@ -76,6 +76,10 @@ namespace VrdoPdg.Model.Services
         /// <param name="smpVzdDocument">
         /// Почасовые задания напряжения внешнего эквивалента.
         /// </param>
+        /// <param name="scheduleDiagnosticsOnly">
+        /// Загружены только исходные режимы и диагностический ответ API;
+        /// графики не сопоставлены, запуск ВРДО запрещен.
+        /// </param>
         public SessionData(string megapointPath, string smpSmzuPath,
             SmpSmzuDocument smpSmzuDocument,
             IReadOnlyList<PowerSystem> powerSystems,
@@ -85,7 +89,8 @@ namespace VrdoPdg.Model.Services
             IReadOnlyDictionary<int, int> generatorNodes,
             IEnumerable<(int DeviceId, int Hour)> fixedDeviceHours,
             DateTime loadedAt, MegapointCatalog? catalog = null,
-            string? smpVzdPath = null, SmpSmzuDocument? smpVzdDocument = null)
+            string? smpVzdPath = null, SmpSmzuDocument? smpVzdDocument = null,
+            bool scheduleDiagnosticsOnly = false)
         {
             MegapointPath = megapointPath;
             SmpSmzuPath = smpSmzuPath;
@@ -93,6 +98,7 @@ namespace VrdoPdg.Model.Services
             PowerSystems = powerSystems;
             ControlPoints = controlPoints;
             Schedule = schedule;
+            ScheduleDiagnosticsOnly = scheduleDiagnosticsOnly;
             InitialRegime = initialRegime;
             LoadedAt = loadedAt;
             _deviceList = devices.ToList();
@@ -206,6 +212,11 @@ namespace VrdoPdg.Model.Services
         /// расчета.
         /// </summary>
         public RegimeSnapshot InitialRegime { get; }
+
+        /// <summary>
+        /// Сеанс предназначен для проверки Public API без запуска ВРДО.
+        /// </summary>
+        public bool ScheduleDiagnosticsOnly { get; }
 
         /// <summary>
         /// Дата и время загрузки исходных данных.

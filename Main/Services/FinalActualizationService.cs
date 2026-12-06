@@ -11,8 +11,8 @@ using VrdoPdg.Model.SmpSmzu;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Однократная актуализация после ВРДО. Вызывается в рабочем STA-потоке
-    /// Rastr
+    /// Запуск штатного макроса после ВРДО и чтение сохраненной МТ.
+    /// Вызывается в рабочем STA-потоке Rastr.
     /// </summary>
     public sealed class FinalActualizationService
     {
@@ -22,7 +22,7 @@ namespace VrdoPdg.Model.Services
         private readonly IRastrAdapter _adapter;
 
         /// <summary>
-        /// Интерфейс актуализации и чтения рассчитанных точек в памяти.
+        /// Интерфейс запуска макроса и чтения рассчитанных точек.
         /// </summary>
         private readonly IFinalActualizationAdapter _actualizer;
 
@@ -30,6 +30,11 @@ namespace VrdoPdg.Model.Services
         /// Сервис формирования списка принятых воздействий без записи CSV.
         /// </summary>
         private readonly ResultExportService _export;
+
+        /// <summary>
+        /// Записывает рабочий CSV перед запуском штатного макроса.
+        /// </summary>
+        private readonly ISmpSmzuCsvWriter _writer;
 
         /// <summary>
         /// Протокол текущего расчета, отображаемый в интерфейсе.
@@ -48,7 +53,7 @@ namespace VrdoPdg.Model.Services
         /// Адаптер, поддерживающий IFinalActualizationAdapter.
         /// </param>
         /// <param name="writer">
-        /// Модуль ручного экспорта CSV; метод Write здесь не вызывается.
+        /// Модуль записи команд ВРДО в CSV, который читает макрос.
         /// </param>
         /// <param name="protocol">
         /// Протокол.
@@ -70,11 +75,13 @@ namespace VrdoPdg.Model.Services
                 nameof(protocol));
             _observed = observed ?? throw new ArgumentNullException(
                 nameof(observed));
+            _writer = writer ?? throw new ArgumentNullException(
+                nameof(writer));
             _export = new ResultExportService(writer, protocol);
         }
 
         /// <summary>
-        /// Актуализирует все 24 часа в памяти и проверяет границы графика.
+        /// Запускает макрос, читает 24 часа его МТ и проверяет графики.
         /// </summary>
         /// <param name="session">
         /// Исходные данные и CSV, считанные при загрузке.
@@ -102,7 +109,7 @@ namespace VrdoPdg.Model.Services
             cancellationToken.ThrowIfCancellationRequested();
             ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
                 "Начало итоговой актуализации МТ",
-                "Actualize(1, 24, 0, 0); исходная МТ: "
+                "Штатный макрос без Excel; исходная МТ ВРДО: "
                 + session.MegapointPath);
             try
             {
@@ -115,9 +122,19 @@ namespace VrdoPdg.Model.Services
                 cancellationToken.ThrowIfCancellationRequested();
                 _adapter.Open(session.MegapointPath);
                 progress?.Invoke(5);
-                _actualizer.Actualize(session.SmpSmzuDocument,
-                    session.SmpVzdDocument, changes);
+                string actualizedPath = _actualizer.RunActualizationMacro(
+                    session.SmpSmzuPath, session.SmpVzdPath, path =>
+                    {
+                        cancellationToken.ThrowIfCancellationRequested();
+                        _writer.Write(path, session.SmpSmzuDocument,
+                            changes);
+                    });
                 cancellationToken.ThrowIfCancellationRequested();
+                _adapter.Open(actualizedPath);
+                _protocol.Add(ProtocolTag.Info,
+                    "Чтение результата штатного макроса",
+                    actualizedPath + "; CSV: " + session.SmpSmzuPath,
+                    group);
                 progress?.Invoke(50);
                 var actual = new RegimeSnapshot();
                 var violations = new List<UnresolvedViolation>();
@@ -237,8 +254,8 @@ namespace VrdoPdg.Model.Services
                     "Итоговая актуализация МТ завершена",
                     "Нарушений: " + violations.Count, group);
                 progress?.Invoke(100);
-                return new FinalActualizationOutcome(actual, violations, null,
-                    null);
+                return new FinalActualizationOutcome(actual, violations,
+                    actualizedPath, session.SmpSmzuPath);
             }
             catch (OperationCanceledException)
             {

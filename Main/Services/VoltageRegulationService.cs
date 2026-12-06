@@ -162,6 +162,14 @@ namespace VrdoPdg.Model.Services
                 throw new ArgumentNullException(nameof(session));
             }
 
+            if (session.ScheduleDiagnosticsOnly)
+            {
+                throw new VrdoException(
+                    "Сеанс предназначен для проверки Public API",
+                    "Заполните UID, отключите PublicApi.DiagnosticsOnly "
+                    + "и повторно загрузите исходные данные.");
+            }
+
             DateTime startedAt = DateTime.Now;
             _protocol.Add(ProtocolTag.Info, "Запуск процесса ВРДО",
                 "МТ: " + session.MegapointPath);

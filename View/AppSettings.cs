@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
+using VrdoPdg.Infrastructure;
+
 namespace VrdoPdg.View
 {
     /// <summary>
@@ -34,27 +36,45 @@ namespace VrdoPdg.View
         public string ResultsDirectory { get; set; } = @"D:\BarsMDP\Results";
 
         /// <summary>
+        /// Каталог исходных режимов и заданий smp_vzd.csv по датам СМЗУ.
+        /// </summary>
+        public string FilesRegimDirectory { get; set; } =
+            @"D:\BarsMDP\FilesRegim";
+
+        /// <summary>
+        /// Файл с именем каталога даты СМЗУ для загрузки smp_vzd.csv.
+        /// </summary>
+        public string SmzuDateFile { get; set; } =
+            @"D:\BarsMDP\Macro\Date\tDATE_smzu.txt";
+
+        /// <summary>
         /// Десятичный разделитель значений в файле smp_smzu.csv, если его
         /// нельзя определить по исходному файлу: «,» или «.».
         /// </summary>
         public string CsvDecimalSeparator { get; set; } = ".";
 
         /// <summary>
-        /// Нижняя граница графиков напряжений, используемая до реализации
-        /// запроса к ОИК «СК-11», кВ.
+        /// Настройки подключения к Public API, календаря и соответствия КП.
+        /// </summary>
+        public PublicApiSettings PublicApi { get; set; } =
+            new PublicApiSettings();
+
+        /// <summary>
+        /// Нижняя граница графиков напряжений, используемая при отключенном
+        /// запросе Public API, кВ.
         /// </summary>
         public double LowerVoltageBound { get; set; } = 500;
 
         /// <summary>
-        /// Верхняя граница графиков напряжений, используемая до реализации
-        /// запроса к ОИК «СК-11», кВ.
+        /// Верхняя граница графиков напряжений, используемая при отключенном
+        /// запросе Public API, кВ.
         /// </summary>
         public double UpperVoltageBound { get; set; } = 525;
 
         /// <summary>
         /// Постоянные границы графиков отдельных КП, например КП класса
-        /// напряжения 220 кВ, используемые до реализации запроса к ОИК
-        /// «СК-11»
+        /// напряжения 220 кВ, используемые при отключенном запросе
+        /// Public API.
         /// </summary>
         public List<ControlPointBoundsSetting> ControlPointBounds { get; set;
             } = new List<ControlPointBoundsSetting>();

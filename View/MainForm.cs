@@ -1,10 +1,12 @@
 using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Threading;
 using System.Windows.Forms;
 
 using VrdoPdg.Model;
+using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Services;
 using VrdoPdg.View.Theme;
 using VrdoPdg.View.Layout;
@@ -59,6 +61,22 @@ namespace VrdoPdg.View
         private bool _isCloseRequested;
 
         /// <summary>
+        /// Признак завершения начального масштабирования панели команд.
+        /// </summary>
+        private bool _isToolbarReady;
+
+        /// <summary>
+        /// Защита от повторной раскладки при изменении высоты панели команд.
+        /// </summary>
+        private bool _isToolbarLayoutUpdating;
+
+        /// <summary>
+        /// Монотонные часы расчета; доступ из UI и рабочего потока защищен
+        /// блокировкой этого закрытого объекта.
+        /// </summary>
+        private readonly Stopwatch _calculationClock = new Stopwatch();
+
+        /// <summary>
         /// Открытая форма «Напряжение по часам».
         /// </summary>
         private HourlyVoltageForm? _previewForm;
@@ -99,6 +117,151 @@ namespace VrdoPdg.View
         {
             base.OnHandleCreated(e);
             WindowTheme.ApplyDarkTitleBar(this);
+        }
+
+        /// <summary>
+        /// Подбирает панель команд после DPI-масштабирования и устанавливает
+        /// минимальную ширину окна, вмещающую все команды в одной строке.
+        /// </summary>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        protected override void OnLoad(EventArgs e)
+        {
+            base.OnLoad(e);
+            foreach (FlowLayoutPanel panel in new[]
+                { _leftToolbar, _rightToolbar })
+            {
+                panel.AutoSize = false;
+                panel.Dock = DockStyle.None;
+                panel.WrapContents = false;
+                foreach (Control control in panel.Controls)
+                {
+                    if (control is Controls.RoundedButton button)
+                    {
+                        button.Height = LogicalToDeviceUnits(40);
+                        button.Padding = new Padding(
+                            LogicalToDeviceUnits(12), 0,
+                            LogicalToDeviceUnits(12), 0);
+                        button.Margin = new Padding(0, 0,
+                            LogicalToDeviceUnits(6), 0);
+                        button.AutoSize = true;
+                    }
+                }
+            }
+
+            int runWidth = LogicalToDeviceUnits(140);
+            foreach (string text in new[]
+                { "Запустить", "Остановить", "Остановка…" })
+            {
+                runWidth = Math.Max(runWidth,
+                    _runButton.GetContentSize(text, UiStyle.IconSize).Width);
+            }
+
+            _runButton.MinimumSize = new Size(runWidth, 0);
+            _megapointIndicator.MinimumSize = new Size(
+                _megapointIndicator.GetContentSize("mptsmz", 24).Width, 0);
+            _smpSmzuIndicator.MinimumSize = new Size(
+                _smpSmzuIndicator.GetContentSize("csv", 24).Width, 0);
+            _separatorPanel.Size = new Size(LogicalToDeviceUnits(1),
+                LogicalToDeviceUnits(28));
+            _separatorPanel.Margin = new Padding(LogicalToDeviceUnits(8),
+                LogicalToDeviceUnits(6), LogicalToDeviceUnits(12), 0);
+            _toolbarPanel.Padding = new Padding(LogicalToDeviceUnits(16),
+                LogicalToDeviceUnits(12), LogicalToDeviceUnits(16),
+                LogicalToDeviceUnits(12));
+            _leftToolbar.Layout += Toolbar_Layout;
+            _rightToolbar.Layout += Toolbar_Layout;
+            _isToolbarReady = true;
+            ArrangeToolbar();
+            Rectangle area = Screen.FromControl(this).WorkingArea;
+            Size = new Size(Math.Min(Width, area.Width),
+                Math.Min(Height, area.Height));
+            Location = new Point(area.Left + Math.Max(0,
+                (area.Width - Width) / 2), area.Top + Math.Max(0,
+                (area.Height - Height) / 2));
+            _progressLabel.Height = TextRenderer.MeasureText(
+                _progressLabel.Text, _progressLabel.Font).Height
+                + LogicalToDeviceUnits(2);
+            _progressPanel.Height = _progressPanel.Padding.Vertical
+                + _progressLabel.Height + TextRenderer.MeasureText(
+                "00:00:00", _calculationTimeLabel.Font).Height
+                + LogicalToDeviceUnits(2);
+            ArrangeToolbar();
+        }
+
+        /// <summary>
+        /// Удерживает команды в одной строке при изменении размера окна.
+        /// </summary>
+        /// <param name="e">
+        /// Аргументы раскладки формы.
+        /// </param>
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            base.OnLayout(e);
+            if (_isToolbarReady)
+            {
+                ArrangeToolbar();
+            }
+        }
+
+        /// <summary>
+        /// Пересчитывает группы после смены текста или значков команд,
+        /// включая загрузку файлов и переключение на кнопку «Остановить».
+        /// </summary>
+        /// <param name="sender">
+        /// Группа команд.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы раскладки группы.
+        /// </param>
+        private void Toolbar_Layout(object? sender, LayoutEventArgs e)
+        {
+            if (_isToolbarReady)
+            {
+                ArrangeToolbar();
+            }
+        }
+
+        /// <summary>
+        /// Размещает группы в одной строке по фактическим размерам кнопок.
+        /// Минимальная ширина учитывает рамку окна и зазор между группами.
+        /// </summary>
+        private void ArrangeToolbar()
+        {
+            if (_isToolbarLayoutUpdating)
+            {
+                return;
+            }
+
+            _isToolbarLayoutUpdating = true;
+            try
+            {
+                Size left = _leftToolbar.GetPreferredSize(
+                    new Size(int.MaxValue, 0));
+                Size right = _rightToolbar.GetPreferredSize(
+                    new Size(int.MaxValue, 0));
+                int gap = LogicalToDeviceUnits(8);
+                int required = left.Width + gap + right.Width
+                    + _toolbarPanel.Padding.Horizontal;
+                MinimumSize = new Size(required + Width - ClientSize.Width,
+                    LogicalToDeviceUnits(600));
+                int available = Math.Max(required,
+                    _toolbarPanel.ClientSize.Width)
+                    - _toolbarPanel.Padding.Horizontal;
+                int top = _toolbarPanel.Padding.Top;
+                _leftToolbar.SetBounds(_toolbarPanel.Padding.Left, top,
+                    left.Width, left.Height);
+                _rightToolbar.SetBounds(_toolbarPanel.Padding.Left
+                    + available - right.Width, top, right.Width,
+                    right.Height);
+                _toolbarPanel.Height = top + Math.Max(left.Height,
+                    right.Height) + _toolbarPanel.Padding.Bottom;
+            }
+            finally
+            {
+                _isToolbarLayoutUpdating = false;
+            }
         }
 
         /// <summary>
@@ -167,7 +330,7 @@ namespace VrdoPdg.View
             _saveButton.Enabled = !isBusy && _lastResult != null;
             _runButton.Enabled = _isCalculating ? _cancellation != null
                 && !_cancellation.IsCancellationRequested : !_isLoading
-                && isLoaded;
+                && isLoaded && !_session!.ScheduleDiagnosticsOnly;
             _previewButton.Enabled = isLoaded && !_isLoading;
             _archiveButton.Enabled = true;
             _settingsButton.Enabled = !isBusy;
@@ -184,6 +347,47 @@ namespace VrdoPdg.View
         {
             UpdateProgress(0);
             _progressPanel.Visible = isVisible;
+        }
+
+        /// <summary>
+        /// Возвращает прошедшее время с защитой от остановки часов в STA.
+        /// </summary>
+        /// <returns>
+        /// Длительность текущего или последнего расчета.
+        /// </returns>
+        private TimeSpan GetCalculationElapsed()
+        {
+            lock (_calculationClock)
+            {
+                return _calculationClock.Elapsed;
+            }
+        }
+
+        /// <summary>
+        /// Останавливает отсчет сразу после завершения рабочего вызова,
+        /// включая отмену и ошибку. Время чтения окна ошибки не учитывается.
+        /// </summary>
+        private void StopCalculationClock()
+        {
+            lock (_calculationClock)
+            {
+                _calculationClock.Stop();
+            }
+        }
+
+        /// <summary>
+        /// Обновляет время расчета под надписью о ходе выполнения.
+        /// </summary>
+        /// <param name="sender">
+        /// Таймер интерфейса.
+        /// </param>
+        /// <param name="e">
+        /// Аргументы события.
+        /// </param>
+        private void CalculationTimer_Tick(object? sender, EventArgs e)
+        {
+            _calculationTimeLabel.Text = TextFormat.ElapsedTime(
+                GetCalculationElapsed());
         }
 
         /// <summary>
@@ -296,7 +500,8 @@ namespace VrdoPdg.View
             using (LoadDataForm form =
                 new LoadDataForm(_session?.MegapointPath,
                 _session?.SmpSmzuPath, _services.Settings.ResultsDirectory,
-                _session?.SmpVzdPath))
+                _services.Settings.FilesRegimDirectory,
+                _services.Settings.SmzuDateFile))
             {
                 if (form.ShowDialog(this) != DialogResult.OK)
                 {
@@ -381,10 +586,27 @@ namespace VrdoPdg.View
             ShowProgress(true);
             UpdateCommands();
             Progress<int> progress = new Progress<int>(UpdateProgress);
+            lock (_calculationClock)
+            {
+                _calculationClock.Restart();
+            }
+
+            _calculationTimeLabel.Text = "00:00:00";
+            _calculationTimer.Start();
             try
             {
                 CalculationResult result = await _services.Worker.Run(() =>
-                    _services.Regulation.Run(session, progress, token));
+                {
+                    try
+                    {
+                        return _services.Regulation.Run(session, progress,
+                            token);
+                    }
+                    finally
+                    {
+                        StopCalculationClock();
+                    }
+                });
                 _lastResult = result;
                 if (_previewForm != null && !_previewForm.IsDisposed)
                 {
@@ -398,17 +620,25 @@ namespace VrdoPdg.View
             }
             catch (OperationCanceledException)
             {
+                StopCalculationClock();
             }
             catch (VrdoException exception)
             {
+                StopCalculationClock();
                 ShowError(exception.Message, exception.Details);
             }
             catch (Exception exception)
             {
+                StopCalculationClock();
                 ShowError("Ошибка расчета", exception.Message);
             }
             finally
             {
+                StopCalculationClock();
+                _calculationTimer.Stop();
+                _services.Protocol.Add(ProtocolTag.Info,
+                    "Время расчета : " + TextFormat.Duration(
+                    GetCalculationElapsed()));
                 _isCalculating = false;
                 _cancellation = null;
                 cancellation.Dispose();

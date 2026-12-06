@@ -19,6 +19,55 @@ namespace VrdoPdg.Model.Services
         public const string SmpSmzuExtension = ".csv";
 
         /// <summary>
+        /// Находит smp_vzd.csv в каталоге даты СМЗУ, прочитанной при
+        /// подтверждении загрузки.
+        /// </summary>
+        /// <param name="filesDirectory">
+        /// Каталог FilesRegim ПО Барс-МДП.
+        /// </param>
+        /// <param name="dateFilePath">
+        /// Файл tDATE_smzu.txt с именем каталога суток в первой строке.
+        /// </param>
+        /// <returns>
+        /// Проверенный путь к файлу заданий напряжения.
+        /// </returns>
+        /// <exception cref="DataFileException">
+        /// Файл даты или заданий недоступен либо дата не задает каталог.
+        /// </exception>
+        public static string GetSmpVzdPath(string filesDirectory,
+            string dateFilePath)
+        {
+            Validate(dateFilePath, ".txt");
+            string date;
+            try
+            {
+                using (StreamReader reader = new StreamReader(dateFilePath))
+                {
+                    date = (reader.ReadLine() ?? string.Empty).Trim();
+                }
+            }
+            catch (Exception exception) when (exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                throw new DataFileException(DataFileError.AccessDenied,
+                    dateFilePath, exception.Message, exception);
+            }
+
+            if (date.Length == 0 || date == "." || date == ".."
+                || date.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+                || date.IndexOfAny("\\/:\"<>|?*".ToCharArray()) >= 0)
+            {
+                throw new DataFileException(DataFileError.InvalidContent,
+                    dateFilePath, "первая строка должна содержать имя "
+                    + "каталога даты СМЗУ внутри FilesRegim");
+            }
+
+            string path = Path.Combine(filesDirectory, date, "smp_vzd.csv");
+            Validate(path, SmpSmzuExtension);
+            return path;
+        }
+
+        /// <summary>
         /// Проверяет файл исходных данных.
         /// </summary>
         /// <param name="path">

@@ -19,4 +19,9 @@
     <ProjectReference Include="..\Main\Model.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Scripts\VoltageLimits.lua"
+      LogicalName="VrdoPdg.Infrastructure.VoltageLimits.lua" />
+  </ItemGroup>
+
 </Project>

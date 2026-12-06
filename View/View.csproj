@@ -30,7 +30,18 @@
   </ItemGroup>
 
   <ItemGroup>
+    <None Include="..\Tools\Get-VoltageControlPointUids.ps1"
+      Link="Get-VoltageControlPointUids.ps1">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+
     <None Update="appsettings.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </None>
+
+    <None Update="Macro\*.rbs">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
     </None>
@@ -47,8 +58,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Help\UserGuide.md"
-                      LogicalName="VrdoPdg.View.UserGuide.md" />
+    <EmbeddedResource Include="Help\UserGuide.md" LogicalName="VrdoPdg.View.UserGuide.md" />
   </ItemGroup>
 
   <ItemGroup>

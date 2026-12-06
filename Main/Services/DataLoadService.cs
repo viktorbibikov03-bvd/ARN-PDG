@@ -161,15 +161,23 @@ namespace VrdoPdg.Model.Services
                     GetFixedDeviceHours(document, reference.Devices);
                 MegapointData megapoint = ReadMegapoint(megapointPath,
                     reference, fixedDeviceHours, group);
+                IReadOnlyList<ControlPoint> controlPoints =
+                    _ckModel is IVoltageScheduleFallbackSource
+                    ? ReadNominalVoltages(reference.ControlPoints)
+                    : reference.ControlPoints;
                 VoltageSchedule schedule =
-                    ReadVoltageSchedule(reference.ControlPoints, group);
+                    ReadVoltageSchedule(controlPoints, group);
                 SaveMegapointData(megapoint, group);
                 SessionData session = new SessionData(megapointPath,
                     smpSmzuPath, document, reference.PowerSystems,
-                    reference.ControlPoints, reference.Devices, schedule,
+                    controlPoints, reference.Devices, schedule,
                     megapoint.Regime, megapoint.GeneratorNodes,
                     fixedDeviceHours, DateTime.Now, megapoint.Catalog,
-                    smpVzdPath, smpVzdDocument);
+                    smpVzdPath, smpVzdDocument,
+                    _ckModel is IScheduleDiagnosticSource
+                    {
+                        DiagnosticsOnly: true
+                    });
                 _protocol.Add(ProtocolTag.Info,
                     "Загрузка исходных данных завершена",
                     "КП: " + reference.ControlPoints.Count + "; СКРМ: "
@@ -314,6 +322,26 @@ namespace VrdoPdg.Model.Services
                 throw new VrdoException(DatabaseErrorMessage,
                     exception.Message, exception);
             }
+        }
+
+        /// <summary>
+        /// Дополняет КП номинальным напряжением его основного узла МТ.
+        /// Текущее расчетное напряжение для определения класса не служит.
+        /// </summary>
+        /// <param name="controlPoints">
+        /// Контрольные пункты, считанные из БД.
+        /// </param>
+        /// <returns>
+        /// Те же КП с классом напряжения для резервных диапазонов.
+        /// </returns>
+        private IReadOnlyList<ControlPoint> ReadNominalVoltages(
+            IReadOnlyList<ControlPoint> controlPoints)
+        {
+            return controlPoints.Select(cp => new ControlPoint(cp.Id,
+                cp.PowerSystemId, cp.Name, cp.Nodes,
+                cp.MainNode == null ? cp.NominalVoltage
+                : _rastrAdapter.GetNodeState(cp.MainNode.Number)?
+                .NominalVoltage ?? cp.NominalVoltage)).ToList();
         }
 
         /// <summary>
@@ -510,8 +538,9 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Получает границы графиков напряжений в КП из ОИК «СК-11», а при
-        /// его недоступности — последние сохраненные в БД границы.
+        /// Получает графики из ОИК «СК-11». Public API дополняется
+        /// последними границами БД, затем диапазонами по классу узла МТ.
+        /// Данные резервов не сохраняются как новый ответ Public API.
         /// </summary>
         /// <param name="controlPoints">
         /// КП.
@@ -525,19 +554,90 @@ namespace VrdoPdg.Model.Services
         private VoltageSchedule ReadVoltageSchedule(
             IReadOnlyList<ControlPoint> controlPoints, ProtocolEntry group)
         {
+            if (_ckModel is IScheduleDiagnosticSource diagnostic
+                && diagnostic.DiagnosticsOnly)
+            {
+                _protocol.Add(ProtocolTag.Info,
+                    "Предварительная проверка Public API",
+                    "Получение всех КП и наборов ограничений без привязок.",
+                    group);
+                diagnostic.CollectDiagnostics();
+                _protocol.Add(ProtocolTag.Info,
+                    "Сеанс проверки API: ВРДО отключен",
+                    "После заполнения UID отключите DiagnosticsOnly "
+                    + "и загрузите исходные данные заново.", group);
+                return new VoltageSchedule(Array.Empty<VoltageBounds>());
+            }
+
+            DateTime date;
+            bool requiresDate = _ckModel is IDatedCkModel;
+            try
+            {
+                date = _ckModel is IDatedCkModel dated
+                    ? dated.GetScheduleDate() : DateTime.Today;
+            }
+            catch (Exception exception)
+            {
+                throw new VrdoException("Не определена дата графиков ПДГ",
+                    exception.Message, exception);
+            }
+
             _protocol.Add(ProtocolTag.Info,
                 "Запрос границ графиков напряжений в КП", _ckModel.SourceName,
                 group);
             IReadOnlyList<VoltageBounds>? received = null;
             try
             {
-                received = _ckModel.GetVoltageSchedule(controlPoints,
-                    DateTime.Today);
+                received = _ckModel.GetVoltageSchedule(controlPoints, date);
+                if (requiresDate && received.Any(item => item.ScheduleDate
+                    != date.Date))
+                {
+                    throw new InvalidDataException(
+                        "Дата полученных границ отличается от суток ПДГ.");
+                }
             }
             catch (Exception exception)
             {
+                received = null;
                 _protocol.Add(ProtocolTag.Warning, ScheduleNotUpdatedMessage,
                     exception.Message, group);
+            }
+
+            if (_ckModel is IVoltageScheduleFallbackSource)
+            {
+                try
+                {
+                    IReadOnlyList<VoltageBounds> saved =
+                        _repository.GetVoltageSchedule();
+                    IReadOnlyList<VoltageBounds> current = received
+                        ?? Array.Empty<VoltageBounds>();
+                    IReadOnlyList<VoltageBounds> combined =
+                        new VoltageScheduleFallback(_protocol).Merge(
+                        controlPoints, date, current, saved);
+                    if (current.Count > 0)
+                    {
+                        _repository.SaveVoltageSchedule(current);
+                    }
+
+                    var mergedSchedule = new VoltageSchedule(combined);
+                    if (controlPoints.Count > 0 && !controlPoints.Any(cp =>
+                        mergedSchedule.IsComplete(cp.Id,
+                            RegimeSnapshot.HourCount)))
+                    {
+                        throw new VrdoException(
+                            "Не определены границы напряжения КП",
+                            "Нет полного графика API/БД и не определен "
+                            + "поддерживаемый класс напряжения узлов.");
+                    }
+
+                    return mergedSchedule;
+                }
+                catch (Exception exception) when (exception is not
+                    VrdoException)
+                {
+                    throw new VrdoException(DatabaseErrorMessage,
+                        exception.Message, exception);
+                }
             }
 
             IReadOnlyList<VoltageBounds> bounds;
@@ -555,6 +655,12 @@ namespace VrdoPdg.Model.Services
                 else
                 {
                     bounds = _repository.GetVoltageSchedule();
+                    if (requiresDate)
+                    {
+                        bounds = bounds.Where(item => item.ScheduleDate
+                            == date.Date).ToList();
+                    }
+
                     string receivedAt =
                         bounds.Count == 0 ? "сохраненных границ нет"
                         : "получены " + bounds.Max(item =>
@@ -571,6 +677,15 @@ namespace VrdoPdg.Model.Services
             }
 
             VoltageSchedule schedule = new VoltageSchedule(bounds);
+            if (requiresDate && !controlPoints.Any(cp =>
+                schedule.IsComplete(cp.Id, RegimeSnapshot.HourCount)))
+            {
+                throw new VrdoException(
+                    "Нет полных графиков напряжения для суток ПДГ",
+                    date.ToString("dd.MM.yyyy")
+                    + "; проверьте доступ API, соответствие КП и календарь.");
+            }
+
             foreach (ControlPoint controlPoint in controlPoints)
             {
                 if (!schedule.IsComplete(controlPoint.Id,

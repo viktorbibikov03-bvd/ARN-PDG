@@ -32,8 +32,12 @@ namespace VrdoPdg.Model.Entities
         /// <param name="receivedAt">
         /// Дата и время получения границ
         /// </param>
+        /// <param name="scheduleDate">
+        /// Дата суток ПДГ; null для старых или локальных границ.
+        /// </param>
         public VoltageBounds(int controlPointId, int hour, double lowerBound,
-            double upperBound, DateTime receivedAt)
+            double upperBound, DateTime receivedAt,
+            DateTime? scheduleDate = null)
         {
             if (lowerBound > upperBound)
             {
@@ -46,6 +50,7 @@ namespace VrdoPdg.Model.Entities
             LowerBound = lowerBound;
             UpperBound = upperBound;
             ReceivedAt = receivedAt;
+            ScheduleDate = scheduleDate?.Date;
         }
 
         /// <summary>
@@ -72,6 +77,11 @@ namespace VrdoPdg.Model.Entities
         /// Дата и время получения границ из ОИК «СК-11»
         /// </summary>
         public DateTime ReceivedAt { get; }
+
+        /// <summary>
+        /// Дата суток ПДГ, для которых получены границы Public API.
+        /// </summary>
+        public DateTime? ScheduleDate { get; }
 
         /// <summary>
         /// Проверяет, превышает ли напряжение верхнюю границу графика

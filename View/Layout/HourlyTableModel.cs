@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
@@ -47,6 +48,28 @@ namespace VrdoPdg.View.Layout
         /// </summary>
         public IReadOnlyList<HourlyLayoutPowerSystem> PowerSystems =>
             Layout.PowerSystems;
+
+        /// <summary>
+        /// Возвращает название объекта из МТ, различая номера узлов и
+        /// реакторов. При сравнении сохраняет разные имена из обоих сеансов.
+        /// </summary>
+        /// <param name="column">
+        /// Объект столбца схемы таблиц.
+        /// </param>
+        /// <returns>
+        /// Названия из МТ либо null, если объект не найден ни в одном сеансе.
+        /// </returns>
+        public string? GetObjectName(HourlyLayoutColumn column)
+        {
+            string[] names = Sources.Select(source =>
+                column.Kind == HourlyLayoutColumnKind.Reactor
+                ? source.Catalog.GetReactorName(column.Number)
+                : source.Catalog.GetNodeName(column.Number))
+                .Where(name => !string.IsNullOrWhiteSpace(name))
+                .Select(name => name!).Distinct().ToArray();
+            return names.Length == 0 ? null
+                : string.Join(Environment.NewLine, names);
+        }
 
         /// <summary>
         /// Создает данные предпросмотра режима до или после расчета.

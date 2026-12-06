@@ -1,6 +1,4 @@
-using System.Collections.Generic;
-
-using VrdoPdg.Model.SmpSmzu;
+using System;
 
 namespace VrdoPdg.Model.Regime
 {
@@ -11,20 +9,24 @@ namespace VrdoPdg.Model.Regime
     public interface IFinalActualizationAdapter
     {
         /// <summary>
-        /// Добавляет исходные команды, накладывает принятые воздействия ВРДО
-        /// и вызывает Actualize(1,24,0,0).
+        /// Проверяет рабочие файлы, сохраняет команды ВРДО и запускает
+        /// макрос актуализации через ASTRALib в текущем STA-потоке.
         /// </summary>
-        /// <param name="topology">
-        /// Исходные команды smp_smzu.csv.
+        /// <param name="topologyPath">
+        /// Загруженный smp_smzu.csv из рабочего каталога макроса.
         /// </param>
-        /// <param name="voltages">
-        /// Почасовые задания smp_vzd.csv.
+        /// <param name="voltagePath">
+        /// Загруженный smp_vzd.csv или null, если файл отсутствует.
         /// </param>
-        /// <param name="changes">
-        /// Принятые изменения параметров за все часы ВРДО.
+        /// <param name="writeTopology">
+        /// Записывает исходные команды и воздействия ВРДО по переданному
+        /// пути. Вызывается после проверки входных файлов макроса.
         /// </param>
-        void Actualize(SmpSmzuDocument topology, SmpSmzuDocument? voltages,
-            IReadOnlyList<SmpSmzuRecord> changes);
+        /// <returns>
+        /// Путь к МТ, сохраненной успешно завершенным макросом.
+        /// </returns>
+        string RunActualizationMacro(string topologyPath,
+            string? voltagePath, Action<string> writeTopology);
 
         /// <summary>
         /// Читает сохраненную точку через ReadPnt(hour,0), без вызова RgmMpt

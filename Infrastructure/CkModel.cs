@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
@@ -13,12 +12,6 @@ namespace VrdoPdg.Infrastructure
     /// Модуль взаимодействия с ОИК «СК-11»: получение границ графиков
     /// напряжений в КП.
     /// </summary>
-    /// <remarks>
-    /// Запрос к Public API ОИК «СК-11» пока не реализован: для всех КП и
-    /// часов возвращаются постоянные границы (по умолчанию 500–525 кВ, как в
-    /// файле Анализ.xlsx), для отдельных КП, например класса напряжения 220
-    /// кВ, — свои постоянные границы
-    /// </remarks>
     public sealed class CkModel : ICkModel
     {
         /// <summary>
@@ -44,43 +37,33 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Границы графиков отдельных КП по наименованию КП
         /// </summary>
-        private readonly Dictionary<string, ControlPointBounds>
-            _controlPointBounds;
+        private readonly Dictionary<string, ControlPointBounds> _controlPointBounds;
 
         /// <summary>
         /// Создает модуль с границами графиков по умолчанию (500–525 кВ).
         /// </summary>
-        public CkModel() : this(DefaultLowerBound, DefaultUpperBound)
-        {
-        }
+        public CkModel() : this(DefaultLowerBound, DefaultUpperBound) { }
 
         /// <summary>
         /// Создает модуль с заданными постоянными границами графиков.
         /// </summary>
-        /// <param name="lowerBound">
-        /// Нижняя граница графика, кВ.
-        /// </param>
-        /// <param name="upperBound">
-        /// Верхняя граница графика, кВ.
-        /// </param>
+        /// <param name="lowerBound">Нижняя граница графика, кВ</param>
+        /// <param name="upperBound">Верхняя граница графика, кВ</param>
         public CkModel(double lowerBound, double upperBound)
-            : this(lowerBound, upperBound, new ControlPointBounds[0])
-        {
-        }
+            : this(lowerBound, upperBound, new ControlPointBounds[0]) { }
 
         /// <summary>
         /// Создает модуль с заданными постоянными границами графиков и
-        /// границами отдельных КП
+        /// границами отдельных объектов
         /// </summary>
-        /// <param name="lowerBound">
-        /// Нижняя граница графика остальных КП, кВ
-        /// </param>
-        /// <param name="upperBound">
-        /// Верхняя граница графика остальных КП, кВ
-        /// </param>
-        /// <param name="controlPointBounds">
-        /// Границы графиков отдельных КП
-        /// </param>
+        /// <param name="lowerBound">Нижняя граница графика объекта</param>
+        /// <param name="upperBound">Верхняя граница графика объекта</param>
+        /// <param name="controlPointBounds">Границы графиков
+        /// отдельных объектов</param>
+        /// <exception cref="ArgumentException">Ошибка выхода
+        /// за границы</exception>
+        /// <exception cref="ArgumentNullException">Ошибка отсутствия
+        /// границ графика</exception>
         public CkModel(double lowerBound, double upperBound,
             IEnumerable<ControlPointBounds> controlPointBounds)
         {
@@ -99,6 +82,7 @@ namespace VrdoPdg.Infrastructure
             _upperBound = upperBound;
             _controlPointBounds = new Dictionary<string, ControlPointBounds>(
                 StringComparer.OrdinalIgnoreCase);
+
             foreach (ControlPointBounds bounds in controlPointBounds)
             {
                 _controlPointBounds[bounds.ControlPointName] = bounds;
@@ -106,13 +90,14 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <inheritdoc />
-        public string SourceName =>
-            "ОИК «СК-11»: временно используются границы "
-            + ValueFormat.ShortPower(_lowerBound) + "–"
-            + ValueFormat.ShortPower(_upperBound) + " кВ"
-            + (_controlPointBounds.Count == 0 ? string.Empty : ", для КП "
-            + string.Join(", ", _controlPointBounds.Values.Select(
-            FormatBounds)));
+        public string SourceName => "Локальные настройки: границы " +
+            ValueFormat.ShortPower(_lowerBound) + "–" +
+            ValueFormat.ShortPower(_upperBound) + " кВ" +
+            (_controlPointBounds.Count == 0
+                ? string.Empty
+                : ", для КП " +
+            string.Join(", ", _controlPointBounds.Values.Select(
+                FormatBounds)));
 
         /// <inheritdoc />
         public IReadOnlyList<VoltageBounds> GetVoltageSchedule(
@@ -125,6 +110,7 @@ namespace VrdoPdg.Infrastructure
 
             DateTime receivedAt = DateTime.Now;
             List<VoltageBounds> result = new List<VoltageBounds>();
+
             foreach (ControlPoint controlPoint in controlPoints)
             {
                 ControlPointBounds? bounds;
@@ -132,25 +118,21 @@ namespace VrdoPdg.Infrastructure
                     out bounds);
                 double lowerBound = bounds?.LowerBound ?? _lowerBound;
                 double upperBound = bounds?.UpperBound ?? _upperBound;
+
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
                     result.Add(new VoltageBounds(controlPoint.Id, hour,
                         lowerBound, upperBound, receivedAt));
                 }
             }
-
             return result;
         }
 
         /// <summary>
         /// Форматирует границы графика КП для описания источника
         /// </summary>
-        /// <param name="bounds">
-        /// Границы графика КП
-        /// </param>
-        /// <returns>
-        /// Наименование КП и границы
-        /// </returns>
+        /// <param name="bounds">Границы графика КП</param>
+        /// <returns>Наименование КП и границы</returns>
         private static string FormatBounds(ControlPointBounds bounds)
         {
             return bounds.ControlPointName + " "

@@ -4,7 +4,6 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-
 using VrdoPdg.Model;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.SmpSmzu;
@@ -230,8 +229,8 @@ namespace VrdoPdg.Infrastructure
             int lineNumber, ref char? decimalSeparator, out string? error)
         {
             error = null;
-            if (fields.Length < MinFieldCount || fields.Length > MaxFieldCount
-                )
+            if (fields.Length < MinFieldCount
+                || fields.Length > MaxFieldCount)
             {
                 error = "ожидается от " + MinFieldCount + " до "
                     + MaxFieldCount + " полей, получено " + fields.Length;

@@ -127,18 +127,16 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Формирует ошибку с кодом возврата и последними сообщениями Rastr.
+        /// Дополняет ошибку макроса последними сообщениями Rastr.
         /// </summary>
-        /// <param name="code">
-        /// Неуспешный код возврата Actualize.
+        /// <param name="details">
+        /// Описание ошибки запуска или завершения макроса.
         /// </param>
         /// <returns>
         /// Ошибка для показа в протоколе интерфейса.
         /// </returns>
-        internal VrdoException Failure(RastrRetCode code)
+        internal VrdoException Failure(string details)
         {
-            string details = "Actualize(1,24,0,0): " + code + " (" + (int)code
-                + "). Результат не подтвержден.";
             lock (_sync)
             {
                 if (_messages.Count > 0)

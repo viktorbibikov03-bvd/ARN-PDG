@@ -5,7 +5,6 @@ using System.Linq;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Regime;
-using VrdoPdg.Model.SmpSmzu;
 using VrdoPdg.Model.Storage;
 
 namespace VrdoPdg.Model.Services

@@ -35,6 +35,7 @@ namespace VrdoPdg.View.Layout
         public HourlyValueSource(RegimeSnapshot regime, SessionData session)
         {
             Regime = regime;
+            Catalog = session.Catalog;
             _schedule = session.Schedule;
             foreach (ControlPoint controlPoint in session.ControlPoints)
             {
@@ -49,6 +50,11 @@ namespace VrdoPdg.View.Layout
         /// Режим по часам.
         /// </summary>
         public RegimeSnapshot Regime { get; }
+
+        /// <summary>
+        /// Наименования объектов МТ того же сеанса, что и значения режима.
+        /// </summary>
+        public MegapointCatalog Catalog { get; }
 
         /// <summary>
         /// Возвращает границы графика напряжения КП БД, в который входит

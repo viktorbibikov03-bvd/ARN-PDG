@@ -39,7 +39,7 @@ namespace VrdoPdg.Model.Services
         /// воздействий.
         /// </param>
         /// <param name="actualizedMegapointPath">
-        /// Путь к МТ после Actualize.
+        /// Путь к МТ после запуска штатного макроса.
         /// </param>
         /// <param name="actualizationCsvPath">
         /// Путь к CSV принятых воздействий.
@@ -99,18 +99,18 @@ namespace VrdoPdg.Model.Services
         public RegimeSnapshot After { get; }
 
         /// <summary>
-        /// Режим принятых воздействий ВРДО до Actualize; используется при
+        /// Режим воздействий ВРДО до запуска макроса; используется при
         /// формировании CSV.
         /// </summary>
         public RegimeSnapshot RegulationAfter { get; }
 
         /// <summary>
-        /// Путь к сохраненной МТ или null: расчет не создает файлы.
+        /// Путь к МТ макроса или null без итоговой актуализации.
         /// </summary>
         public string? ActualizedMegapointPath { get; }
 
         /// <summary>
-        /// Путь к сохраненному CSV или null: расчет не создает файлы.
+        /// Путь к CSV макроса или null без итоговой актуализации.
         /// </summary>
         public string? ActualizationCsvPath { get; }
 

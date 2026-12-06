@@ -4,7 +4,6 @@ using System.IO;
 using System.Windows.Forms;
 
 using VrdoPdg.Model.Services;
-using VrdoPdg.View.Controls;
 using VrdoPdg.View.Layout;
 using VrdoPdg.View.Theme;
 

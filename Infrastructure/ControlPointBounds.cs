@@ -3,23 +3,17 @@ using System;
 namespace VrdoPdg.Infrastructure
 {
     /// <summary>
-    /// Постоянные границы графика напряжения отдельного КП, например КП
-    /// класса напряжения 220 кВ
+    /// Границы графика напряжения по умолчанию
     /// </summary>
     public sealed class ControlPointBounds
     {
         /// <summary>
         /// Создает границы графика КП
         /// </summary>
-        /// <param name="controlPointName">
-        /// Наименование КП в БД
-        /// </param>
-        /// <param name="lowerBound">
-        /// Нижняя граница графика, кВ
-        /// </param>
-        /// <param name="upperBound">
-        /// Верхняя граница графика, кВ
-        /// </param>
+        /// <param name="controlPointName">Наименование объекта</param>
+        /// <param name="lowerBound">Нижняя граница графика, кВ</param>
+        /// <param name="upperBound">Верхняя граница графика, кВ</param>
+        /// <exception cref="ArgumentException">Ошибка аргумента</exception>
         public ControlPointBounds(string controlPointName, double lowerBound,
             double upperBound)
         {
@@ -41,7 +35,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Наименование КП в БД
+        /// Наименование объекта в БД
         /// </summary>
         public string ControlPointName { get; }
 

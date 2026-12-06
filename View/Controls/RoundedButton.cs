@@ -384,7 +384,8 @@ namespace VrdoPdg.View.Controls
 
         /// <summary>
         /// Возвращает размер кнопки, вмещающий значок и текст, при текущей
-        /// высоте кнопки.
+        /// высоте кнопки. Учитывает значки всех состояний, включая флажок
+        /// отмеченного фильтра протокола.
         /// </summary>
         /// <param name="proposedSize">
         /// Предлагаемый размер.
@@ -394,7 +395,24 @@ namespace VrdoPdg.View.Controls
         /// </returns>
         public override Size GetPreferredSize(Size proposedSize)
         {
-            string text = Text;
+            return GetContentSize(Text, 0);
+        }
+
+        /// <summary>
+        /// Измеряет подпись и значок с учетом минимального размера кнопки.
+        /// Позволяет заранее зарезервировать место для другого состояния.
+        /// </summary>
+        /// <param name="text">
+        /// Подпись измеряемого состояния.
+        /// </param>
+        /// <param name="minimumImageWidth">
+        /// Наименьшая ширина значка, включая еще не отображенное состояние.
+        /// </param>
+        /// <returns>
+        /// Размер, который занимает кнопка в раскладке родителя.
+        /// </returns>
+        internal Size GetContentSize(string text, int minimumImageWidth)
+        {
             int width = Padding.Horizontal;
             if (text.Length > 0)
             {
@@ -402,16 +420,24 @@ namespace VrdoPdg.View.Controls
                     new Size(int.MaxValue, int.MaxValue), TextFlags).Width;
             }
 
-            if (_image != null)
+            int imageWidth = Math.Max(minimumImageWidth,
+                Math.Max(_image?.Width ?? 0,
+                Math.Max(CheckedState.Image?.Width ?? 0,
+                Math.Max(HoverState.Image?.Width ?? 0,
+                Math.Max(PressedState.Image?.Width ?? 0,
+                    DisabledState.Image?.Width ?? 0)))));
+            if (imageWidth > 0)
             {
-                width += _image.Width;
+                width += imageWidth;
                 if (text.Length > 0)
                 {
                     width += LogicalToDeviceUnits(ImageSpacing);
                 }
             }
 
-            return new Size(width, Height);
+            return new Size(Math.Max(MinimumSize.Width,
+                width + LogicalToDeviceUnits(2)),
+                Math.Max(MinimumSize.Height, Height));
         }
 
         /// <summary>
@@ -926,6 +952,7 @@ namespace VrdoPdg.View.Controls
         /// </param>
         private void StateStyle_Changed(object? sender, EventArgs e)
         {
+            AdjustWidth();
             Invalidate();
         }
     }

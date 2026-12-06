@@ -11,8 +11,8 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Модальное окно «Загрузка данных»: выбор МТ, топологии и файла заданий
-    /// напряжения smp_vzd.csv.
+    /// Модальное окно «Загрузка данных»: выбор МТ и топологии. Задания
+    /// smp_vzd.csv загружаются автоматически по дате СМЗУ.
     /// </summary>
     internal sealed partial class LoadDataForm : BorderlessForm
     {
@@ -27,9 +27,14 @@ namespace VrdoPdg.View
         private const string SmpSmzuFileName = "smp_smzu.csv";
 
         /// <summary>
-        /// Имя файла заданий напряжения внешнего эквивалента.
+        /// Каталог исходных режимов по датам СМЗУ.
         /// </summary>
-        private const string SmpVzdFileName = "smp_vzd.csv";
+        private readonly string _filesRegimDirectory;
+
+        /// <summary>
+        /// Файл с именем каталога даты СМЗУ.
+        /// </summary>
+        private readonly string _smzuDateFile;
 
         /// <summary>
         /// Каталог файла топологии внутри каталога результатов суток.
@@ -42,6 +47,8 @@ namespace VrdoPdg.View
         public LoadDataForm()
         {
             InitializeComponent();
+            _filesRegimDirectory = @"D:\BarsMDP\FilesRegim";
+            _smzuDateFile = @"D:\BarsMDP\Macro\Date\tDATE_smzu.txt";
             EnableWindowDrag(_titleLabel, _hintPanel, _hintLabel, _hintIcon);
         }
 
@@ -57,21 +64,24 @@ namespace VrdoPdg.View
         /// <param name="resultsDirectory">
         /// Каталог результатов ПО Барс-МДП.
         /// </param>
-        /// <param name="smpVzdPath">
-        /// Путь к ранее загруженному smp_vzd.csv.
+        /// <param name="filesRegimDirectory">
+        /// Каталог исходных режимов FilesRegim.
+        /// </param>
+        /// <param name="smzuDateFile">
+        /// Файл tDATE_smzu.txt с именем каталога даты СМЗУ.
         /// </param>
         public LoadDataForm(string? megapointPath, string? smpSmzuPath,
-            string resultsDirectory, string? smpVzdPath = null) : this()
+            string resultsDirectory, string filesRegimDirectory,
+            string smzuDateFile) : this()
         {
+            _filesRegimDirectory = filesRegimDirectory;
+            _smzuDateFile = smzuDateFile;
             _megapointCard.Title = "Мегаточка";
             _megapointCard.Extension = SourceFileValidator.MegapointExtension;
             _megapointCard.SetHint(MegapointFileName);
             _smpSmzuCard.Title = "Топология сети";
             _smpSmzuCard.Extension = SourceFileValidator.SmpSmzuExtension;
             _smpSmzuCard.SetHint(SmpSmzuFileName);
-            _smpVzdCard.Title = "Задания напряжения";
-            _smpVzdCard.Extension = SourceFileValidator.SmpSmzuExtension;
-            _smpVzdCard.SetHint(SmpVzdFileName);
             string? dayDirectory = FindLatestDayDirectory(resultsDirectory);
             if (dayDirectory != null)
             {
@@ -89,11 +99,6 @@ namespace VrdoPdg.View
             if (smpSmzuPath != null)
             {
                 _smpSmzuCard.SetLoaded(smpSmzuPath);
-            }
-
-            if (smpVzdPath != null)
-            {
-                _smpVzdCard.SetLoaded(smpVzdPath);
             }
 
             _closeButton.Text = string.Empty;
@@ -116,9 +121,9 @@ namespace VrdoPdg.View
         public string? SmpSmzuPath => _smpSmzuCard.FilePath;
 
         /// <summary>
-        /// Путь к выбранному smp_vzd.csv.
+        /// Путь к smp_vzd.csv, определенный при нажатии «Готово».
         /// </summary>
-        public string? SmpVzdPath => _smpVzdCard.FilePath;
+        public string? SmpVzdPath { get; private set; }
 
         /// <summary>
         /// Ищет последний по времени изменения каталог результатов суток.
@@ -202,12 +207,12 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Делает кнопку «Готово» доступной, когда выбраны все три файла.
+        /// Делает кнопку «Готово» доступной после выбора МТ и топологии.
         /// </summary>
         private void UpdateDoneButton()
         {
             _doneButton.Enabled = _megapointCard.IsLoaded
-                && _smpSmzuCard.IsLoaded && _smpVzdCard.IsLoaded;
+                && _smpSmzuCard.IsLoaded;
         }
 
         /// <summary>
@@ -244,23 +249,8 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Выбирает файл почасовых заданий напряжения smp_vzd.csv.
-        /// </summary>
-        /// <param name="sender">
-        /// Карточка.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
-        private void SmpVzdCard_ChooseRequested(object? sender, EventArgs e)
-        {
-            ChooseFile(_smpVzdCard, "Задания напряжения smp_vzd (*.csv)|*.csv"
-                , SourceFileValidator.SmpSmzuExtension, _smpVzdCard.FilePath
-                ?? _smpVzdCard.HintPath);
-        }
-
-        /// <summary>
-        /// Подтверждает выбор файлов.
+        /// Определяет smp_vzd.csv по текущей дате СМЗУ и подтверждает выбор.
+        /// При ошибке оставляет окно открытым и показывает причину.
         /// </summary>
         /// <param name="sender">
         /// Кнопка «Готово».
@@ -270,10 +260,23 @@ namespace VrdoPdg.View
         /// </param>
         private void DoneButton_Click(object? sender, EventArgs e)
         {
-            if (_megapointCard.IsLoaded && _smpSmzuCard.IsLoaded
-                && _smpVzdCard.IsLoaded)
+            if (!_megapointCard.IsLoaded || !_smpSmzuCard.IsLoaded)
             {
+                return;
+            }
+
+            try
+            {
+                SmpVzdPath = SourceFileValidator.GetSmpVzdPath(
+                    _filesRegimDirectory, _smzuDateFile);
                 DialogResult = DialogResult.OK;
+            }
+            catch (DataFileException exception)
+            {
+                MessageBox.Show(this, exception.Message
+                    + Environment.NewLine + exception.Details,
+                    "Загрузка smp_vzd.csv", MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
             }
         }
 

@@ -321,7 +321,8 @@ namespace VrdoPdg.View.Controls
             FlowLayoutPanel panel = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
-                Height = 70,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
                 BackColor = Palette.SurfaceSunken,
                 Padding = new Padding(14, 10, 14, 8),
                 WrapContents = false,
@@ -329,6 +330,7 @@ namespace VrdoPdg.View.Controls
             };
             allButton = new RoundedButton
             {
+                AutoSize = true,
                 Size = new Size(170, 50),
                 Margin = new Padding(0, 0, 10, 0),
                 Text = "Все 0"
@@ -343,6 +345,7 @@ namespace VrdoPdg.View.Controls
             {
                 RoundedButton button = new RoundedButton
                 {
+                    AutoSize = true,
                     Size = new Size(170, 50),
                     Margin = new Padding(0, 0, 10, 0),
                     Checked = true,

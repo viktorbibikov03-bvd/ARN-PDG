@@ -9,6 +9,7 @@ using VrdoPdg.Model;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Services;
+using VrdoPdg.Model.Schedules;
 using VrdoPdg.View.Layout;
 using VrdoPdg.View.Threading;
 
@@ -73,9 +74,11 @@ namespace VrdoPdg.View
                     FinalActualizationService finalActualization =
                         new FinalActualizationService(rastrAdapter, csvWriter,
                         protocol, observedObjects);
+                    ICkModel ckModel = CreateCkModel(settings, protocol);
+                    using IDisposable? apiScope = ckModel as IDisposable;
                     AppServices services = new AppServices(settings, worker,
                         protocol, archive, new DataLoadService(rastrAdapter,
-                        repository, CreateCkModel(settings),
+                        repository, ckModel,
                         new SmpSmzuCsvReader(), protocol, observedObjects),
                         new VoltageRegulationService(rastrAdapter, repository,
                         archive, protocol, observedObjects,
@@ -96,18 +99,28 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает модуль взаимодействия с ОИК «СК-11» с границами графиков
-        /// из настроек. Неправильно заполненные границы отдельных КП
-        /// пропускаются с предупреждением
+        /// Создает источник графиков Public API. При явном отключении API
+        /// использует локальные границы из настроек приложения.
         /// </summary>
         /// <param name="settings">
         /// Настройки системы
         /// </param>
+        /// <param name="protocol">
+        /// Протокол загрузки и предупреждений Public API.
+        /// </param>
         /// <returns>
         /// Модуль взаимодействия с ОИК «СК-11»
         /// </returns>
-        private static CkModel CreateCkModel(AppSettings settings)
+        private static ICkModel CreateCkModel(AppSettings settings,
+            CalculationProtocol protocol)
         {
+            PublicApiSettings api = settings.PublicApi
+                ?? new PublicApiSettings();
+            if (api.Enabled)
+            {
+                return new PublicApiCkModel(api, protocol);
+            }
+
             List<ControlPointBounds> controlPointBounds =
                 new List<ControlPointBounds>();
             List<string> errors = new List<string>();

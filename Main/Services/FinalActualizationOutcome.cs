@@ -13,16 +13,16 @@ namespace VrdoPdg.Model.Services
         /// Создает результат актуализации
         /// </summary>
         /// <param name="regime">
-        /// Сохраненные точки после Actualize.
+        /// Сохраненные точки после запуска штатного макроса.
         /// </param>
         /// <param name="violations">
         /// Выходы за границы графиков после актуализации.
         /// </param>
         /// <param name="megapointPath">
-        /// Необязательный путь к МТ; при актуализации в памяти равен null.
+        /// Путь к МТ штатного макроса или null без итогового этапа.
         /// </param>
         /// <param name="csvPath">
-        /// Необязательный путь к CSV; автоматический расчет возвращает null.
+        /// Путь к CSV, прочитанному макросом, или null без этого этапа.
         /// </param>
         public FinalActualizationOutcome(RegimeSnapshot regime,
             IReadOnlyList<UnresolvedViolation> violations,
@@ -45,12 +45,12 @@ namespace VrdoPdg.Model.Services
         public IReadOnlyList<UnresolvedViolation> Violations { get; }
 
         /// <summary>
-        /// Путь к ранее сохраненной МТ или null при работе в памяти.
+        /// Путь к МТ, сохраненной макросом, или null без этого этапа.
         /// </summary>
         public string? MegapointPath { get; }
 
         /// <summary>
-        /// Путь к ранее сохраненному CSV или null при работе в памяти.
+        /// Путь к CSV макроса или null без итоговой актуализации.
         /// </summary>
         public string? CsvPath { get; }
     }

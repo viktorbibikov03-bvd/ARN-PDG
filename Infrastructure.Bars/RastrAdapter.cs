@@ -6,7 +6,6 @@ using System.Runtime.Versioning;
 using ASTRALib;
 
 using VrdoPdg.Model.Regime;
-using VrdoPdg.Model.SmpSmzu;
 
 namespace VrdoPdg.Infrastructure.Bars
 {
@@ -134,13 +133,15 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <inheritdoc />
-        public void Actualize(SmpSmzuDocument topology,
-            SmpSmzuDocument? voltages, IReadOnlyList<SmpSmzuRecord> changes)
+        public string RunActualizationMacro(string topologyPath,
+            string? voltagePath, Action<string> writeTopology)
         {
             _changes.Clear();
-            RastrFinalActualization.Run(GetRastr(), topology, voltages,
-                changes);
-            RefreshTables();
+            _nodes = null;
+            _reactors = null;
+            _generators = null;
+            return RastrFinalActualization.Run(GetRastr(), topologyPath,
+                voltagePath, writeTopology);
         }
 
         /// <inheritdoc />
@@ -194,10 +195,11 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             bool isOn = !nodes.ReadBoolean("sta", row);
-            return new NodeState(isOn, isOn
-                ? nodes.ReadDouble("vras", row)
-                : 0, nodes.ReadDouble("vzd", row),
-                    nodes.ReadDouble("qmin", row));
+            double voltage = isOn ? nodes.ReadDouble("vras", row) : 0;
+            return new NodeState(isOn, voltage,
+                nodes.ReadDouble("vzd", row),
+                nodes.ReadDouble("qmin", row),
+                nodes.ReadDouble("uhom", row));
         }
 
         /// <inheritdoc />
