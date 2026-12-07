@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
 
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
@@ -39,6 +41,11 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         public const string ScheduleNotUpdatedMessage =
             "Не обновлены данные для проведения расчета";
+
+        /// <summary>
+        /// Наибольшее допустимое задание напряжения в smp_vzd.csv, кВ.
+        /// </summary>
+        private const double MaxSmpVzdVoltage = 525;
 
         /// <summary>
         /// Модуль взаимодействия с ПО «Барс».
@@ -239,7 +246,7 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Считывает и проверяет задания напряжения smp_vzd.csv.
+        /// Проверяет задания smp_vzd.csv и сохраняет напряжения до 525 кВ.
         /// </summary>
         /// <param name="path">
         /// Путь к файлу.
@@ -282,14 +289,106 @@ namespace VrdoPdg.Model.Services
                 }
             }
 
+            document = LimitSmpVzdVoltage(path, document, group);
             _protocol.Add(ProtocolTag.Info,
                 "Окончание чтения файла smp_vzd.csv",
                 "записей: " + document.Records.Count + "; узлов: "
                 + document.Records.Select(record =>
                 record.Address1).Distinct().Count()
-                + ("; управляемые СКРМ и генераторы исключаются только "
+                + ("; управляемые СКРМ исключаются только "
                 + "в часы действия записей"), group);
             return document;
+        }
+
+        /// <summary>
+        /// Заменяет задания выше 525 кВ и сохраняет исходный smp_vzd.csv.
+        /// Кодировка, переводы строк и остальные поля не изменяются.
+        /// </summary>
+        /// <param name="path">
+        /// Путь к проверенному файлу заданий напряжения.
+        /// </param>
+        /// <param name="document">
+        /// Проверенные записи исходного файла.
+        /// </param>
+        /// <param name="group">
+        /// Запись протокола о загрузке.
+        /// </param>
+        /// <returns>
+        /// Документ с сохраненными значениями напряжения.
+        /// </returns>
+        /// <exception cref="DataFileException">
+        /// Исправленный файл не удалось сохранить или прочитать.
+        /// </exception>
+        private SmpSmzuDocument LimitSmpVzdVoltage(string path,
+            SmpSmzuDocument document, ProtocolEntry group)
+        {
+            List<SmpSmzuRecord> records = document.Records.Where(record =>
+                record.Value1 > MaxSmpVzdVoltage).ToList();
+            if (records.Count == 0)
+            {
+                return document;
+            }
+
+            try
+            {
+                string text = File.ReadAllText(path, document.Encoding);
+                string[] lines = Regex.Split(text, "(\r?\n)");
+                foreach (SmpSmzuRecord record in records)
+                {
+                    int index = (record.LineNumber - 1) * 2;
+                    string[] fields = lines[index].Split(';');
+                    fields[6] = fields[6].Replace(fields[6].Trim(), "525");
+                    lines[index] = string.Join(";", fields);
+                }
+
+                SaveSmpVzd(path, string.Concat(lines), document.Encoding);
+                document = _smpSmzuReader.Read(path);
+            }
+            catch (Exception exception)when (exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                throw new DataFileException(DataFileError.AccessDenied, path,
+                    "Не удалось сохранить задания напряжения до 525 кВ: "
+                    + exception.Message, exception);
+            }
+
+            _protocol.Add(ProtocolTag.Info,
+                "Задания smp_vzd.csv выше 525 кВ заменены на 525 кВ",
+                "исправлено записей: " + records.Count + "; файл: " + path,
+                group);
+            return document;
+        }
+
+        /// <summary>
+        /// Заменяет исходный CSV только после полной записи нового файла.
+        /// Временный файл удаляется и при ошибке сохранения.
+        /// </summary>
+        /// <param name="path">
+        /// Путь к исходному smp_vzd.csv.
+        /// </param>
+        /// <param name="text">
+        /// Исправленное содержимое файла.
+        /// </param>
+        /// <param name="encoding">
+        /// Исходная кодировка, включая наличие метки UTF-8.
+        /// </param>
+        private static void SaveSmpVzd(string path, string text,
+            Encoding encoding)
+        {
+            string temporaryPath = Path.GetFullPath(path) + "."
+                + Guid.NewGuid().ToString("N") + ".tmp";
+            try
+            {
+                File.WriteAllText(temporaryPath, text, encoding);
+                File.Replace(temporaryPath, path, null);
+            }
+            finally
+            {
+                if (File.Exists(temporaryPath))
+                {
+                    File.Delete(temporaryPath);
+                }
+            }
         }
 
         /// <summary>

@@ -778,17 +778,14 @@ namespace VrdoPdg.Model.Services
                     continue;
                 }
 
-                int? nodeNumber = device.Type == DeviceType.Controlled
-                    ? device.Number : device.Type == DeviceType.Generator
-                    ? _rastrAdapter.GetGenerator(device.Number)?.NodeNumber
-                    ?? run.Session.GetGeneratorNode(device.Id) : (int? )null;
-                if (nodeNumber.HasValue && run.Session.IsSmpVzdNodeFixed(
-                    nodeNumber.Value, hourState.Hour))
+                if (device.Type == DeviceType.Controlled
+                    && run.Session.IsSmpVzdNodeFixed(device.Number,
+                    hourState.Hour))
                 {
                     hourState.MarkExhausted(controlPoint.Id, device.Id);
                     _protocol.Add(ProtocolTag.Info,
                         "СКРМ пропущено: узел задан в smp_vzd.csv",
-                        device + "; узел " + nodeNumber.Value + "; час "
+                        device + "; узел " + device.Number + "; час "
                         + hourState.Hour, hourEntry);
                     continue;
                 }
@@ -1327,13 +1324,14 @@ namespace VrdoPdg.Model.Services
                 }
             }
 
+            GeneratorState? generatorAfter = null;
             if (device.Type == DeviceType.Generator)
             {
                 hourState.AddGeneratorStep(device.Id);
-                GeneratorState? generator = _rastrAdapter.GetGenerator(
-                    device.Number);
-                if (generator != null && change.ReactivePowerBefore.HasValue
-                    && Math.Abs(generator.ReactivePower - change.
+                generatorAfter = _rastrAdapter.GetGenerator(device.Number);
+                if (generatorAfter != null
+                    && change.ReactivePowerBefore.HasValue
+                    && Math.Abs(generatorAfter.ReactivePower - change.
                     ReactivePowerBefore.Value) < ReactivePowerTolerance)
                 {
                     _rastrAdapter.UndoLastChange();
@@ -1352,6 +1350,31 @@ namespace VrdoPdg.Model.Services
                 controlPoint, device, violation, deviationsBefore, hourEntry))
             {
                 return false;
+            }
+
+            if (generatorAfter != null && run.Session.IsSmpVzdNodeFixed(
+                generatorAfter.NodeNumber, hourState.Hour))
+            {
+                try
+                {
+                    if (SmpVzdVoltageService.Save(run.Session,
+                        generatorAfter.NodeNumber, hourState.Hour,
+                        generatorAfter.SetVoltage))
+                    {
+                        _protocol.Add(ProtocolTag.Info,
+                            "Задание генератора сохранено в smp_vzd.csv",
+                            device + "; узел " + generatorAfter.NodeNumber
+                            + "; час " + hourState.Hour + "; Uзад: "
+                            + ValueFormat.Voltage(generatorAfter.SetVoltage)
+                            + " кВ", hourEntry);
+                    }
+                }
+                catch (VrdoException)
+                {
+                    _rastrAdapter.UndoLastChange();
+                    _rastrAdapter.CalculateRegime();
+                    throw;
+                }
             }
 
             hourState.RegisterChange(device.Id, change.Direction);

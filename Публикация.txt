@@ -1,0 +1,5 @@
+dotnet publish .\View\View.csproj -c Release -r win-x86 `
+  --self-contained true `
+  -p:PublishSingleFile=false `
+  -p:PublishTrimmed=false `
+  -o .\publish\win-x86

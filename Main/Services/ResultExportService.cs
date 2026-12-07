@@ -162,6 +162,14 @@ namespace VrdoPdg.Model.Services
                         continue;
                     }
 
+                    if (device.Type == DeviceType.Generator
+                        && result.Session.IsSmpVzdNodeFixed(address.Value,
+                        hour))
+                    {
+                        // Задание этого часа уже сохранено в smp_vzd.csv.
+                        continue;
+                    }
+
                     SetChangedValues(device.Type, before, after, hour, values,
                         secondValues);
                     if (device.Type == DeviceType.Controlled
