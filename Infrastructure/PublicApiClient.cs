@@ -63,9 +63,7 @@ namespace VrdoPdg.Infrastructure
             }), new HttpClient(new HttpClientHandler
             {
                 AllowAutoRedirect = false
-            }))
-        {
-        }
+            })) { }
 
         /// <summary>
         /// Создает клиент с подменяемым транспортом для проверки HTTP.

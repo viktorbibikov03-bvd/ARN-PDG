@@ -180,14 +180,10 @@ namespace VrdoPdg.Model.Services
                     controlPoints, reference.Devices, schedule,
                     megapoint.Regime, megapoint.GeneratorNodes,
                     fixedDeviceHours, DateTime.Now, megapoint.Catalog,
-                    smpVzdPath, smpVzdDocument,
-                    _ckModel is IScheduleDiagnosticSource
-                    {
-                        DiagnosticsOnly: true
-                    });
+                    smpVzdPath, smpVzdDocument);
                 _protocol.Add(ProtocolTag.Info,
                     "Загрузка исходных данных завершена",
-                    "КП: " + reference.ControlPoints.Count + "; СКРМ: "
+                    "Объектов: " + reference.ControlPoints.Count + "; СКРМ: "
                     + reference.Devices.Count, group);
                 return session;
             }
@@ -512,12 +508,14 @@ namespace VrdoPdg.Model.Services
                 RegimeSnapshot regime = new RegimeSnapshot();
                 Dictionary<int, int> generatorNodes =
                     new Dictionary<int, int>();
+                ProtocolEntry? failedHoursGroup = null;
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
                     if (!_rastrAdapter.SelectHour(hour))
                     {
-                        _protocol.Add(ProtocolTag.Warning,
-                            "Час " + hour + ": расчет режима МТ не сошелся",
+                        _protocol.AddGrouped(ref failedHoursGroup,
+                            ProtocolTag.Warning,
+                            "Расчет режима МТ не сошелся", "Час " + hour,
                             ("значения напряжений часа могут быть "
                             + "недостоверны"), group);
                     }
@@ -562,13 +560,16 @@ namespace VrdoPdg.Model.Services
         private void CheckMegapointObjects(ReferenceData reference,
             Dictionary<int, int> generatorNodes, ProtocolEntry group)
         {
+            ProtocolEntry? missingMainNodeGroup = null;
+            ProtocolEntry? missingNodeGroup = null;
+            ProtocolEntry? missingDeviceGroup = null;
             foreach (ControlPoint controlPoint in reference.ControlPoints)
             {
                 if (controlPoint.MainNode == null)
                 {
-                    _protocol.Add(ProtocolTag.Warning,
-                        "Не задан основной узел КП",
-                        controlPoint.Name + " — КП не участвует в расчете",
+                    _protocol.AddGrouped(ref missingMainNodeGroup,
+                        ProtocolTag.Warning, "Не задан основной узел КП",
+                        controlPoint.Name, "КП не участвует в расчете",
                         group);
                 }
 
@@ -576,10 +577,10 @@ namespace VrdoPdg.Model.Services
                 {
                     if (_rastrAdapter.GetNodeVoltage(node.Number) == null)
                     {
-                        _protocol.Add(ProtocolTag.Warning,
+                        _protocol.AddGrouped(ref missingNodeGroup,
+                            ProtocolTag.Warning,
                             "Узел КП не найден в МТ или отключен",
-                            controlPoint.Name + ": узел " + node.Number,
-                            group);
+                            controlPoint.Name, "узел " + node.Number, group);
                     }
                 }
             }
@@ -604,8 +605,9 @@ namespace VrdoPdg.Model.Services
 
                 if (!isFound)
                 {
-                    _protocol.Add(ProtocolTag.Warning, "СКРМ не найдено в МТ",
-                        device.ToString(), group);
+                    _protocol.AddGrouped(ref missingDeviceGroup,
+                        ProtocolTag.Warning, "СКРМ не найдено в МТ",
+                        device.ToString(), null, group);
                 }
             }
         }
@@ -653,21 +655,6 @@ namespace VrdoPdg.Model.Services
         private VoltageSchedule ReadVoltageSchedule(
             IReadOnlyList<ControlPoint> controlPoints, ProtocolEntry group)
         {
-            if (_ckModel is IScheduleDiagnosticSource diagnostic
-                && diagnostic.DiagnosticsOnly)
-            {
-                _protocol.Add(ProtocolTag.Info,
-                    "Предварительная проверка Public API",
-                    "Получение всех КП и наборов ограничений без привязок.",
-                    group);
-                diagnostic.CollectDiagnostics();
-                _protocol.Add(ProtocolTag.Info,
-                    "Сеанс проверки API: ВРДО отключен",
-                    "После заполнения UID отключите DiagnosticsOnly "
-                    + "и загрузите исходные данные заново.", group);
-                return new VoltageSchedule(Array.Empty<VoltageBounds>());
-            }
-
             DateTime date;
             bool requiresDate = _ckModel is IDatedCkModel;
             try
@@ -712,7 +699,7 @@ namespace VrdoPdg.Model.Services
                         ?? Array.Empty<VoltageBounds>();
                     IReadOnlyList<VoltageBounds> combined =
                         new VoltageScheduleFallback(_protocol).Merge(
-                        controlPoints, date, current, saved);
+                        controlPoints, date, current, saved, group);
                     if (current.Count > 0)
                     {
                         _repository.SaveVoltageSchedule(current);
@@ -785,15 +772,16 @@ namespace VrdoPdg.Model.Services
                     + "; проверьте доступ API, соответствие КП и календарь.");
             }
 
+            ProtocolEntry? missingScheduleGroup = null;
             foreach (ControlPoint controlPoint in controlPoints)
             {
                 if (!schedule.IsComplete(controlPoint.Id,
                     RegimeSnapshot.HourCount))
                 {
-                    _protocol.Add(ProtocolTag.Warning,
-                        "Не задан график напряжения КП",
-                        controlPoint.Name + " — КП не участвует в расчете",
-                        group);
+                    _protocol.AddGrouped(ref missingScheduleGroup,
+                        ProtocolTag.Warning,
+                        "Не задан график напряжения КП", controlPoint.Name,
+                        "КП не участвует в расчете", group);
                 }
             }
 

@@ -21,7 +21,7 @@ namespace VrdoPdg.Model.Regime
         /// Минимальная генерация Q (qmin), Мвар
         /// </param>
         /// <param name="nominalVoltage">
-        /// Номинальное напряжение узла uhom, кВ; null при отсутствии данных.
+        /// Номинальное напряжение узла Uном, кВ; null при отсутствии данных.
         /// </param>
         public NodeState(bool isOn, double voltage, double setVoltage,
             double minReactivePower, double? nominalVoltage = null)
@@ -49,7 +49,7 @@ namespace VrdoPdg.Model.Regime
         public double SetVoltage { get; }
 
         /// <summary>
-        /// Номинальное напряжение узла uhom из расчетной модели, кВ.
+        /// Номинальное напряжение узла Uном из расчетной модели, кВ.
         /// </summary>
         public double? NominalVoltage { get; }
 

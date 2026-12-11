@@ -195,7 +195,10 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             bool isOn = !nodes.ReadBoolean("sta", row);
-            double voltage = isOn ? nodes.ReadDouble("vras", row) : 0;
+            double voltage = isOn
+                ? nodes.ReadDouble("vras", row)
+                : 0;
+
             return new NodeState(isOn, voltage,
                 nodes.ReadDouble("vzd", row),
                 nodes.ReadDouble("qmin", row),

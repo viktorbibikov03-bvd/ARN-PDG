@@ -46,13 +46,17 @@ namespace VrdoPdg.Model.Services
         /// <param name="saved">
         /// Последние сохраненные в БД границы, включая более ранние сутки.
         /// </param>
+        /// <param name="parent">
+        /// Запись протокола о текущей загрузке исходных данных.
+        /// </param>
         /// <returns>
         /// Почасовой график с сохранением происхождения данных БД.
         /// </returns>
         public IReadOnlyList<VoltageBounds> Merge(
             IReadOnlyList<ControlPoint> controlPoints, DateTime date,
             IReadOnlyList<VoltageBounds> current,
-            IReadOnlyList<VoltageBounds> saved)
+            IReadOnlyList<VoltageBounds> saved,
+            ProtocolEntry? parent = null)
         {
             var api = new VoltageSchedule(current.Where(Valid));
             var cache = new VoltageSchedule(saved.Where(Valid));
@@ -60,14 +64,22 @@ namespace VrdoPdg.Model.Services
             int apiHours = 0;
             int cacheHours = 0;
             int defaultHours = 0;
+            ProtocolEntry? cacheGroup = null;
+            ProtocolEntry? defaultGroup = null;
+            ProtocolEntry? missingGroup = null;
             foreach (ControlPoint cp in controlPoints)
             {
                 double? nominal = cp.NominalVoltage;
                 double? low = nominal.HasValue
-                    && Math.Abs(nominal.Value - 500) < 0.01 ? 500
-                    : nominal.HasValue
-                    && Math.Abs(nominal.Value - 220) < 0.01 ? 220 : null;
-                double high = low == 220 ? 252 : 525;
+                    && Math.Abs(nominal.Value - 500) < 0.01
+                        ? 500
+                        : nominal.HasValue
+                    && Math.Abs(nominal.Value - 220) < 0.01
+                        ? 220
+                        : null;
+                double high = low == 220
+                    ? 252
+                    : 525;
                 var fromCache = new List<VoltageBounds>();
                 var fromDefault = new List<int>();
                 var missing = new List<int>();
@@ -107,40 +119,42 @@ namespace VrdoPdg.Model.Services
 
                 if (fromCache.Count > 0)
                 {
-                    _protocol.Add(ProtocolTag.Info,
-                        "Использованы последние границы КП из БД",
-                        cp.Name + "; часы: " + string.Join(", ",
+                    _protocol.AddGrouped(ref cacheGroup, ProtocolTag.Info,
+                        "Последние границы из БД", cp.Name,
+                        "часы: " + string.Join(", ",
                         fromCache.Select(item => item.Hour))
                         + "; даты графиков: " + string.Join(", ",
                         fromCache.Select(item => item.ScheduleDate?
                         .ToString("dd.MM.yyyy") ?? "без даты").Distinct())
                         + "; получены: " + fromCache.Max(item =>
-                        item.ReceivedAt).ToString("dd.MM.yyyy HH:mm:ss"));
+                        item.ReceivedAt).ToString("dd.MM.yyyy HH:mm:ss"),
+                        parent);
                 }
 
                 if (fromDefault.Count > 0)
                 {
-                    _protocol.Add(ProtocolTag.Info,
-                        "Границы КП назначены по классу напряжения",
-                        cp.Name + "; uhom: " + nominal + "; "
+                    _protocol.AddGrouped(ref defaultGroup, ProtocolTag.Info,
+                        "Границы по классу напряжений", cp.Name,
+                        "Uном: " + nominal + "; "
                         + low + "–" + high + " кВ; часы: "
-                        + string.Join(", ", fromDefault));
+                        + string.Join(", ", fromDefault), parent);
                 }
 
                 if (missing.Count > 0)
                 {
-                    _protocol.Add(ProtocolTag.Warning,
-                        "Не определены границы напряжения КП",
-                        cp.Name + "; нет данных API/БД; uhom: "
+                    _protocol.AddGrouped(ref missingGroup,
+                        ProtocolTag.Warning,
+                        "Не определены границы напряжения КП", cp.Name,
+                        "нет данных API/БД; Uном: "
                         + (nominal?.ToString() ?? "неизвестно")
-                        + "; часы: " + string.Join(", ", missing));
+                        + "; часы: " + string.Join(", ", missing), parent);
                 }
             }
 
             _protocol.Add(ProtocolTag.Info,
                 "Источники почасовых границ напряжения",
                 "API: " + apiHours + "; последние из БД: " + cacheHours
-                + "; по классу: " + defaultHours);
+                + "; по классу: " + defaultHours, parent);
             return result;
         }
 

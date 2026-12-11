@@ -330,7 +330,7 @@ namespace VrdoPdg.View
             _saveButton.Enabled = !isBusy && _lastResult != null;
             _runButton.Enabled = _isCalculating ? _cancellation != null
                 && !_cancellation.IsCancellationRequested : !_isLoading
-                && isLoaded && !_session!.ScheduleDiagnosticsOnly;
+                && isLoaded;
             _previewButton.Enabled = isLoaded && !_isLoading;
             _archiveButton.Enabled = true;
             _settingsButton.Enabled = !isBusy;

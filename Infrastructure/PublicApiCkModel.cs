@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 
-using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Schedules;
@@ -15,8 +14,7 @@ namespace VrdoPdg.Infrastructure
     /// для конкретных суток ПДГ и расчетных точек мегаточки.
     /// </summary>
     public sealed class PublicApiCkModel : IDatedCkModel,
-        IScheduleDiagnosticSource, IVoltageScheduleFallbackSource,
-        IDisposable
+        IVoltageScheduleFallbackSource, IDisposable
     {
         /// <summary>
         /// Настройки подключения, сопоставления КП и календаря
@@ -39,7 +37,7 @@ namespace VrdoPdg.Infrastructure
         private PublicApiClient? _client;
 
         /// <summary>
-        /// Последняя фактическая версия модели в любом режиме запроса
+        /// Последняя фактическая версия модели в ответе Public API
         /// </summary>
         private string? _modelVersion;
 
@@ -65,9 +63,6 @@ namespace VrdoPdg.Infrastructure
         public string SourceName => "ОИК «СК-11»: Public API; модель " +
             _settings.ModelUid + "; версия " +
             (_modelVersion ?? _settings.ModelVersion);
-
-        /// <inheritdoc />
-        public bool DiagnosticsOnly => _settings.DiagnosticsOnly;
 
         /// <inheritdoc />
         public DateTime GetScheduleDate()
@@ -97,16 +92,9 @@ namespace VrdoPdg.Infrastructure
         public IReadOnlyList<VoltageBounds> GetVoltageSchedule(
             IReadOnlyList<ControlPoint> controlPoints, DateTime date)
         {
-            if (DiagnosticsOnly)
-            {
-                CollectDiagnostics();
-                return Array.Empty<VoltageBounds>();
-            }
-
             _protocol.Add(ProtocolTag.Info, "Дата графиков Public API",
                 date.ToString("dd.MM.yyyy") + "; время точки 1: " +
-                _settings.FirstHourTime + "; сдвиг к API, ч: " +
-                _settings.GraphTimeOffsetHours);
+                _settings.FirstHourTime);
 
             _client ??= new PublicApiClient(_settings);
 
@@ -118,65 +106,6 @@ namespace VrdoPdg.Infrastructure
             _modelVersion = _reader.ModelVersion;
 
             return bounds;
-        }
-
-        /// <inheritdoc />
-        public void CollectDiagnostics()
-        {
-            var log = new PublicApiResponseLog(_settings);
-            string response;
-            try
-            {
-                _client ??= new PublicApiClient(_settings);
-                response = _client.GetVoltageLimitsAsync()
-                    .GetAwaiter().GetResult();
-            }
-            catch (Exception exception)
-            {
-                try
-                {
-                    log.WriteFailure(exception);
-                }
-                catch (Exception logError)
-                {
-                    throw new VrdoException(
-                        "Ошибка запроса и записи лога Public API",
-                        exception.Message + Environment.NewLine +
-                        log.FullPath + "; " + logError.Message, exception);
-                }
-
-                throw new VrdoException("Не получен ответ Public API",
-                    exception.Message + Environment.NewLine +
-                        "Лог: " + log.FullPath, exception);
-            }
-
-            (int Points, int Limits, string Version, bool HasData) summary;
-
-            try
-            {
-                summary = log.WriteResponse(response);
-            }
-            catch (Exception exception)
-            {
-                throw new VrdoException(
-                    "Не удалось сохранить ответ Public API в лог",
-                    log.FullPath + Environment.NewLine +
-                        exception.Message, exception);
-            }
-
-            _modelVersion = summary.Version;
-            _protocol.Add(ProtocolTag.Info, "Ответ Public API сохранен в лог",
-                log.FullPath + "; версия модели: " + summary.Version +
-                "; КП: " + summary.Points + "; наборов ограничений: " +
-                summary.Limits);
-
-            if (!summary.HasData || summary.Points == 0 || summary.Limits == 0)
-            {
-                _protocol.Add(ProtocolTag.Warning,
-                    "Проверьте содержимое ответа Public API",
-                    "Ответ сохранен полностью, но раздел графиков пуст " +
-                    "или имеет неожиданный формат. Лог: " + log.FullPath);
-            }
         }
 
         /// <summary>

@@ -5,8 +5,8 @@ using System.Linq;
 namespace VrdoPdg.Model.Protocol
 {
     /// <summary>
-    /// Протокол расчета: хранит записи о действиях системы в иерархии «КП →
-    /// час → действия с СКРМ и результаты расчета УР»
+    /// Протокол расчета: хранит группы однотипных сообщений и иерархию
+    /// «КП → час → действия с СКРМ и результаты расчета УР»
     /// </summary>
     /// <remarks>
     /// Записи добавляются сервисами прикладного уровня из рабочего потока,
@@ -85,20 +85,98 @@ namespace VrdoPdg.Model.Protocol
             ProtocolEntry entry;
             lock (_syncRoot)
             {
-                if (parent != null && parent.Id <= _clearedThroughId)
-                {
-                    parent = null;
-                }
-
-                entry = new ProtocolEntry(++_lastEntryId, DateTime.Now, tag,
-                    message ?? string.Empty, details ?? string.Empty, parent);
-                _entries.Add(entry);
-                int count;
-                _counts.TryGetValue(tag, out count);
-                _counts[tag] = count + 1;
+                entry = CreateEntry(tag, message, details, parent);
             }
 
             EntryAdded?.Invoke(this, new ProtocolEntryEventArgs(entry));
+            return entry;
+        }
+
+        /// <summary>
+        /// Добавляет сообщение в группу однотипных записей. Заголовок
+        /// создается при первом сообщении и заново после очистки протокола.
+        /// </summary>
+        /// <param name="group">
+        /// Группа текущей операции; изначально null.
+        /// </param>
+        /// <param name="tag">
+        /// Метка заголовка и вложенного сообщения.
+        /// </param>
+        /// <param name="groupMessage">
+        /// Общий заголовок однотипных сообщений.
+        /// </param>
+        /// <param name="message">
+        /// Наименование объекта или текст вложенного сообщения.
+        /// </param>
+        /// <param name="details">
+        /// Подробности по объекту, включая часы и источник данных.
+        /// </param>
+        /// <param name="parent">
+        /// Родитель группы, например запись о загрузке исходных данных.
+        /// </param>
+        /// <returns>
+        /// Добавленное вложенное сообщение.
+        /// </returns>
+        public ProtocolEntry AddGrouped(ref ProtocolEntry? group,
+            ProtocolTag tag, string groupMessage, string message,
+            string? details = null, ProtocolEntry? parent = null)
+        {
+            ProtocolEntry? addedGroup = null;
+            ProtocolEntry entry;
+            lock (_syncRoot)
+            {
+                if (group == null || group.Id <= _clearedThroughId)
+                {
+                    group = CreateEntry(tag, groupMessage, null, parent);
+                    addedGroup = group;
+                }
+
+                entry = CreateEntry(tag, message, details, group);
+            }
+
+            if (addedGroup != null)
+            {
+                EntryAdded?.Invoke(this,
+                    new ProtocolEntryEventArgs(addedGroup));
+            }
+
+            EntryAdded?.Invoke(this, new ProtocolEntryEventArgs(entry));
+            return entry;
+        }
+
+        /// <summary>
+        /// Создает запись и обновляет счетчики под блокировкой _syncRoot.
+        /// </summary>
+        /// <param name="tag">
+        /// Метка записи.
+        /// </param>
+        /// <param name="message">
+        /// Текст сообщения.
+        /// </param>
+        /// <param name="details">
+        /// Пояснение к сообщению.
+        /// </param>
+        /// <param name="parent">
+        /// Родительская запись; удаленный родитель не используется.
+        /// </param>
+        /// <returns>
+        /// Зарегистрированная запись без отправки события.
+        /// </returns>
+        private ProtocolEntry CreateEntry(ProtocolTag tag, string message,
+            string? details, ProtocolEntry? parent)
+        {
+            if (parent != null && parent.Id <= _clearedThroughId)
+            {
+                parent = null;
+            }
+
+            ProtocolEntry entry = new ProtocolEntry(++_lastEntryId,
+                DateTime.Now, tag, message ?? string.Empty,
+                details ?? string.Empty, parent);
+            _entries.Add(entry);
+            int count;
+            _counts.TryGetValue(tag, out count);
+            _counts[tag] = count + 1;
             return entry;
         }
 

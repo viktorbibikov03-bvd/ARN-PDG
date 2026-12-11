@@ -17,19 +17,6 @@ namespace VrdoPdg.Infrastructure
         public bool Enabled { get; set; } = true;
 
         /// <summary>
-        /// Предварительная проверка API: полный ответ сохраняется в лог,
-        /// привязка КП не проверяется и расчет ВРДО недоступен.
-        /// </summary>
-        public bool DiagnosticsOnly { get; set; }
-
-        /// <summary>
-        /// Путь к логу полного ответа; относительный путь отсчитывается
-        /// от каталога программы. Каталог должен уже существовать.
-        /// </summary>
-        public string DiagnosticsLogPath { get; set; } =
-            "PublicApi_voltage_limits.log";
-
-        /// <summary>
         /// Адрес получения Bearer-токена через Windows Negotiate.
         /// </summary>
         public string TokenUrl { get; set; } =
@@ -80,10 +67,10 @@ namespace VrdoPdg.Infrastructure
         public string FirstHourTime { get; set; } = "01:00:00";
 
         /// <summary>
-        /// Сдвиг времени МТ к времени графиков API, часов.
-        /// Например, из UTC+7 в UTC+3: -4; при одинаковой шкале: 0.
+        /// Сдвиг времени расчетных точек к шкале графиков API, часов.
+        /// Нулевое значение сохраняет местное время мегаточки.
         /// </summary>
-        public double GraphTimeOffsetHours { get; set; }
+        public int GraphTimeOffsetHours { get; set; }
 
         /// <summary>
         /// Тип дня для понедельника-пятницы, если нет явного исключения.
@@ -133,12 +120,6 @@ namespace VrdoPdg.Infrastructure
         public void Validate()
         {
             ValidateConnection();
-            if (!double.IsFinite(GraphTimeOffsetHours)
-                || Math.Abs(GraphTimeOffsetHours) > 24)
-            {
-                throw new ArgumentException(
-                    "Некорректен сдвиг времени графиков Public API.");
-            }
 
             if (ControlPointMap == null || DayTypeOverrides == null
                 || AllDayTypes == null
@@ -150,12 +131,10 @@ namespace VrdoPdg.Infrastructure
             }
 
             if (AllDayTypes.Any(string.IsNullOrWhiteSpace)
-                || ControlPointMap.Any(pair =>
-                string.IsNullOrWhiteSpace(pair.Key)
+                || ControlPointMap.Any(pair => string.IsNullOrWhiteSpace(pair.Key)
                 || string.IsNullOrWhiteSpace(pair.Value))
-                || DayTypeOverrides.Any(pair =>
-                !DateTime.TryParseExact(pair.Key, "yyyy-MM-dd",
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
+                || DayTypeOverrides.Any(pair => !DateTime.TryParseExact(pair.Key,
+                    "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
                 || string.IsNullOrWhiteSpace(pair.Value)))
             {
                 throw new ArgumentException(
@@ -164,8 +143,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Проверяет только подключение, не требуя привязок КП и календаря
-        /// для предварительного получения полного ответа API.
+        /// Проверяет адреса, модель, версию и таймаут подключения к API.
         /// </summary>
         public void ValidateConnection()
         {

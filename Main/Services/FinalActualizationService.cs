@@ -138,6 +138,8 @@ namespace VrdoPdg.Model.Services
                 progress?.Invoke(50);
                 var actual = new RegimeSnapshot();
                 var violations = new List<UnresolvedViolation>();
+                ProtocolEntry? disabledGroup = null;
+                ProtocolEntry? violationGroup = null;
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
@@ -200,10 +202,11 @@ namespace VrdoPdg.Model.Services
                                 && s.Device.Number == cp.MainNode.Number
                                 && !s.IsOn))
                             {
-                                _protocol.Add(ProtocolTag.Info,
+                                _protocol.AddGrouped(ref disabledGroup,
+                                    ProtocolTag.Info,
                                     ("КП отключен заданным положением "
-                                    + "СКРМ после актуализации"),
-                                    cp.Name + "; узел " + cp.MainNode.Number
+                                    + "СКРМ после актуализации"), cp.Name,
+                                    "узел " + cp.MainNode.Number
                                     + "; час " + hour
                                     + ("; напряжение не оценивается по "
                                     + "графику"), group);
@@ -234,10 +237,11 @@ namespace VrdoPdg.Model.Services
                         {
                             violations.Add(new UnresolvedViolation(cp, hour,
                                 voltage.Value, bounds));
-                            _protocol.Add(ProtocolTag.Warning,
+                            _protocol.AddGrouped(ref violationGroup,
+                                ProtocolTag.Warning,
                                 ("После актуализации напряжение вне "
-                                + "графика"),
-                                cp.Name + "; узел " + cp.MainNode.Number
+                                + "графика"), cp.Name,
+                                "узел " + cp.MainNode.Number
                                 + "; час " + hour + "; "
                                 + RegulationRun.DescribeVoltage(voltage.Value,
                                 bounds), group);

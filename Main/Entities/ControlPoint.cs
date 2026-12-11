@@ -25,7 +25,7 @@ namespace VrdoPdg.Model.Entities
         /// Узлы КП.
         /// </param>
         /// <param name="nominalVoltage">
-        /// Номинальное напряжение основного узла из uhom МТ, кВ.
+        /// Номинальное напряжение основного узла из Uном МТ, кВ.
         /// </param>
         public ControlPoint(int id, int powerSystemId, string name,
             IEnumerable<ControlPointNode> nodes,

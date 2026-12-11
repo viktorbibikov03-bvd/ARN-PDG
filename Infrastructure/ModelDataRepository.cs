@@ -179,7 +179,8 @@ namespace VrdoPdg.Infrastructure
 
                             if (!reader.IsDBNull(3))
                             {
-                                list.Add(new ControlPointNode(reader.GetInt32(3),
+                                list.Add(new ControlPointNode(
+                                    reader.GetInt32(3),
                                     reader.GetInt32(4) == 1));
                             }
                         }
@@ -656,8 +657,8 @@ namespace VrdoPdg.Infrastructure
                 if (value != null && Convert.ToInt32(value) != controlPointId)
                 {
                     throw new VrdoException(
-                        "Узел принадлежит другому КП",
-                        "Узел " + nodeNumber + "; код КП: " + value);
+                        "Узел принадлежит другому объекту",
+                        "Узел " + nodeNumber + "; код объекта: " + value);
                 }
             }
 
@@ -713,7 +714,7 @@ namespace VrdoPdg.Infrastructure
                 if (!reader.Read())
                 {
                     throw new VrdoException(
-                        "КП не найден в БД", "Код КП: " + controlPointId);
+                        "Объект не найден в БД", "Код объекта: " + controlPointId);
                 }
                 systemId = reader.GetInt32(0);
                 name = reader.GetString(1);

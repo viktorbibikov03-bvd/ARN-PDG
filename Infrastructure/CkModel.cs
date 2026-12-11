@@ -37,7 +37,8 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Границы графиков отдельных КП по наименованию КП
         /// </summary>
-        private readonly Dictionary<string, ControlPointBounds> _controlPointBounds;
+        private readonly Dictionary
+            <string, ControlPointBounds> _controlPointBounds;
 
         /// <summary>
         /// Создает модуль с границами графиков по умолчанию (500–525 кВ).

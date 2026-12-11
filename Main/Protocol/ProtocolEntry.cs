@@ -66,8 +66,8 @@ namespace VrdoPdg.Model.Protocol
         public string Details { get; }
 
         /// <summary>
-        /// Родительская запись: КП или час; <c>null</c> для записей
-        /// верхнего уровня
+        /// Родительская запись: группа сообщений, КП или час;
+        /// <c>null</c> для записей верхнего уровня
         /// </summary>
         public ProtocolEntry? Parent { get; }
 

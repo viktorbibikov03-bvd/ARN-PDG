@@ -89,11 +89,13 @@ namespace VrdoPdg.Infrastructure
                 ? model.ToString() : null;
             List<JsonElement> points = Array(root.GetProperty("value"))
                 .SelectMany(row => Array(row.GetProperty("vcp"))).ToList();
-            _protocol.Add(ProtocolTag.Info, "Графики напряжения Public API",
+            ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
+                "Графики напряжения Public API",
                 "Версия модели: " + ModelVersion
                 + "; КП в ответе: " + points.Count);
             var result = new List<VoltageBounds>();
             DateTime receivedAt = DateTime.Now;
+            ProtocolEntry? incompleteGroup = null;
             foreach (ControlPoint cp in controlPoints)
             {
                 try
@@ -140,9 +142,10 @@ namespace VrdoPdg.Infrastructure
                     InvalidDataException or KeyNotFoundException
                     or InvalidOperationException or FormatException)
                 {
-                    _protocol.Add(ProtocolTag.Warning,
+                    _protocol.AddGrouped(ref incompleteGroup,
+                        ProtocolTag.Warning,
                         "КП не получил полный график из Public API",
-                        cp.Name + "; " + exception.Message);
+                        cp.Name, exception.Message, group);
                 }
             }
 
