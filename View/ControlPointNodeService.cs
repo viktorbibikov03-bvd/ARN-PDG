@@ -25,9 +25,6 @@ namespace VrdoPdg.View
         /// <summary>Репозиторий справочников системы.</summary>
         private readonly IModelDataRepository _repository;
 
-        /// <summary>Транзакционный интерфейс смены основного узла.</summary>
-        private readonly IControlPointNodeRepository _nodes;
-
         /// <summary>Путь к действующему файлу схемы таблиц.</summary>
         private readonly string _path;
 
@@ -49,9 +46,6 @@ namespace VrdoPdg.View
         {
             _repository = repository
                 ?? throw new ArgumentNullException(nameof(repository));
-            _nodes = repository as IControlPointNodeRepository
-                ?? throw new ArgumentException(
-                    "Репозиторий не поддерживает смену узла КП");
             _path = path;
             _protocol = protocol
                 ?? throw new ArgumentNullException(nameof(protocol));
@@ -120,7 +114,7 @@ namespace VrdoPdg.View
             ControlPoint point;
             try
             {
-                point = _nodes.SaveMainNode(
+                point = _repository.SaveMainNode(
                     controlPointId, nodeNumber, (before, after) =>
                     {
                         UpdateDocument(document, before, after, systems);

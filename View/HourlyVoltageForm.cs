@@ -56,7 +56,7 @@ namespace VrdoPdg.View
             _result = result;
             _layout = layout ?? throw new ArgumentNullException(
                 nameof(layout));
-            UiStyle.ApplyOutlined(_backButton, IconGlyph.Back);
+            UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
             StyleModeButton(_beforeButton);
             StyleModeButton(_afterButton);
             ShowData();

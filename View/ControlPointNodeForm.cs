@@ -71,7 +71,7 @@ namespace VrdoPdg.View
                 Dock = DockStyle.Right, Width = 44,
                 AccessibleName = "Закрыть"
             };
-            UiStyle.ApplyFlat(close, IconGlyph.Close);
+            UiStyle.ApplyFlat(close, IconFactory.Close);
             close.Click += (_, _) => Close();
             header.Controls.Add(title);
             header.Controls.Add(close);
@@ -86,7 +86,7 @@ namespace VrdoPdg.View
             {
                 Dock = DockStyle.Right, Width = 170, Text = "Сохранить"
             };
-            UiStyle.ApplyPrimary(save, IconGlyph.Save);
+            UiStyle.ApplyPrimary(save, IconFactory.Save);
             save.Click += (_, _) => SaveNode();
             footer.Controls.Add(save);
 

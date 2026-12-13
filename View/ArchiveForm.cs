@@ -59,9 +59,9 @@ namespace VrdoPdg.View
                 nameof(archive));
             _layout = layout ?? throw new ArgumentNullException(
                 nameof(layout));
-            UiStyle.ApplyOutlined(_backButton, IconGlyph.Back);
+            UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
             UiStyle.ApplyFlat(_resetButton, null);
-            UiStyle.ApplyPrimary(_compareButton, IconGlyph.Compare);
+            UiStyle.ApplyPrimary(_compareButton, IconFactory.Compare);
             UiStyle.ApplyGrid(_grid);
             _grid.ColumnHeadersHeight = 44;
             _grid.RowTemplate.Height = 52;

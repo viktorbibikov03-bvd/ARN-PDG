@@ -292,7 +292,7 @@ namespace VrdoPdg.View
             var icon = new PictureBox
             {
                 Dock = DockStyle.Fill,
-                Image = IconFactory.Create(IconGlyph.List, Palette.Purple,
+                Image = IconFactory.Create(IconFactory.List, Palette.Purple,
                     32),
                 SizeMode = PictureBoxSizeMode.CenterImage,
                 BackColor = Color.Transparent,
@@ -334,7 +334,7 @@ namespace VrdoPdg.View
                 AutoSize = false,
                 AccessibleName = "Закрыть"
             };
-            UiStyle.ApplyFlat(close, IconGlyph.Close);
+            UiStyle.ApplyFlat(close, IconFactory.Close);
             close.Click += (_, _) => Close();
             header.Controls.Add(titles);
             header.Controls.Add(close);
@@ -369,12 +369,12 @@ namespace VrdoPdg.View
             _search.ForeColor = Palette.Text;
             _search.Font = UiFonts.Regular(10.5f);
             _search.PlaceholderText = "Поиск по номеру или наименованию...";
-            _search.Image = IconFactory.Create(IconGlyph.Search,
+            _search.Image = IconFactory.Create(IconFactory.Search,
                 Palette.TextSecondary, 32);
             _search.FocusedBorderColor = Palette.Accent;
             _search.HoverBorderColor = Palette.TextMuted;
             var add = CreateButton("Добавить СКРМ", 200, 46);
-            UiStyle.ApplyOutlined(add, IconGlyph.Add);
+            UiStyle.ApplyOutlined(add, IconFactory.Add);
             add.Click += (_, _) =>
             {
                 _grid.EndEdit();
@@ -418,7 +418,7 @@ namespace VrdoPdg.View
             UiStyle.ApplyOutlined(cancel, null);
             cancel.Click += (_, _) => Close();
             var save = CreateButton("Сохранить", 170, 44);
-            UiStyle.ApplyPrimary(save, IconGlyph.Save);
+            UiStyle.ApplyPrimary(save, IconFactory.Save);
             save.Click += (_, _) => SaveChanges();
             var spacer = new Panel
             {
@@ -585,7 +585,7 @@ namespace VrdoPdg.View
             else if (e.ColumnIndex == RemoveColumn)
             {
                 int size = LogicalToDeviceUnits(24);
-                var image = IconFactory.Create(IconGlyph.Delete,
+                var image = IconFactory.Create(IconFactory.Delete,
                     Palette.Danger, size);
                 if (image != null)
                 {

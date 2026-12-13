@@ -22,7 +22,7 @@ namespace VrdoPdg.Infrastructure.Bars
     /// </remarks>
     [SupportedOSPlatform("windows")]
     public sealed class RastrAdapter : IRastrAdapter,
-        IFinalActualizationAdapter, IControlledDeviceStateAdapter
+        IFinalActualizationAdapter
     {
         /// <summary>
         /// Таблица «Узлы».

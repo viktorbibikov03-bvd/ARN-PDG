@@ -16,14 +16,9 @@ namespace VrdoPdg.Model.Services
     public sealed class MandatoryPositionService
     {
         /// <summary>
-        /// Репозиторий справочника устройств и таблиц режима.
+        /// Репозиторий справочника устройств и обязательных положений.
         /// </summary>
         private readonly IModelDataRepository _repository;
-
-        /// <summary>
-        /// Репозиторий обязательных положений СКРМ.
-        /// </summary>
-        private readonly IMandatoryPositionRepository _positions;
 
         /// <summary>
         /// Протокол уведомлений о сохранении и приоритете команд CSV.
@@ -42,10 +37,8 @@ namespace VrdoPdg.Model.Services
         public MandatoryPositionService(IModelDataRepository repository,
             CalculationProtocol protocol)
         {
-            _repository = repository;
-            _positions = repository as IMandatoryPositionRepository
-                ?? throw new ArgumentException(
-                "Репозиторий не поддерживает обязательные положения");
+            _repository = repository ?? throw new ArgumentNullException(
+                nameof(repository));
             _protocol = protocol;
         }
 
@@ -70,7 +63,7 @@ namespace VrdoPdg.Model.Services
         /// </returns>
         public IReadOnlyList<MandatoryPositionRow> GetRows()
         {
-            var positions = _positions.GetMandatoryPositions();
+            var positions = _repository.GetMandatoryPositions();
             return _repository.GetDevices().Where(d =>
                 d.Type != DeviceType.Generator && positions.ContainsKey(
                 d.Id)).OrderBy(d => d.Type).ThenBy(d => d.Number).Select(d =>
@@ -141,7 +134,7 @@ namespace VrdoPdg.Model.Services
                 saved.Add(device.Id, rows[i].Position);
             }
 
-            _positions.SaveMandatoryPositions(saved);
+            _repository.SaveMandatoryPositions(saved);
             _protocol.Add(ProtocolTag.Info,
                 "Обязательные положения СКРМ сохранены",
                 "задано: " + saved.Count(p =>
@@ -165,7 +158,7 @@ namespace VrdoPdg.Model.Services
             IReadOnlyDictionary<int, MandatoryPosition> positions;
             try
             {
-                positions = _positions.GetMandatoryPositions();
+                positions = _repository.GetMandatoryPositions();
             }
             catch (VrdoException)
             {

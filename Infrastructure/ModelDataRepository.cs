@@ -14,8 +14,7 @@ namespace VrdoPdg.Infrastructure
     /// Репозиторий базы данных SQLite: доступ к данным системы с помощью
     /// параметризованных SQL-запросов. Работает с существующим файлом БД.
     /// </summary>
-    public sealed class ModelDataRepository : IModelDataRepository,
-        IMandatoryPositionRepository, IControlPointNodeRepository
+    public sealed class ModelDataRepository : IModelDataRepository
     {
         /// <summary>
         /// Сообщение об отсутствии файла БД.

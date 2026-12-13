@@ -143,6 +143,17 @@ namespace VrdoPdg.Model.Regime
             double minReactivePower, double maxReactivePower);
 
         /// <summary>
+        /// Задает состояние sta узла. true означает включено.
+        /// </summary>
+        /// <param name="nodeNumber">
+        /// Номер узла.
+        /// </param>
+        /// <param name="isOn">
+        /// Новое состояние.
+        /// </param>
+        void SetControlledDeviceState(int nodeNumber, bool isOn);
+
+        /// <summary>
         /// Изменяет состояние коммутируемого СКРМ
         /// </summary>
         /// <param name="reactorNumber">

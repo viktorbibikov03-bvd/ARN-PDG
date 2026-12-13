@@ -386,7 +386,7 @@ namespace VrdoPdg.View.Controls
             button.CheckedState.ForeColor = color;
             button.CheckedState.BorderColor = color;
             button.CheckedState.Image = IconFactory.Create(
-                IconGlyph.CheckMark, color, 32);
+                IconFactory.CheckMark, color, 32);
         }
 
         /// <summary>

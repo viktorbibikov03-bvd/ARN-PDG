@@ -102,10 +102,10 @@ namespace VrdoPdg.View
             }
 
             _closeButton.Text = string.Empty;
-            UiStyle.ApplyFlat(_closeButton, IconGlyph.Close);
+            UiStyle.ApplyFlat(_closeButton, IconFactory.Close);
             UiStyle.ApplyOutlined(_cancelButton, null);
             UiStyle.ApplyPrimary(_doneButton, null);
-            _hintIcon.Image = IconFactory.Create(IconGlyph.Info,
+            _hintIcon.Image = IconFactory.Create(IconFactory.Info,
                 Palette.TextSecondary, 32);
             UpdateDoneButton();
         }

@@ -269,14 +269,14 @@ namespace VrdoPdg.View
         /// </summary>
         private void ApplyTheme()
         {
-            UiStyle.ApplyFlat(_loadButton, IconGlyph.Upload);
-            UiStyle.ApplyFlat(_saveButton, IconGlyph.Save);
-            UiStyle.ApplyFlat(_helpButton, IconGlyph.Help);
-            UiStyle.ApplyOutlined(_previewButton, IconGlyph.View);
-            UiStyle.ApplyOutlined(_archiveButton, IconGlyph.Archive);
-            UiStyle.ApplyOutlined(_mandatoryButton, IconGlyph.List);
-            UiStyle.ApplyFlat(_settingsButton, IconGlyph.Settings);
-            _progressIcon.Image = IconFactory.Create(IconGlyph.Refresh,
+            UiStyle.ApplyFlat(_loadButton, IconFactory.Upload);
+            UiStyle.ApplyFlat(_saveButton, IconFactory.Save);
+            UiStyle.ApplyFlat(_helpButton, IconFactory.Help);
+            UiStyle.ApplyOutlined(_previewButton, IconFactory.View);
+            UiStyle.ApplyOutlined(_archiveButton, IconFactory.Archive);
+            UiStyle.ApplyOutlined(_mandatoryButton, IconFactory.List);
+            UiStyle.ApplyFlat(_settingsButton, IconFactory.Settings);
+            _progressIcon.Image = IconFactory.Create(IconFactory.Refresh,
                 Palette.Purple, 32);
             SetRunButtonState(false);
             UpdateIndicators();
@@ -293,12 +293,12 @@ namespace VrdoPdg.View
             if (isCalculating)
             {
                 _runButton.Text = "Остановить";
-                UiStyle.ApplyDanger(_runButton, IconGlyph.Stop);
+                UiStyle.ApplyDanger(_runButton, IconFactory.Stop);
             }
             else
             {
                 _runButton.Text = "Запустить";
-                UiStyle.ApplyPrimary(_runButton, IconGlyph.Play);
+                UiStyle.ApplyPrimary(_runButton, IconFactory.Play);
             }
         }
 
@@ -312,7 +312,7 @@ namespace VrdoPdg.View
             Color foreColor = isLoaded ? Palette.Accent : Palette.TextMuted;
             Color fillColor = isLoaded ? Palette.AccentDark
                 : Palette.SurfaceRaised;
-            char? glyph = isLoaded ? IconGlyph.CheckMark : (char? )null;
+            char? glyph = isLoaded ? IconFactory.CheckMark : (char? )null;
             UiStyle.ApplyPill(_megapointIndicator, foreColor, fillColor,
                 glyph);
             UiStyle.ApplyPill(_smpSmzuIndicator, foreColor, fillColor, glyph);

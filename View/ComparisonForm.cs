@@ -41,7 +41,7 @@ namespace VrdoPdg.View
                 throw new ArgumentNullException(nameof(second));
             }
 
-            UiStyle.ApplyOutlined(_backButton, IconGlyph.Back);
+            UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
             _subtitleLabel.Text = GetDayText(first) + "Расчёт №"
                 + first.Number + " (" + first.StartedAt.ToString(
                 "dd.MM HH:mm") + ") и расчёт №" + second.Number + " ("

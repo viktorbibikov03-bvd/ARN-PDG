@@ -111,7 +111,7 @@ namespace VrdoPdg.View.Controls
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 Text = "Выбрать файл"
             };
-            UiStyle.ApplyOutlined(_chooseButton, IconGlyph.Upload);
+            UiStyle.ApplyOutlined(_chooseButton, IconFactory.Upload);
             _chooseButton.Click += ChooseButton_Click;
             _frame.Controls.Add(_chooseButton);
             _frame.Controls.Add(_statusLabel);
@@ -277,7 +277,7 @@ namespace VrdoPdg.View.Controls
                 _frame.BorderColor = Palette.Accent;
                 _frame.BorderDashStyle = DashStyle.Solid;
                 _iconBox.FillColor = Palette.Accent;
-                _icon.Image = IconFactory.Create(IconGlyph.CheckMark,
+                _icon.Image = IconFactory.Create(IconFactory.CheckMark,
                     Palette.OnAccent, 64);
                 _extensionLabel.ForeColor = Palette.Accent;
                 _nameLabel.Text = Path.GetFileName(FilePath);
@@ -291,7 +291,7 @@ namespace VrdoPdg.View.Controls
                 _frame.BorderColor = Palette.Border;
                 _frame.BorderDashStyle = DashStyle.Dash;
                 _iconBox.FillColor = Palette.SurfaceSunken;
-                _icon.Image = IconFactory.Create(IconGlyph.Document,
+                _icon.Image = IconFactory.Create(IconFactory.Document,
                     Palette.TextSecondary, 64);
                 _extensionLabel.ForeColor = Palette.TextSecondary;
                 _nameLabel.Text = "Файл не выбран";

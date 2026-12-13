@@ -1,0 +1,793 @@
+diff --git a/Infrastructure.Bars/RastrAdapter.cs b/Infrastructure.Bars/RastrAdapter.cs
+index 697ada6a078f40b42cd423381e22f3543a080618..7f6438c78d1faf1318b4afaedde37501a086328d 100644
+--- a/Infrastructure.Bars/RastrAdapter.cs
++++ b/Infrastructure.Bars/RastrAdapter.cs
+@@ -22,7 +22,7 @@ namespace VrdoPdg.Infrastructure.Bars
+     /// </remarks>
+     [SupportedOSPlatform("windows")]
+     public sealed class RastrAdapter : IRastrAdapter,
+-        IFinalActualizationAdapter, IControlledDeviceStateAdapter
++        IFinalActualizationAdapter
+     {
+         /// <summary>
+         /// Таблица «Узлы».
+diff --git a/Infrastructure/ModelDataRepository.cs b/Infrastructure/ModelDataRepository.cs
+index 4a703f9b22fb763c391670c328a6b9038536c7cc..bf974277c9454bcc07e310161f0eeb059a4d2dd9 100644
+--- a/Infrastructure/ModelDataRepository.cs
++++ b/Infrastructure/ModelDataRepository.cs
+@@ -14,8 +14,7 @@ namespace VrdoPdg.Infrastructure
+     /// Репозиторий базы данных SQLite: доступ к данным системы с помощью
+     /// параметризованных SQL-запросов. Работает с существующим файлом БД.
+     /// </summary>
+-    public sealed class ModelDataRepository : IModelDataRepository,
+-        IControlPointNodeRepository
++    public sealed class ModelDataRepository : IModelDataRepository
+     {
+         /// <summary>
+         /// Сообщение об отсутствии файла БД.
+diff --git a/Main/Regime/IControlledDeviceStateAdapter.cs b/Main/Regime/IControlledDeviceStateAdapter.cs
+deleted file mode 100644
+index 44c24f335efcca0899d2e79c96a9767a93e14a19..0000000000000000000000000000000000000000
+--- a/Main/Regime/IControlledDeviceStateAdapter.cs
++++ /dev/null
+@@ -1,19 +0,0 @@
+-namespace VrdoPdg.Model.Regime
+-{
+-    /// <summary>
+-    /// Изменение состояния узла управляемого СКРМ с поддержкой отмены
+-    /// </summary>
+-    public interface IControlledDeviceStateAdapter
+-    {
+-        /// <summary>
+-        /// Задает состояние sta узла. true означает включено.
+-        /// </summary>
+-        /// <param name="nodeNumber">
+-        /// Номер узла.
+-        /// </param>
+-        /// <param name="isOn">
+-        /// Новое состояние.
+-        /// </param>
+-        void SetControlledDeviceState(int nodeNumber, bool isOn);
+-    }
+-}
+diff --git a/Main/Regime/IRastrAdapter.cs b/Main/Regime/IRastrAdapter.cs
+index 7845ccf85377e510dff16885439015d2233a52f1..5781f597f162a153c361ce40ceb3ad4ee6e6055c 100644
+--- a/Main/Regime/IRastrAdapter.cs
++++ b/Main/Regime/IRastrAdapter.cs
+@@ -142,6 +142,17 @@ namespace VrdoPdg.Model.Regime
+         void SetControlledDeviceVoltage(int nodeNumber, double voltage,
+             double minReactivePower, double maxReactivePower);
+ 
++        /// <summary>
++        /// Задает состояние sta узла. true означает включено.
++        /// </summary>
++        /// <param name="nodeNumber">
++        /// Номер узла.
++        /// </param>
++        /// <param name="isOn">
++        /// Новое состояние.
++        /// </param>
++        void SetControlledDeviceState(int nodeNumber, bool isOn);
++
+         /// <summary>
+         /// Изменяет состояние коммутируемого СКРМ
+         /// </summary>
+diff --git a/Main/Services/VoltageRegulationService.cs b/Main/Services/VoltageRegulationService.cs
+index 3304375a6605491e858290d70f403e7adabf83bb..03d0f921c2f695ce22f5685dfbbc12a5ad08415f 100644
+--- a/Main/Services/VoltageRegulationService.cs
++++ b/Main/Services/VoltageRegulationService.cs
+@@ -494,17 +494,10 @@ namespace VrdoPdg.Model.Services
+                     _rastrAdapter.SetSwitchedDeviceState(state.Device.Number,
+                         state.IsOn);
+                 }
+-                else if (_rastrAdapter is IControlledDeviceStateAdapter
+-                    adapter)
+-                {
+-                    adapter.SetControlledDeviceState(state.Device.Number,
+-                        state.IsOn);
+-                }
+                 else
+                 {
+-                    throw new VrdoException((
+-                        "Адаптер не поддерживает состояние управляемого "
+-                        + "СКРМ"), state.Device.ToString());
++                    _rastrAdapter.SetControlledDeviceState(
++                        state.Device.Number, state.IsOn);
+                 }
+ 
+                 changed = true;
+diff --git a/Main/Storage/IControlPointNodeRepository.cs b/Main/Storage/IControlPointNodeRepository.cs
+deleted file mode 100644
+index c745fe8c78a6433c5212f967edf810d1567a381a..0000000000000000000000000000000000000000
+--- a/Main/Storage/IControlPointNodeRepository.cs
++++ /dev/null
+@@ -1,32 +0,0 @@
+-using System;
+-
+-using VrdoPdg.Model.Entities;
+-
+-namespace VrdoPdg.Model.Storage
+-{
+-    /// <summary>
+-    /// Изменение основного узла КП в транзакции с сохранением схемы таблицы.
+-    /// </summary>
+-    public interface IControlPointNodeRepository
+-    {
+-        /// <summary>
+-        /// Заменяет основной узел КП, удаляя прежний основной из Node.
+-        /// Существующие дополнительные узлы остаются без изменений.
+-        /// При ошибке обратного вызова транзакция БД отменяется.
+-        /// </summary>
+-        /// <remarks>
+-        /// Связанные записи Node_voltage прежнего узла удаляются по
+-        /// внешнему ключу ON DELETE CASCADE в той же транзакции.
+-        /// </remarks>
+-        /// <param name="controlPointId">Идентификатор КП в БД.</param>
+-        /// <param name="nodeNumber">Номер нового основного узла.</param>
+-        /// <param name="saveLayout">
+-        /// Сохранение JSON до фиксации БД; получает прежний и новый КП.
+-        /// </param>
+-        /// <returns>КП с обновленным основным узлом.</returns>
+-        ControlPoint SaveMainNode(
+-            int controlPointId,
+-            int nodeNumber,
+-            Action<ControlPoint, ControlPoint> saveLayout);
+-    }
+-}
+diff --git a/Main/Storage/IModelDataRepository.cs b/Main/Storage/IModelDataRepository.cs
+index 8c1a7a064ba2792544735350b67acf39a1fd42af..8a27cafb0423429fc04d2c6162e086f66ff862f7 100644
+--- a/Main/Storage/IModelDataRepository.cs
++++ b/Main/Storage/IModelDataRepository.cs
+@@ -1,3 +1,4 @@
++using System;
+ using System.Collections.Generic;
+ 
+ using VrdoPdg.Model.Entities;
+@@ -36,6 +37,26 @@ namespace VrdoPdg.Model.Storage
+         /// </returns>
+         IReadOnlyList<ControlPoint> GetControlPoints();
+ 
++        /// <summary>
++        /// Заменяет основной узел КП, удаляя прежний основной из Node.
++        /// Существующие дополнительные узлы остаются без изменений.
++        /// При ошибке обратного вызова транзакция БД отменяется.
++        /// </summary>
++        /// <remarks>
++        /// Связанные записи Node_voltage прежнего узла удаляются по
++        /// внешнему ключу ON DELETE CASCADE в той же транзакции.
++        /// </remarks>
++        /// <param name="controlPointId">Идентификатор КП в БД.</param>
++        /// <param name="nodeNumber">Номер нового основного узла.</param>
++        /// <param name="saveLayout">
++        /// Сохранение JSON до фиксации БД; получает прежний и новый КП.
++        /// </param>
++        /// <returns>КП с обновленным основным узлом.</returns>
++        ControlPoint SaveMainNode(
++            int controlPointId,
++            int nodeNumber,
++            Action<ControlPoint, ControlPoint> saveLayout);
++
+         /// <summary>
+         /// Возвращает справочник СКРМ
+         /// </summary>
+diff --git a/View/ArchiveForm.cs b/View/ArchiveForm.cs
+index 0fe3430f5e7d3b7d8cd772f20eccd5fedfdb7faf..f6154c5e9df1c54b9b693cc7874ec812b08879e6 100644
+--- a/View/ArchiveForm.cs
++++ b/View/ArchiveForm.cs
+@@ -59,9 +59,9 @@ namespace VrdoPdg.View
+                 nameof(archive));
+             _layout = layout ?? throw new ArgumentNullException(
+                 nameof(layout));
+-            UiStyle.ApplyOutlined(_backButton, IconGlyph.Back);
++            UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
+             UiStyle.ApplyFlat(_resetButton, null);
+-            UiStyle.ApplyPrimary(_compareButton, IconGlyph.Compare);
++            UiStyle.ApplyPrimary(_compareButton, IconFactory.Compare);
+             UiStyle.ApplyGrid(_grid);
+             _grid.ColumnHeadersHeight = 44;
+             _grid.RowTemplate.Height = 52;
+diff --git a/View/ComparisonForm.cs b/View/ComparisonForm.cs
+index f4aa008a0a95966463ccd6c13e0da6e20bfded66..01a3aa03c523c404c30cfbc1a1f24abf0c148398 100644
+--- a/View/ComparisonForm.cs
++++ b/View/ComparisonForm.cs
+@@ -41,7 +41,7 @@ namespace VrdoPdg.View
+                 throw new ArgumentNullException(nameof(second));
+             }
+ 
+-            UiStyle.ApplyOutlined(_backButton, IconGlyph.Back);
++            UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
+             _subtitleLabel.Text = GetDayText(first) + "Расчёт №"
+                 + first.Number + " (" + first.StartedAt.ToString(
+                 "dd.MM HH:mm") + ") и расчёт №" + second.Number + " ("
+diff --git a/View/ConfirmationForm.cs b/View/ConfirmationForm.cs
+index 96ffd421ea7724d94a28ee58cc75ea252f795f65..758540a11cc3cd6ee407d0e2c836ace731e3d273 100644
+--- a/View/ConfirmationForm.cs
++++ b/View/ConfirmationForm.cs
+@@ -46,7 +46,7 @@ namespace VrdoPdg.View
+             _messageLabel.Text = message;
+             _confirmButton.Text = confirmText;
+             _cancelButton.Text = cancelText;
+-            _icon.Image = IconFactory.Create(IconGlyph.Warning,
++            _icon.Image = IconFactory.Create(IconFactory.Warning,
+                 Palette.Warning, 64);
+             UiStyle.ApplyOutlined(_cancelButton, null);
+             if (isDangerous)
+diff --git a/View/ControlPointNodeForm.cs b/View/ControlPointNodeForm.cs
+index f461597bb0d64ddd6efb158bd5544222f68204dd..811c4ade3f6efbf4258168d5fa6dcd2f8eefb793 100644
+--- a/View/ControlPointNodeForm.cs
++++ b/View/ControlPointNodeForm.cs
+@@ -71,7 +71,7 @@ namespace VrdoPdg.View
+                 Dock = DockStyle.Right, Width = 44,
+                 AccessibleName = "Закрыть"
+             };
+-            UiStyle.ApplyFlat(close, IconGlyph.Close);
++            UiStyle.ApplyFlat(close, IconFactory.Close);
+             close.Click += (_, _) => Close();
+             header.Controls.Add(title);
+             header.Controls.Add(close);
+@@ -86,7 +86,7 @@ namespace VrdoPdg.View
+             {
+                 Dock = DockStyle.Right, Width = 170, Text = "Сохранить"
+             };
+-            UiStyle.ApplyPrimary(save, IconGlyph.Save);
++            UiStyle.ApplyPrimary(save, IconFactory.Save);
+             save.Click += (_, _) => SaveNode();
+             footer.Controls.Add(save);
+ 
+diff --git a/View/ControlPointNodeService.cs b/View/ControlPointNodeService.cs
+index 5a4d424fd3b48e87bf72f66e7a05f333973fde4e..2c8dac2c53c9f1e0bd621fff3384e5ff289d60f2 100644
+--- a/View/ControlPointNodeService.cs
++++ b/View/ControlPointNodeService.cs
+@@ -25,9 +25,6 @@ namespace VrdoPdg.View
+         /// <summary>Репозиторий справочников системы.</summary>
+         private readonly IModelDataRepository _repository;
+ 
+-        /// <summary>Транзакционный интерфейс смены основного узла.</summary>
+-        private readonly IControlPointNodeRepository _nodes;
+-
+         /// <summary>Путь к действующему файлу схемы таблиц.</summary>
+         private readonly string _path;
+ 
+@@ -49,9 +46,6 @@ namespace VrdoPdg.View
+         {
+             _repository = repository
+                 ?? throw new ArgumentNullException(nameof(repository));
+-            _nodes = repository as IControlPointNodeRepository
+-                ?? throw new ArgumentException(
+-                    "Репозиторий не поддерживает смену узла КП");
+             _path = path;
+             _protocol = protocol
+                 ?? throw new ArgumentNullException(nameof(protocol));
+@@ -120,7 +114,7 @@ namespace VrdoPdg.View
+             ControlPoint point;
+             try
+             {
+-                point = _nodes.SaveMainNode(
++                point = _repository.SaveMainNode(
+                     controlPointId, nodeNumber, (before, after) =>
+                     {
+                         UpdateDocument(document, before, after, systems);
+diff --git a/View/Controls/FileCard.cs b/View/Controls/FileCard.cs
+index 40e6665f7654e8873dadf5d658e877c00715f204..57596772e985f90d43bf69d468253b65f4c028cc 100644
+--- a/View/Controls/FileCard.cs
++++ b/View/Controls/FileCard.cs
+@@ -111,7 +111,7 @@ namespace VrdoPdg.View.Controls
+                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                 Text = "Выбрать файл"
+             };
+-            UiStyle.ApplyOutlined(_chooseButton, IconGlyph.Upload);
++            UiStyle.ApplyOutlined(_chooseButton, IconFactory.Upload);
+             _chooseButton.Click += ChooseButton_Click;
+             _frame.Controls.Add(_chooseButton);
+             _frame.Controls.Add(_statusLabel);
+@@ -277,7 +277,7 @@ namespace VrdoPdg.View.Controls
+                 _frame.BorderColor = Palette.Accent;
+                 _frame.BorderDashStyle = DashStyle.Solid;
+                 _iconBox.FillColor = Palette.Accent;
+-                _icon.Image = IconFactory.Create(IconGlyph.CheckMark,
++                _icon.Image = IconFactory.Create(IconFactory.CheckMark,
+                     Palette.OnAccent, 64);
+                 _extensionLabel.ForeColor = Palette.Accent;
+                 _nameLabel.Text = Path.GetFileName(FilePath);
+@@ -291,7 +291,7 @@ namespace VrdoPdg.View.Controls
+                 _frame.BorderColor = Palette.Border;
+                 _frame.BorderDashStyle = DashStyle.Dash;
+                 _iconBox.FillColor = Palette.SurfaceSunken;
+-                _icon.Image = IconFactory.Create(IconGlyph.Document,
++                _icon.Image = IconFactory.Create(IconFactory.Document,
+                     Palette.TextSecondary, 64);
+                 _extensionLabel.ForeColor = Palette.TextSecondary;
+                 _nameLabel.Text = "Файл не выбран";
+diff --git a/View/Controls/ProtocolPanel.cs b/View/Controls/ProtocolPanel.cs
+index 3b53b00090e7ceb6d92b86057a162e4626409333..7db078528ef9934df49730b3c61eed527175b27e 100644
+--- a/View/Controls/ProtocolPanel.cs
++++ b/View/Controls/ProtocolPanel.cs
+@@ -386,7 +386,7 @@ namespace VrdoPdg.View.Controls
+             button.CheckedState.ForeColor = color;
+             button.CheckedState.BorderColor = color;
+             button.CheckedState.Image = IconFactory.Create(
+-                IconGlyph.CheckMark, color, 32);
++                IconFactory.CheckMark, color, 32);
+         }
+ 
+         /// <summary>
+diff --git a/View/EfficiencyTableForm.cs b/View/EfficiencyTableForm.cs
+index 687ba6a54176e92fa50b661aa71477710e349be9..a9d1298b0d77ad7b1ef6a07adbfa3d94e30a6850 100644
+--- a/View/EfficiencyTableForm.cs
++++ b/View/EfficiencyTableForm.cs
+@@ -255,23 +255,23 @@ namespace VrdoPdg.View
+         /// </summary>
+         private void ApplyTheme()
+         {
+-            _icon.Image = IconFactory.Create(IconGlyph.List, Palette.Purple,
++            _icon.Image = IconFactory.Create(IconFactory.List, Palette.Purple,
+                 32);
+-            _errorIcon.Image = IconFactory.Create(IconGlyph.Warning,
++            _errorIcon.Image = IconFactory.Create(IconFactory.Warning,
+                 Palette.Danger, 32);
+             _closeButton.Text = string.Empty;
+-            UiStyle.ApplyFlat(_closeButton, IconGlyph.Close);
++            UiStyle.ApplyFlat(_closeButton, IconFactory.Close);
+             UiStyle.ApplyPrimary(_defaultButton, null);
+             UiStyle.ApplyOutlined(_cancelButton, null);
+-            UiStyle.ApplyPrimary(_saveButton, IconGlyph.Save);
+-            UiStyle.ApplyOutlined(_addButton, IconGlyph.Add);
++            UiStyle.ApplyPrimary(_saveButton, IconFactory.Save);
++            UiStyle.ApplyOutlined(_addButton, IconFactory.Add);
+             UiStyle.ApplyOutlined(_nodeButton, null);
+             _searchBox.BorderRadius = 8;
+             _searchBox.FillColor = Palette.Surface;
+             _searchBox.BorderColor = Palette.Border;
+             _searchBox.ForeColor = Palette.Text;
+             _searchBox.Font = UiFonts.Regular(10.5f);
+-            _searchBox.Image = IconFactory.Create(IconGlyph.Search,
++            _searchBox.Image = IconFactory.Create(IconFactory.Search,
+                 Palette.TextSecondary, 32);
+             _searchBox.FocusedBorderColor = Palette.Accent;
+             _searchBox.HoverBorderColor = Palette.TextMuted;
+@@ -417,7 +417,7 @@ namespace VrdoPdg.View
+                 _statusPill.Text = TextFormat.Plural(errorCount, "ошибка",
+                     "ошибки", "ошибок");
+                 UiStyle.ApplyPill(_statusPill, Palette.Danger,
+-                    Palette.DangerDark, IconGlyph.Warning);
++                    Palette.DangerDark, IconFactory.Warning);
+                 _statusPill.Visible = true;
+             }
+             else if (changeCount > 0)
+@@ -426,14 +426,14 @@ namespace VrdoPdg.View
+                     "несохранённое изменение", "несохранённых изменения",
+                     "несохранённых изменений");
+                 UiStyle.ApplyPill(_statusPill, Palette.Warning,
+-                    Palette.WarningDark, IconGlyph.Edit);
++                    Palette.WarningDark, IconFactory.Edit);
+                 _statusPill.Visible = true;
+             }
+             else if (_isSaved)
+             {
+                 _statusPill.Text = "Изменения сохранены";
+                 UiStyle.ApplyPill(_statusPill, Palette.Accent,
+-                    Palette.AccentDark, IconGlyph.CheckMark);
++                    Palette.AccentDark, IconFactory.CheckMark);
+                 _statusPill.Visible = true;
+             }
+             else
+@@ -622,7 +622,7 @@ namespace VrdoPdg.View
+                 _statusPill.Text = TextFormat.Plural(tableErrors.Count,
+                     "ошибка", "ошибки", "ошибок");
+                 UiStyle.ApplyPill(_statusPill, Palette.Danger,
+-                    Palette.DangerDark, IconGlyph.Warning);
++                    Palette.DangerDark, IconFactory.Warning);
+                 _statusPill.Font = UiFonts.Semibold(10f);
+                 _statusPill.Visible = true;
+             }
+@@ -750,9 +750,9 @@ namespace VrdoPdg.View
+             }
+             else
+             {
+-                char glyph = columnIndex == _upColumn.Index ? IconGlyph.Up
+-                    : columnIndex == _downColumn.Index ? IconGlyph.Down
+-                    : IconGlyph.Delete;
++                char glyph = columnIndex == _upColumn.Index ? IconFactory.Up
++                    : columnIndex == _downColumn.Index ? IconFactory.Down
++                    : IconFactory.Delete;
+                 Color color = columnIndex == _deleteColumn.Index
+                     ? Palette.Danger : Palette.TextSecondary;
+                 Image? image = IconFactory.Create(glyph, color, 32);
+diff --git a/View/HourlyVoltageForm.cs b/View/HourlyVoltageForm.cs
+index 2796b732ef542913ae0402a82e032953a99f84f8..6901cd90e3bbb65b9836541d13987572956c22fe 100644
+--- a/View/HourlyVoltageForm.cs
++++ b/View/HourlyVoltageForm.cs
+@@ -56,7 +56,7 @@ namespace VrdoPdg.View
+             _result = result;
+             _layout = layout ?? throw new ArgumentNullException(
+                 nameof(layout));
+-            UiStyle.ApplyOutlined(_backButton, IconGlyph.Back);
++            UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
+             StyleModeButton(_beforeButton);
+             StyleModeButton(_afterButton);
+             ShowData();
+diff --git a/View/LoadDataForm.cs b/View/LoadDataForm.cs
+index 4daedf48a8b0a07e80f7e629dcb3e64d5316c946..9a12980b6dd468dbdb3d93674742abdbe0897306 100644
+--- a/View/LoadDataForm.cs
++++ b/View/LoadDataForm.cs
+@@ -102,10 +102,10 @@ namespace VrdoPdg.View
+             }
+ 
+             _closeButton.Text = string.Empty;
+-            UiStyle.ApplyFlat(_closeButton, IconGlyph.Close);
++            UiStyle.ApplyFlat(_closeButton, IconFactory.Close);
+             UiStyle.ApplyOutlined(_cancelButton, null);
+             UiStyle.ApplyPrimary(_doneButton, null);
+-            _hintIcon.Image = IconFactory.Create(IconGlyph.Info,
++            _hintIcon.Image = IconFactory.Create(IconFactory.Info,
+                 Palette.TextSecondary, 32);
+             UpdateDoneButton();
+         }
+diff --git a/View/MainForm.cs b/View/MainForm.cs
+index f371a6b59d6e1b2e82a9208a8c017fa6ec95f758..1d6dd2b8ba07e503d4cc0597d9aabfa4bc394e65 100644
+--- a/View/MainForm.cs
++++ b/View/MainForm.cs
+@@ -269,14 +269,14 @@ namespace VrdoPdg.View
+         /// </summary>
+         private void ApplyTheme()
+         {
+-            UiStyle.ApplyFlat(_loadButton, IconGlyph.Upload);
+-            UiStyle.ApplyFlat(_saveButton, IconGlyph.Save);
+-            UiStyle.ApplyFlat(_helpButton, IconGlyph.Help);
+-            UiStyle.ApplyOutlined(_previewButton, IconGlyph.View);
+-            UiStyle.ApplyOutlined(_archiveButton, IconGlyph.Archive);
+-            UiStyle.ApplyOutlined(_mandatoryButton, IconGlyph.List);
+-            UiStyle.ApplyFlat(_settingsButton, IconGlyph.Settings);
+-            _progressIcon.Image = IconFactory.Create(IconGlyph.Refresh,
++            UiStyle.ApplyFlat(_loadButton, IconFactory.Upload);
++            UiStyle.ApplyFlat(_saveButton, IconFactory.Save);
++            UiStyle.ApplyFlat(_helpButton, IconFactory.Help);
++            UiStyle.ApplyOutlined(_previewButton, IconFactory.View);
++            UiStyle.ApplyOutlined(_archiveButton, IconFactory.Archive);
++            UiStyle.ApplyOutlined(_mandatoryButton, IconFactory.List);
++            UiStyle.ApplyFlat(_settingsButton, IconFactory.Settings);
++            _progressIcon.Image = IconFactory.Create(IconFactory.Refresh,
+                 Palette.Purple, 32);
+             SetRunButtonState(false);
+             UpdateIndicators();
+@@ -293,12 +293,12 @@ namespace VrdoPdg.View
+             if (isCalculating)
+             {
+                 _runButton.Text = "Остановить";
+-                UiStyle.ApplyDanger(_runButton, IconGlyph.Stop);
++                UiStyle.ApplyDanger(_runButton, IconFactory.Stop);
+             }
+             else
+             {
+                 _runButton.Text = "Запустить";
+-                UiStyle.ApplyPrimary(_runButton, IconGlyph.Play);
++                UiStyle.ApplyPrimary(_runButton, IconFactory.Play);
+             }
+         }
+ 
+@@ -312,7 +312,7 @@ namespace VrdoPdg.View
+             Color foreColor = isLoaded ? Palette.Accent : Palette.TextMuted;
+             Color fillColor = isLoaded ? Palette.AccentDark
+                 : Palette.SurfaceRaised;
+-            char? glyph = isLoaded ? IconGlyph.CheckMark : (char? )null;
++            char? glyph = isLoaded ? IconFactory.CheckMark : (char? )null;
+             UiStyle.ApplyPill(_megapointIndicator, foreColor, fillColor,
+                 glyph);
+             UiStyle.ApplyPill(_smpSmzuIndicator, foreColor, fillColor, glyph);
+diff --git a/View/MandatoryPositionsForm.cs b/View/MandatoryPositionsForm.cs
+index 0f71022d0e9f01a3e9112a61d9c5122d51ff8416..c2eee806818cc606225cb593d76289db247cf3b9 100644
+--- a/View/MandatoryPositionsForm.cs
++++ b/View/MandatoryPositionsForm.cs
+@@ -292,7 +292,7 @@ namespace VrdoPdg.View
+             var icon = new PictureBox
+             {
+                 Dock = DockStyle.Fill,
+-                Image = IconFactory.Create(IconGlyph.List, Palette.Purple,
++                Image = IconFactory.Create(IconFactory.List, Palette.Purple,
+                     32),
+                 SizeMode = PictureBoxSizeMode.CenterImage,
+                 BackColor = Color.Transparent,
+@@ -334,7 +334,7 @@ namespace VrdoPdg.View
+                 AutoSize = false,
+                 AccessibleName = "Закрыть"
+             };
+-            UiStyle.ApplyFlat(close, IconGlyph.Close);
++            UiStyle.ApplyFlat(close, IconFactory.Close);
+             close.Click += (_, _) => Close();
+             header.Controls.Add(titles);
+             header.Controls.Add(close);
+@@ -369,12 +369,12 @@ namespace VrdoPdg.View
+             _search.ForeColor = Palette.Text;
+             _search.Font = UiFonts.Regular(10.5f);
+             _search.PlaceholderText = "Поиск по номеру или наименованию...";
+-            _search.Image = IconFactory.Create(IconGlyph.Search,
++            _search.Image = IconFactory.Create(IconFactory.Search,
+                 Palette.TextSecondary, 32);
+             _search.FocusedBorderColor = Palette.Accent;
+             _search.HoverBorderColor = Palette.TextMuted;
+             var add = CreateButton("Добавить СКРМ", 200, 46);
+-            UiStyle.ApplyOutlined(add, IconGlyph.Add);
++            UiStyle.ApplyOutlined(add, IconFactory.Add);
+             add.Click += (_, _) =>
+             {
+                 _grid.EndEdit();
+@@ -418,7 +418,7 @@ namespace VrdoPdg.View
+             UiStyle.ApplyOutlined(cancel, null);
+             cancel.Click += (_, _) => Close();
+             var save = CreateButton("Сохранить", 170, 44);
+-            UiStyle.ApplyPrimary(save, IconGlyph.Save);
++            UiStyle.ApplyPrimary(save, IconFactory.Save);
+             save.Click += (_, _) => SaveChanges();
+             var spacer = new Panel
+             {
+@@ -585,7 +585,7 @@ namespace VrdoPdg.View
+             else if (e.ColumnIndex == RemoveColumn)
+             {
+                 int size = LogicalToDeviceUnits(24);
+-                var image = IconFactory.Create(IconGlyph.Delete,
++                var image = IconFactory.Create(IconFactory.Delete,
+                     Palette.Danger, size);
+                 if (image != null)
+                 {
+diff --git a/View/Theme/IconFactory.cs b/View/Theme/IconFactory.cs
+index cc4c323d0a0eb7279450b345c8d4f03a81aa8850..16a1c1261c813f8def6122b88b77a30fc43cbb2b 100644
+--- a/View/Theme/IconFactory.cs
++++ b/View/Theme/IconFactory.cs
+@@ -5,11 +5,126 @@ using System.Drawing.Text;
+ namespace VrdoPdg.View.Theme
+ {
+     /// <summary>
+-    /// Создание изображений значков из шрифта Segoe MDL2 Assets. Если шрифт
+-    /// не установлен, значки не выводятся.
++    /// Коды значков Segoe MDL2 Assets и создание их изображений.
++    /// Если шрифт не установлен, изображения значков не создаются.
+     /// </summary>
+     internal static class IconFactory
+     {
++        /// <summary>
++        /// Загрузить.
++        /// </summary>
++        public const char Upload = '\uE898';
++
++        /// <summary>
++        /// Сохранить.
++        /// </summary>
++        public const char Save = '\uE74E';
++
++        /// <summary>
++        /// Справка.
++        /// </summary>
++        public const char Help = '\uE897';
++
++        /// <summary>
++        /// Запустить.
++        /// </summary>
++        public const char Play = '\uE768';
++
++        /// <summary>
++        /// Остановить.
++        /// </summary>
++        public const char Stop = '\uE71A';
++
++        /// <summary>
++        /// Предпросмотр.
++        /// </summary>
++        public const char View = '\uE890';
++
++        /// <summary>
++        /// Архив.
++        /// </summary>
++        public const char Archive = '\uE7B8';
++
++        /// <summary>
++        /// Настройка; базовый значок доступен и в Windows Server 2016.
++        /// </summary>
++        public const char Settings = '\uE713';
++
++        /// <summary>
++        /// Флажок.
++        /// </summary>
++        public const char CheckMark = '\uE73E';
++
++        /// <summary>
++        /// Закрыть.
++        /// </summary>
++        public const char Close = '\uE8BB';
++
++        /// <summary>
++        /// Назад.
++        /// </summary>
++        public const char Back = '\uE72B';
++
++        /// <summary>
++        /// Документ.
++        /// </summary>
++        public const char Document = '\uE8A5';
++
++        /// <summary>
++        /// Информация.
++        /// </summary>
++        public const char Info = '\uE946';
++
++        /// <summary>
++        /// Предупреждение.
++        /// </summary>
++        public const char Warning = '\uE7BA';
++
++        /// <summary>
++        /// Изменить.
++        /// </summary>
++        public const char Edit = '\uE70F';
++
++        /// <summary>
++        /// Добавить.
++        /// </summary>
++        public const char Add = '\uE710';
++
++        /// <summary>
++        /// Удалить.
++        /// </summary>
++        public const char Delete = '\uE74D';
++
++        /// <summary>
++        /// Вверх.
++        /// </summary>
++        public const char Up = '\uE74A';
++
++        /// <summary>
++        /// Вниз.
++        /// </summary>
++        public const char Down = '\uE74B';
++
++        /// <summary>
++        /// Поиск.
++        /// </summary>
++        public const char Search = '\uE721';
++
++        /// <summary>
++        /// Список.
++        /// </summary>
++        public const char List = '\uE8FD';
++
++        /// <summary>
++        /// Обновление (строка хода расчета).
++        /// </summary>
++        public const char Refresh = '\uE72C';
++
++        /// <summary>
++        /// Сравнить.
++        /// </summary>
++        public const char Compare = '\uE89A';
++
+         /// <summary>
+         /// Шрифт значков Windows 10 и 11.
+         /// </summary>
+diff --git a/View/Theme/IconGlyph.cs b/View/Theme/IconGlyph.cs
+deleted file mode 100644
+index 729c420a8c754ca76075df157d5451d8ac97888e..0000000000000000000000000000000000000000
+--- a/View/Theme/IconGlyph.cs
++++ /dev/null
+@@ -1,123 +0,0 @@
+-namespace VrdoPdg.View.Theme
+-{
+-    /// <summary>
+-    /// Коды значков шрифта Segoe MDL2 Assets, используемых в интерфейсе.
+-    /// </summary>
+-    internal static class IconGlyph
+-    {
+-        /// <summary>
+-        /// Загрузить.
+-        /// </summary>
+-        public const char Upload = '\uE898';
+-
+-        /// <summary>
+-        /// Сохранить.
+-        /// </summary>
+-        public const char Save = '\uE74E';
+-
+-        /// <summary>
+-        /// Справка.
+-        /// </summary>
+-        public const char Help = '\uE897';
+-
+-        /// <summary>
+-        /// Запустить.
+-        /// </summary>
+-        public const char Play = '\uE768';
+-
+-        /// <summary>
+-        /// Остановить.
+-        /// </summary>
+-        public const char Stop = '\uE71A';
+-
+-        /// <summary>
+-        /// Предпросмотр.
+-        /// </summary>
+-        public const char View = '\uE890';
+-
+-        /// <summary>
+-        /// Архив.
+-        /// </summary>
+-        public const char Archive = '\uE7B8';
+-
+-        /// <summary>
+-        /// Настройка; базовый значок доступен и в Windows Server 2016.
+-        /// </summary>
+-        public const char Settings = '\uE713';
+-
+-        /// <summary>
+-        /// Флажок.
+-        /// </summary>
+-        public const char CheckMark = '\uE73E';
+-
+-        /// <summary>
+-        /// Закрыть.
+-        /// </summary>
+-        public const char Close = '\uE8BB';
+-
+-        /// <summary>
+-        /// Назад.
+-        /// </summary>
+-        public const char Back = '\uE72B';
+-
+-        /// <summary>
+-        /// Документ.
+-        /// </summary>
+-        public const char Document = '\uE8A5';
+-
+-        /// <summary>
+-        /// Информация.
+-        /// </summary>
+-        public const char Info = '\uE946';
+-
+-        /// <summary>
+-        /// Предупреждение.
+-        /// </summary>
+-        public const char Warning = '\uE7BA';
+-
+-        /// <summary>
+-        /// Изменить.
+-        /// </summary>
+-        public const char Edit = '\uE70F';
+-
+-        /// <summary>
+-        /// Добавить.
+-        /// </summary>
+-        public const char Add = '\uE710';
+-
+-        /// <summary>
+-        /// Удалить.
+-        /// </summary>
+-        public const char Delete = '\uE74D';
+-
+-        /// <summary>
+-        /// Вверх.
+-        /// </summary>
+-        public const char Up = '\uE74A';
+-
+-        /// <summary>
+-        /// Вниз.
+-        /// </summary>
+-        public const char Down = '\uE74B';
+-
+-        /// <summary>
+-        /// Поиск.
+-        /// </summary>
+-        public const char Search = '\uE721';
+-
+-        /// <summary>
+-        /// Список.
+-        /// </summary>
+-        public const char List = '\uE8FD';
+-
+-        /// <summary>
+-        /// Обновление (строка хода расчета).
+-        /// </summary>
+-        public const char Refresh = '\uE72C';
+-
+-        /// <summary>
+-        /// Сравнить.
+-        /// </summary>
+-        public const char Compare = '\uE89A';
+-    }
+-}

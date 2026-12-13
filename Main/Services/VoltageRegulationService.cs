@@ -162,12 +162,9 @@ namespace VrdoPdg.Model.Services
                 RegulationRun run = new RegulationRun(session, tables,
                     controlPoints, _protocol);
                 run.AddedDevices.AddRange(addedDevices);
-                if (_repository is IMandatoryPositionRepository)
-                {
-                    run.MandatoryStates =
-                        new MandatoryPositionService(_repository,
-                        _protocol).GetEffectiveStates(session);
-                }
+                run.MandatoryStates =
+                    new MandatoryPositionService(_repository,
+                    _protocol).GetEffectiveStates(session);
 
                 IProgress<int>? regulationProgress =
                     _finalActualization == null || progress == null ? progress
@@ -497,17 +494,10 @@ namespace VrdoPdg.Model.Services
                     _rastrAdapter.SetSwitchedDeviceState(state.Device.Number,
                         state.IsOn);
                 }
-                else if (_rastrAdapter is IControlledDeviceStateAdapter
-                    adapter)
-                {
-                    adapter.SetControlledDeviceState(state.Device.Number,
-                        state.IsOn);
-                }
                 else
                 {
-                    throw new VrdoException((
-                        "Адаптер не поддерживает состояние управляемого "
-                        + "СКРМ"), state.Device.ToString());
+                    _rastrAdapter.SetControlledDeviceState(
+                        state.Device.Number, state.IsOn);
                 }
 
                 changed = true;

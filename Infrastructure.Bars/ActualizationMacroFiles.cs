@@ -191,8 +191,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             if (!File.Exists(path))
             {
-                throw new VrdoException("Не найден файл для макроса",
-                    path);
+                throw new VrdoException("Не найден файл для макроса", path);
             }
         }
     }

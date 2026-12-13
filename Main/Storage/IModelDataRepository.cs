@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 using VrdoPdg.Model.Entities;
@@ -6,7 +7,8 @@ namespace VrdoPdg.Model.Storage
 {
     /// <summary>
     /// Репозиторий базы данных системы: доступ к данным об узлах и СКРМ,
-    /// графикам напряжений в КП и таблицам эффективности
+    /// графикам напряжений, таблицам эффективности и обязательным
+    /// положениям СКРМ
     /// </summary>
     public interface IModelDataRepository
     {
@@ -34,6 +36,26 @@ namespace VrdoPdg.Model.Storage
         /// Список КП
         /// </returns>
         IReadOnlyList<ControlPoint> GetControlPoints();
+
+        /// <summary>
+        /// Заменяет основной узел КП, удаляя прежний основной из Node.
+        /// Существующие дополнительные узлы остаются без изменений.
+        /// При ошибке обратного вызова транзакция БД отменяется.
+        /// </summary>
+        /// <remarks>
+        /// Связанные записи Node_voltage прежнего узла удаляются по
+        /// внешнему ключу ON DELETE CASCADE в той же транзакции.
+        /// </remarks>
+        /// <param name="controlPointId">Идентификатор КП в БД.</param>
+        /// <param name="nodeNumber">Номер нового основного узла.</param>
+        /// <param name="saveLayout">
+        /// Сохранение JSON до фиксации БД; получает прежний и новый КП.
+        /// </param>
+        /// <returns>КП с обновленным основным узлом.</returns>
+        ControlPoint SaveMainNode(
+            int controlPointId,
+            int nodeNumber,
+            Action<ControlPoint, ControlPoint> saveLayout);
 
         /// <summary>
         /// Возвращает справочник СКРМ
@@ -86,6 +108,25 @@ namespace VrdoPdg.Model.Storage
         /// </param>
         void SaveEfficiencyTable(int controlPointId,
             IReadOnlyList<DevicePriority> priorities);
+
+        /// <summary>
+        /// Возвращает заданные положения из Device_mode.position_dev.
+        /// </summary>
+        /// <returns>
+        /// Положения по идентификатору устройства; незаданные значения не
+        /// включаются.
+        /// </returns>
+        IReadOnlyDictionary<int, MandatoryPosition> GetMandatoryPositions();
+
+        /// <summary>
+        /// Сохраняет глобальные положения во всех 24 часах; отсутствующие в
+        /// списке снимаются.
+        /// </summary>
+        /// <param name="positions">
+        /// Код СКРМ и положение.
+        /// </param>
+        void SaveMandatoryPositions(
+            IReadOnlyDictionary<int, MandatoryPosition> positions);
 
         /// <summary>
         /// Возвращает сохраненные границы графиков напряжений в КП.

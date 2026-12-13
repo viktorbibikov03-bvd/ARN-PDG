@@ -255,23 +255,23 @@ namespace VrdoPdg.View
         /// </summary>
         private void ApplyTheme()
         {
-            _icon.Image = IconFactory.Create(IconGlyph.List, Palette.Purple,
+            _icon.Image = IconFactory.Create(IconFactory.List, Palette.Purple,
                 32);
-            _errorIcon.Image = IconFactory.Create(IconGlyph.Warning,
+            _errorIcon.Image = IconFactory.Create(IconFactory.Warning,
                 Palette.Danger, 32);
             _closeButton.Text = string.Empty;
-            UiStyle.ApplyFlat(_closeButton, IconGlyph.Close);
+            UiStyle.ApplyFlat(_closeButton, IconFactory.Close);
             UiStyle.ApplyPrimary(_defaultButton, null);
             UiStyle.ApplyOutlined(_cancelButton, null);
-            UiStyle.ApplyPrimary(_saveButton, IconGlyph.Save);
-            UiStyle.ApplyOutlined(_addButton, IconGlyph.Add);
+            UiStyle.ApplyPrimary(_saveButton, IconFactory.Save);
+            UiStyle.ApplyOutlined(_addButton, IconFactory.Add);
             UiStyle.ApplyOutlined(_nodeButton, null);
             _searchBox.BorderRadius = 8;
             _searchBox.FillColor = Palette.Surface;
             _searchBox.BorderColor = Palette.Border;
             _searchBox.ForeColor = Palette.Text;
             _searchBox.Font = UiFonts.Regular(10.5f);
-            _searchBox.Image = IconFactory.Create(IconGlyph.Search,
+            _searchBox.Image = IconFactory.Create(IconFactory.Search,
                 Palette.TextSecondary, 32);
             _searchBox.FocusedBorderColor = Palette.Accent;
             _searchBox.HoverBorderColor = Palette.TextMuted;
@@ -417,7 +417,7 @@ namespace VrdoPdg.View
                 _statusPill.Text = TextFormat.Plural(errorCount, "ошибка",
                     "ошибки", "ошибок");
                 UiStyle.ApplyPill(_statusPill, Palette.Danger,
-                    Palette.DangerDark, IconGlyph.Warning);
+                    Palette.DangerDark, IconFactory.Warning);
                 _statusPill.Visible = true;
             }
             else if (changeCount > 0)
@@ -426,14 +426,14 @@ namespace VrdoPdg.View
                     "несохранённое изменение", "несохранённых изменения",
                     "несохранённых изменений");
                 UiStyle.ApplyPill(_statusPill, Palette.Warning,
-                    Palette.WarningDark, IconGlyph.Edit);
+                    Palette.WarningDark, IconFactory.Edit);
                 _statusPill.Visible = true;
             }
             else if (_isSaved)
             {
                 _statusPill.Text = "Изменения сохранены";
                 UiStyle.ApplyPill(_statusPill, Palette.Accent,
-                    Palette.AccentDark, IconGlyph.CheckMark);
+                    Palette.AccentDark, IconFactory.CheckMark);
                 _statusPill.Visible = true;
             }
             else
@@ -622,7 +622,7 @@ namespace VrdoPdg.View
                 _statusPill.Text = TextFormat.Plural(tableErrors.Count,
                     "ошибка", "ошибки", "ошибок");
                 UiStyle.ApplyPill(_statusPill, Palette.Danger,
-                    Palette.DangerDark, IconGlyph.Warning);
+                    Palette.DangerDark, IconFactory.Warning);
                 _statusPill.Font = UiFonts.Semibold(10f);
                 _statusPill.Visible = true;
             }
@@ -750,9 +750,9 @@ namespace VrdoPdg.View
             }
             else
             {
-                char glyph = columnIndex == _upColumn.Index ? IconGlyph.Up
-                    : columnIndex == _downColumn.Index ? IconGlyph.Down
-                    : IconGlyph.Delete;
+                char glyph = columnIndex == _upColumn.Index ? IconFactory.Up
+                    : columnIndex == _downColumn.Index ? IconFactory.Down
+                    : IconFactory.Delete;
                 Color color = columnIndex == _deleteColumn.Index
                     ? Palette.Danger : Palette.TextSecondary;
                 Image? image = IconFactory.Create(glyph, color, 32);
