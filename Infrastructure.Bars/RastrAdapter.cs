@@ -48,6 +48,13 @@ namespace VrdoPdg.Infrastructure.Bars
             new Stack<List<(ICol Column, int Row, object Value)>>();
 
         /// <summary>
+        /// Напряжения текущего состояния МТ; сбрасываются перед изменением
+        /// параметров, расчетом, откатом, сменой часа и открытием МТ.
+        /// </summary>
+        private readonly Dictionary<int, double?> _voltages =
+            new Dictionary<int, double?>();
+
+        /// <summary>
         /// Объект ASTRALib с открытой МТ.
         /// </summary>
         private IRastr? _rastr;
@@ -127,6 +134,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             IRastr rastr = GetRastr();
             _changes.Clear();
+            _voltages.Clear();
             RastrRetCode retCode = RastrRetCode.AST_OK;
             rastr.RgmMpt(hour, hour, ref retCode);
             RefreshTables();
@@ -138,6 +146,7 @@ namespace VrdoPdg.Infrastructure.Bars
             string? voltagePath, Action<string> writeTopology)
         {
             _changes.Clear();
+            _voltages.Clear();
             _nodes = null;
             _reactors = null;
             _generators = null;
@@ -154,6 +163,7 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             _changes.Clear();
+            _voltages.Clear();
             RastrRetCode code = GetRastr().ReadPnt(hour, 0);
             if (code != RastrRetCode.AST_OK)
             {
@@ -167,6 +177,7 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <inheritdoc />
         public bool CalculateRegime()
         {
+            _voltages.Clear();
             RastrRetCode retCode = GetRastr().rgm(string.Empty);
             return retCode == RastrRetCode.AST_OK;
         }
@@ -174,15 +185,18 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <inheritdoc />
         public double? GetNodeVoltage(int nodeNumber)
         {
-            RastrTable nodes = GetNodes();
-            int row;
-            if (!nodes.TryFindRow(nodeNumber,
-                out row) || nodes.ReadBoolean("sta", row))
+            if (_voltages.TryGetValue(nodeNumber, out double? voltage))
             {
-                return null;
+                return voltage;
             }
 
-            return nodes.ReadDouble("vras", row);
+            RastrTable nodes = GetNodes();
+            int row;
+            voltage = nodes.TryFindRow(nodeNumber, out row)
+                && !nodes.ReadBoolean("sta", row)
+                ? nodes.ReadDouble("vras", row) : null;
+            _voltages.Add(nodeNumber, voltage);
+            return voltage;
         }
 
         /// <inheritdoc />
@@ -423,10 +437,11 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <param name="value">
         /// Новое значение.
         /// </param>
-        private static void SetValue(
+        private void SetValue(
             List<(ICol Column, int Row, object Value)> change,
             ICol column, int row, object value)
         {
+            _voltages.Clear();
             object? original = RastrTable.Read(column, row);
             change.Add((column, row, original ?? 0));
             RastrTable.Write(column, row, value);
@@ -438,9 +453,10 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <param name="change">
         /// Изменение.
         /// </param>
-        private static void Restore(
+        private void Restore(
             List<(ICol Column, int Row, object Value)> change)
         {
+            _voltages.Clear();
             for (int index = change.Count - 1; index >= 0; index--)
             {
                 (ICol Column, int Row, object Value) cell = change[index];
@@ -486,6 +502,7 @@ namespace VrdoPdg.Infrastructure.Bars
         /// </summary>
         private void RefreshTables()
         {
+            _voltages.Clear();
             IRastr rastr = GetRastr();
             _nodes = RastrTable.TryOpen(rastr, NodeTableName, "ny");
             _reactors = RastrTable.TryOpen(rastr, ReactorTableName, "Id");
@@ -499,6 +516,7 @@ namespace VrdoPdg.Infrastructure.Bars
         private void Close()
         {
             _changes.Clear();
+            _voltages.Clear();
             _nodes = null;
             _reactors = null;
             _generators = null;

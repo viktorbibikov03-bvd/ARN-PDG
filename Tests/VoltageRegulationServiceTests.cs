@@ -244,8 +244,10 @@ namespace VrdoPdg.Tests
             Assert.That(result.UnresolvedViolations[0].ControlPoint.Id, Is.EqualTo(RegulationScenario.ControlPointId));
             Assert.That(scenario.Protocol.GetEntries().Any(entry => entry.Message == "Не введено"), Is.True);
             Assert.That(scenario.Protocol.GetEntries().Any(entry => entry.Tag == ProtocolTag.Warning
-                && entry.Message == "Напряжение не введено в допустимую область"
-                && entry.Details.Contains("Барнаульская: час 5")), Is.True);
+                && entry.Parent?.Message
+                    == "Напряжение не введено в допустимую область"
+                && entry.Message == "Барнаульская"
+                && entry.Details == "час 5"), Is.True);
         }
 
         /// <summary>
@@ -392,12 +394,18 @@ namespace VrdoPdg.Tests
             CalculationResult result = scenario.Run();
 
             string[] skipped = scenario.Protocol.GetEntries()
-                .Where(entry => entry.Message == "КП не участвует в расчете")
-                .Select(entry => entry.Details)
+                .Where(entry => entry.Parent?.Message
+                    == "Объекты вне расчета")
+                .Select(entry => entry.Message + ": " + entry.Details)
                 .ToArray();
             Assert.That(
                 skipped,
-                Is.EqualTo(new[] { "Алтай: не задан основной узел", "Власиха: не задан график напряжения" }));
+                Is.EqualTo(new[]
+                {
+                    "Алтай: не задан узел, "
+                        + "в котором контролируется напряжение",
+                    "Власиха: не задан график напряжения"
+                }));
             UnresolvedViolation violation = result.UnresolvedViolations.Single();
             Assert.That(violation.ControlPoint.Name, Is.EqualTo("Рубцовская"));
             Assert.That(violation.Voltage, Is.EqualTo(530));
@@ -532,31 +540,35 @@ namespace VrdoPdg.Tests
             CalculationResult result = scenario.Service.Run(session, null, CancellationToken.None);
 
             Assert.That(scenario.Protocol.GetEntries().Any(entry => entry.Tag == ProtocolTag.Regime
-                && entry.Message == "Расчет УР: нет напряжения в основном узле КП"), Is.True);
+                && entry.Message == "Расчет УР: в контролируемом узле "
+                    + "объекта отсутствует напряжение"), Is.True);
             Assert.That(result.After.GetMode(RegulationScenario.CapacitorId, 1)!.IsOn, Is.True);
             Assert.That(result.UnresolvedViolations, Is.Empty);
         }
 
         /// <summary>
-        /// Режим не сходится ни после изменения, ни после его отмены: в протокол записывается,
-        /// что повторный расчет исходного режима не сошелся.
+        /// Несходимость восстановительного УР останавливает расчет.
+        /// Неподтвержденный результат не попадает в архив.
         /// </summary>
         [Test]
-        public void Run_RestoredRegimeDiverges_WritesWarning()
+        public void Run_RestoredRegimeDiverges_StopsWithoutResult()
         {
             RegulationScenario scenario = new RegulationScenario();
             scenario.SetVoltage(1, 535);
-            scenario.SetVoltage(2, 535);
             scenario.Adapter.DivergenceCondition = () => true;
 
-            CalculationResult result = scenario.Run();
+            VrdoException error = Assert.Throws<VrdoException>(() =>
+                scenario.Run())!;
 
-            Assert.That(scenario.Protocol.GetEntries().Any(entry => entry.Tag == ProtocolTag.Warning
-                && entry.Details.EndsWith("повторный расчет исходного режима не сошелся")), Is.True);
-            Assert.That(scenario.Protocol.GetEntries().Any(
-                entry => entry.Message == "Напряжение не введено в допустимую область"
-                    && entry.Details == "Барнаульская: часы 1, 2"), Is.True);
-            Assert.That(result.UnresolvedViolations, Has.Count.EqualTo(2));
+            Assert.That(error.Message,
+                Is.EqualTo("Не удалось восстановить исходный режим"));
+            Assert.That(error.Details, Does.Contain("Час 1"));
+            Assert.That(scenario.Archive.GetResults(), Is.Empty);
+            Assert.That(scenario.Protocol.GetCount(ProtocolTag.Error),
+                Is.EqualTo(1));
+            Assert.That(scenario.Adapter.ControlledDevices[
+                RegulationScenario.ControlledNode].MinReactivePower,
+                Is.EqualTo(-100));
         }
 
         /// <summary>
@@ -584,7 +596,8 @@ namespace VrdoPdg.Tests
             Assert.That(result.After.GetVoltage(RegulationScenario.MainNode, 1), Is.EqualTo(525).Within(0.2));
             Assert.That(result.UnresolvedViolations, Is.Empty);
             ProtocolEntry warning = scenario.Protocol.GetEntries().Single(entry => entry.Message
-                == "Изменение отложено: напряжение в другом КП вышло за границы графика");
+                == "Изменение отложено: напряжение на другом объекте "
+                    + "вышло за границы графика");
             Assert.That(
                 scenario.Protocol.GetEntries().Any(entry => entry.Message == "Час 1: второй этап ввода режима"),
                 Is.False);
@@ -621,7 +634,8 @@ namespace VrdoPdg.Tests
             Assert.That(scenario.Protocol.GetEntries().Any(entry => entry.Details
                 == "Р-1 ПС 500 кВ Барнаульская (реактор 9); Рубцовская: нет напряжения в основном узле КП"), Is.True);
             ProtocolEntry rejected = scenario.Protocol.GetEntries().Single(entry => entry.Message
-                == "Изменение отменено: наибольшее отклонение напряжения в КП не уменьшилось");
+                == "Изменение отменено: наибольшее отклонение напряжения "
+                    + "на объекте не уменьшилось");
             Assert.That(rejected.Details, Does.EndWith("наибольшее отклонение: 5,00 кВ → нет напряжения"));
             Assert.That(result.UnresolvedViolations.Single().ControlPoint.Name, Is.EqualTo("Барнаульская"));
         }
@@ -655,7 +669,8 @@ namespace VrdoPdg.Tests
                 scenario.Protocol.GetEntries().Any(entry => entry.Message == "Час 1: второй этап ввода режима"),
                 Is.True);
             ProtocolEntry accepted = scenario.Protocol.GetEntries().Single(entry => entry.Message
-                == "Изменение принято с выходом за границы графика другого КП");
+                == "Изменение принято с выходом за границы графика "
+                    + "другого объекта");
             Assert.That(accepted.Details, Is.EqualTo("Р-1 ПС 500 кВ Барнаульская (реактор 9); "
                 + "Рубцовская: U = 496,00 кВ, ниже нижней границы 500,00 кВ; "
                 + "наибольшее отклонение: 5,50 кВ → 4,00 кВ"));
@@ -689,7 +704,8 @@ namespace VrdoPdg.Tests
             UnresolvedViolation violation = result.UnresolvedViolations.Single();
             Assert.That(violation.ControlPoint.Name, Is.EqualTo("Барнаульская"));
             ProtocolEntry rejected = scenario.Protocol.GetEntries().Single(entry => entry.Message
-                == "Изменение отменено: наибольшее отклонение напряжения в КП не уменьшилось");
+                == "Изменение отменено: наибольшее отклонение напряжения "
+                    + "на объекте не уменьшилось");
             Assert.That(rejected.Details, Does.EndWith("наибольшее отклонение: 2,00 кВ → 5,50 кВ"));
         }
 

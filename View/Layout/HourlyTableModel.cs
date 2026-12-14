@@ -16,6 +16,14 @@ namespace VrdoPdg.View.Layout
     internal sealed class HourlyTableModel
     {
         /// <summary>
+        /// Резервные границы для неизменной схемы таблицы.
+        /// </summary>
+        private readonly Dictionary<
+            (double Lower, double Upper, int Hour), VoltageBounds>
+            _fallbackBounds = new Dictionary<
+            (double Lower, double Upper, int Hour), VoltageBounds>();
+
+        /// <summary>
         /// Создает данные таблиц.
         /// </summary>
         /// <param name="layout">
@@ -142,10 +150,24 @@ namespace VrdoPdg.View.Layout
         public VoltageBounds GetBounds(HourlyValueSource source,
             HourlyLayoutControlPoint controlPoint, int nodeNumber, int hour)
         {
-            return source.GetScheduleBounds(nodeNumber, hour)
-                ?? new VoltageBounds(0, hour, controlPoint.LowerVoltageBound
+            VoltageBounds? bounds = source.GetScheduleBounds(nodeNumber,
+                hour);
+            if (bounds != null)
+            {
+                return bounds;
+            }
+
+            var key = (controlPoint.LowerVoltageBound
                 ?? Layout.LowerVoltageBound, controlPoint.UpperVoltageBound
-                ?? Layout.UpperVoltageBound, DateTime.MinValue);
+                ?? Layout.UpperVoltageBound, hour);
+            if (!_fallbackBounds.TryGetValue(key, out bounds))
+            {
+                bounds = new VoltageBounds(0, hour, key.Item1, key.Item2,
+                    DateTime.MinValue);
+                _fallbackBounds.Add(key, bounds);
+            }
+
+            return bounds;
         }
     }
 }

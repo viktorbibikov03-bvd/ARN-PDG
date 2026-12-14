@@ -1,5 +1,4 @@
 using System;
-using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 namespace VrdoPdg.View.Controls
@@ -35,7 +34,7 @@ namespace VrdoPdg.View.Controls
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            SendMessage(Handle, SetExtendedStyleMessage,
+            NativeMethods.SendMessage(Handle, SetExtendedStyleMessage,
                 (IntPtr)DoubleBufferStyle, (IntPtr)DoubleBufferStyle);
         }
 
@@ -55,26 +54,5 @@ namespace VrdoPdg.View.Controls
             base.WndProc(ref m);
         }
 
-        /// <summary>
-        /// Отправляет сообщение окну.
-        /// </summary>
-        /// <param name="hwnd">
-        /// Дескриптор окна.
-        /// </param>
-        /// <param name="message">
-        /// Сообщение.
-        /// </param>
-        /// <param name="wParam">
-        /// Первый параметр.
-        /// </param>
-        /// <param name="lParam">
-        /// Второй параметр.
-        /// </param>
-        /// <returns>
-        /// Результат обработки сообщения.
-        /// </returns>
-        [DllImport("user32.dll")]
-        private static extern IntPtr SendMessage(IntPtr hwnd, int message,
-            IntPtr wParam, IntPtr lParam);
     }
 }

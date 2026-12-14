@@ -23,7 +23,7 @@ namespace VrdoPdg.Tests
         {
             CalculationProtocol protocol = new CalculationProtocol();
             List<ProtocolEntry> raised = new List<ProtocolEntry>();
-            protocol.EntryAdded += (sender, e) => raised.Add(e.Entry);
+            protocol.EntryAdded += (sender, e) => raised.Add(e);
             DateTime startedAt = DateTime.Now;
 
             ProtocolEntry group = protocol.Add(ProtocolTag.Vrdo, "Барнаульская", "Выход за границы графика!");
@@ -81,7 +81,7 @@ namespace VrdoPdg.Tests
         {
             CalculationProtocol protocol = new CalculationProtocol();
             List<ProtocolEntry> received = new List<ProtocolEntry>();
-            protocol.EntryAdded += (_, e) => received.Add(e.Entry);
+            protocol.EntryAdded += (_, e) => received.Add(e);
             ProtocolEntry first = protocol.Add(ProtocolTag.Info, "До очистки");
 
             protocol.Clear();

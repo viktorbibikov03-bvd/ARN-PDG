@@ -99,6 +99,7 @@ namespace VrdoPdg.Tests
             string path = Path.Combine(Path.GetTempPath(), "vrdo_" + Path.GetRandomFileName(), "smp_smzu.csv");
             try
             {
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 int count = service.Export(result, path);
 
                 string[] lines = File.ReadAllLines(path);

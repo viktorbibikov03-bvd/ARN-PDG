@@ -157,11 +157,11 @@ namespace VrdoPdg.Tests
             }
 
             List<EfficiencyEntry> entries = table!.OrderBy(entry => entry.Priority).ToList();
-            List<DevicePriority> priorities = entries
-                .Select((entry, index) => new DevicePriority(entry.DeviceId, index + 1))
+            List<(int DeviceId, int Priority)> priorities = entries
+                .Select((entry, index) => (entry.DeviceId, index + 1))
                 .ToList();
-            priorities[0] = new DevicePriority(entries[0].DeviceId, 2);
-            priorities[1] = new DevicePriority(entries[1].DeviceId, 1);
+            priorities[0] = (entries[0].DeviceId, 2);
+            priorities[1] = (entries[1].DeviceId, 1);
 
             repository.SaveEfficiencyTable(table.Key, priorities);
 
@@ -309,7 +309,7 @@ namespace VrdoPdg.Tests
             Execute("INSERT INTO Efficiency_table (id_cp, id_dev, priority, priority_pur) VALUES "
                 + "(9001, 1, 1, 1), (9001, 2, 2, NULL), (9001, 3, 3, 2)");
 
-            repository.SaveEfficiencyTable(9001, new[] { new DevicePriority(3, 1), new DevicePriority(4, 2) });
+            repository.SaveEfficiencyTable(9001, new[] { (3, 1), (4, 2) });
 
             List<EfficiencyEntry> saved = repository.GetEfficiencyEntries()
                 .Where(entry => entry.ControlPointId == 9001)

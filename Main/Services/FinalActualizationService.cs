@@ -154,99 +154,12 @@ namespace VrdoPdg.Model.Services
                     RegimeReader.ReadHour(_adapter, hour,
                         session.ControlPoints, session.Devices,
                         session.FixedDeviceHours, _observed, actual);
-                    foreach (var state in mandatoryStates
-                        ?? Array.Empty<MandatoryDeviceState>())
-                    {
-                        if (state.Hour != hour)
-                        {
-                            continue;
-                        }
-
-                        DeviceMode? mode = actual.GetMode(state.Device.Id,
-                            hour);
-                        if (mode == null || mode.IsOn != state.IsOn)
-                        {
-                            throw new VrdoException((
-                                "После актуализации нарушено "
-                                + "обязательное положение СКРМ"),
-                                state.Device + "; час " + hour
-                                + "; требуется " + (state.IsOn ? "Вкл"
-                                : "Откл") + (state.FromCsv
-                                ? "; источник: smp_smzu.csv"
-                                : "; источник: БД"));
-                        }
-                    }
-
-                    foreach (ControlPoint cp in session.ControlPoints)
-                    {
-                        if (cp.MainNode == null)
-                        {
-                            continue;
-                        }
-
-                        VoltageBounds? bounds =
-                            session.Schedule.GetBounds(cp.Id, hour);
-                        if (bounds == null)
-                        {
-                            continue;
-                        }
-
-                        double? voltage = actual.GetVoltage(
-                            cp.MainNode.Number, hour);
-                        if (!voltage.HasValue)
-                        {
-                            if ((mandatoryStates
-                                ?? Array.Empty<MandatoryDeviceState>()).Any(
-                                s => s.Hour == hour
-                                && s.Device.Type == DeviceType.Controlled
-                                && s.Device.Number == cp.MainNode.Number
-                                && !s.IsOn))
-                            {
-                                _protocol.AddGrouped(ref disabledGroup,
-                                    ProtocolTag.Info,
-                                    ("КП отключен заданным положением "
-                                    + "СКРМ после актуализации"), cp.Name,
-                                    "узел " + cp.MainNode.Number
-                                    + "; час " + hour
-                                    + ("; напряжение не оценивается по "
-                                    + "графику"), group);
-                                continue;
-                            }
-
-                            if (session.InitialRegime.GetVoltage(
-                                cp.MainNode.Number, hour).HasValue)
-                            {
-                                throw new VrdoException((
-                                    "После актуализации отсутствует "
-                                    + "напряжение КП"),
-                                    cp.Name + "; узел " + cp.MainNode.Number
-                                    + "; час " + hour);
-                            }
-
-                            continue;
-                        }
-
-                        if (!double.IsFinite(voltage.Value))
-                        {
-                            throw new VrdoException((
-                                "Недостоверное напряжение после "
-                                + "актуализации"), cp.Name + "; час " + hour);
-                        }
-
-                        if (!bounds.Contains(voltage.Value))
-                        {
-                            violations.Add(new UnresolvedViolation(cp, hour,
-                                voltage.Value, bounds));
-                            _protocol.AddGrouped(ref violationGroup,
-                                ProtocolTag.Warning,
-                                ("После актуализации напряжение вне "
-                                + "графика"), cp.Name,
-                                "узел " + cp.MainNode.Number
-                                + "; час " + hour + "; "
-                                + RegulationRun.DescribeVoltage(voltage.Value,
-                                bounds), group);
-                        }
-                    }
+                    var required = (mandatoryStates
+                        ?? Array.Empty<MandatoryDeviceState>()).Where(state =>
+                        state.Hour == hour).ToArray();
+                    CheckMandatoryStates(actual, required, hour);
+                    CheckVoltages(session, actual, required, hour, group,
+                        ref disabledGroup, ref violationGroup, violations);
 
                     progress?.Invoke(50 + hour * 45 / RegimeSnapshot.HourCount
                         );
@@ -273,6 +186,122 @@ namespace VrdoPdg.Model.Services
             {
                 throw new VrdoException("Ошибка итоговой актуализации МТ",
                     exception.Message, exception);
+            }
+        }
+
+        /// <summary>
+        /// Проверяет обязательные положения в сохраненной точке МТ.
+        /// </summary>
+        /// <param name="actual">Считанный режим.</param>
+        /// <param name="mandatoryStates">Положения текущего часа.</param>
+        /// <param name="hour">Час суток.</param>
+        private static void CheckMandatoryStates(RegimeSnapshot actual,
+            IReadOnlyList<MandatoryDeviceState> mandatoryStates, int hour)
+        {
+            foreach (var state in mandatoryStates)
+            {
+                DeviceMode? mode = actual.GetMode(state.Device.Id,
+                    hour);
+                if (mode == null || mode.IsOn != state.IsOn)
+                {
+                    throw new VrdoException((
+                        "После актуализации нарушено "
+                        + "обязательное положение СКРМ"),
+                        state.Device + "; час " + hour
+                        + "; требуется " + (state.IsOn ? "Вкл"
+                        : "Откл") + (state.FromCsv
+                        ? "; источник: smp_smzu.csv"
+                        : "; источник: БД"));
+                }
+            }
+        }
+
+        /// <summary>
+        /// Проверяет графики и записывает фактические нарушения текущего
+        /// часа.
+        /// </summary>
+        /// <param name="session">Исходные данные.</param>
+        /// <param name="actual">Считанный режим.</param>
+        /// <param name="mandatoryStates">Положения текущего часа.</param>
+        /// <param name="hour">Час суток.</param>
+        /// <param name="group">Родительская запись протокола.</param>
+        /// <param name="disabledGroup">Группа отключенных объектов.</param>
+        /// <param name="violationGroup">Группа нарушений графика.</param>
+        /// <param name="violations">Нарушения итогового режима.</param>
+        private void CheckVoltages(SessionData session, RegimeSnapshot actual,
+            IReadOnlyList<MandatoryDeviceState> mandatoryStates, int hour,
+            ProtocolEntry group, ref ProtocolEntry? disabledGroup,
+            ref ProtocolEntry? violationGroup,
+            List<UnresolvedViolation> violations)
+        {
+            foreach (ControlPoint cp in session.ControlPoints)
+            {
+                if (cp.MainNode == null)
+                {
+                    continue;
+                }
+
+                VoltageBounds? bounds =
+                    session.Schedule.GetBounds(cp.Id, hour);
+                if (bounds == null)
+                {
+                    continue;
+                }
+
+                double? voltage = actual.GetVoltage(
+                    cp.MainNode.Number, hour);
+                if (!voltage.HasValue)
+                {
+                    if (mandatoryStates.Any(
+                        s => s.Hour == hour
+                        && s.Device.Type == DeviceType.Controlled
+                        && s.Device.Number == cp.MainNode.Number
+                        && !s.IsOn))
+                    {
+                        _protocol.AddGrouped(ref disabledGroup,
+                            ProtocolTag.Info,
+                            ("КП отключен заданным положением "
+                            + "СКРМ после актуализации"), cp.Name,
+                            "узел " + cp.MainNode.Number
+                            + "; час " + hour
+                            + ("; напряжение не оценивается по "
+                            + "графику"), group);
+                        continue;
+                    }
+
+                    if (session.InitialRegime.GetVoltage(
+                        cp.MainNode.Number, hour).HasValue)
+                    {
+                        throw new VrdoException((
+                            "После актуализации отсутствует "
+                            + "напряжение КП"),
+                            cp.Name + "; узел " + cp.MainNode.Number
+                            + "; час " + hour);
+                    }
+
+                    continue;
+                }
+
+                if (!double.IsFinite(voltage.Value))
+                {
+                    throw new VrdoException((
+                        "Недостоверное напряжение после "
+                        + "актуализации"), cp.Name + "; час " + hour);
+                }
+
+                if (!bounds.Contains(voltage.Value))
+                {
+                    violations.Add(new UnresolvedViolation(cp, hour,
+                        voltage.Value, bounds));
+                    _protocol.AddGrouped(ref violationGroup,
+                        ProtocolTag.Warning,
+                        ("После актуализации напряжение вне "
+                        + "графика"), cp.Name,
+                        "узел " + cp.MainNode.Number
+                        + "; час " + hour + "; "
+                        + RegulationRun.DescribeVoltage(voltage.Value,
+                        bounds), group);
+                }
             }
         }
     }

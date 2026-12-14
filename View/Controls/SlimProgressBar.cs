@@ -30,16 +30,6 @@ namespace VrdoPdg.View.Controls
         private int _value;
 
         /// <summary>
-        /// Максимальное значение.
-        /// </summary>
-        private int _maximum = DefaultMaximum;
-
-        /// <summary>
-        /// Толщина полосы, пикселей.
-        /// </summary>
-        private int _barHeight = DefaultBarHeight;
-
-        /// <summary>
         /// Цвет незаполненной части полосы.
         /// </summary>
         private Color _trackColor = Palette.SurfaceRaised;
@@ -63,7 +53,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Текущее значение от 0 до <see cref="Maximum" /> .
+        /// Текущее значение от 0 до 100.
         /// </summary>
         [Category("Behavior")]
         [Description("Текущее значение от 0 до максимального.")]
@@ -77,53 +67,12 @@ namespace VrdoPdg.View.Controls
 
             set
             {
-                int clamped = Math.Max(0, Math.Min(_maximum, value));
+                int clamped = Math.Max(0, Math.Min(DefaultMaximum, value));
                 if (_value != clamped)
                 {
                     _value = clamped;
                     Invalidate();
                 }
-            }
-        }
-
-        /// <summary>
-        /// Максимальное значение.
-        /// </summary>
-        [Category("Behavior")]
-        [Description("Максимальное значение.")]
-        [DefaultValue(DefaultMaximum)]
-        public int Maximum
-        {
-            get
-            {
-                return _maximum;
-            }
-
-            set
-            {
-                _maximum = Math.Max(1, value);
-                _value = Math.Min(_value, _maximum);
-                Invalidate();
-            }
-        }
-
-        /// <summary>
-        /// Толщина полосы, пикселей.
-        /// </summary>
-        [Category("Appearance")]
-        [Description("Толщина полосы, пикселей.")]
-        [DefaultValue(DefaultBarHeight)]
-        public int BarHeight
-        {
-            get
-            {
-                return _barHeight;
-            }
-
-            set
-            {
-                _barHeight = Math.Max(1, value);
-                Invalidate();
             }
         }
 
@@ -175,14 +124,15 @@ namespace VrdoPdg.View.Controls
         {
             Graphics graphics = e.Graphics;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
-            float height = Math.Min(Height, LogicalToDeviceUnits(_barHeight));
+            float height = Math.Min(Height,
+                LogicalToDeviceUnits(DefaultBarHeight));
             RectangleF track = new RectangleF(-0.5f,
                 ((Height - height) / 2f) - 0.5f, Width, height);
             FillBar(graphics, _trackColor, track);
             if (_value > 0)
             {
                 float width = Math.Max(height,
-                    Width * (float)_value / _maximum);
+                    Width * (float)_value / DefaultMaximum);
                 FillBar(graphics, _progressColor, new RectangleF(track.X,
                     track.Y, Math.Min(Width, width), height));
             }

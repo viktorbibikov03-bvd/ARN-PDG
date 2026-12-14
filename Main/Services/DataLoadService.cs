@@ -691,39 +691,8 @@ namespace VrdoPdg.Model.Services
 
             if (_ckModel is IVoltageScheduleFallbackSource)
             {
-                try
-                {
-                    IReadOnlyList<VoltageBounds> saved =
-                        _repository.GetVoltageSchedule();
-                    IReadOnlyList<VoltageBounds> current = received
-                        ?? Array.Empty<VoltageBounds>();
-                    IReadOnlyList<VoltageBounds> combined =
-                        new VoltageScheduleFallback(_protocol).Merge(
-                        controlPoints, date, current, saved, group);
-                    if (current.Count > 0)
-                    {
-                        _repository.SaveVoltageSchedule(current);
-                    }
-
-                    var mergedSchedule = new VoltageSchedule(combined);
-                    if (controlPoints.Count > 0 && !controlPoints.Any(cp =>
-                        mergedSchedule.IsComplete(cp.Id,
-                            RegimeSnapshot.HourCount)))
-                    {
-                        throw new VrdoException(
-                            "Не определены границы напряжения КП",
-                            "Нет полного графика API/БД и не определен "
-                            + "поддерживаемый класс напряжения узлов.");
-                    }
-
-                    return mergedSchedule;
-                }
-                catch (Exception exception) when (exception is not
-                    VrdoException)
-                {
-                    throw new VrdoException(DatabaseErrorMessage,
-                        exception.Message, exception);
-                }
+                return ReadFallbackSchedule(controlPoints, date, received,
+                    group);
             }
 
             IReadOnlyList<VoltageBounds> bounds;
@@ -786,6 +755,53 @@ namespace VrdoPdg.Model.Services
             }
 
             return schedule;
+        }
+
+        /// <summary>
+        /// Дополняет ответ API последними границами БД и классом напряжения.
+        /// </summary>
+        /// <param name="controlPoints">Объекты расчета.</param>
+        /// <param name="date">Дата ПДГ.</param>
+        /// <param name="received">Полученные границы API.</param>
+        /// <param name="group">Родительская запись протокола.</param>
+        /// <returns>Объединенный почасовой график.</returns>
+        private VoltageSchedule ReadFallbackSchedule(
+            IReadOnlyList<ControlPoint> controlPoints, DateTime date,
+            IReadOnlyList<VoltageBounds>? received, ProtocolEntry group)
+        {
+            try
+            {
+                IReadOnlyList<VoltageBounds> saved =
+                    _repository.GetVoltageSchedule();
+                IReadOnlyList<VoltageBounds> current = received
+                    ?? Array.Empty<VoltageBounds>();
+                IReadOnlyList<VoltageBounds> combined =
+                    new VoltageScheduleFallback(_protocol).Merge(
+                    controlPoints, date, current, saved, group);
+                if (current.Count > 0)
+                {
+                    _repository.SaveVoltageSchedule(current);
+                }
+
+                var mergedSchedule = new VoltageSchedule(combined);
+                if (controlPoints.Count > 0 && !controlPoints.Any(cp =>
+                    mergedSchedule.IsComplete(cp.Id,
+                        RegimeSnapshot.HourCount)))
+                {
+                    throw new VrdoException(
+                        "Не определены границы напряжения КП",
+                        "Нет полного графика API/БД и не определен "
+                        + "поддерживаемый класс напряжения узлов.");
+                }
+
+                return mergedSchedule;
+            }
+            catch (Exception exception) when (exception is not
+                VrdoException)
+            {
+                throw new VrdoException(DatabaseErrorMessage,
+                    exception.Message, exception);
+            }
         }
 
         /// <summary>

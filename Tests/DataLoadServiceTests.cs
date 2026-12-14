@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 
@@ -178,21 +179,21 @@ namespace VrdoPdg.Tests
 
             SessionData session = service.Load(megapointPath, smpSmzuPath);
 
-            string[] warnings = scenario.Protocol.GetEntries()
-                .Where(entry => entry.Tag == ProtocolTag.Warning)
-                .Select(entry => entry.Message + ": " + entry.Details)
-                .ToArray();
-            Assert.That(warnings, Does.Contain("Не задан основной узел КП: Рубцовская — КП не участвует в расчете"));
-            Assert.That(warnings, Does.Contain("Узел КП не найден в МТ или отключен: Рубцовская: узел 7777"));
-            Assert.That(warnings, Does.Contain("СКРМ не найдено в МТ: СТК-2 (узел 7001)"));
-            Assert.That(warnings, Does.Contain("СКРМ не найдено в МТ: Р-2 (реактор 7002)"));
-            Assert.That(warnings, Does.Contain("СКРМ не найдено в МТ: ТГ-7 (генератор 7003)"));
-            Assert.That(
-                warnings,
-                Does.Contain("Час 5: расчет режима МТ не сошелся: значения напряжений часа могут быть недостоверны"));
-            Assert.That(
-                warnings,
-                Does.Contain("Не задан график напряжения КП: Барнаульская — КП не участвует в расчете"));
+            var entries = scenario.Protocol.GetEntries();
+            AssertWarning(entries, "Не задан основной узел КП",
+                "Рубцовская", "КП не участвует в расчете");
+            AssertWarning(entries, "Узел КП не найден в МТ или отключен",
+                "Рубцовская", "узел 7777");
+            AssertWarning(entries, "СКРМ не найдено в МТ",
+                "СТК-2 (узел 7001)", string.Empty);
+            AssertWarning(entries, "СКРМ не найдено в МТ",
+                "Р-2 (реактор 7002)", string.Empty);
+            AssertWarning(entries, "СКРМ не найдено в МТ",
+                "ТГ-7 (генератор 7003)", string.Empty);
+            AssertWarning(entries, "Расчет режима МТ не сошелся", "Час 5",
+                "значения напряжений часа могут быть недостоверны");
+            AssertWarning(entries, "Не задан график напряжения КП",
+                "Барнаульская", "КП не участвует в расчете");
             ProtocolEntry savedBounds = scenario.Protocol.GetEntries()
                 .Single(entry => entry.Message == "Использованы границы графиков, сохраненные в БД");
             Assert.That(savedBounds.Details, Is.EqualTo("сохраненных границ нет"));
@@ -329,5 +330,25 @@ namespace VrdoPdg.Tests
             File.WriteAllText(path, content);
             return path;
         }
+        /// <summary>
+        /// Проверяет содержание и родителя сгруппированного предупреждения.
+        /// </summary>
+        /// <param name="entries">Записи протокола.</param>
+        /// <param name="group">Название группы.</param>
+        /// <param name="message">Сообщение дочерней записи.</param>
+        /// <param name="details">Пояснение дочерней записи.</param>
+        private static void AssertWarning(
+            IReadOnlyList<ProtocolEntry> entries, string group,
+            string message,
+            string details)
+        {
+            ProtocolEntry parent = entries.Single(entry =>
+                entry.Message == group);
+            Assert.That(entries.Any(entry => entry.Parent == parent
+                && entry.Tag == ProtocolTag.Warning
+                && entry.Message == message && entry.Details == details),
+                Is.True, group + ": " + message);
+        }
+
     }
 }

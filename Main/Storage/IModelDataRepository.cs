@@ -13,15 +13,6 @@ namespace VrdoPdg.Model.Storage
     public interface IModelDataRepository
     {
         /// <summary>
-        /// Проверяет, что файл БД существует и содержит таблицы системы. БД
-        /// не создается.
-        /// </summary>
-        /// <exception cref="VrdoException">
-        /// Файл БД не найден или в нем нет таблиц системы
-        /// </exception>
-        void CheckDatabase();
-
-        /// <summary>
         /// Возвращает энергосистемы, упорядоченные по коду
         /// </summary>
         /// <returns>

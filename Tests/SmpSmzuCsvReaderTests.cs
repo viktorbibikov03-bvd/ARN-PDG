@@ -224,7 +224,7 @@ namespace VrdoPdg.Tests
         public void Parse_ManyInvalidLines_ReportsFirstErrorsAndCount()
         {
             string text = "20;1;24\r\n"
-                + "20;1;24;185;0;0;1;0;0;0\r\n"
+                + "20;1;24;185;0;0;1;0;0;0;0\r\n"
                 + "20;1;24;185;x;0;1;0;0\r\n"
                 + "20;1;24;185;0;x;1;0;0\r\n"
                 + "20;1;24;185;0;0;x;0;0\r\n"
@@ -232,8 +232,9 @@ namespace VrdoPdg.Tests
 
             DataFileException exception = Assert.Throws<DataFileException>(() => Parse(text))!;
 
-            Assert.That(exception.Details, Does.Contain("ожидается от 4 до 9 полей, получено 3"));
-            Assert.That(exception.Details, Does.Contain("получено 10"));
+            Assert.That(exception.Details, Does.Contain(
+                "ожидается от 4 до 10 полей, получено 3"));
+            Assert.That(exception.Details, Does.Contain("получено 11"));
             Assert.That(exception.Details, Does.Contain("строка 3: адреса элемента должны быть целыми числами"));
             Assert.That(exception.Details, Does.Contain("строка 5: значения параметров должны быть числами"));
             Assert.That(exception.Details, Does.Not.Contain("строка 6"));

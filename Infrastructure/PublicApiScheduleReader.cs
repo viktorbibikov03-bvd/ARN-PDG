@@ -93,6 +93,34 @@ namespace VrdoPdg.Infrastructure
                 "Графики напряжения Public API",
                 "Версия модели: " + ModelVersion
                 + "; КП в ответе: " + points.Count);
+            var byUid = new Dictionary<Guid, List<JsonElement>>();
+            var byName = new Dictionary<string, List<JsonElement>>(
+                StringComparer.OrdinalIgnoreCase);
+            foreach (JsonElement point in points)
+            {
+                if (point.TryGetProperty("uid", out JsonElement identifier)
+                    && identifier.ValueKind == JsonValueKind.String
+                    && Guid.TryParse(identifier.GetString(), out Guid uid))
+                {
+                    AddPoint(byUid, uid, point);
+                }
+
+                if (!_settings.RequireUidMapping
+                    && point.TryGetProperty("name", out JsonElement name)
+                    && name.ValueKind == JsonValueKind.String)
+                {
+                    AddPoint(byName, Normalize(name.GetString()!), point);
+                }
+            }
+
+            var bindings = _settings.ControlPointMap.GroupBy(pair =>
+                Normalize(pair.Key), StringComparer.OrdinalIgnoreCase)
+                .ToDictionary(items => items.Key, items => items.Select(
+                item => item.Value).Distinct().ToArray(),
+                StringComparer.OrdinalIgnoreCase);
+            DateTime[] instants = Enumerable.Range(0,
+                RegimeSnapshot.HourCount).Select(index => date.Date.Add(first)
+                .AddHours(index + _settings.GraphTimeOffsetHours)).ToArray();
             var result = new List<VoltageBounds>();
             DateTime receivedAt = DateTime.Now;
             ProtocolEntry? incompleteGroup = null;
@@ -100,8 +128,8 @@ namespace VrdoPdg.Infrastructure
             {
                 try
                 {
-                    JsonElement? point = FindPoint(points, cp.Name,
-                        allowMissing);
+                    JsonElement? point = FindPoint(byUid, byName, bindings,
+                        cp.Name, allowMissing);
                     if (!point.HasValue)
                     {
                         continue;
@@ -109,15 +137,28 @@ namespace VrdoPdg.Infrastructure
 
                     JsonElement[] rules = Array(point.Value.GetProperty(
                         "limitSets")).ToArray();
+                    var hourly = instants.Select(_ =>
+                        new List<(double Low, double High)>()).ToArray();
+                    foreach (JsonElement rule in rules)
+                    {
+                        int[] hours = GetHours(rule, instants);
+                        if (hours.Length == 0)
+                        {
+                            continue;
+                        }
+
+                        var bounds = Bounds(rule);
+                        foreach (int index in hours)
+                        {
+                            hourly[index].Add(bounds);
+                        }
+                    }
+
                     var complete = new List<VoltageBounds>();
                     for (int hour = 1; hour <= RegimeSnapshot.HourCount;
                         hour++)
                     {
-                        DateTime instant = date.Date.Add(first)
-                            .AddHours(hour - 1
-                            + _settings.GraphTimeOffsetHours);
-                        var limits = rules.Where(rule => Matches(rule,
-                            instant)).Select(Bounds).Distinct().ToArray();
+                        var limits = hourly[hour - 1].Distinct().ToArray();
                         if (limits.Length == 0 && allowMissing)
                         {
                             continue;
@@ -161,27 +202,42 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Находит КП по UID из настроек или подтвержденного справочника.
-        /// Поиск по имени разрешается только при RequireUidMapping=false.
+        /// Добавляет объект в индекс, сохраняя неоднозначные ключи.
         /// </summary>
-        /// <param name="points">
-        /// Объекты VoltageControlPoint, полученные из API.
-        /// </param>
-        /// <param name="name">
-        /// Наименование контрольного пункта в базе приложения.
-        /// </param>
-        /// <param name="allowMissing">
-        /// Разрешить отсутствие UID для последующего заполнения из БД/МТ.
-        /// </param>
-        /// <returns>
-        /// Единственный подходящий объект API или null при отсутствии.
-        /// </returns>
-        private JsonElement? FindPoint(List<JsonElement> points, string name,
+        /// <typeparam name="TKey">Тип ключа индекса.</typeparam>
+        /// <param name="index">Объекты по ключам.</param>
+        /// <param name="key">UID или нормализованное имя.</param>
+        /// <param name="point">Объект API.</param>
+        private static void AddPoint<TKey>(
+            Dictionary<TKey, List<JsonElement>> index, TKey key,
+            JsonElement point) where TKey : notnull
+        {
+            if (!index.TryGetValue(key, out List<JsonElement>? matches))
+            {
+                matches = new List<JsonElement>();
+                index.Add(key, matches);
+            }
+
+            matches.Add(point);
+        }
+
+        /// <summary>
+        /// Находит единственный объект по UID или точному имени.
+        /// </summary>
+        /// <param name="byUid">Индекс объектов по UID.</param>
+        /// <param name="byName">Индекс нормализованных имен.</param>
+        /// <param name="bindings">Привязки КП из настроек.</param>
+        /// <param name="name">Наименование КП.</param>
+        /// <param name="allowMissing">Разрешение пропусков.</param>
+        /// <returns>Объект API либо null при разрешенном пропуске.</returns>
+        private JsonElement? FindPoint(
+            IReadOnlyDictionary<Guid, List<JsonElement>> byUid,
+            IReadOnlyDictionary<string, List<JsonElement>> byName,
+            IReadOnlyDictionary<string, string[]> bindings, string name,
             bool allowMissing)
         {
-            string[] configured = _settings.ControlPointMap.Where(pair =>
-                Equal(pair.Key, name)).Select(pair => pair.Value)
-                .Distinct().ToArray();
+            bindings.TryGetValue(Normalize(name), out string[]? configured);
+            configured ??= System.Array.Empty<string>();
             if (configured.Length > 1)
             {
                 throw new InvalidDataException(
@@ -209,18 +265,24 @@ namespace VrdoPdg.Infrastructure
                     "В соответствии КП требуется UID объекта API.");
             }
 
-            JsonElement[] matches = points.Where(point => uid
-                ? Guid.TryParse(Text(point, "uid"), out Guid actual)
-                    && actual == wanted
-                : Equal(Text(point, "name"), target)).ToArray();
-            if (matches.Length == 0 && allowMissing)
+            List<JsonElement>? matches;
+            if (uid)
+            {
+                byUid.TryGetValue(wanted, out matches);
+            }
+            else
+            {
+                byName.TryGetValue(Normalize(target), out matches);
+            }
+
+            if (matches == null && allowMissing)
             {
                 return null;
             }
 
-            if (matches.Length != 1)
+            if (matches == null || matches.Count != 1)
             {
-                throw new InvalidDataException(matches.Length == 0
+                throw new InvalidDataException(matches == null
                     ? "КП не найден. Заполните PublicApi.ControlPointMap."
                     : "Соответствие КП неоднозначно. Укажите его UID.");
             }
@@ -229,18 +291,13 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Проверяет год, месяц, тип дня, даты и время действия границ.
+        /// Разбирает календарь набора один раз и выбирает расчетные часы.
+        /// Границы неактуального набора не считываются.
         /// </summary>
-        /// <param name="rule">
-        /// Набор ограничений VCLimitSet из ответа API.
-        /// </param>
-        /// <param name="instant">
-        /// Момент расчетной точки в шкале времени графиков API.
-        /// </param>
-        /// <returns>
-        /// Ограничение действует в данной точке суток.
-        /// </returns>
-        private bool Matches(JsonElement rule, DateTime instant)
+        /// <param name="rule">Набор ограничений API.</param>
+        /// <param name="instants">Время расчетных точек.</param>
+        /// <returns>Индексы точек, попавших в интервал.</returns>
+        private int[] GetHours(JsonElement rule, DateTime[] instants)
         {
             int year = Integer(rule, "year");
             int month = Integer(rule, "month");
@@ -249,24 +306,24 @@ namespace VrdoPdg.Infrastructure
                 throw new InvalidDataException("Некорректны год или месяц.");
             }
 
-            if ((year != 0 && year != instant.Year)
-                || (month != 0 && month != instant.Month))
+            int[] hours = Enumerable.Range(0, instants.Length).Where(index =>
+                (year == 0 || year == instants[index].Year)
+                && (month == 0 || month == instants[index].Month)).ToArray();
+            if (hours.Length == 0)
             {
-                return false;
+                return hours;
             }
 
             string day = Text(rule, "dayType");
-            if (!Equal(day, DayType(instant))
-                && !_settings.AllDayTypes.Any(value => Equal(value, day)))
-            {
-                return false;
-            }
-
-            if (!string.IsNullOrWhiteSpace(_settings.TimeZoneName)
-                && !Equal(Text(rule, "timeZoneName"),
+            bool allDays = _settings.AllDayTypes.Any(value =>
+                Equal(value, day));
+            hours = hours.Where(index => allDays
+                || Equal(day, DayType(instants[index]))).ToArray();
+            if (hours.Length == 0 || !string.IsNullOrWhiteSpace(
+                _settings.TimeZoneName) && !Equal(Text(rule, "timeZoneName"),
                 _settings.TimeZoneName))
             {
-                return false;
+                return System.Array.Empty<int>();
             }
 
             JsonElement span = rule.GetProperty("timeSpan");
@@ -281,9 +338,11 @@ namespace VrdoPdg.Infrastructure
                         "Начало периода действия позже конца.");
                 }
 
-                if (instant.Date < startDate || instant.Date > endDate)
+                hours = hours.Where(index => !(instants[index].Date
+                    < startDate || instants[index].Date > endDate)).ToArray();
+                if (hours.Length == 0)
                 {
-                    return false;
+                    return hours;
                 }
             }
 
@@ -295,10 +354,13 @@ namespace VrdoPdg.Infrastructure
                     "Начало временного интервала не может быть 24:00.");
             }
 
-            TimeSpan time = instant.TimeOfDay;
-            return start == end || (start < end
-                ? time >= start && time < end
-                : time >= start || time < end);
+            return hours.Where(index =>
+            {
+                TimeSpan time = instants[index].TimeOfDay;
+                return start == end || (start < end
+                    ? time >= start && time < end
+                    : time >= start || time < end);
+            }).ToArray();
         }
 
         /// <summary>
@@ -512,10 +574,19 @@ namespace VrdoPdg.Infrastructure
         /// </returns>
         private static bool Equal(string left, string right)
         {
-            string Normalize(string value) => Regex.Replace(value.Trim(),
-                @"\s+", " ").Replace('ё', 'е').Replace('Ё', 'Е');
             return string.Equals(Normalize(left), Normalize(right),
                 StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Нормализует пробелы и букву ё для индексов и сравнения имен.
+        /// </summary>
+        /// <param name="value">Имя из API или настроек.</param>
+        /// <returns>Нормализованное имя.</returns>
+        private static string Normalize(string value)
+        {
+            return Regex.Replace(value.Trim(), @"\s+", " ")
+                .Replace('ё', 'е').Replace('Ё', 'Е');
         }
     }
 }

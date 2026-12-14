@@ -17,6 +17,11 @@ namespace VrdoPdg.View.Controls
     internal sealed class ProtocolPanel : UserControl
     {
         /// <summary>
+        /// Наибольшее число записей, выводимых за один такт таймера.
+        /// </summary>
+        private const int MaxEntriesPerFlush = 256;
+
+        /// <summary>
         /// Высота строки протокола, пикселей.
         /// </summary>
         private const int RowHeight = 32;
@@ -580,9 +585,12 @@ namespace VrdoPdg.View.Controls
             try
             {
                 ProtocolEntry? entry;
-                while (_pending.TryDequeue(out entry))
+                int count = 0;
+                while (count < MaxEntriesPerFlush
+                    && _pending.TryDequeue(out entry))
                 {
                     AddEntry(entry);
+                    count++;
                 }
             }
             finally

@@ -156,11 +156,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Файл записывается в новый каталог с переводами строк и кодировкой исходного файла;
-        /// файл без каталога записывается в текущий каталог.
+        /// Файл записывается в существующий каталог с исходными переводами
+        /// строк и кодировкой; относительный путь использует текущий каталог.
         /// </summary>
         [Test]
-        public void Write_NewDirectory_CreatesDirectoryAndFile()
+        public void Write_ExistingDirectory_WritesAbsoluteAndRelativePaths()
         {
             string directory = Path.Combine(Path.GetTempPath(), "vrdo_out_" + Path.GetRandomFileName());
             string currentDirectory = Environment.CurrentDirectory;
@@ -169,8 +169,8 @@ namespace VrdoPdg.Tests
                 string path = Path.Combine(directory, "BarsCSV", "smp_smzu.csv");
                 SmpSmzuDocument source = CreateDocument("20;1;24;5;0;0;1;0;0");
 
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
                 new SmpSmzuCsvWriter(',').Write(path, source, _records);
-                Directory.CreateDirectory(directory);
                 Environment.CurrentDirectory = directory;
                 new SmpSmzuCsvWriter(',').Write("local.csv", source, new SmpSmzuRecord[0]);
 
@@ -197,5 +197,31 @@ namespace VrdoPdg.Tests
         {
             return new SmpSmzuDocument(lines, new SmpSmzuRecord[0], "\r\n", new UTF8Encoding(false), null);
         }
+        /// <summary>
+        /// Запись CSV не создает отсутствующий каталог автоматически.
+        /// </summary>
+        [Test]
+        public void Write_MissingDirectory_DoesNotCreateIt()
+        {
+            string directory = Path.Combine(Path.GetTempPath(),
+                "vrdo_missing_" + Path.GetRandomFileName());
+            string path = Path.Combine(directory, "smp_smzu.csv");
+            try
+            {
+                Assert.Throws<DirectoryNotFoundException>(() =>
+                    new SmpSmzuCsvWriter().Write(path, CreateDocument(),
+                        _records));
+                Assert.That(Directory.Exists(directory), Is.False);
+                Assert.That(File.Exists(path), Is.False);
+            }
+            finally
+            {
+                if (Directory.Exists(directory))
+                {
+                    Directory.Delete(directory, true);
+                }
+            }
+        }
+
     }
 }

@@ -13,7 +13,8 @@ namespace VrdoPdg.Tests.Fakes
     /// Параметры СКРМ, как и таблицы МТ, сохраняются при смене часа, поэтому
     /// сервис должен сам отменять изменения после обработки часа.
     /// </summary>
-    internal sealed class FakeRastrAdapter : IRastrAdapter
+    internal sealed class FakeRastrAdapter : IRastrAdapter,
+        IFinalActualizationAdapter
     {
         /// <summary>
         /// Действия отмены изменений.
@@ -132,6 +133,32 @@ namespace VrdoPdg.Tests.Fakes
                 nodes,
                 SwitchedDevices.Keys.ToDictionary(number => number, number => "Реактор " + number),
                 Generators.Select(pair => new MegapointGenerator(pair.Key, pair.Value.NodeNumber, "ТГ " + pair.Key)));
+        }
+
+        /// <summary>
+        /// Подменяемый запуск макроса итоговой актуализации.
+        /// </summary>
+        public Func<string, string?, Action<string>, string>?
+            ActualizationMacro { get; set; }
+
+        /// <summary>
+        /// Подменяемое чтение сохраненной точки без нового расчета УР.
+        /// </summary>
+        public Func<int, bool>? SavedPointReader { get; set; }
+
+        /// <inheritdoc/>
+        public string RunActualizationMacro(string topologyPath,
+            string? voltagePath, Action<string> writeTopology)
+        {
+            return ActualizationMacro?.Invoke(topologyPath, voltagePath,
+                writeTopology) ?? throw new InvalidOperationException(
+                "Не задан тестовый макрос");
+        }
+
+        /// <inheritdoc/>
+        public bool ReadSavedHour(int hour)
+        {
+            return SavedPointReader?.Invoke(hour) ?? SelectHour(hour);
         }
 
         /// <inheritdoc/>
@@ -272,6 +299,15 @@ namespace VrdoPdg.Tests.Fakes
             device.MaxReactivePower = maxReactivePower;
             device.SetVoltage = voltage;
             device.UsesVoltageControl = true;
+        }
+
+        /// <inheritdoc/>
+        public void SetControlledDeviceState(int nodeNumber, bool isOn)
+        {
+            FakeControlledDevice device = ControlledDevices[nodeNumber];
+            bool previous = device.IsOn;
+            _undo.Push(() => device.IsOn = previous);
+            device.IsOn = isOn;
         }
 
         /// <inheritdoc/>

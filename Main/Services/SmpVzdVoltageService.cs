@@ -79,7 +79,6 @@ namespace VrdoPdg.Model.Services
                         continue;
                     }
 
-                    string[] fields = original[index].Split(';');
                     bool matches = record.Type
                         == SmpSmzuRecordType.NodeVoltage
                         && record.Address1 == nodeNumber
@@ -87,13 +86,19 @@ namespace VrdoPdg.Model.Services
                         && record.Value1 != voltage;
                     if (!matches)
                     {
-                        AddRecord(parts, records, fields, record,
-                            record.StartHour, record.EndHour, record.Value1,
-                            newline, source.DecimalSeparator);
+                        int lineNumber = parts.Count / 2 + 1;
+                        records.Add(lineNumber == record.LineNumber ? record
+                            : new SmpSmzuRecord(record.TypeCode,
+                            record.StartHour, record.EndHour, record.Address1,
+                            record.Address2, record.Address3, record.Value1,
+                            record.Value2, record.Value3, lineNumber));
+                        parts.Add(original[index]);
+                        parts.Add(newline);
                         continue;
                     }
 
                     changed = true;
+                    string[] fields = original[index].Split(';');
                     string divider = newline.Length == 0
                         ? source.NewLine : newline;
                     if (record.StartHour < hour)

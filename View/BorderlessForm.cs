@@ -1,5 +1,4 @@
 using System;
-using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
@@ -29,11 +28,6 @@ namespace VrdoPdg.View
         private const int DefaultCornerRadius = 18;
 
         /// <summary>
-        /// Радиус скругления углов в Windows 10, пикселей.
-        /// </summary>
-        private int _cornerRadius = DefaultCornerRadius;
-
-        /// <summary>
         /// Признак скругления углов средствами системы (Windows 11).
         /// </summary>
         private bool _hasSystemCorners;
@@ -47,29 +41,6 @@ namespace VrdoPdg.View
             MaximizeBox = false;
             MinimizeBox = false;
             ResizeRedraw = true;
-        }
-
-        /// <summary>
-        /// Радиус скругления углов в Windows 10, пикселей. В Windows 11 углы
-        /// скругляет система.
-        /// </summary>
-        [Category("Appearance")]
-        [Description(("Радиус скругления углов в Windows 10, пикселей. В "
-            + "Windows 11 углы скругляет система."))]
-        [DefaultValue(DefaultCornerRadius)]
-        public int CornerRadius
-        {
-            get
-            {
-                return _cornerRadius;
-            }
-
-            set
-            {
-                _cornerRadius = Math.Max(0, value);
-                UpdateRegion();
-                Invalidate();
-            }
         }
 
         /// <summary>
@@ -144,7 +115,7 @@ namespace VrdoPdg.View
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             RectangleF bounds = UiDrawing.GetStrokeBounds(ClientSize, 1f, 0f);
             float radius = Math.Max(0f, LogicalToDeviceUnits(
-                _cornerRadius) - 0.5f);
+                DefaultCornerRadius) - 0.5f);
             using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
                 bounds, radius))
             {
@@ -186,7 +157,7 @@ namespace VrdoPdg.View
             Region? previous = Region;
             Rectangle bounds = new Rectangle(0, 0, Width, Height);
             using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
-                bounds, LogicalToDeviceUnits(_cornerRadius)))
+                bounds, LogicalToDeviceUnits(DefaultCornerRadius)))
             {
                 Region = new Region(path);
             }

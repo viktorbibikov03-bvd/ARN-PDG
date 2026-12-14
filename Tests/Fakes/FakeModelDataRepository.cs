@@ -52,9 +52,48 @@ namespace VrdoPdg.Tests.Fakes
         /// </summary>
         public HashSet<string> FailingMethods { get; } = new HashSet<string>();
 
+        /// <summary>
+        /// Обязательные положения устройств тестовой модели.
+        /// </summary>
+        public Dictionary<int, MandatoryPosition> MandatoryPositions
+            { get; } = new Dictionary<int, MandatoryPosition>();
+
         /// <inheritdoc/>
-        public void CheckDatabase()
+        public IReadOnlyDictionary<int, MandatoryPosition>
+            GetMandatoryPositions()
         {
+            CheckFailure(nameof(GetMandatoryPositions));
+            return new Dictionary<int, MandatoryPosition>(MandatoryPositions);
+        }
+
+        /// <inheritdoc/>
+        public void SaveMandatoryPositions(
+            IReadOnlyDictionary<int, MandatoryPosition> positions)
+        {
+            CheckFailure(nameof(SaveMandatoryPositions));
+            MandatoryPositions.Clear();
+            foreach (var pair in positions.Where(item =>
+                item.Value != MandatoryPosition.Unspecified))
+            {
+                MandatoryPositions.Add(pair.Key, pair.Value);
+            }
+        }
+
+        /// <inheritdoc/>
+        public ControlPoint SaveMainNode(int controlPointId, int nodeNumber,
+            Action<ControlPoint, ControlPoint> saveLayout)
+        {
+            CheckFailure(nameof(SaveMainNode));
+            ControlPoint before = ControlPoints.Single(point =>
+                point.Id == controlPointId);
+            var nodes = before.Nodes.Where(node => !node.IsMain
+                && node.Number != nodeNumber).ToList();
+            nodes.Add(new ControlPointNode(nodeNumber, true));
+            var after = new ControlPoint(before.Id, before.PowerSystemId,
+                before.Name, nodes, before.NominalVoltage);
+            saveLayout(before, after);
+            ControlPoints[ControlPoints.IndexOf(before)] = after;
+            return after;
         }
 
         /// <inheritdoc/>
@@ -95,7 +134,8 @@ namespace VrdoPdg.Tests.Fakes
         }
 
         /// <inheritdoc/>
-        public void SaveEfficiencyTable(int controlPointId, IReadOnlyList<DevicePriority> priorities)
+        public void SaveEfficiencyTable(int controlPointId,
+            IReadOnlyList<(int DeviceId, int Priority)> priorities)
         {
             List<EfficiencyEntry> others = EfficiencyEntries
                 .Where(entry => entry.ControlPointId != controlPointId)
@@ -105,7 +145,7 @@ namespace VrdoPdg.Tests.Fakes
                 .ToDictionary(entry => entry.DeviceId, entry => entry.DefaultPriority);
             EfficiencyEntries.Clear();
             EfficiencyEntries.AddRange(others);
-            foreach (DevicePriority priority in priorities)
+            foreach (var priority in priorities)
             {
                 int? defaultPriority;
                 defaults.TryGetValue(priority.DeviceId, out defaultPriority);
