@@ -149,6 +149,60 @@ namespace VrdoPdg.Tests
                 Is.EqualTo(500));
         }
 
+        /// <summary>
+        /// Отсутствие UID в настройках включает резерв БД и класса узла.
+        /// Поиск по имени разрешается только явным отключением режима UID.
+        /// </summary>
+        /// <param name="requireUid">Требовать UID в настройках.</param>
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Read_MissingUidUsesConfiguredFallback(bool requireUid)
+        {
+            DateTime day = new DateTime(2026, 12, 6);
+            var settings = new PublicApiSettings
+            {
+                RequireUidMapping = requireUid
+            };
+            var point = new ControlPoint(1, 1, "Барнаульская",
+                new[] { new ControlPointNode(564, true) }, 500);
+            var response = new
+            {
+                name = point.Name,
+                uid = "49bbccbf-f177-43e8-aaeb-a2d0e2867b4f",
+                limitSets = new[] { Rule(505) }
+            };
+            string json = JsonSerializer.Serialize(new
+            {
+                modelVersion = 9019,
+                value = new[] { new { vcp = new[] { response } } }
+            });
+            var protocol = new CalculationProtocol();
+            var api = new PublicApiScheduleReader(settings, protocol).Read(
+                json, new[] { point }, day, allowMissing: true);
+            var saved = new[] { new VoltageBounds(point.Id, 1, 498, 520,
+                day.AddDays(-1), day.AddDays(-1)) };
+            var bounds = new VoltageScheduleFallback(protocol).Merge(
+                new[] { point }, day, api, saved);
+
+            Assert.That(bounds.Count, Is.EqualTo(24));
+            if (requireUid)
+            {
+                Assert.That(api, Is.Empty);
+                Assert.That(bounds.Single(item => item.Hour == 1),
+                    Is.SameAs(saved[0]));
+                Assert.That(bounds.Single(item => item.Hour == 2).LowerBound,
+                    Is.EqualTo(500));
+                Assert.That(bounds.Single(item => item.Hour == 2).UpperBound,
+                    Is.EqualTo(525));
+            }
+            else
+            {
+                Assert.That(api.Count, Is.EqualTo(24));
+                Assert.That(bounds.All(item => item.LowerBound == 505),
+                    Is.True);
+            }
+        }
+
         /// <summary>Создает привязку КП к UID тестового объекта.</summary>
         /// <returns>Настройки выбора графиков.</returns>
         private static PublicApiSettings Settings()

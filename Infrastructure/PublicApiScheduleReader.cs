@@ -244,9 +244,7 @@ namespace VrdoPdg.Infrastructure
                     "В настройках несколько разных привязок этого КП.");
             }
 
-            string? target = configured.SingleOrDefault()
-                ?? (_settings.RequireUidMapping
-                ? VoltageControlPointBindings.GetUid(name) : null);
+            string? target = configured.SingleOrDefault();
             if (target == null && _settings.RequireUidMapping)
             {
                 if (allowMissing)

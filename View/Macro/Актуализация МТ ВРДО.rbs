@@ -77,11 +77,6 @@ If tDATE <> "" Then
             PATH_Source & "Vetvi_BMT_SMZU.bsmap", _
             PATH_TEMPLATE & "bsmap.bsmap"
 
-        Set spAbsTime = _
-            Rastr.Tables("MltPntSettings").Cols("AbsTime")
-
-        AbsTime = spAbsTime.Z(0) + 0
-
         CSVPath = PATH_CSV
 
         Rastr.PrintP "Bars DATE (CSVPath) = " & CSVPath
@@ -123,21 +118,15 @@ If tDATE <> "" Then
 
         Set spSrcSignificance = spMPConfig.Cols("Significance")
 
-        TablesToSetSignificance = Split("PAgrLmts,Pg", ",")
-
         For i = 0 To spMPConfig.Size - 1
 
-            For Each SignTable In TablesToSetSignificance
+            SourceTableName = spSrcTable.ZS(i)
 
-                If SignTable = spSrcTable.ZS(i) Then
+            If SourceTableName = "PAgrLmts" Or SourceTableName = "Pg" Then
 
-                    spSrcSignificance.Z(i) = 2
+                spSrcSignificance.Z(i) = 2
 
-                    Exit For
-
-                End If
-
-            Next
+            End If
 
         Next
 
@@ -206,23 +195,15 @@ If tDATE <> "" Then
 
         load_megagrid_form
 
-        stop_calc_section 7
-
-        stop_calc_section 53
+        stop_calc_sections
 
         Rastr.Tables("com_actualize").Cols("CheckPgLimits").Z(0) = 0
 
         Rastr.PrintP "Анализ завершен"
 
-        Rastr.Save _
-            Path_ResultsDate & "smzu_mega_before_Squash.mptsmz", ""
-
         Rastr.SquashApplyParameters
 
         Transform_16_comand_to_21
-
-        Rastr.Save _
-            Path_ResultsDate & "smzu_mega_before_act.mptsmz", ""
 
         ' Актуализация по базовому режиму.
 
@@ -244,7 +225,7 @@ If tDATE <> "" Then
 
 End If
 
-Sub stop_calc_section(Ns_in)
+Sub stop_calc_sections
 
     Set T = Rastr.Tables("ut_vir_sech_vir")
     Set cNs = T.Cols("SechNum")
@@ -254,7 +235,7 @@ Sub stop_calc_section(Ns_in)
 
         ns = cNs.Z(i)
 
-        If ns = Ns_in Then
+        If ns = 7 Or ns = 53 Then
 
             cAct.Z(i) = 1
 

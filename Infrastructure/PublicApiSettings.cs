@@ -95,9 +95,9 @@ namespace VrdoPdg.Infrastructure
             new Dictionary<string, string>();
 
         /// <summary>
-        /// Имя КП из БД и UID VoltageControlPoint; имеет приоритет над
-        /// соответствиями из Excel, включенными в сборку. Точное имя API
-        /// вместо UID допускается только при RequireUidMapping=false.
+        /// Имя КП из БД и UID VoltageControlPoint из appsettings.json.
+        /// Точное имя API вместо UID допускается только при
+        /// RequireUidMapping=false.
         /// </summary>
         public Dictionary<string, string> ControlPointMap { get; set; } =
             new Dictionary<string, string>();

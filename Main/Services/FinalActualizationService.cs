@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
-
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Regime;
@@ -83,24 +82,16 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Запускает макрос, читает 24 часа его МТ и проверяет графики.
         /// </summary>
-        /// <param name="session">
-        /// Исходные данные и CSV, считанные при загрузке.
-        /// </param>
-        /// <param name="regulated">
-        /// Результат принятых воздействий ВРДО до актуализации.
-        /// </param>
-        /// <param name="progress">
-        /// Процент выполнения итогового этапа.
-        /// </param>
-        /// <param name="cancellationToken">
-        /// Токен остановки между обращениями к COM.
-        /// </param>
-        /// <param name="mandatoryStates">
-        /// Снимок обязательных положений с приоритетом CSV.
-        /// </param>
-        /// <returns>
-        /// Актуализированный режим и фактические нарушения.
-        /// </returns>
+        /// <param name="session">Исходные данные и CSV,
+        /// считанные при загрузке</param>
+        /// <param name="regulated">Результат принятых воздействий ВРДО
+        /// до актуализации</param>
+        /// <param name="progress">Процент выполнения итогового этапа</param>
+        /// <param name="cancellationToken">Токен остановки между
+        /// обращениями к COM</param>
+        /// <param name="mandatoryStates">Снимок обязательных положений с
+        /// приоритетом CSV</param>
+        /// <returns>Актуализированный режим и фактические нарушения</returns>
         public FinalActualizationOutcome Complete(SessionData session,
             RegimeSnapshot regulated, Action<int>? progress,
             CancellationToken cancellationToken,
@@ -109,8 +100,7 @@ namespace VrdoPdg.Model.Services
             cancellationToken.ThrowIfCancellationRequested();
             ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
                 "Начало итоговой актуализации МТ",
-                "Штатный макрос без Excel; исходная МТ ВРДО: "
-                + session.MegapointPath);
+                "Выполение макроса «Актуализация МТ»");
             try
             {
                 var provisional = new CalculationResult(0, DateTime.Now,
@@ -132,9 +122,9 @@ namespace VrdoPdg.Model.Services
                 cancellationToken.ThrowIfCancellationRequested();
                 _adapter.Open(actualizedPath);
                 _protocol.Add(ProtocolTag.Info,
-                    "Чтение результата штатного макроса",
-                    actualizedPath + "; CSV: " + session.SmpSmzuPath,
-                    group);
+                    "Результат макроса «Актуализация МТ»",
+                    "Мегаточка сохранена в " + actualizedPath + "; " +
+                    "smp_smzu.csv сохранен в " + session.SmpSmzuPath, group);
                 progress?.Invoke(50);
                 var actual = new RegimeSnapshot();
                 var violations = new List<UnresolvedViolation>();
@@ -161,12 +151,12 @@ namespace VrdoPdg.Model.Services
                     CheckVoltages(session, actual, required, hour, group,
                         ref disabledGroup, ref violationGroup, violations);
 
-                    progress?.Invoke(50 + hour * 45 / RegimeSnapshot.HourCount
-                        );
+                    progress?.Invoke(50 + hour * 45 / RegimeSnapshot.HourCount);
                 }
 
                 cancellationToken.ThrowIfCancellationRequested();
-                _protocol.Add(violations.Count == 0 ? ProtocolTag.Info
+                _protocol.Add(violations.Count == 0
+                    ? ProtocolTag.Info
                     : ProtocolTag.Warning,
                     "Итоговая актуализация МТ завершена",
                     "Нарушений: " + violations.Count, group);
@@ -204,14 +194,14 @@ namespace VrdoPdg.Model.Services
                     hour);
                 if (mode == null || mode.IsOn != state.IsOn)
                 {
-                    throw new VrdoException((
-                        "После актуализации нарушено "
-                        + "обязательное положение СКРМ"),
-                        state.Device + "; час " + hour
-                        + "; требуется " + (state.IsOn ? "Вкл"
-                        : "Откл") + (state.FromCsv
-                        ? "; источник: smp_smzu.csv"
-                        : "; источник: БД"));
+                    throw new VrdoException(("После актуализации нарушено " +
+                        "обязательное положение СКРМ"), state.Device +
+                        "; час " + hour + "; требуется " + (state.IsOn
+                            ? "Вкл"
+                            : "Откл") +
+                        (state.FromCsv
+                            ? "; источник: smp_smzu.csv"
+                            : "; источник: БД"));
                 }
             }
         }
