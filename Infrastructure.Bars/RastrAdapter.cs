@@ -43,8 +43,9 @@ namespace VrdoPdg.Infrastructure.Bars
         /// Изменения параметров МТ после выбора часа; каждое изменение —
         /// набор ячеек.
         /// </summary>
-        private readonly Stack<List<CellValue>> _changes =
-            new Stack<List<CellValue>>();
+        private readonly
+            Stack<List<(ICol Column, int Row, object Value)>> _changes =
+            new Stack<List<(ICol Column, int Row, object Value)>>();
 
         /// <summary>
         /// Объект ASTRALib с открытой МТ.
@@ -270,7 +271,8 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел");
-            List<CellValue> change = new List<CellValue>();
+            List<(ICol Column, int Row, object Value)> change =
+                new List<(ICol Column, int Row, object Value)>();
             SetValue(change, nodes.GetColumn("qmin"), row, reactivePower);
             SetValue(change, nodes.GetColumn("qmax"), row, reactivePower);
             _changes.Push(change);
@@ -282,7 +284,8 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел");
-            List<CellValue> change = new List<CellValue>();
+            List<(ICol Column, int Row, object Value)> change =
+                new List<(ICol Column, int Row, object Value)>();
             try
             {
                 SetValue(change, nodes.GetColumn("qmin"), row,
@@ -305,7 +308,8 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел управляемого СКРМ");
-            List<CellValue> change = new List<CellValue>();
+            List<(ICol Column, int Row, object Value)> change =
+                new List<(ICol Column, int Row, object Value)>();
             SetValue(change, nodes.GetColumn("sta"), row, !isOn);
             _changes.Push(change);
         }
@@ -320,7 +324,8 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             int row = FindRow(_reactors, reactorNumber, "Реактор");
-            List<CellValue> change = new List<CellValue>();
+            List<(ICol Column, int Row, object Value)> change =
+                new List<(ICol Column, int Row, object Value)>();
             SetValue(change, _reactors.GetColumn("sta"), row, !isOn);
             _changes.Push(change);
         }
@@ -330,7 +335,8 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел");
-            List<CellValue> change = new List<CellValue>();
+            List<(ICol Column, int Row, object Value)> change =
+                new List<(ICol Column, int Row, object Value)>();
             SetValue(change, nodes.GetColumn("vzd"), row, voltage);
             _changes.Push(change);
         }
@@ -417,11 +423,12 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <param name="value">
         /// Новое значение.
         /// </param>
-        private static void SetValue(List<CellValue> change, ICol column,
-            int row, object value)
+        private static void SetValue(
+            List<(ICol Column, int Row, object Value)> change,
+            ICol column, int row, object value)
         {
             object? original = RastrTable.Read(column, row);
-            change.Add(new CellValue(column, row, original ?? 0));
+            change.Add((column, row, original ?? 0));
             RastrTable.Write(column, row, value);
         }
 
@@ -431,11 +438,12 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <param name="change">
         /// Изменение.
         /// </param>
-        private static void Restore(List<CellValue> change)
+        private static void Restore(
+            List<(ICol Column, int Row, object Value)> change)
         {
             for (int index = change.Count - 1; index >= 0; index--)
             {
-                CellValue cell = change[index];
+                (ICol Column, int Row, object Value) cell = change[index];
                 RastrTable.Write(cell.Column, cell.Row, cell.Value);
             }
         }

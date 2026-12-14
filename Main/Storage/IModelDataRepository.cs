@@ -107,7 +107,7 @@ namespace VrdoPdg.Model.Storage
         /// СКРМ действующей таблицы с приоритетами.
         /// </param>
         void SaveEfficiencyTable(int controlPointId,
-            IReadOnlyList<DevicePriority> priorities);
+            IReadOnlyList<(int DeviceId, int Priority)> priorities);
 
         /// <summary>
         /// Возвращает заданные положения из Device_mode.position_dev.

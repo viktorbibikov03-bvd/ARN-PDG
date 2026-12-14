@@ -293,7 +293,8 @@ namespace VrdoPdg.Model.Services
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
                 resolver.Resolve(rows, new List<EfficiencyValidationError>());
-            List<DevicePriority> priorities = new List<DevicePriority>();
+            List<(int DeviceId, int Priority)> priorities =
+                new List<(int DeviceId, int Priority)>();
             List<string> added = new List<string>();
             for (int index = 0; index < rows.Count; index++)
             {
@@ -305,7 +306,7 @@ namespace VrdoPdg.Model.Services
                     added.Add(device.ToString());
                 }
 
-                priorities.Add(new DevicePriority(device.Id,
+                priorities.Add((device.Id,
                     rows[index].Priority.GetValueOrDefault()));
             }
 

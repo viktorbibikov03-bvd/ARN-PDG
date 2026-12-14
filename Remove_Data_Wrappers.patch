@@ -1,0 +1,335 @@
+diff --git a/Infrastructure.Bars/CellValue.cs b/Infrastructure.Bars/CellValue.cs
+deleted file mode 100644
+index 33ed57f8cfd7062db378b577c6d9edb29f5f39fb..0000000000000000000000000000000000000000
+--- a/Infrastructure.Bars/CellValue.cs
++++ /dev/null
+@@ -1,44 +0,0 @@
+-using ASTRALib;
+-
+-namespace VrdoPdg.Infrastructure.Bars
+-{
+-    /// <summary>
+-    /// Исходное значение ячейки таблицы МТ, запомненное для отмены изменения
+-    /// </summary>
+-    internal sealed class CellValue
+-    {
+-        /// <summary>
+-        /// Создает запомненное значение ячейки
+-        /// </summary>
+-        /// <param name="column">
+-        /// Столбец таблицы
+-        /// </param>
+-        /// <param name="row">
+-        /// Индекс строки
+-        /// </param>
+-        /// <param name="value">
+-        /// Исходное значение
+-        /// </param>
+-        public CellValue(ICol column, int row, object value)
+-        {
+-            Column = column;
+-            Row = row;
+-            Value = value;
+-        }
+-
+-        /// <summary>
+-        /// Столбец таблицы
+-        /// </summary>
+-        public ICol Column { get; }
+-
+-        /// <summary>
+-        /// Индекс строки
+-        /// </summary>
+-        public int Row { get; }
+-
+-        /// <summary>
+-        /// Исходное значение
+-        /// </summary>
+-        public object Value { get; }
+-    }
+-}
+diff --git a/Infrastructure.Bars/RastrAdapter.cs b/Infrastructure.Bars/RastrAdapter.cs
+index 7f6438c78d1faf1318b4afaedde37501a086328d..2b2ad7079ce3dc35cd42b80b74b939e61c837744 100644
+--- a/Infrastructure.Bars/RastrAdapter.cs
++++ b/Infrastructure.Bars/RastrAdapter.cs
+@@ -43,8 +43,9 @@ namespace VrdoPdg.Infrastructure.Bars
+         /// Изменения параметров МТ после выбора часа; каждое изменение —
+         /// набор ячеек.
+         /// </summary>
+-        private readonly Stack<List<CellValue>> _changes =
+-            new Stack<List<CellValue>>();
++        private readonly
++            Stack<List<(ICol Column, int Row, object Value)>> _changes =
++            new Stack<List<(ICol Column, int Row, object Value)>>();
+ 
+         /// <summary>
+         /// Объект ASTRALib с открытой МТ.
+@@ -270,7 +271,8 @@ namespace VrdoPdg.Infrastructure.Bars
+         {
+             RastrTable nodes = GetNodes();
+             int row = FindRow(nodes, nodeNumber, "Узел");
+-            List<CellValue> change = new List<CellValue>();
++            List<(ICol Column, int Row, object Value)> change =
++                new List<(ICol Column, int Row, object Value)>();
+             SetValue(change, nodes.GetColumn("qmin"), row, reactivePower);
+             SetValue(change, nodes.GetColumn("qmax"), row, reactivePower);
+             _changes.Push(change);
+@@ -282,7 +284,8 @@ namespace VrdoPdg.Infrastructure.Bars
+         {
+             RastrTable nodes = GetNodes();
+             int row = FindRow(nodes, nodeNumber, "Узел");
+-            List<CellValue> change = new List<CellValue>();
++            List<(ICol Column, int Row, object Value)> change =
++                new List<(ICol Column, int Row, object Value)>();
+             try
+             {
+                 SetValue(change, nodes.GetColumn("qmin"), row,
+@@ -305,7 +308,8 @@ namespace VrdoPdg.Infrastructure.Bars
+         {
+             RastrTable nodes = GetNodes();
+             int row = FindRow(nodes, nodeNumber, "Узел управляемого СКРМ");
+-            List<CellValue> change = new List<CellValue>();
++            List<(ICol Column, int Row, object Value)> change =
++                new List<(ICol Column, int Row, object Value)>();
+             SetValue(change, nodes.GetColumn("sta"), row, !isOn);
+             _changes.Push(change);
+         }
+@@ -320,7 +324,8 @@ namespace VrdoPdg.Infrastructure.Bars
+             }
+ 
+             int row = FindRow(_reactors, reactorNumber, "Реактор");
+-            List<CellValue> change = new List<CellValue>();
++            List<(ICol Column, int Row, object Value)> change =
++                new List<(ICol Column, int Row, object Value)>();
+             SetValue(change, _reactors.GetColumn("sta"), row, !isOn);
+             _changes.Push(change);
+         }
+@@ -330,7 +335,8 @@ namespace VrdoPdg.Infrastructure.Bars
+         {
+             RastrTable nodes = GetNodes();
+             int row = FindRow(nodes, nodeNumber, "Узел");
+-            List<CellValue> change = new List<CellValue>();
++            List<(ICol Column, int Row, object Value)> change =
++                new List<(ICol Column, int Row, object Value)>();
+             SetValue(change, nodes.GetColumn("vzd"), row, voltage);
+             _changes.Push(change);
+         }
+@@ -417,11 +423,12 @@ namespace VrdoPdg.Infrastructure.Bars
+         /// <param name="value">
+         /// Новое значение.
+         /// </param>
+-        private static void SetValue(List<CellValue> change, ICol column,
+-            int row, object value)
++        private static void SetValue(
++            List<(ICol Column, int Row, object Value)> change,
++            ICol column, int row, object value)
+         {
+             object? original = RastrTable.Read(column, row);
+-            change.Add(new CellValue(column, row, original ?? 0));
++            change.Add((column, row, original ?? 0));
+             RastrTable.Write(column, row, value);
+         }
+ 
+@@ -431,11 +438,12 @@ namespace VrdoPdg.Infrastructure.Bars
+         /// <param name="change">
+         /// Изменение.
+         /// </param>
+-        private static void Restore(List<CellValue> change)
++        private static void Restore(
++            List<(ICol Column, int Row, object Value)> change)
+         {
+             for (int index = change.Count - 1; index >= 0; index--)
+             {
+-                CellValue cell = change[index];
++                (ICol Column, int Row, object Value) cell = change[index];
+                 RastrTable.Write(cell.Column, cell.Row, cell.Value);
+             }
+         }
+diff --git a/Infrastructure/ModelDataRepository.cs b/Infrastructure/ModelDataRepository.cs
+index bf974277c9454bcc07e310161f0eeb059a4d2dd9..0265e02857383507563a098a21ce723d02cb691e 100644
+--- a/Infrastructure/ModelDataRepository.cs
++++ b/Infrastructure/ModelDataRepository.cs
+@@ -325,7 +325,7 @@ namespace VrdoPdg.Infrastructure
+ 
+         /// <inheritdoc />
+         public void SaveEfficiencyTable(int controlPointId,
+-            IReadOnlyList<DevicePriority> priorities)
++            IReadOnlyList<(int DeviceId, int Priority)> priorities)
+         {
+             if (priorities == null)
+             {
+@@ -394,7 +394,8 @@ namespace VrdoPdg.Infrastructure
+                             "$dev", SqliteType.Integer);
+                         SqliteParameter priority = upsert.Parameters.Add(
+                             "$priority", SqliteType.Integer);
+-                        foreach (DevicePriority item in priorities)
++                        foreach ((int DeviceId, int Priority) item
++                            in priorities)
+                         {
+                             cp.Value = controlPointId;
+                             dev.Value = item.DeviceId;
+diff --git a/Main/Protocol/CalculationProtocol.cs b/Main/Protocol/CalculationProtocol.cs
+index fcb953ab2bb1927a3ba2ceec44fcb052e5abf601..ed2f7aeddc16086fdca93cd5276ca5268a8f6a94 100644
+--- a/Main/Protocol/CalculationProtocol.cs
++++ b/Main/Protocol/CalculationProtocol.cs
+@@ -45,7 +45,7 @@ namespace VrdoPdg.Model.Protocol
+         /// Возникает при добавлении записи в протокол. Обработчик вызывается
+         /// в потоке, добавившем запись
+         /// </summary>
+-        public event EventHandler<ProtocolEntryEventArgs>? EntryAdded;
++        public event EventHandler<ProtocolEntry>? EntryAdded;
+ 
+         /// <summary>
+         /// Общее количество записей
+@@ -88,7 +88,7 @@ namespace VrdoPdg.Model.Protocol
+                 entry = CreateEntry(tag, message, details, parent);
+             }
+ 
+-            EntryAdded?.Invoke(this, new ProtocolEntryEventArgs(entry));
++            EntryAdded?.Invoke(this, entry);
+             return entry;
+         }
+ 
+@@ -136,11 +136,10 @@ namespace VrdoPdg.Model.Protocol
+ 
+             if (addedGroup != null)
+             {
+-                EntryAdded?.Invoke(this,
+-                    new ProtocolEntryEventArgs(addedGroup));
++                EntryAdded?.Invoke(this, addedGroup);
+             }
+ 
+-            EntryAdded?.Invoke(this, new ProtocolEntryEventArgs(entry));
++            EntryAdded?.Invoke(this, entry);
+             return entry;
+         }
+ 
+diff --git a/Main/Protocol/ProtocolEntryEventArgs.cs b/Main/Protocol/ProtocolEntryEventArgs.cs
+deleted file mode 100644
+index 1953b1ab44def11db92c6642e638981a56221b79..0000000000000000000000000000000000000000
+--- a/Main/Protocol/ProtocolEntryEventArgs.cs
++++ /dev/null
+@@ -1,26 +0,0 @@
+-using System;
+-
+-namespace VrdoPdg.Model.Protocol
+-{
+-    /// <summary>
+-    /// Аргументы события добавления записи в протокол расчета
+-    /// </summary>
+-    public sealed class ProtocolEntryEventArgs : EventArgs
+-    {
+-        /// <summary>
+-        /// Создает аргументы события
+-        /// </summary>
+-        /// <param name="entry">
+-        /// Добавленная запись
+-        /// </param>
+-        public ProtocolEntryEventArgs(ProtocolEntry entry)
+-        {
+-            Entry = entry;
+-        }
+-
+-        /// <summary>
+-        /// Добавленная запись
+-        /// </summary>
+-        public ProtocolEntry Entry { get; }
+-    }
+-}
+diff --git a/Main/Services/EfficiencyTableService.cs b/Main/Services/EfficiencyTableService.cs
+index ae22ddc86b9ca3d2c53eda219292631e7f9e5d80..f37521a2558fd181e63c12f6e23461eed11146e1 100644
+--- a/Main/Services/EfficiencyTableService.cs
++++ b/Main/Services/EfficiencyTableService.cs
+@@ -293,7 +293,8 @@ namespace VrdoPdg.Model.Services
+ 
+             IReadOnlyList<EfficiencyDeviceMatch?> matches =
+                 resolver.Resolve(rows, new List<EfficiencyValidationError>());
+-            List<DevicePriority> priorities = new List<DevicePriority>();
++            List<(int DeviceId, int Priority)> priorities =
++                new List<(int DeviceId, int Priority)>();
+             List<string> added = new List<string>();
+             for (int index = 0; index < rows.Count; index++)
+             {
+@@ -305,7 +306,7 @@ namespace VrdoPdg.Model.Services
+                     added.Add(device.ToString());
+                 }
+ 
+-                priorities.Add(new DevicePriority(device.Id,
++                priorities.Add((device.Id,
+                     rows[index].Priority.GetValueOrDefault()));
+             }
+ 
+diff --git a/Main/Storage/DevicePriority.cs b/Main/Storage/DevicePriority.cs
+deleted file mode 100644
+index e07d982c8aeb76f1d2d7f8d69b5c5e5bc25a43eb..0000000000000000000000000000000000000000
+--- a/Main/Storage/DevicePriority.cs
++++ /dev/null
+@@ -1,33 +0,0 @@
+-namespace VrdoPdg.Model.Storage
+-{
+-    /// <summary>
+-    /// Действующий приоритет СКРМ в таблице эффективности КП
+-    /// </summary>
+-    public sealed class DevicePriority
+-    {
+-        /// <summary>
+-        /// Создает приоритет СКРМ
+-        /// </summary>
+-        /// <param name="deviceId">
+-        /// Код СКРМ
+-        /// </param>
+-        /// <param name="priority">
+-        /// Действующий приоритет
+-        /// </param>
+-        public DevicePriority(int deviceId, int priority)
+-        {
+-            DeviceId = deviceId;
+-            Priority = priority;
+-        }
+-
+-        /// <summary>
+-        /// Код СКРМ
+-        /// </summary>
+-        public int DeviceId { get; }
+-
+-        /// <summary>
+-        /// Действующий приоритет
+-        /// </summary>
+-        public int Priority { get; }
+-    }
+-}
+diff --git a/Main/Storage/IModelDataRepository.cs b/Main/Storage/IModelDataRepository.cs
+index 8a27cafb0423429fc04d2c6162e086f66ff862f7..b9079003853caa5306e862ea7e2feeffa5abb70e 100644
+--- a/Main/Storage/IModelDataRepository.cs
++++ b/Main/Storage/IModelDataRepository.cs
+@@ -107,7 +107,7 @@ namespace VrdoPdg.Model.Storage
+         /// СКРМ действующей таблицы с приоритетами.
+         /// </param>
+         void SaveEfficiencyTable(int controlPointId,
+-            IReadOnlyList<DevicePriority> priorities);
++            IReadOnlyList<(int DeviceId, int Priority)> priorities);
+ 
+         /// <summary>
+         /// Возвращает заданные положения из Device_mode.position_dev.
+diff --git a/View/Controls/ProtocolPanel.cs b/View/Controls/ProtocolPanel.cs
+index 7db078528ef9934df49730b3c61eed527175b27e..0b556c17bceaeb6854b2445f8b6c7922a7e60eab 100644
+--- a/View/Controls/ProtocolPanel.cs
++++ b/View/Controls/ProtocolPanel.cs
+@@ -551,13 +551,13 @@ namespace VrdoPdg.View.Controls
+         /// <param name="sender">
+         /// Протокол расчета.
+         /// </param>
+-        /// <param name="e">
+-        /// Аргументы события.
++        /// <param name="entry">
++        /// Добавленная запись протокола.
+         /// </param>
+         private void Protocol_EntryAdded(object? sender,
+-            ProtocolEntryEventArgs e)
++            ProtocolEntry entry)
+         {
+-            _pending.Enqueue(e.Entry);
++            _pending.Enqueue(entry);
+         }
+ 
+         /// <summary>

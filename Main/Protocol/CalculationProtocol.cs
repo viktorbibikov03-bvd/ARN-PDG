@@ -45,7 +45,7 @@ namespace VrdoPdg.Model.Protocol
         /// Возникает при добавлении записи в протокол. Обработчик вызывается
         /// в потоке, добавившем запись
         /// </summary>
-        public event EventHandler<ProtocolEntryEventArgs>? EntryAdded;
+        public event EventHandler<ProtocolEntry>? EntryAdded;
 
         /// <summary>
         /// Общее количество записей
@@ -88,7 +88,7 @@ namespace VrdoPdg.Model.Protocol
                 entry = CreateEntry(tag, message, details, parent);
             }
 
-            EntryAdded?.Invoke(this, new ProtocolEntryEventArgs(entry));
+            EntryAdded?.Invoke(this, entry);
             return entry;
         }
 
@@ -136,11 +136,10 @@ namespace VrdoPdg.Model.Protocol
 
             if (addedGroup != null)
             {
-                EntryAdded?.Invoke(this,
-                    new ProtocolEntryEventArgs(addedGroup));
+                EntryAdded?.Invoke(this, addedGroup);
             }
 
-            EntryAdded?.Invoke(this, new ProtocolEntryEventArgs(entry));
+            EntryAdded?.Invoke(this, entry);
             return entry;
         }
 

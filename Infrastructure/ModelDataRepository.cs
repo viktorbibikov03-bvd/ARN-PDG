@@ -325,7 +325,7 @@ namespace VrdoPdg.Infrastructure
 
         /// <inheritdoc />
         public void SaveEfficiencyTable(int controlPointId,
-            IReadOnlyList<DevicePriority> priorities)
+            IReadOnlyList<(int DeviceId, int Priority)> priorities)
         {
             if (priorities == null)
             {
@@ -394,7 +394,8 @@ namespace VrdoPdg.Infrastructure
                             "$dev", SqliteType.Integer);
                         SqliteParameter priority = upsert.Parameters.Add(
                             "$priority", SqliteType.Integer);
-                        foreach (DevicePriority item in priorities)
+                        foreach ((int DeviceId, int Priority) item
+                            in priorities)
                         {
                             cp.Value = controlPointId;
                             dev.Value = item.DeviceId;

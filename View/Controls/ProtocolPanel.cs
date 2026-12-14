@@ -551,13 +551,13 @@ namespace VrdoPdg.View.Controls
         /// <param name="sender">
         /// Протокол расчета.
         /// </param>
-        /// <param name="e">
-        /// Аргументы события.
+        /// <param name="entry">
+        /// Добавленная запись протокола.
         /// </param>
         private void Protocol_EntryAdded(object? sender,
-            ProtocolEntryEventArgs e)
+            ProtocolEntry entry)
         {
-            _pending.Enqueue(e.Entry);
+            _pending.Enqueue(entry);
         }
 
         /// <summary>
