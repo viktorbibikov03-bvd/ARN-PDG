@@ -78,6 +78,32 @@ namespace VrdoPdg.View.Controls
         private readonly List<int> _offsets = new List<int>();
 
         /// <summary>
+        /// Подсказки КП и объектов по индексам столбцов, независимо от
+        /// событий виртуальной таблицы.
+        /// </summary>
+        private readonly Dictionary<int, (string Point, string Object)>
+            _toolTipTexts = new Dictionary<int,
+                (string Point, string Object)>();
+
+        /// <summary>
+        /// Подсказка с явным показом для заголовков и ячеек таблицы.
+        /// </summary>
+        private readonly ToolTip _cellToolTip = new ToolTip
+        {
+            ShowAlways = true
+        };
+
+        /// <summary>
+        /// Задержка показа после наведения на объект.
+        /// </summary>
+        private readonly Timer _toolTipTimer = new Timer();
+
+        /// <summary>
+        /// Текст текущей подсказки; пустая строка означает отсутствие цели.
+        /// </summary>
+        private string _toolTipText = string.Empty;
+
+        /// <summary>
         /// Данные таблицы.
         /// </summary>
         private HourlyTableModel? _model;
@@ -97,7 +123,9 @@ namespace VrdoPdg.View.Controls
             CellBorderStyle = DataGridViewCellBorderStyle.None;
             SelectionMode = DataGridViewSelectionMode.CellSelect;
             MultiSelect = false;
-            ShowCellToolTips = true;
+            ShowCellToolTips = false;
+            _toolTipTimer.Interval = 500;
+            _toolTipTimer.Tick += ToolTipTimer_Tick;
             ColumnHeadersHeight = BandHeight * 3;
             ScrollBars = ScrollBars.Horizontal;
             StandardTab = true;
@@ -127,6 +155,8 @@ namespace VrdoPdg.View.Controls
         /// </param>
         public void Bind(HourlyTableModel model, HourlyLayoutBlock block)
         {
+            HideToolTip();
+            _toolTipTexts.Clear();
             _model = model;
             _ranges.Clear();
             _offsets.Clear();
@@ -139,6 +169,8 @@ namespace VrdoPdg.View.Controls
                 ControlPoints)
             {
                 int columnWidth = GetValueColumnWidth(controlPoint);
+                string description = model.GetControlPointDescription(
+                    controlPoint);
                 int first = Columns.Count;
                 List<SectionRange> sections = new List<SectionRange>();
                 foreach (HourlyLayoutGroup group in controlPoint.Groups)
@@ -150,6 +182,9 @@ namespace VrdoPdg.View.Controls
                             group, source);
                         AddColumn(column, columnWidth, column.NumberText,
                             false);
+                        _toolTipTexts.Add(Columns.Count - 1, (description,
+                            model.GetObjectName(source)
+                            ?? column.Description));
                         _offsets.Add(offset);
                         offset += columnWidth;
                     }
@@ -279,27 +314,141 @@ namespace VrdoPdg.View.Controls
         protected override void OnScroll(ScrollEventArgs e)
         {
             base.OnScroll(e);
+            HideToolTip();
             Invalidate(new Rectangle(0, 0, ClientSize.Width,
                 ColumnHeadersHeight));
         }
 
         /// <summary>
-        /// Выводит название объекта из МТ; при его отсутствии показывает
-        /// пояснение вида объекта и номера из схемы таблиц.
+        /// Выбирает подсказку по строке заголовка либо по объекту ячейки.
+        /// Движение внутри одной области не перезапускает задержку показа.
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
-        protected override void OnCellToolTipTextNeeded(
-            DataGridViewCellToolTipTextNeededEventArgs e)
+        /// <param name="e">Положение указателя мыши.</param>
+        protected override void OnMouseMove(MouseEventArgs e)
         {
-            base.OnCellToolTipTextNeeded(e);
-            if (e.ColumnIndex >= 0 && Columns[e.ColumnIndex].Tag is
-                HourlyColumn column && !column.IsHour)
+            base.OnMouseMove(e);
+            if (e.Button != MouseButtons.None)
             {
-                e.ToolTipText = _model?.GetObjectName(column.Source!)
-                    ?? column.Description;
+                HideToolTip();
+                return;
             }
+
+            string text = GetToolTipText(e.Location);
+            if (_toolTipText == text)
+            {
+                return;
+            }
+
+            HideToolTip();
+            _toolTipText = text;
+            if (text.Length > 0)
+            {
+                _toolTipTimer.Start();
+            }
+        }
+
+        /// <summary>
+        /// Скрывает подсказку при нажатии кнопки мыши.
+        /// </summary>
+        /// <param name="e">Аргументы события.</param>
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            HideToolTip();
+            base.OnMouseDown(e);
+        }
+
+        /// <summary>
+        /// Скрывает подсказку после выхода указателя из таблицы.
+        /// </summary>
+        /// <param name="e">Аргументы события.</param>
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            HideToolTip();
+            base.OnMouseLeave(e);
+        }
+
+        /// <summary>
+        /// Освобождает подсказку и таймер при закрытии таблицы.
+        /// </summary>
+        /// <param name="disposing">Освободить управляемые ресурсы.</param>
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                _toolTipTimer.Stop();
+                _toolTipTimer.Tick -= ToolTipTimer_Tick;
+                _toolTipTimer.Dispose();
+                _cellToolTip.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+
+        /// <summary>
+        /// Возвращает границы КП для верхней строки заголовка и название
+        /// объекта из МТ для номера узла, реактора или ячейки значений.
+        /// </summary>
+        /// <param name="position">Положение указателя в таблице.</param>
+        /// <returns>Текст подсказки либо пустая строка.</returns>
+        private string GetToolTipText(Point position)
+        {
+            HitTestInfo hit = HitTest(position.X, position.Y);
+            if ((hit.Type != DataGridViewHitTestType.ColumnHeader
+                && hit.Type != DataGridViewHitTestType.Cell)
+                || !_toolTipTexts.TryGetValue(hit.ColumnIndex,
+                    out var texts))
+            {
+                return string.Empty;
+            }
+
+            return hit.Type == DataGridViewHitTestType.ColumnHeader
+                && position.Y < BandHeight ? texts.Point : texts.Object;
+        }
+
+        /// <summary>
+        /// Показывает подсказку после задержки, если указатель остается
+        /// над тем же объектом. Встроенные подсказки таблицы отключены.
+        /// </summary>
+        /// <param name="sender">Таймер задержки.</param>
+        /// <param name="e">Аргументы события.</param>
+        private void ToolTipTimer_Tick(object? sender, EventArgs e)
+        {
+            _toolTipTimer.Stop();
+            if (!IsHandleCreated || IsDisposed || !Visible)
+            {
+                return;
+            }
+
+            Point position = PointToClient(Cursor.Position);
+            if (_toolTipText.Length == 0 || MouseButtons != MouseButtons.None
+                || !ClientRectangle.Contains(position)
+                || GetToolTipText(position) != _toolTipText)
+            {
+                HideToolTip();
+                return;
+            }
+
+            _cellToolTip.Show(_toolTipText, this, position.X + 12,
+                position.Y + 20, 15000);
+        }
+
+        /// <summary>
+        /// Отменяет отложенный показ и скрывает текущую подсказку.
+        /// </summary>
+        private void HideToolTip()
+        {
+            if (Disposing || IsDisposed)
+            {
+                return;
+            }
+
+            _toolTipTimer.Stop();
+            if (IsHandleCreated)
+            {
+                _cellToolTip.Hide(this);
+            }
+
+            _toolTipText = string.Empty;
         }
 
         /// <summary>

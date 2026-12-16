@@ -1261,23 +1261,6 @@
               ]
             },
             {
-              "name": "Ульке",
-              "groups": [
-                {
-                  "caption": "U сш",
-                  "columns": [
-                    { "kind": "BusVoltage", "number": 3559 }
-                  ]
-                },
-                {
-                  "caption": "СКРМ",
-                  "columns": [
-                    { "kind": "Reactor", "number": 270 }
-                  ]
-                }
-              ]
-            },
-            {
               "name": "Костанайская",
               "groups": [
                 {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 using VrdoPdg.Model.Entities;
@@ -77,6 +78,95 @@ namespace VrdoPdg.View.Layout
                 .Select(name => name!).Distinct().ToArray();
             return names.Length == 0 ? null
                 : string.Join(Environment.NewLine, names);
+        }
+
+        /// <summary>
+        /// Возвращает названия шин из МТ и фактические границы графиков.
+        /// При изменении границ указывает интервалы часов; при сравнении
+        /// сохраняет различия между верхними и нижними значениями.
+        /// </summary>
+        /// <param name="controlPoint">КП схемы таблиц.</param>
+        /// <returns>Подсказка к наименованию КП.</returns>
+        public string GetControlPointDescription(
+            HourlyLayoutControlPoint controlPoint)
+        {
+            int[] nodes = controlPoint.Groups.SelectMany(group =>
+                group.Columns).Where(column => column.Kind ==
+                HourlyLayoutColumnKind.BusVoltage).Select(column =>
+                column.Number).Distinct().DefaultIfEmpty(0).ToArray();
+            string[] descriptions = Sources.Select(source =>
+                string.Join(Environment.NewLine, nodes.Select(node =>
+                DescribeControlPoint(source, controlPoint, node)).Distinct()))
+                .ToArray();
+            if (descriptions.Length == 0)
+            {
+                return controlPoint.Name;
+            }
+
+            if (descriptions.Distinct().Count() == 1)
+            {
+                return descriptions[0];
+            }
+
+            return string.Join(Environment.NewLine, descriptions.Select(
+                (text, index) => (index == 0 ? "Сверху: " : "Снизу: ")
+                + text));
+        }
+
+        /// <summary>
+        /// Формирует подпись узла с диапазоном за сутки либо с отдельными
+        /// диапазонами для последовательных интервалов часов.
+        /// </summary>
+        /// <param name="source">Источник режима и графиков.</param>
+        /// <param name="controlPoint">КП схемы таблиц.</param>
+        /// <param name="nodeNumber">Номер узла шин.</param>
+        /// <returns>Название и границы напряжения.</returns>
+        private string DescribeControlPoint(HourlyValueSource source,
+            HourlyLayoutControlPoint controlPoint, int nodeNumber)
+        {
+            string? name = source.Catalog.GetNodeName(nodeNumber);
+            if (string.IsNullOrWhiteSpace(name))
+            {
+                name = controlPoint.Name;
+            }
+
+            var intervals = new List<string>();
+            int first = 1;
+            VoltageBounds bounds = GetBounds(source, controlPoint,
+                nodeNumber, first);
+            for (int hour = 2; hour <= RegimeSnapshot.HourCount + 1; hour++)
+            {
+                VoltageBounds? next = hour <= RegimeSnapshot.HourCount
+                    ? GetBounds(source, controlPoint, nodeNumber, hour)
+                    : null;
+                if (next != null && next.LowerBound == bounds.LowerBound
+                    && next.UpperBound == bounds.UpperBound)
+                {
+                    continue;
+                }
+
+                string limits = " (" + bounds.LowerBound.ToString("0.##",
+                    CultureInfo.CurrentCulture) + " - "
+                    + bounds.UpperBound.ToString("0.##",
+                    CultureInfo.CurrentCulture) + ")";
+                if (first == 1 && hour == RegimeSnapshot.HourCount + 1)
+                {
+                    return name.Trim() + limits;
+                }
+
+                string hours = first == hour - 1 ? first.ToString()
+                    : first + "–" + (hour - 1);
+                string prefix = first == hour - 1 ? "Час " : "Часы ";
+                intervals.Add(prefix + hours + ":" + limits);
+                if (next != null)
+                {
+                    first = hour;
+                    bounds = next;
+                }
+            }
+
+            return name.Trim() + Environment.NewLine
+                + string.Join(Environment.NewLine, intervals);
         }
 
         /// <summary>

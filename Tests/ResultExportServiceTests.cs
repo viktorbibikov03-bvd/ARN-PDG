@@ -33,7 +33,8 @@ namespace VrdoPdg.Tests
             scenario.SetVoltage(4, 535);
             scenario.FixedDeviceHours.Add((RegulationScenario.ReactorId, 4));
             CalculationResult result = scenario.Run();
-            ResultExportService service = new ResultExportService(new SmpSmzuCsvWriter(','), new CalculationProtocol());
+            ResultExportService service = new ResultExportService(
+                new SmpSmzuCsvWriter(), new CalculationProtocol());
 
             List<string> lines = service.CreateRecords(result)
                 .Select(record => SmpSmzuCsvWriter.FormatRecord(record, ','))
@@ -169,13 +170,20 @@ namespace VrdoPdg.Tests
             Device generator = new Device(41, DeviceType.Generator, "ТГ-5", 13, null);
             RegimeSnapshot before = new RegimeSnapshot();
             RegimeSnapshot after = new RegimeSnapshot();
-            before.SetMode(new DeviceMode(1, 1, true, 0, -100, 100, null, null, false));
-            after.SetMode(new DeviceMode(1, 1, true, 0, null, null, null, null, false));
-            before.SetMode(new DeviceMode(1, 2, true, 0, -100, 100, null, null, false));
-            before.SetMode(new DeviceMode(1, 3, true, 0, null, null, null, null, false));
-            after.SetMode(new DeviceMode(1, 3, true, 0, null, null, null, null, false));
-            before.SetMode(new DeviceMode(41, 1, true, 0, -50, 50, 236, 10, false));
-            after.SetMode(new DeviceMode(41, 1, true, 0, -50, 50, 235.7, 10, false));
+            before.SetMode(new DeviceMode(1, 1, true,
+                0, -100, 100, null, false));
+            after.SetMode(new DeviceMode(1, 1, true,
+                0, null, null, null, false));
+            before.SetMode(new DeviceMode(1, 2, true,
+                0, -100, 100, null, false));
+            before.SetMode(new DeviceMode(1, 3, true,
+                0, null, null, null, false));
+            after.SetMode(new DeviceMode(1, 3, true,
+                0, null, null, null, false));
+            before.SetMode(new DeviceMode(41, 1, true,
+                0, -50, 50, 236, false));
+            after.SetMode(new DeviceMode(41, 1, true,
+                0, -50, 50, 235.7, false));
             CalculationResult result = CreateResult(new[] { controlled, generator }, before, after);
             ResultExportService service = new ResultExportService(new SmpSmzuCsvWriter(), new CalculationProtocol());
 

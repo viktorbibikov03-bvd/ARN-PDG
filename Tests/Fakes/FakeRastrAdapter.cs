@@ -255,9 +255,9 @@ namespace VrdoPdg.Tests.Fakes
         {
             FakeGenerator? generator;
             return Generators.TryGetValue(generatorNumber, out generator)
-                ? new GeneratorState(generator.IsOn, generator.NodeNumber, generator.ActivePower,
-                    generator.ReactivePower, generator.SetVoltage, generator.MinReactivePower,
-                    generator.MaxReactivePower)
+                ? new GeneratorState(generator.IsOn, generator.NodeNumber,
+                    generator.ReactivePower, generator.SetVoltage,
+                    generator.MinReactivePower, generator.MaxReactivePower)
                 : null;
         }
 

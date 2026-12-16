@@ -21,7 +21,8 @@ namespace VrdoPdg.Tests
             for (int hour = 1; hour <= 2; hour++)
             {
                 source.SetVoltage(new NodeVoltage(564, hour, 510 + hour));
-                source.SetMode(new DeviceMode(1, hour, true, -50, -100, 100, null, null, false));
+                source.SetMode(new DeviceMode(1, hour, true,
+                    -50, -100, 100, null, false));
                 source.SetObservedNode(new ObservedNodeState(564, hour, true, 510 + hour, 0, 0));
                 source.SetObservedReactor(new ObservedReactorState(9, hour, true));
             }

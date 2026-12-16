@@ -44,7 +44,8 @@ namespace VrdoPdg.Tests
         {
             SmpSmzuDocument source = CreateDocument("20;1;24;5;0;0;1;0;0", "04;7;20;381;295;1;0;0;0");
 
-            IReadOnlyList<string> lines = new SmpSmzuCsvWriter(',').ComposeLines(source, _records);
+            IReadOnlyList<string> lines = new SmpSmzuCsvWriter().ComposeLines(
+                source, _records);
 
             Assert.That(lines, Is.EqualTo(new[]
             {
@@ -52,7 +53,7 @@ namespace VrdoPdg.Tests
                 "04;7;20;381;295;1;0;0;0",
                 string.Empty,
                 "20;7;24;185;0;0;1;0;0",
-                "01;4;19;263;0;0;235,7;0;0"
+                "01;4;19;263;0;0;235.7;0;0"
             }));
         }
 
@@ -135,7 +136,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Десятичным разделителем по умолчанию может быть только точка или запятая.
+        /// Десятичным разделителем по умолчанию может быть только точка.
         /// </summary>
         [Test]
         public void Constructor_InvalidSeparator_Throws()
@@ -170,13 +171,16 @@ namespace VrdoPdg.Tests
                 SmpSmzuDocument source = CreateDocument("20;1;24;5;0;0;1;0;0");
 
                 Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-                new SmpSmzuCsvWriter(',').Write(path, source, _records);
+                new SmpSmzuCsvWriter().Write(path, source, _records);
                 Environment.CurrentDirectory = directory;
-                new SmpSmzuCsvWriter(',').Write("local.csv", source, new SmpSmzuRecord[0]);
+                new SmpSmzuCsvWriter().Write("local.csv", source,
+                    new SmpSmzuRecord[0]);
 
                 Assert.That(
                     File.ReadAllText(path),
-                    Is.EqualTo("20;1;24;5;0;0;1;0;0\r\n\r\n20;7;24;185;0;0;1;0;0\r\n01;4;19;263;0;0;235,7;0;0\r\n"));
+                    Is.EqualTo("20;1;24;5;0;0;1;0;0\r\n\r\n"
+                    + "20;7;24;185;0;0;1;0;0\r\n"
+                    + "01;4;19;263;0;0;235.7;0;0\r\n"));
                 Assert.That(
                     File.ReadAllText(Path.Combine(directory, "local.csv")),
                     Is.EqualTo("20;1;24;5;0;0;1;0;0\r\n"));
