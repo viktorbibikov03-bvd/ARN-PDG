@@ -10,7 +10,7 @@ namespace VrdoPdg.Model.Schedules
     public interface ICkModel
     {
         /// <summary>
-        /// Наименование источника границ графиков для протокола.
+        /// Наименование источника границ графиков для протокола
         /// </summary>
         string SourceName { get; }
 

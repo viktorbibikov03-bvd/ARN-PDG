@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using System.Runtime.Versioning;
-
 using ASTRALib;
-
 using VrdoPdg.Model.Regime;
 
 namespace VrdoPdg.Infrastructure.Bars
@@ -13,16 +11,10 @@ namespace VrdoPdg.Infrastructure.Bars
     /// Модуль взаимодействия с ПО «Барс» через интерфейс IRastr библиотеки
     /// ASTRALib.dll: открывает МТ, считывает таблицы «Узлы», «Реакторы» и
     /// «Генераторы УР» по часам, изменяет состояние и загрузку СКРМ и
-    /// выполняет расчет установившегося режима.
+    /// выполняет расчет установившегося режима
     /// </summary>
-    /// <remarks>
-    /// Объект ASTRALib создается при открытии МТ. Все методы модуля должны
-    /// вызываться из одного потока с однопоточным подразделением (STA), в
-    /// котором открыта МТ.
-    /// </remarks>
     [SupportedOSPlatform("windows")]
-    public sealed class RastrAdapter : IRastrAdapter,
-        IFinalActualizationAdapter
+    public sealed class RastrAdapter : IRastrAdapter, IFinalActualizationAdapter
     {
         /// <summary>
         /// Таблица «Узлы».
@@ -40,12 +32,10 @@ namespace VrdoPdg.Infrastructure.Bars
         private const string GeneratorTableName = "Generator";
 
         /// <summary>
-        /// Изменения параметров МТ после выбора часа; каждое изменение —
-        /// набор ячеек.
+        /// Изменения параметров МТ после выбора часа
         /// </summary>
-        private readonly
-            Stack<List<(ICol Column, int Row, object Value)>> _changes =
-            new Stack<List<(ICol Column, int Row, object Value)>>();
+        private readonly Stack<List<(ICol Column, int Row, object Value)>>
+            _changes = new Stack<List<(ICol Column, int Row, object Value)>>();
 
         /// <summary>
         /// Напряжения текущего состояния МТ; сбрасываются перед изменением
@@ -55,22 +45,22 @@ namespace VrdoPdg.Infrastructure.Bars
             new Dictionary<int, double?>();
 
         /// <summary>
-        /// Объект ASTRALib с открытой МТ.
+        /// Объект ASTRALib с открытой МТ
         /// </summary>
         private IRastr? _rastr;
 
         /// <summary>
-        /// Таблица «Узлы» текущего часа.
+        /// Таблица «Узлы» текущего часа
         /// </summary>
         private RastrTable? _nodes;
 
         /// <summary>
-        /// Таблица «Реакторы» текущего часа.
+        /// Таблица «Реакторы» текущего часа
         /// </summary>
         private RastrTable? _reactors;
 
         /// <summary>
-        /// Таблица «Генераторы УР» текущего часа.
+        /// Таблица «Генераторы УР» текущего часа
         /// </summary>
         private RastrTable? _generators;
 
@@ -79,6 +69,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             Close();
             IRastr rastr = new Rastr();
+
             try
             {
                 rastr.Load(RG_KOD.RG_REPL, megapointPath, string.Empty);
@@ -98,6 +89,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             Dictionary<int, string> nodeNames = new Dictionary<int, string>();
+
             foreach (KeyValuePair<int, int> pair in nodes.Rows)
             {
                 nodeNames[pair.Key] = nodes.ReadString("name", pair.Value);
@@ -105,6 +97,7 @@ namespace VrdoPdg.Infrastructure.Bars
 
             Dictionary<int, string> reactorNames =
                 new Dictionary<int, string>();
+
             if (_reactors != null)
             {
                 foreach (KeyValuePair<int, int> pair in _reactors.Rows)
@@ -116,6 +109,7 @@ namespace VrdoPdg.Infrastructure.Bars
 
             List<MegapointGenerator> generators =
                 new List<MegapointGenerator>();
+
             if (_generators != null)
             {
                 foreach (KeyValuePair<int, int> pair in _generators.Rows)
@@ -138,6 +132,7 @@ namespace VrdoPdg.Infrastructure.Bars
             RastrRetCode retCode = RastrRetCode.AST_OK;
             rastr.RgmMpt(hour, hour, ref retCode);
             RefreshTables();
+
             return retCode == RastrRetCode.AST_OK;
         }
 
@@ -150,6 +145,7 @@ namespace VrdoPdg.Infrastructure.Bars
             _nodes = null;
             _reactors = null;
             _generators = null;
+
             return RastrFinalActualization.Run(GetRastr(), topologyPath,
                 voltagePath, writeTopology);
         }
@@ -165,6 +161,7 @@ namespace VrdoPdg.Infrastructure.Bars
             _changes.Clear();
             _voltages.Clear();
             RastrRetCode code = GetRastr().ReadPnt(hour, 0);
+
             if (code != RastrRetCode.AST_OK)
             {
                 return false;
@@ -179,6 +176,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             _voltages.Clear();
             RastrRetCode retCode = GetRastr().rgm(string.Empty);
+
             return retCode == RastrRetCode.AST_OK;
         }
 
@@ -192,10 +190,12 @@ namespace VrdoPdg.Infrastructure.Bars
 
             RastrTable nodes = GetNodes();
             int row;
-            voltage = nodes.TryFindRow(nodeNumber, out row)
-                && !nodes.ReadBoolean("sta", row)
-                ? nodes.ReadDouble("vras", row) : null;
+            voltage = nodes.TryFindRow(nodeNumber, out row) &&
+                !nodes.ReadBoolean("sta", row)
+                    ? nodes.ReadDouble("vras", row)
+                    : null;
             _voltages.Add(nodeNumber, voltage);
+
             return voltage;
         }
 
@@ -204,6 +204,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             int row;
+
             if (!nodes.TryFindRow(nodeNumber, out row))
             {
                 return null;
@@ -225,6 +226,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             int row;
+
             if (!nodes.TryFindRow(nodeNumber, out row))
             {
                 return null;
@@ -233,6 +235,7 @@ namespace VrdoPdg.Infrastructure.Bars
             double minReactivePower = nodes.ReadDouble("qmin", row);
             double maxReactivePower = nodes.ReadDouble("qmax", row);
             bool isOff = nodes.ReadBoolean("sta", row);
+
             return new ControlledDeviceState(!isOff, nodes.ReadDouble("qg",
                 row), minReactivePower, maxReactivePower,
                 nodes.ReadDouble("vzd", row));
@@ -242,6 +245,7 @@ namespace VrdoPdg.Infrastructure.Bars
         public SwitchedDeviceState? GetSwitchedDevice(int reactorNumber)
         {
             int row;
+
             if (_reactors == null || !_reactors.TryFindRow(reactorNumber,
                 out row))
             {
@@ -257,6 +261,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             RastrTable nodes = GetNodes();
             int row;
+
             if (_generators == null || !_generators.TryFindRow(
                 generatorNumber, out row))
             {
@@ -265,18 +270,20 @@ namespace VrdoPdg.Infrastructure.Bars
 
             int nodeNumber = _generators.ReadInteger("Node", row);
             int nodeRow;
+
             if (!nodes.TryFindRow(nodeNumber, out nodeRow))
             {
                 return null;
             }
 
-            bool isOn = !_generators.ReadBoolean("sta",
-                row) && !nodes.ReadBoolean("sta", nodeRow);
+            bool isOn = !_generators.ReadBoolean("sta", row) &&
+                !nodes.ReadBoolean("sta", nodeRow);
+
             return new GeneratorState(isOn, nodeNumber,
-                _generators.ReadDouble("P", row), nodes.ReadDouble("qg",
-                nodeRow), nodes.ReadDouble("vzd", nodeRow),
-                nodes.ReadDouble("qmin", nodeRow), nodes.ReadDouble("qmax",
-                nodeRow));
+                nodes.ReadDouble("qg", nodeRow),
+                nodes.ReadDouble("vzd", nodeRow),
+                nodes.ReadDouble("qmin", nodeRow),
+                nodes.ReadDouble("qmax", nodeRow));
         }
 
         /// <inheritdoc />
@@ -300,6 +307,7 @@ namespace VrdoPdg.Infrastructure.Bars
             int row = FindRow(nodes, nodeNumber, "Узел");
             List<(ICol Column, int Row, object Value)> change =
                 new List<(ICol Column, int Row, object Value)>();
+
             try
             {
                 SetValue(change, nodes.GetColumn("qmin"), row,
@@ -374,7 +382,7 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Закрывает МТ и освобождает объект ASTRALib.
+        /// Закрывает МТ и освобождает объект ASTRALib
         /// </summary>
         public void Dispose()
         {
@@ -384,9 +392,7 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Освобождает объект ASTRALib
         /// </summary>
-        /// <param name="rastr">
-        /// Объект ASTRALib
-        /// </param>
+        /// <param name="rastr">Объект ASTRALib</param>
         private static void ReleaseComObject(IRastr rastr)
         {
             if (Marshal.IsComObject(rastr))
@@ -398,25 +404,19 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Ищет строку таблицы по ключу
         /// </summary>
-        /// <param name="table">
-        /// Таблица
-        /// </param>
-        /// <param name="key">
-        /// Значение ключа
-        /// </param>
-        /// <param name="caption">
-        /// Наименование объекта для сообщения об ошибке
-        /// </param>
-        /// <returns>
-        /// Индекс строки
-        /// </returns>
+        /// <param name="table">Таблица</param>
+        /// <param name="key">Значение ключа</param>
+        /// <param name="caption">Наименование объекта для
+        /// сообщения об ошибке</param>
+        /// <returns>Индекс строки</returns>
         private static int FindRow(RastrTable table, int key, string caption)
         {
             int row;
+
             if (!table.TryFindRow(key, out row))
             {
-                throw new InvalidOperationException(caption + " " + key
-                    + " не найден в МТ");
+                throw new InvalidOperationException(caption + " " + key +
+                    " не найден в МТ");
             }
 
             return row;
@@ -425,18 +425,10 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Запоминает исходное значение ячейки и записывает новое
         /// </summary>
-        /// <param name="change">
-        /// Изменение, в которое добавляется ячейка.
-        /// </param>
-        /// <param name="column">
-        /// Столбец.
-        /// </param>
-        /// <param name="row">
-        /// Индекс строки.
-        /// </param>
-        /// <param name="value">
-        /// Новое значение.
-        /// </param>
+        /// <param name="change">Изменение, в которое добавляется ячейка</param>
+        /// <param name="column">Столбец</param>
+        /// <param name="row">Индекс строки</param>
+        /// <param name="value">Новое значение</param>
         private void SetValue(
             List<(ICol Column, int Row, object Value)> change,
             ICol column, int row, object value)
@@ -450,13 +442,12 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Восстанавливает исходные значения ячеек изменения
         /// </summary>
-        /// <param name="change">
-        /// Изменение.
-        /// </param>
+        /// <param name="change">Изменение</param>
         private void Restore(
             List<(ICol Column, int Row, object Value)> change)
         {
             _voltages.Clear();
+
             for (int index = change.Count - 1; index >= 0; index--)
             {
                 (ICol Column, int Row, object Value) cell = change[index];
@@ -467,9 +458,7 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Возвращает объект ASTRALib, проверяя, что МТ открыта
         /// </summary>
-        /// <returns>
-        /// Объект ASTRALib
-        /// </returns>
+        /// <returns> Объект ASTRALib</returns>
         private IRastr GetRastr()
         {
             if (_rastr == null)
@@ -483,9 +472,7 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Возвращает таблицу «Узлы», проверяя, что МТ открыта.
         /// </summary>
-        /// <returns>
-        /// Таблица «Узлы».
-        /// </returns>
+        /// <returns>Таблица «Узлы»</returns>
         private RastrTable GetNodes()
         {
             if (_nodes == null)
@@ -498,7 +485,7 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Открывает таблицы МТ и строит индексы строк.
+        /// Открывает таблицы МТ и строит индексы строк
         /// </summary>
         private void RefreshTables()
         {
@@ -506,12 +493,11 @@ namespace VrdoPdg.Infrastructure.Bars
             IRastr rastr = GetRastr();
             _nodes = RastrTable.TryOpen(rastr, NodeTableName, "ny");
             _reactors = RastrTable.TryOpen(rastr, ReactorTableName, "Id");
-            _generators = RastrTable.TryOpen(rastr, GeneratorTableName,
-                "Num");
+            _generators = RastrTable.TryOpen(rastr, GeneratorTableName, "Num");
         }
 
         /// <summary>
-        /// Закрывает МТ и освобождает объект ASTRALib.
+        /// Закрывает МТ и освобождает объект ASTRALib
         /// </summary>
         private void Close()
         {
@@ -520,6 +506,7 @@ namespace VrdoPdg.Infrastructure.Bars
             _nodes = null;
             _reactors = null;
             _generators = null;
+
             if (_rastr != null)
             {
                 ReleaseComObject(_rastr);

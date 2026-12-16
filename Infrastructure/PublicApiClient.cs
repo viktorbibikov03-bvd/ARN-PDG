@@ -52,9 +52,8 @@ namespace VrdoPdg.Infrastructure
         /// Создает клиент с учетными данными текущего пользователя Windows.
         /// Проверка сертификатов HTTPS остается штатной.
         /// </summary>
-        /// <param name="settings">
-        /// Настройки Public API из appsettings.json.
-        /// </param>
+        /// <param name="settings">Настройки Public API из
+        /// appsettings.json</param>
         public PublicApiClient(PublicApiSettings settings)
             : this(settings, new HttpClient(new HttpClientHandler
             {
@@ -107,7 +106,8 @@ namespace VrdoPdg.Infrastructure
             });
             string address = _settings.ModelsUrl.TrimEnd('/') + "/" +
                 Uri.EscapeDataString(_settings.ModelUid) + "/versions/" +
-                Uri.EscapeDataString(_settings.ModelVersion) + "/execute-script";
+                Uri.EscapeDataString(_settings.ModelVersion) +
+                "/execute-script";
 
             for (int attempt = 0; attempt < 2; attempt++)
             {

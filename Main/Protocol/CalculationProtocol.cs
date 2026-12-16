@@ -6,12 +6,7 @@ namespace VrdoPdg.Model.Protocol
 {
     /// <summary>
     /// Протокол расчета: хранит группы однотипных сообщений и иерархию
-    /// «КП → час → действия с СКРМ и результаты расчета УР»
     /// </summary>
-    /// <remarks>
-    /// Записи добавляются сервисами прикладного уровня из рабочего потока,
-    /// поэтому все операции протокола потокобезопасны
-    /// </remarks>
     public sealed class CalculationProtocol
     {
         /// <summary>
@@ -32,12 +27,12 @@ namespace VrdoPdg.Model.Protocol
             new Dictionary<ProtocolTag, int>();
 
         /// <summary>
-        /// Последний выданный номер записи. При очистке не сбрасывается.
+        /// Последний выданный номер записи. При очистке не сбрасывается
         /// </summary>
         private int _lastEntryId;
 
         /// <summary>
-        /// Номер, до которого записи были удалены включительно.
+        /// Номер, до которого записи были удалены включительно
         /// </summary>
         private int _clearedThroughId;
 
@@ -64,21 +59,11 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Добавляет запись в протокол
         /// </summary>
-        /// <param name="tag">
-        /// Метка типа записи
-        /// </param>
-        /// <param name="message">
-        /// Текст сообщения
-        /// </param>
-        /// <param name="details">
-        /// Пояснение к сообщению
-        /// </param>
-        /// <param name="parent">
-        /// Родительская запись
-        /// </param>
-        /// <returns>
-        /// Добавленная запись
-        /// </returns>
+        /// <param name="tag">Метка типа записи</param>
+        /// <param name="message">Текст сообщения</param>
+        /// <param name="details">Пояснение к сообщению</param>
+        /// <param name="parent">Родительская запись</param>
+        /// <returns>Добавленная запись</returns>
         public ProtocolEntry Add(ProtocolTag tag, string message,
             string? details = null, ProtocolEntry? parent = null)
         {
@@ -94,29 +79,19 @@ namespace VrdoPdg.Model.Protocol
 
         /// <summary>
         /// Добавляет сообщение в группу однотипных записей. Заголовок
-        /// создается при первом сообщении и заново после очистки протокола.
+        /// создается при первом сообщении и заново после очистки протокола
         /// </summary>
-        /// <param name="group">
-        /// Группа текущей операции; изначально null.
-        /// </param>
-        /// <param name="tag">
-        /// Метка заголовка и вложенного сообщения.
-        /// </param>
-        /// <param name="groupMessage">
-        /// Общий заголовок однотипных сообщений.
-        /// </param>
-        /// <param name="message">
-        /// Наименование объекта или текст вложенного сообщения.
-        /// </param>
-        /// <param name="details">
-        /// Подробности по объекту, включая часы и источник данных.
-        /// </param>
-        /// <param name="parent">
-        /// Родитель группы, например запись о загрузке исходных данных.
-        /// </param>
-        /// <returns>
-        /// Добавленное вложенное сообщение.
-        /// </returns>
+        /// <param name="group">Группа текущей операции</param>
+        /// <param name="tag">Метка заголовка и вложенного сообщения</param>
+        /// <param name="groupMessage">Общий заголовок
+        /// однотипных сообщений</param>
+        /// <param name="message">Наименование объекта или
+        /// текст вложенного сообщения</param>
+        /// <param name="details">Подробности по объекту,
+        /// включая часы и источник данных</param>
+        /// <param name="parent">Родитель группы, например
+        /// запись о загрузке исходных данных</param>
+        /// <returns>Добавленное вложенное сообщение</returns>
         public ProtocolEntry AddGrouped(ref ProtocolEntry? group,
             ProtocolTag tag, string groupMessage, string message,
             string? details = null, ProtocolEntry? parent = null)
@@ -144,23 +119,13 @@ namespace VrdoPdg.Model.Protocol
         }
 
         /// <summary>
-        /// Создает запись и обновляет счетчики под блокировкой _syncRoot.
+        /// Создает запись и обновляет счетчики под блокировкой _syncRoot
         /// </summary>
-        /// <param name="tag">
-        /// Метка записи.
-        /// </param>
-        /// <param name="message">
-        /// Текст сообщения.
-        /// </param>
-        /// <param name="details">
-        /// Пояснение к сообщению.
-        /// </param>
-        /// <param name="parent">
-        /// Родительская запись; удаленный родитель не используется.
-        /// </param>
-        /// <returns>
-        /// Зарегистрированная запись без отправки события.
-        /// </returns>
+        /// <param name="tag">Метка записи</param>
+        /// <param name="message">Текст сообщения</param>
+        /// <param name="details">Пояснение к сообщению</param>
+        /// <param name="parent">Родительская запись</param>
+        /// <returns>Зарегистрированная запись без отправки события</returns>
         private ProtocolEntry CreateEntry(ProtocolTag tag, string message,
             string? details, ProtocolEntry? parent)
         {
@@ -182,9 +147,7 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Возвращает все записи в хронологическом порядке
         /// </summary>
-        /// <returns>
-        /// Копия списка записей
-        /// </returns>
+        /// <returns>Копия списка записей</returns>
         public IReadOnlyList<ProtocolEntry> GetEntries()
         {
             lock (_syncRoot)
@@ -196,27 +159,23 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Возвращает количество записей с заданной меткой
         /// </summary>
-        /// <param name="tag">
-        /// Метка типа записи
-        /// </param>
-        /// <returns>
-        /// Количество записей
-        /// </returns>
+        /// <param name="tag">Метка типа записи</param>
+        /// <returns>Количество записей</returns>
         public int GetCount(ProtocolTag tag)
         {
             lock (_syncRoot)
             {
                 int count;
-                return _counts.TryGetValue(tag, out count) ? count : 0;
+                return _counts.TryGetValue(tag, out count)
+                    ? count
+                    : 0;
             }
         }
 
         /// <summary>
-        /// Удаляет записи протокола и сбрасывает счетчики меток.
+        /// Удаляет записи протокола и сбрасывает счетчики меток
         /// </summary>
-        /// <returns>
-        /// Последний удаленный номер записи.
-        /// </returns>
+        /// <returns>Последний удаленный номер записи</returns>
         public int Clear()
         {
             lock (_syncRoot)
@@ -224,6 +183,7 @@ namespace VrdoPdg.Model.Protocol
                 _entries.Clear();
                 _counts.Clear();
                 _clearedThroughId = _lastEntryId;
+
                 return _clearedThroughId;
             }
         }

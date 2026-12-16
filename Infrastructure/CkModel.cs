@@ -136,9 +136,9 @@ namespace VrdoPdg.Infrastructure
         /// <returns>Наименование КП и границы</returns>
         private static string FormatBounds(ControlPointBounds bounds)
         {
-            return bounds.ControlPointName + " "
-                + ValueFormat.ShortPower(bounds.LowerBound) + "–"
-                + ValueFormat.ShortPower(bounds.UpperBound) + " кВ";
+            return bounds.ControlPointName + " " +
+                ValueFormat.ShortPower(bounds.LowerBound) + "–" +
+                ValueFormat.ShortPower(bounds.UpperBound) + " кВ";
         }
     }
 }

@@ -8,15 +8,9 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает значение напряжения в узле
         /// </summary>
-        /// <param name="nodeNumber">
-        /// Номер узла
-        /// </param>
-        /// <param name="hour">
-        /// Час суток
-        /// </param>
-        /// <param name="voltage">
-        /// Напряжение, кВ
-        /// </param>
+        /// <param name="nodeNumber">Номер узла</param>
+        /// <param name="hour">Час суток</param>
+        /// <param name="voltage">Напряжение, кВ</param>
         public NodeVoltage(int nodeNumber, int hour, double voltage)
         {
             NodeNumber = nodeNumber;

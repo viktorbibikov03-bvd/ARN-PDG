@@ -9,11 +9,9 @@ namespace VrdoPdg.Model.Schedules
     public interface IDatedCkModel : ICkModel
     {
         /// <summary>
-        /// Определяет дату ПДГ из рабочего файла или явной настройки.
+        /// Определяет дату ПДГ из рабочего файла или явной настройки
         /// </summary>
-        /// <returns>
-        /// Календарная дата графиков напряжения.
-        /// </returns>
+        /// <returns>Календарная дата графиков напряжения</returns>
         DateTime GetScheduleDate();
     }
 }

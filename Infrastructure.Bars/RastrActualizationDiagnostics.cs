@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using ASTRALib;
-
 using VrdoPdg.Model;
 
 namespace VrdoPdg.Infrastructure.Bars
@@ -15,32 +13,32 @@ namespace VrdoPdg.Infrastructure.Bars
     internal sealed class RastrActualizationDiagnostics : IDisposable
     {
         /// <summary>
-        /// Максимальное число последних сообщений, хранимых в памяти.
+        /// Максимальное число последних сообщений, хранимых в памяти
         /// </summary>
         private const int MaxMessages = 64;
 
         /// <summary>
-        /// Объект Rastr, параметры протокола которого нужно восстановить.
+        /// Объект Rastr, параметры протокола которого нужно восстановить
         /// </summary>
         private readonly IRastr _rastr;
 
         /// <summary>
-        /// Последние сообщения вычислителя без записи на диск.
+        /// Последние сообщения вычислителя без записи на диск
         /// </summary>
         private readonly Queue<string> _messages = new Queue<string>();
 
         /// <summary>
-        /// Защита очереди от одновременных обратных вызовов COM.
+        /// Защита очереди от одновременных обратных вызовов COM
         /// </summary>
         private readonly object _sync = new object ();
 
         /// <summary>
-        /// Обработчик структурированных сообщений вычислителя.
+        /// Обработчик структурированных сообщений вычислителя
         /// </summary>
         private readonly _IRastrEvents_OnLogEventHandler _onLog;
 
         /// <summary>
-        /// Обработчик текстовых сообщений вычислителя.
+        /// Обработчик текстовых сообщений вычислителя
         /// </summary>
         private readonly _IRastrEvents_protEventHandler _onProtocol;
 
@@ -51,41 +49,41 @@ namespace VrdoPdg.Infrastructure.Bars
         private readonly _IRastrEvents_Event? _events;
 
         /// <summary>
-        /// Признак установленной подписки на структурированные сообщения.
+        /// Признак установленной подписки на структурированные сообщения
         /// </summary>
         private bool _logSubscribed;
 
         /// <summary>
-        /// Признак установленной подписки на текстовые сообщения.
+        /// Признак установленной подписки на текстовые сообщения
         /// </summary>
         private bool _protocolSubscribed;
 
         /// <summary>
-        /// Признак изменения настройки передачи сообщений Rastr.
+        /// Признак изменения настройки передачи сообщений Rastr
         /// </summary>
         private bool _logEnableChanged;
 
         /// <summary>
-        /// Настройка передачи сообщений Rastr до создания подписки.
+        /// Настройка передачи сообщений Rastr до создания подписки
         /// </summary>
         private int _oldLogEnable;
 
         /// <summary>
-        /// Подключает сбор сообщений только на время актуализации.
+        /// Подключает сбор сообщений только на время актуализации
         /// </summary>
-        /// <param name="rastr">
-        /// Объект Rastr из рабочего STA-потока.
-        /// </param>
+        /// <param name="rastr">Объект Rastr из рабочего STA-потока</param>
         internal RastrActualizationDiagnostics(IRastr rastr)
         {
             _rastr = rastr;
-            _onLog = (code, level, stage, table, index, description,
-                form) => AddMessage(code + "; " + stage + "; " + table + "; "
-                + index + "; " + description);
+            _onLog = (code, level, stage, table, index, description, form) =>
+                AddMessage(code + "; " + stage + "; " + table + "; " +
+                    index + "; " + description);
             _onProtocol = AddMessage;
+
             try
             {
                 _events = rastr as _IRastrEvents_Event;
+
                 if (_events == null)
                 {
                     return;
@@ -107,12 +105,9 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Запоминает сообщение, вытесняя самое старое при заполнении
-        /// очереди.
+        /// Запоминает сообщение, вытесняя самое старое при заполнении очереди
         /// </summary>
-        /// <param name="text">
-        /// Текст, полученный от вычислителя.
-        /// </param>
+        /// <param name="text">Текст, полученный от вычислителя</param>
         private void AddMessage(string text)
         {
             lock (_sync)
@@ -129,20 +124,17 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Дополняет ошибку макроса последними сообщениями Rastr.
         /// </summary>
-        /// <param name="details">
-        /// Описание ошибки запуска или завершения макроса.
-        /// </param>
-        /// <returns>
-        /// Ошибка для показа в протоколе интерфейса.
-        /// </returns>
+        /// <param name="details">Описание ошибки запуска или
+        /// завершения макроса</param>
+        /// <returns>Ошибка для показа в протоколе интерфейса</returns>
         internal VrdoException Failure(string details)
         {
             lock (_sync)
             {
                 if (_messages.Count > 0)
                 {
-                    details += Environment.NewLine
-                        + string.Join(Environment.NewLine,
+                    details += Environment.NewLine +
+                        string.Join(Environment.NewLine,
                         _messages.TakeLast(12));
                 }
             }
@@ -165,10 +157,7 @@ namespace VrdoPdg.Infrastructure.Bars
                     _logSubscribed = false;
                 }
             }
-            catch (Exception)
-            {
-            // COM-сервер может быть уже закрыт после ошибки расчета.
-            }
+            catch (Exception) { }
 
             try
             {
@@ -178,10 +167,7 @@ namespace VrdoPdg.Infrastructure.Bars
                     _protocolSubscribed = false;
                 }
             }
-            catch (Exception)
-            {
-            // Освобождение остальных ресурсов продолжается.
-            }
+            catch (Exception) { }
 
             try
             {
@@ -191,10 +177,7 @@ namespace VrdoPdg.Infrastructure.Bars
                     _logEnableChanged = false;
                 }
             }
-            catch (Exception)
-            {
-            // У недоступного COM-сервера нельзя восстановить настройку.
-            }
+            catch (Exception) { }
         }
     }
 }

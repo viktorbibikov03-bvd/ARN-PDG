@@ -16,10 +16,6 @@ namespace VrdoPdg.Model.Services
     /// управляемых СКРМ, состояние коммутируемых СКРМ (кроме заданных в файле
     /// smp_smzu.csv) и заданное напряжение генераторов.
     /// </summary>
-    /// <remarks>
-    /// Методы сервиса обращаются к ПО «Барс» и должны вызываться из потока, в
-    /// котором работает модуль взаимодействия с ПО «Барс».
-    /// </remarks>
     public sealed class VoltageRegulationService
     {
         /// <summary>
@@ -29,7 +25,7 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Наибольшее число шагов изменения заданного напряжения одного
-        /// генератора в часе.
+        /// генератора в часе
         /// </summary>
         public const int MaxGeneratorSteps = 30;
 
@@ -41,59 +37,54 @@ namespace VrdoPdg.Model.Services
         public const int MaxPasses = 3;
 
         /// <summary>
-        /// Допустимая погрешность сравнения реактивной мощности, Мвар.
+        /// Допустимая погрешность сравнения реактивной мощности, Мвар
         /// </summary>
         private const double ReactivePowerTolerance = 0.01;
 
         /// <summary>
-        /// Порог включения специального регулирования управляемого СКРМ,
-        /// Мвар.
+        /// Порог включения специального регулирования управляемого СКРМ
         /// </summary>
         private const double LargeControlledDeviceThreshold = 400;
 
         /// <summary>
-        /// Шаг изменения реактивной мощности крупного управляемого СКРМ,
-        /// Мвар.
+        /// Шаг изменения реактивной мощности крупного управляемого СКРМ
         /// </summary>
         private const double LargeControlledDeviceStep = 50;
 
         /// <summary>
-        /// Модуль взаимодействия с ПО «Барс».
+        /// Модуль взаимодействия с ПО «Барс»
         /// </summary>
         private readonly IRastrAdapter _rastrAdapter;
 
         /// <summary>
-        /// Репозиторий БД.
+        /// Репозиторий БД
         /// </summary>
         private readonly IModelDataRepository _repository;
 
         /// <summary>
-        /// Сеанс и архив расчетов.
+        /// Сеанс и архив расчетов
         /// </summary>
         private readonly CalculationArchiveService _archiveService;
 
         /// <summary>
-        /// Протокол расчета.
+        /// Протокол расчета
         /// </summary>
         private readonly CalculationProtocol _protocol;
 
         /// <summary>
-        /// Объекты МТ, значения которых считываются для форм просмотра
-        /// режима.
+        /// Объекты МТ, значения которых считываются для форм просмотра режима
         /// </summary>
         private readonly ObservedObjects _observedObjects;
 
         /// <summary>
-        /// Итоговая актуализация; задается при создании приложения.
+        /// Итоговая актуализация; задается при создании приложения
         /// </summary>
         private readonly FinalActualizationService? _finalActualization;
 
         /// <summary>
-        /// Создает сервис ввода режима.
+        /// Создает сервис ввода режима
         /// </summary>
-        /// <param name="rastrAdapter">
-        /// Модуль взаимодействия с ПО «Барс»
-        /// </param>
+        /// <param name="rastrAdapter">Модуль взаимодействия с ПО «Барс»</param>
         /// <param name="repository">Репозиторий БД</param>
         /// <param name="archiveService">Сеанс и архив расчетов</param>
         /// <param name="protocol">Протокол расчета</param>
@@ -107,14 +98,14 @@ namespace VrdoPdg.Model.Services
             CalculationProtocol protocol, ObservedObjects observedObjects,
             FinalActualizationService? finalActualization = null)
         {
-            _rastrAdapter = rastrAdapter ?? throw new ArgumentNullException(
-                nameof(rastrAdapter));
-            _repository = repository ?? throw new ArgumentNullException(
-                nameof(repository));
+            _rastrAdapter = rastrAdapter
+                ?? throw new ArgumentNullException(nameof(rastrAdapter));
+            _repository = repository
+                ?? throw new ArgumentNullException(nameof(repository));
             _archiveService = archiveService
                 ?? throw new ArgumentNullException(nameof(archiveService));
-            _protocol = protocol ?? throw new ArgumentNullException(
-                nameof(protocol));
+            _protocol = protocol
+                ?? throw new ArgumentNullException(nameof(protocol));
             _observedObjects = observedObjects
                 ?? throw new ArgumentNullException(nameof(observedObjects));
             _finalActualization = finalActualization;
@@ -123,26 +114,16 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Выполняет ввод режима по напряжению в допустимую область для всех
         /// часов МТ и помещает завершенный расчет в архив. Каждый расчет
-        /// начинается с исходного состояния МТ, загруженной технологом.
+        /// начинается с исходного состояния МТ, загруженной технологом
         /// </summary>
-        /// <param name="session">
-        /// Исходные данные сеанса.
-        /// </param>
-        /// <param name="progress">
-        /// Получатель процента выполнения расчета.
-        /// </param>
-        /// <param name="cancellationToken">
-        /// Токен остановки расчета.
-        /// </param>
-        /// <returns>
-        /// Расчет, помещенный в архив.
-        /// </returns>
-        /// <exception cref="OperationCanceledException">
-        /// Расчет остановлен технологом.
-        /// </exception>
-        /// <exception cref="VrdoException">
-        /// Ошибка обращения к ПО «Барс» или БД.
-        /// </exception>
+        /// <param name="session">Исходные данные сеанса</param>
+        /// <param name="progress">Получатель процента выполнения расчета</param>
+        /// <param name="cancellationToken">Токен остановки расчета</param>
+        /// <returns>Расчет, помещенный в архив</returns>
+        /// <exception cref="OperationCanceledException">Расчет остановлен
+        /// технологом</exception>
+        /// <exception cref="VrdoException">Ошибка обращения к ПО «Барс»
+        /// или БД</exception>
         public CalculationResult Run(SessionData session,
             IProgress<int>? progress, CancellationToken cancellationToken)
         {
@@ -159,34 +140,41 @@ namespace VrdoPdg.Model.Services
                 IReadOnlyList<Device> addedDevices;
                 IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>> tables
                     = LoadEfficiencyTables(session, out addedDevices);
+
                 IReadOnlyList<ControlPoint> controlPoints =
                     SelectControlPoints(session);
+
                 RegulationRun run = new RegulationRun(session, tables,
                     controlPoints, _protocol);
+
                 run.AddedDevices.AddRange(addedDevices);
-                run.MandatoryStates =
-                    new MandatoryPositionService(_repository,
-                    _protocol).GetEffectiveStates(session);
+                run.MandatoryStates = new MandatoryPositionService(
+                    _repository, _protocol).GetEffectiveStates(session);
 
                 IProgress<int>? regulationProgress =
-                    _finalActualization == null || progress == null ? progress
-                    : new RegulationProgress(progress);
+                    _finalActualization == null || progress == null
+                        ? progress
+                        : new RegulationProgress(progress);
+
                 OpenMegapoint(session.MegapointPath);
+
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
-                    ProcessHour(run, hour, regulationProgress,
-                        cancellationToken);
+                    ProcessHour(
+                        run, hour, regulationProgress, cancellationToken);
                 }
 
                 RegimeSnapshot finalRegime = run.After;
                 FinalActualizationOutcome? actualization = null;
+
                 if (_finalActualization != null)
                 {
                     actualization = _finalActualization.Complete(session,
-                        run.After, value => progress?.Report(85
-                        + value * 15 / 100), cancellationToken,
+                        run.After, value => progress?.Report(
+                            85 + value * 15 / 100), cancellationToken,
                         run.MandatoryStates);
+
                     finalRegime = actualization.Regime;
                     run.Unresolved.Clear();
                     run.Unresolved.AddRange(actualization.Violations);
@@ -194,19 +182,21 @@ namespace VrdoPdg.Model.Services
 
                 cancellationToken.ThrowIfCancellationRequested();
                 progress?.Report(100);
+
                 CalculationResult result = _archiveService.Add(session,
                     startedAt, DateTime.Now, finalRegime,
                     run.Unresolved.ToList(), run.After,
                     actualization?.MegapointPath, actualization?.CsvPath,
                     run.MandatoryStates);
+
                 WriteSummary(run, result);
                 return result;
             }
             catch (OperationCanceledException)
             {
                 _protocol.Add(ProtocolTag.Info, "Расчет остановлен",
-                    ("результаты незавершенного расчета в архив не "
-                    + "сохраняются"));
+                    ("результаты незавершенного расчета в " +
+                    "архив не сохраняются"));
                 throw;
             }
             catch (VrdoException exception)
@@ -225,18 +215,12 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Определяет направление ввода режима.
+        /// Определяет направление ввода режима
         /// </summary>
-        /// <param name="voltage">
-        /// Напряжение, кВ.
-        /// </param>
-        /// <param name="bounds">
-        /// Границы графика.
-        /// </param>
-        /// <returns>
-        /// Направление или <c>null</c> , если напряжение в допустимой
-        /// области.
-        /// </returns>
+        /// <param name="voltage">Напряжение, кВ</param>
+        /// <param name="bounds">Границы графика</param>
+        /// <returns>Направление или <c>null</c>,
+        /// если напряжение в допустимой области</returns>
         private static RegulationDirection? GetDirection(double voltage,
             VoltageBounds bounds)
         {
@@ -255,17 +239,11 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Описывает положение напряжения относительно границ графика для
-        /// записи УР.
+        /// записи УР
         /// </summary>
-        /// <param name="voltage">
-        /// Напряжение, кВ.
-        /// </param>
-        /// <param name="bounds">
-        /// Границы графика.
-        /// </param>
-        /// <returns>
-        /// Пояснение к записи протокола.
-        /// </returns>
+        /// <param name="voltage">Напряжение, кВ </param>
+        /// <param name="bounds">Границы графика</param>
+        /// <returns>Пояснение к записи протокола</returns>
         private static string DescribePosition(double voltage,
             VoltageBounds bounds)
         {
@@ -284,27 +262,23 @@ namespace VrdoPdg.Model.Services
         /// сеанса дополняется СКРМ, добавленными в БД после загрузки данных,
         /// например из МТ через таблицу эффективности
         /// </summary>
-        /// <param name="session">
-        /// Исходные данные сеанса.
-        /// </param>
-        /// <param name="addedDevices">
-        /// СКРМ, добавленные в справочник сеанса
-        /// </param>
-        /// <returns>
-        /// Таблицы эффективности по коду КП.
-        /// </returns>
+        /// <param name="session">Исходные данные сеанса</param>
+        /// <param name="addedDevices">СКРМ, добавленные в
+        /// справочник сеанса</param>
+        /// <returns>Таблицы эффективности по коду КП</returns>
         private IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>>
             LoadEfficiencyTables(SessionData session,
-            out IReadOnlyList<Device> addedDevices)
+                out IReadOnlyList<Device> addedDevices)
         {
             try
             {
                 addedDevices = session.AddDevices(_repository.GetDevices());
+
                 if (addedDevices.Count > 0)
                 {
                     _protocol.Add(ProtocolTag.Info,
-                        ("В расчет включены СКРМ, добавленные в БД после "
-                        + "загрузки данных"), string.Join("; ",
+                        ("В расчет включены СКРМ, добавленные в БД " +
+                        "после загрузки данных"), string.Join("; ",
                         addedDevices.Select(device => device.ToString())));
                 }
 
@@ -320,19 +294,16 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Отбирает КП, участвующие в расчете: с основным узлом и графиком
-        /// напряжения на все часы.
+        /// напряжения на все часы
         /// </summary>
-        /// <param name="session">
-        /// Исходные данные сеанса.
-        /// </param>
-        /// <returns>
-        /// КП, участвующие в расчете.
-        /// </returns>
+        /// <param name="session">Исходные данные сеанса</param>
+        /// <returns>КП, участвующие в расчете</returns>
         private IReadOnlyList<ControlPoint> SelectControlPoints(
             SessionData session)
         {
             List<ControlPoint> result = new List<ControlPoint>();
             ProtocolEntry? excludedGroup = null;
+
             foreach (ControlPoint controlPoint in session.ControlPoints)
             {
                 if (controlPoint.MainNode == null)
@@ -360,18 +331,16 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Открывает МТ, загруженную технологом.
+        /// Открывает МТ, загруженную технологом
         /// </summary>
-        /// <param name="path">
-        /// Путь к файлу МТ.
-        /// </param>
+        /// <param name="path">Путь к файлу МТ</param>
         private void OpenMegapoint(string path)
         {
             try
             {
                 _rastrAdapter.Open(path);
             }
-            catch (Exception exception)when (!(exception is VrdoException))
+            catch (Exception exception) when (!(exception is VrdoException))
             {
                 throw new VrdoException(DataLoadService.BarsErrorMessage,
                     exception.Message, exception);
@@ -381,20 +350,12 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Выполняет ввод режима в одном часе МТ и считывает режим после
         /// расчета. Изменения параметров МТ после обработки часа отменяются,
-        /// чтобы следующий час рассчитывался от исходного состояния.
+        /// чтобы следующий час рассчитывался от исходного состояния
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета.
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24).
-        /// </param>
-        /// <param name="progress">
-        /// Получатель процента выполнения.
-        /// </param>
-        /// <param name="cancellationToken">
-        /// Токен остановки расчета.
-        /// </param>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hour">Час суток</param>
+        /// <param name="progress">Получатель процента выполнения</param>
+        /// <param name="cancellationToken">Токен остановки расчета</param>
         private void ProcessHour(RegulationRun run, int hour,
             IProgress<int>? progress, CancellationToken cancellationToken)
         {
@@ -404,8 +365,8 @@ namespace VrdoPdg.Model.Services
                 {
                     throw new VrdoException(
                         "Не удалось применить обязательные положения СКРМ",
-                        "Исходный режим часа " + hour
-                        + " не сошелся; результат не подтвержден.");
+                        "Исходный режим часа " + hour +
+                        " не сошелся; результат не подтвержден.");
                 }
 
                 _protocol.Add(ProtocolTag.Warning,
@@ -418,6 +379,7 @@ namespace VrdoPdg.Model.Services
 
             ReadAddedDeviceModes(run, hour);
             HourState hourState = new HourState(hour);
+
             try
             {
                 ApplyMandatoryStates(run, hourState.Hour);
@@ -427,10 +389,10 @@ namespace VrdoPdg.Model.Services
                     hourState.IsSecondStage = true;
                     _protocol.Add(ProtocolTag.Info,
                         "Час " + hour + ": второй этап ввода режима",
-                        ("отложенные изменения СКРМ выполняются, если "
-                        + "наибольшее отклонение напряжения ")
-                        + ("на объекте уменьшается, даже если другой объект выходит "
-                        + "за границы графика"));
+                        ("отложенные изменения СКРМ выполняются, если " +
+                        "наибольшее отклонение напряжения на объекте " +
+                        "уменьшается, даже если другой объект выходит " +
+                        "за границы графика"));
                     RunPasses(run, hourState, null, cancellationToken);
                 }
 
@@ -439,12 +401,15 @@ namespace VrdoPdg.Model.Services
                 {
                     var mode = RegimeReader.ReadMode(_rastrAdapter,
                         required.Device, hour, run.Session.FixedDeviceHours);
+
                     if (mode == null || mode.IsOn != required.IsOn)
                     {
                         throw new VrdoException(
                             "Не выполнено обязательное положение СКРМ",
                             required.Device + "; час " + hour + "; требуется "
-                            + (required.IsOn ? "Вкл" : "Откл"));
+                            + (required.IsOn
+                                ? "Вкл"
+                                : "Откл"));
                     }
                 }
 
@@ -463,22 +428,21 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Применяет эффективные положения до оптимизации, в том числе к СКРМ
-        /// вне таблиц эффективности.
+        /// вне таблиц эффективности
         /// </summary>
-        /// <param name="run">
-        /// Данные текущего запуска ВРДО и эффективные положения СКРМ.
-        /// </param>
-        /// <param name="hour">
-        /// Час суток от 1 до 24.
-        /// </param>
+        /// <param name="run">Данные текущего запуска ВРДО и
+        /// эффективные положения СКРМ</param>
+        /// <param name="hour">Час суток</param>
         private void ApplyMandatoryStates(RegulationRun run, int hour)
         {
             bool changed = false;
+
             foreach (MandatoryDeviceState state in run.MandatoryStates.Where(
                 s => s.Hour == hour))
             {
                 DeviceMode? before = RegimeReader.ReadMode(_rastrAdapter,
                     state.Device, hour, run.Session.FixedDeviceHours);
+
                 if (before == null)
                 {
                     throw new VrdoException(
@@ -506,8 +470,10 @@ namespace VrdoPdg.Model.Services
                 _protocol.Add(ProtocolTag.Device,
                     "Установлено обязательное положение СКРМ",
                     state.Device + "; час " + hour + "; " + (state.IsOn
-                    ? "Вкл" : "Откл") + (state.FromCsv
-                    ? "; источник: smp_smzu.csv" : "; источник: БД"));
+                        ? "Вкл"
+                        : "Откл") + (state.FromCsv
+                            ? "; источник: smp_smzu.csv"
+                            : "; источник: БД"));
             }
 
             if (changed && !_rastrAdapter.CalculateRegime())
@@ -521,31 +487,30 @@ namespace VrdoPdg.Model.Services
             {
                 foreach (var cp in run.ControlPoints)
                 {
-                    if (cp.MainNode != null
-                        && run.Session.InitialRegime.GetVoltage(
-                        cp.MainNode.Number, hour).HasValue
-                        && !_rastrAdapter.GetNodeVoltage(
-                        cp.MainNode.Number).HasValue)
+                    if (cp.MainNode != null &&
+                        run.Session.InitialRegime.GetVoltage(
+                            cp.MainNode.Number, hour).HasValue &&
+                        !_rastrAdapter.GetNodeVoltage(
+                            cp.MainNode.Number).HasValue)
                     {
                         if (run.MandatoryStates.Any(s =>
-                            s.Hour == hour && s.Device.Type == DeviceType.
-                            Controlled && s.Device.Number == cp.MainNode.
-                            Number && !s.IsOn))
+                                s.Hour == hour && s.Device.Type == DeviceType.
+                                    Controlled && s.Device.Number ==
+                                    cp.MainNode.Number && !s.IsOn))
                         {
                             _protocol.Add(ProtocolTag.Info,
                                 "Объект отключен заданным положением СКРМ",
-                                cp.Name + "; узел " + cp.MainNode.Number
-                                + "; час " + hour
-                                + "; напряжение не оценивается по графику");
+                                cp.Name + "; узел " + cp.MainNode.Number +
+                                "; час " + hour +
+                                "; напряжение не оценивается по графику");
                             continue;
                         }
 
                         throw new VrdoException((
-                            "После установки обязательных положений "
-                            + "отсутствует напряжение КП"),
-                            cp.Name + "; узел " + cp.MainNode.Number
-                            + "; час " + hour
-                            + ". Проверка графика невозможна.");
+                            "После установки обязательных положений " +
+                            "отсутствует напряжение КП"), cp.Name +
+                            "; узел " + cp.MainNode.Number + "; час " +
+                            hour + ". Проверка графика невозможна.");
                     }
                 }
             }
@@ -555,18 +520,15 @@ namespace VrdoPdg.Model.Services
         /// Считывает исходный режим часа СКРМ, добавленных в БД после
         /// загрузки данных, и дополняет им исходный режим сеанса
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24)
-        /// </param>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hour">Час суток</param>
         private void ReadAddedDeviceModes(RegulationRun run, int hour)
         {
             foreach (Device device in run.AddedDevices)
             {
                 DeviceMode? mode = RegimeReader.ReadMode(_rastrAdapter,
                     device, hour, run.Session.FixedDeviceHours);
+
                 if (mode != null)
                 {
                     run.Session.InitialRegime.SetMode(mode);
@@ -579,37 +541,33 @@ namespace VrdoPdg.Model.Services
         /// напряжения, пока изменения СКРМ продолжаются, но не более
         /// <see cref="MaxPasses" /> проходов
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета
-        /// </param>
-        /// <param name="hourState">
-        /// Состояние часа
-        /// </param>
-        /// <param name="progress">
-        /// Получатель процента выполнения; ход сообщается в первом проходе
-        /// </param>
-        /// <param name="cancellationToken">
-        /// Токен остановки расчета
-        /// </param>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hourState">Состояние часа</param>
+        /// <param name="progress">Получатель процента выполнения;
+        /// ход сообщается в первом проходе</param>
+        /// <param name="cancellationToken">Токен остановки расчета</param>
         private void RunPasses(RegulationRun run, HourState hourState,
             IProgress<int>? progress, CancellationToken cancellationToken)
         {
             int count = run.ControlPoints.Count;
+
             for (int pass = 1; pass <= MaxPasses; pass++)
             {
                 bool isChanged = false;
                 IReadOnlyList<ControlPoint> controlPoints =
                     OrderByDeviation(run, hourState.Hour);
+
                 for (int index = 0; index < count; index++)
                 {
                     cancellationToken.ThrowIfCancellationRequested();
                     isChanged |= RegulateControlPoint(run, hourState,
                         controlPoints[index], cancellationToken);
+
                     if (pass == 1)
                     {
                         int done = (hourState.Hour - 1) * count + index + 1;
-                        progress?.Report(done * 100 / (
-                            RegimeSnapshot.HourCount * count));
+                        progress?.Report(
+                            done * 100 / (RegimeSnapshot.HourCount * count));
                     }
                 }
 
@@ -624,16 +582,10 @@ namespace VrdoPdg.Model.Services
         /// Проверяет, есть ли в часе КП расчета с напряжением вне допустимой
         /// области
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24)
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если напряжение хотя бы одного КП вне допустимой
-        /// области
-        /// </returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hour">Час суток</param>
+        /// <returns><c>true</c> , если напряжение хотя бы одного КП
+        /// вне допустимой области</returns>
         private bool HasViolations(RegulationRun run, int hour)
         {
             return run.ControlPoints.Any(controlPoint => GetDeviation(run,
@@ -641,34 +593,23 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Вводит в допустимую область напряжение в основном узле КП (рисунки
-        /// В.1, В.2).
+        /// Вводит в допустимую область напряжение в основном узле КП
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета.
-        /// </param>
-        /// <param name="hourState">
-        /// Состояние часа.
-        /// </param>
-        /// <param name="controlPoint">
-        /// КП.
-        /// </param>
-        /// <param name="cancellationToken">
-        /// Токен остановки расчета.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если выполнено хотя бы одно изменение СКРМ.
-        /// </returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hourState">Состояние часа</param>
+        /// <param name="controlPoint">КП</param>
+        /// <param name="cancellationToken">Токен остановки расчета</param>
+        /// <returns><c>true</c>, если выполнено хотя бы
+        /// одно изменение СКРМ</returns>
         private bool RegulateControlPoint(RegulationRun run,
             HourState hourState, ControlPoint controlPoint,
             CancellationToken cancellationToken)
         {
-            // КП расчета отобраны методом SelectControlPoints: основной узел
-            // и график на все часы заданы.
             VoltageBounds bounds = run.Session.Schedule.GetBounds(
                 controlPoint.Id, hourState.Hour)!;
             ControlPointNode mainNode = controlPoint.MainNode!;
             double? voltage = _rastrAdapter.GetNodeVoltage(mainNode.Number);
+
             if (!voltage.HasValue)
             {
                 return false;
@@ -676,6 +617,7 @@ namespace VrdoPdg.Model.Services
 
             RegulationDirection? direction = GetDirection(voltage.Value,
                 bounds);
+
             if (!direction.HasValue)
             {
                 return false;
@@ -683,14 +625,19 @@ namespace VrdoPdg.Model.Services
 
             ProtocolEntry hourEntry = run.GetHourEntry(controlPoint,
                 hourState.Hour, voltage.Value, bounds);
+
             IReadOnlyList<EfficiencyItem> items =
                 run.GetEfficiencyTable(controlPoint.Id);
+
             bool isChanged = false;
+
             while (true)
             {
                 cancellationToken.ThrowIfCancellationRequested();
+
                 DeviceChange? change = FindNextChange(run, hourState,
                     controlPoint, items, direction.Value, hourEntry);
+
                 if (change == null)
                 {
                     break;
@@ -703,6 +650,7 @@ namespace VrdoPdg.Model.Services
                 }
 
                 voltage = _rastrAdapter.GetNodeVoltage(mainNode.Number);
+
                 if (!voltage.HasValue || GetDirection(voltage.Value,
                     bounds) != direction)
                 {
@@ -715,29 +663,17 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Ищет первое по порядку таблицы эффективности СКРМ, у которого есть
-        /// резерв реактивной мощности в требуемом направлении.
+        /// резерв реактивной мощности в требуемом направлении
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета.
-        /// </param>
-        /// <param name="hourState">
-        /// Состояние часа.
-        /// </param>
-        /// <param name="controlPoint">
-        /// КП.
-        /// </param>
-        /// <param name="items">
-        /// Таблица эффективности КП.
-        /// </param>
-        /// <param name="direction">
-        /// Направление ввода режима.
-        /// </param>
-        /// <param name="hourEntry">
-        /// Запись протокола о регулируемом КП и часе.
-        /// </param>
-        /// <returns>
-        /// Изменение СКРМ или <c>null</c> , если резервы исчерпаны.
-        /// </returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hourState">Состояние часа</param>
+        /// <param name="controlPoint">КП</param>
+        /// <param name="items">Таблица эффективности КП</param>
+        /// <param name="direction">Направление ввода режима</param>
+        /// <param name="hourEntry">Запись протокола о
+        /// регулируемом КП и часе</param>
+        /// <returns>Изменение СКРМ или <c>null</c>,
+        /// если резервы исчерпаны</returns>
         private DeviceChange? FindNextChange(RegulationRun run,
             HourState hourState, ControlPoint controlPoint,
             IReadOnlyList<EfficiencyItem> items,
@@ -746,27 +682,29 @@ namespace VrdoPdg.Model.Services
             foreach (EfficiencyItem item in items)
             {
                 Device device = item.Device;
+
                 if (!hourState.IsAvailable(controlPoint.Id,
                     device.Id) || hourState.IsLocked(device.Id, direction))
                 {
                     continue;
                 }
 
-                if (device.Type == DeviceType.Controlled
-                    && run.Session.IsSmpVzdNodeFixed(device.Number,
-                    hourState.Hour))
+                if (device.Type == DeviceType.Controlled &&
+                    run.Session.IsSmpVzdNodeFixed(
+                        device.Number, hourState.Hour))
                 {
                     hourState.MarkExhausted(controlPoint.Id, device.Id);
                     _protocol.Add(ProtocolTag.Info,
                         "СКРМ пропущено: узел задан в smp_vzd.csv",
-                        device + "; узел " + device.Number + "; час "
-                        + hourState.Hour, hourEntry);
+                        device + "; узел " + device.Number + "; час " +
+                        hourState.Hour, hourEntry);
                     continue;
                 }
 
                 MandatoryDeviceState? mandatory =
                     run.MandatoryStates.FirstOrDefault(s =>
-                    s.Hour == hourState.Hour && s.Device.Id == device.Id);
+                        s.Hour == hourState.Hour && s.Device.Id == device.Id);
+
                 if (mandatory != null && (device.Type == DeviceType.Switched
                     || !mandatory.IsOn))
                 {
@@ -778,8 +716,8 @@ namespace VrdoPdg.Model.Services
                 {
                     case DeviceType.Controlled:
                     {
-                        change = CreateControlledChange(run, hourState,
-                            controlPoint, device, direction);
+                        change = CreateControlledChange(
+                            run, hourState, controlPoint, device, direction);
                         break;
                     }
                     case DeviceType.Switched:
@@ -791,8 +729,8 @@ namespace VrdoPdg.Model.Services
                     }
                     default:
                     {
-                        change = CreateGeneratorChange(hourState, device,
-                            direction);
+                        change = CreateGeneratorChange(
+                            hourState, device, direction);
                         break;
                     }
                 }
@@ -810,7 +748,7 @@ namespace VrdoPdg.Model.Services
         /// Для СКРМ с исходным пределом по модулю больше 400 Мвар задает
         /// среднее напряжение в собственном узле КП либо меняет Q шагом до 50
         /// Мвар при регулировании другого узла. Для остальных СКРМ сохраняет
-        /// изменение до Qmin или Qmax.
+        /// изменение до Qmin или Qmax
         /// </summary>
         /// <param name="run">Данные расчета и исходные пределы СКРМ</param>
         /// <param name="hourState">Состояние текущего часа</param>
@@ -824,76 +762,86 @@ namespace VrdoPdg.Model.Services
         {
             ControlledDeviceState? state = _rastrAdapter.GetControlledDevice(
                 device.Number);
+
             if (state == null || !state.IsOn)
             {
                 return null;
             }
 
-            DeviceMode? initial = run.Session.InitialRegime.GetMode(device.Id,
-                hourState.Hour);
-            double originalMin = initial?.MinReactivePower ?? state.MinReactivePower;
-            double originalMax = initial?.MaxReactivePower ?? state.MaxReactivePower;
+            DeviceMode? initial = run.Session.InitialRegime.GetMode(
+                device.Id, hourState.Hour);
 
-            if (Math.Abs(originalMin) > LargeControlledDeviceThreshold
-                || Math.Abs(originalMax) > LargeControlledDeviceThreshold)
+            double originalMin = initial?.MinReactivePower
+                ?? state.MinReactivePower;
+            double originalMax = initial?.MaxReactivePower
+                ?? state.MaxReactivePower;
+
+            if (Math.Abs(originalMin) > LargeControlledDeviceThreshold ||
+                Math.Abs(originalMax) > LargeControlledDeviceThreshold)
             {
                 if (device.Number == controlPoint.MainNode!.Number)
                 {
                     VoltageBounds bounds = run.Session.Schedule.GetBounds(
                         controlPoint.Id, hourState.Hour)!;
-                    double setVoltage = (bounds.LowerBound + bounds.UpperBound) / 2;
+
+                    double setVoltage =
+                        (bounds.LowerBound + bounds.UpperBound) / 2;
+
                     if (Math.Abs(state.SetVoltage - setVoltage) <=
-                        VoltageBounds.Tolerance
-                        && Math.Abs(state.MinReactivePower - originalMin) <=
-                        ReactivePowerTolerance
-                        && Math.Abs(state.MaxReactivePower - originalMax) <=
-                        ReactivePowerTolerance)
+                            VoltageBounds.Tolerance &&
+                        Math.Abs(state.MinReactivePower - originalMin) <=
+                            ReactivePowerTolerance &&
+                        Math.Abs(state.MaxReactivePower - originalMax) <=
+                            ReactivePowerTolerance)
                     {
                         return null;
                     }
 
                     return new DeviceChange(device, direction,
-                        device.TypeName + " · Uзад: "
-                        + ValueFormat.Voltage(state.SetVoltage) + " → "
-                        + ValueFormat.Voltage(setVoltage)
-                        + " кВ; диапазон Q: " + ValueFormat.Power(originalMin)
-                        + "…" + ValueFormat.Power(originalMax) + " Мвар",
+                        device.TypeName + " · Uзад: " +
+                        ValueFormat.Voltage(state.SetVoltage) + " → " +
+                        ValueFormat.Voltage(setVoltage) +
+                        " кВ; диапазон Q: " + ValueFormat.Power(originalMin) +
+                        "…" + ValueFormat.Power(originalMax) + " Мвар",
                         () => _rastrAdapter.SetControlledDeviceVoltage(
-                        device.Number, setVoltage, originalMin, originalMax),
-                        null);
+                            device.Number, setVoltage, originalMin,
+                            originalMax), null);
                 }
 
                 double stepTarget = direction == RegulationDirection.Decrease
                     ? Math.Max(originalMin,
-                    state.ReactivePower - LargeControlledDeviceStep)
+                        state.ReactivePower - LargeControlledDeviceStep)
                     : Math.Min(originalMax,
-                    state.ReactivePower + LargeControlledDeviceStep);
+                        state.ReactivePower + LargeControlledDeviceStep);
+
                 stepTarget = Math.Clamp(stepTarget, originalMin, originalMax);
+
                 if (Math.Abs(stepTarget - state.ReactivePower) <=
-                    ReactivePowerTolerance || (Math.Abs(
-                    state.MinReactivePower - stepTarget) <=
-                    ReactivePowerTolerance && Math.Abs(
-                    state.MaxReactivePower - stepTarget) <=
-                    ReactivePowerTolerance))
+                        ReactivePowerTolerance ||
+                    (Math.Abs(state.MinReactivePower - stepTarget) <=
+                        ReactivePowerTolerance &&
+                    Math.Abs(state.MaxReactivePower - stepTarget) <=
+                        ReactivePowerTolerance))
                 {
                     return null;
                 }
 
                 return new DeviceChange(device, direction,
-                    device.TypeName + " · Q: "
-                    + ValueFormat.Power(state.ReactivePower) + " → "
-                    + ValueFormat.Power(stepTarget)
-                    + " Мвар (шаг не более 50 Мвар)",
+                    device.TypeName + " · Q: " +
+                    ValueFormat.Power(state.ReactivePower) + " → " +
+                    ValueFormat.Power(stepTarget) +
+                    " Мвар (шаг не более 50 Мвар)",
                     () => _rastrAdapter.SetControlledDeviceReactivePower(
-                    device.Number, stepTarget), null);
+                        device.Number, stepTarget), null);
             }
 
             double target;
             string limitName;
+
             if (direction == RegulationDirection.Decrease)
             {
-                if (state.ReactivePower <= state.MinReactivePower
-                    + ReactivePowerTolerance)
+                if (state.ReactivePower <=
+                    state.MinReactivePower + ReactivePowerTolerance)
                 {
                     return null;
                 }
@@ -903,8 +851,8 @@ namespace VrdoPdg.Model.Services
             }
             else
             {
-                if (state.ReactivePower >= state.MaxReactivePower -
-                    ReactivePowerTolerance)
+                if (state.ReactivePower >=
+                    state.MaxReactivePower - ReactivePowerTolerance)
                 {
                     return null;
                 }
@@ -915,39 +863,36 @@ namespace VrdoPdg.Model.Services
 
             if (Math.Abs(state.MinReactivePower - target) <=
                     ReactivePowerTolerance &&
-                    Math.Abs(state.MaxReactivePower - target) <=
-                        ReactivePowerTolerance)
+                Math.Abs(state.MaxReactivePower - target) <=
+                    ReactivePowerTolerance)
             {
                 return null;
             }
 
-            string description = device.TypeName + " · Q: "
-                + ValueFormat.Power(state.ReactivePower) + " → "
-                + ValueFormat.Power(target) + " Мвар (" + limitName + ")";
+            string description = device.TypeName + " · Q: " +
+                ValueFormat.Power(state.ReactivePower) + " → " +
+                ValueFormat.Power(target) + " Мвар (" + limitName + ")";
+
             return new DeviceChange(device, direction, description,
                 () => _rastrAdapter.SetControlledDeviceReactivePower(
-                device.Number, target), null);
+                    device.Number, target), null);
         }
 
         /// <summary>
         /// Формирует изменение состояния коммутируемого СКРМ: при снижении
         /// напряжения включается реактор или отключается БСК, при повышении —
-        /// отключается реактор или включается БСК.
+        /// отключается реактор или включается БСК
         /// </summary>
-        /// <param name="device">
-        /// СКРМ.
-        /// </param>
-        /// <param name="direction">
-        /// Направление ввода режима.
-        /// </param>
-        /// <returns>
-        /// Изменение или <c>null</c> , если СКРМ уже в нужном состоянии.
-        /// </returns>
+        /// <param name="device">СКРМ</param>
+        /// <param name="direction">Направление ввода режима</param>
+        /// <returns>Изменение или <c>null</c>,
+        /// если СКРМ уже в нужном состоянии</returns>
         private DeviceChange? CreateSwitchedChange(Device device,
             RegulationDirection direction)
         {
             SwitchedDeviceState? state = _rastrAdapter.GetSwitchedDevice(
                 device.Number);
+
             if (state == null)
             {
                 return null;
@@ -955,13 +900,16 @@ namespace VrdoPdg.Model.Services
 
             bool isCapacitorBank = device.IsCapacitorBank;
             bool targetState = direction == RegulationDirection.Decrease
-                ? !isCapacitorBank : isCapacitorBank;
+                ? !isCapacitorBank
+                : isCapacitorBank;
+
             if (state.IsOn == targetState)
             {
                 return null;
             }
 
             string stateText;
+
             if (isCapacitorBank)
             {
                 stateText = targetState
@@ -978,27 +926,19 @@ namespace VrdoPdg.Model.Services
             return new DeviceChange(device, direction,
                 device.TypeName + " · " + stateText,
                 () => _rastrAdapter.SetSwitchedDeviceState(device.Number,
-                targetState), null);
+                    targetState), null);
         }
 
         /// <summary>
         /// Формирует изменение заданного напряжения vzd узла генератора на
         /// 0,3 кВ: снижение, если загрузка узла qg выше qmin, или повышение,
         /// если qg ниже qmax. Генератор изменяется, пока qg не станет равна
-        /// qmin или qmax; отключенный генератор пропускается.
+        /// qmin или qmax; отключенный генератор пропускается
         /// </summary>
-        /// <param name="hourState">
-        /// Состояние часа.
-        /// </param>
-        /// <param name="device">
-        /// СКРМ генератора.
-        /// </param>
-        /// <param name="direction">
-        /// Направление ввода режима.
-        /// </param>
-        /// <returns>
-        /// Изменение или <c>null</c> , если резерва нет.
-        /// </returns>
+        /// <param name="hourState">Состояние часа</param>
+        /// <param name="device">СКРМ генератора</param>
+        /// <param name="direction">Направление ввода режима</param>
+        /// <returns>Изменение или <c>null</c>, если резерва нет</returns>
         private DeviceChange? CreateGeneratorChange(HourState hourState,
             Device device, RegulationDirection direction)
         {
@@ -1008,6 +948,7 @@ namespace VrdoPdg.Model.Services
             }
 
             GeneratorState? state = _rastrAdapter.GetGenerator(device.Number);
+
             if (state == null || !state.IsOn || state.SetVoltage <= 0)
             {
                 return null;
@@ -1015,16 +956,17 @@ namespace VrdoPdg.Model.Services
 
             ReactivePowerLimits limits = RegimeReader.GetGeneratorLimits(
                 state);
+
             if (limits.Range <= ReactivePowerTolerance)
             {
                 return null;
             }
 
             double target;
+
             if (direction == RegulationDirection.Decrease)
             {
-                if (state.ReactivePower <= limits.Min
-                    + ReactivePowerTolerance)
+                if (state.ReactivePower <= limits.Min + ReactivePowerTolerance)
                 {
                     return null;
                 }
@@ -1033,8 +975,7 @@ namespace VrdoPdg.Model.Services
             }
             else
             {
-                if (state.ReactivePower >= limits.Max - ReactivePowerTolerance
-                    )
+                if (state.ReactivePower >= limits.Max - ReactivePowerTolerance)
                 {
                     return null;
                 }
@@ -1044,15 +985,17 @@ namespace VrdoPdg.Model.Services
 
             target = Math.Round(target, 3);
             int nodeNumber = state.NodeNumber;
-            string description = device.TypeName + " · Uзад: "
-                + ValueFormat.Voltage(state.SetVoltage) + " → "
-                + ValueFormat.Voltage(target) + " кВ (qg = "
-                + ValueFormat.Power(state.ReactivePower)
-                + " Мвар, qmin…qmax = " + ValueFormat.Power(limits.Min) + "…"
-                + ValueFormat.Power(limits.Max) + ")";
+
+            string description = device.TypeName + " · Uзад: " +
+                ValueFormat.Voltage(state.SetVoltage) + " → " +
+                ValueFormat.Voltage(target) + " кВ (qg = " +
+                ValueFormat.Power(state.ReactivePower) +
+                " Мвар, qmin…qmax = " + ValueFormat.Power(limits.Min) + "…" +
+                ValueFormat.Power(limits.Max) + ")";
+
             return new DeviceChange(device, direction, description,
                 () => _rastrAdapter.SetNodeSetVoltage(nodeNumber, target),
-                state.ReactivePower);
+                    state.ReactivePower);
         }
 
         /// <summary>
@@ -1062,67 +1005,61 @@ namespace VrdoPdg.Model.Services
         /// напряжения в основном узле обрабатываются последними в порядке
         /// справочника
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24)
-        /// </param>
-        /// <returns>
-        /// КП расчета в порядке обработки
-        /// </returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hour">Час суток</param>
+        /// <returns>КП расчета в порядке обработки</returns>
         private IReadOnlyList<ControlPoint> OrderByDeviation(
             RegulationRun run, int hour)
         {
             return run.ControlPoints.Select(controlPoint =>
-                new { ControlPoint = controlPoint,
-                Deviation = GetDeviation(run, controlPoint,
-                hour) }).OrderByDescending(item =>
-                item.Deviation).Select(item => item.ControlPoint).ToList();
+                new
+                {
+                    ControlPoint = controlPoint,
+                    Deviation = GetDeviation(run, controlPoint, hour)
+                }).OrderByDescending(item => item.Deviation).
+                    Select(item => item.ControlPoint).ToList();
         }
 
         /// <summary>
         /// Возвращает отклонение напряжения в основном узле КП от допустимой
         /// области
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета
-        /// </param>
-        /// <param name="controlPoint">
-        /// КП расчета
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24)
-        /// </param>
-        /// <returns>
-        /// Отклонение, кВ; 0, если напряжение в допустимой области или не
-        /// рассчитано
-        /// </returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="controlPoint">КП расчета</param>
+        /// <param name="hour">Час суток</param>
+        /// <returns> Отклонение, кВ; 0, если напряжение в
+        /// допустимой области или не рассчитано</returns>
         private double GetDeviation(RegulationRun run,
             ControlPoint controlPoint, int hour)
         {
             double? voltage = _rastrAdapter.GetNodeVoltage(
                 controlPoint.MainNode!.Number);
-            return voltage.HasValue ? run.Session.Schedule.GetBounds(
-                controlPoint.Id, hour)!.GetDeviation(voltage.Value) : 0;
+
+            return voltage.HasValue
+                ? run.Session.Schedule.GetBounds(
+                    controlPoint.Id, hour)!.GetDeviation(voltage.Value)
+                : 0;
         }
 
         /// <summary>
         /// Выбирает защищенные КП и на втором этапе сохраняет отклонения.
-        /// Напряжения считываются за один проход по текущему состоянию МТ.
+        /// Напряжения считываются за один проход по текущему состоянию МТ
         /// </summary>
-        /// <param name="run">Данные расчета.</param>
-        /// <param name="hourState">Этап и час расчета.</param>
-        /// <param name="excluded">Регулируемый КП.</param>
-        /// <param name="deviations">Отклонения для второго этапа.</param>
-        /// <returns>Другие КП в допустимой области.</returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hourState">Этап и час расчета</param>
+        /// <param name="excluded">Регулируемый КП</param>
+        /// <param name="deviations">Отклонения для второго этапа</param>
+        /// <returns>Другие КП в допустимой области</returns>
         private IReadOnlyList<ControlPoint> GetControlPointsInBounds(
             RegulationRun run, HourState hourState, ControlPoint excluded,
             out IReadOnlyDictionary<int, double>? deviations)
         {
             var values = hourState.IsSecondStage
-                ? new Dictionary<int, double>() : null;
+                ? new Dictionary<int, double>()
+                : null;
+
             List<ControlPoint> result = new List<ControlPoint>();
+
             foreach (ControlPoint controlPoint in run.ControlPoints)
             {
                 if (controlPoint.Id == excluded.Id && values == null)
@@ -1132,6 +1069,7 @@ namespace VrdoPdg.Model.Services
 
                 double? voltage = _rastrAdapter.GetNodeVoltage(
                     controlPoint.MainNode!.Number);
+
                 if (!voltage.HasValue)
                 {
                     continue;
@@ -1139,10 +1077,12 @@ namespace VrdoPdg.Model.Services
 
                 VoltageBounds bounds = run.Session.Schedule.GetBounds(
                     controlPoint.Id, hourState.Hour)!;
+
                 values?.Add(controlPoint.Id,
                     bounds.GetDeviation(voltage.Value));
-                if (controlPoint.Id != excluded.Id
-                    && bounds.Contains(voltage.Value))
+
+                if (controlPoint.Id != excluded.Id &&
+                    bounds.Contains(voltage.Value))
                 {
                     result.Add(controlPoint);
                 }
@@ -1156,19 +1096,12 @@ namespace VrdoPdg.Model.Services
         /// Проверяет, остались ли КП в допустимой области после изменения
         /// СКРМ
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24)
-        /// </param>
-        /// <param name="controlPoints">
-        /// КП, которые до изменения были в допустимой области
-        /// </param>
-        /// <returns>
-        /// Описание первого КП, вышедшего за границы графика, или <c>null
-        ///</c>
-        /// </returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hour">Час суток</param>
+        /// <param name="controlPoints">КП, которые до изменения были
+        /// в допустимой области</param>
+        /// <returns>Описание первого КП, вышедшего за границы
+        /// графика, или <c>null</c></returns>
         private string? FindViolation(RegulationRun run, int hour,
             IReadOnlyList<ControlPoint> controlPoints)
         {
@@ -1176,19 +1109,20 @@ namespace VrdoPdg.Model.Services
             {
                 double? voltage = _rastrAdapter.GetNodeVoltage(
                     controlPoint.MainNode!.Number);
+
                 if (!voltage.HasValue)
                 {
-                    return controlPoint.Name
-                        + ": нет напряжения в основном узле КП";
+                    return controlPoint.Name +
+                        ": нет напряжения в основном узле КП";
                 }
 
                 VoltageBounds bounds = run.Session.Schedule.GetBounds(
                     controlPoint.Id, hour)!;
+
                 if (!bounds.Contains(voltage.Value))
                 {
-                    return controlPoint.Name + ": "
-                        + RegulationRun.DescribeVoltage(voltage.Value,
-                        bounds);
+                    return controlPoint.Name + ": " +
+                        RegulationRun.DescribeVoltage(voltage.Value, bounds);
                 }
             }
 
@@ -1204,55 +1138,46 @@ namespace VrdoPdg.Model.Services
         /// было в допустимой области, вышло за границы графика, решение
         /// принимает метод <see cref="AcceptViolation" />
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета
-        /// </param>
-        /// <param name="hourState">
-        /// Состояние часа.
-        /// </param>
-        /// <param name="controlPoint">
-        /// КП.
-        /// </param>
-        /// <param name="change">
-        /// Изменение СКРМ.
-        /// </param>
-        /// <param name="hourEntry">
-        /// Запись протокола о часе КП.
-        /// </param>
-        /// <param name="mainNodeNumber">
-        /// Номер основного узла КП.
-        /// </param>
-        /// <param name="bounds">
-        /// Границы графика.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если изменение выполнено.
-        /// </returns>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hourState">Состояние часа</param>
+        /// <param name="controlPoint">КП</param>
+        /// <param name="change">Изменение СКРМ</param>
+        /// <param name="hourEntry">Запись протокола о часе КП</param>
+        /// <param name="mainNodeNumber">Номер основного узла КП</param>
+        /// <param name="bounds">Границы графика</param>
+        /// <returns><c>true</c> , если изменение выполнено</returns>
         private bool ApplyChange(RegulationRun run, HourState hourState,
             ControlPoint controlPoint, DeviceChange change,
             ProtocolEntry hourEntry, int mainNodeNumber, VoltageBounds bounds)
         {
             Device device = change.Device;
+
             IReadOnlyList<ControlPoint> protectedPoints =
                 GetControlPointsInBounds(run, hourState, controlPoint,
                     out IReadOnlyDictionary<int, double>? deviationsBefore);
+
             ControlledDeviceState? controlledBefore =
                 device.Type == DeviceType.Controlled
-                ? _rastrAdapter.GetControlledDevice(device.Number)
-                : null;
+                    ? _rastrAdapter.GetControlledDevice(device.Number)
+                    : null;
+
             double? voltageBefore = controlledBefore == null
                 ? null
                 : _rastrAdapter.GetNodeVoltage(mainNodeNumber);
+
             change.Apply();
             _protocol.Add(ProtocolTag.Device, device.ToString(),
                 change.Description, hourEntry);
+
             if (!_rastrAdapter.CalculateRegime())
             {
                 RestoreChange(hourState.Hour);
                 string details = device.ToString();
+
                 _protocol.Add(ProtocolTag.Warning,
                     "Режим не сошелся, изменение отменено", details,
                     hourEntry);
+
                 hourState.MarkExhausted(controlPoint.Id, device.Id);
                 return false;
             }
@@ -1261,43 +1186,52 @@ namespace VrdoPdg.Model.Services
             {
                 ControlledDeviceState? controlledAfter =
                     _rastrAdapter.GetControlledDevice(device.Number);
+
                 double? voltageAfter =
                     _rastrAdapter.GetNodeVoltage(mainNodeNumber);
-                if (controlledAfter != null && voltageAfter.HasValue
-                    && Math.Abs(controlledAfter.ReactivePower -
-                    controlledBefore.ReactivePower) <= ReactivePowerTolerance
+
+                if (controlledAfter != null && voltageAfter.HasValue &&
+                    Math.Abs(controlledAfter.ReactivePower -
+                        controlledBefore.ReactivePower) <=
+                            ReactivePowerTolerance
                     && Math.Abs(voltageAfter.Value - voltageBefore.Value) <=
-                    VoltageBounds.Tolerance)
+                            VoltageBounds.Tolerance)
                 {
                     RestoreChange(hourState.Hour);
+
                     string details = device.ToString() + "; Q: " +
                         ValueFormat.Power(controlledBefore.ReactivePower) +
-                        " → " + ValueFormat.Power(controlledAfter.ReactivePower) +
-                        " Мвар; U: " + ValueFormat.Voltage(voltageBefore.Value) +
-                        " → " + ValueFormat.Voltage(voltageAfter.Value)
-                        + " кВ";
+                        " → " + ValueFormat.Power(
+                            controlledAfter.ReactivePower) + " Мвар; U: " +
+                        ValueFormat.Voltage(voltageBefore.Value) + " → " +
+                        ValueFormat.Voltage(voltageAfter.Value) + " кВ";
+
                     _protocol.Add(ProtocolTag.Warning,
-                        ("Управляемое СКРМ не изменило Q и напряжение объекта, "
-                        + "изменение отменено"), details, hourEntry);
+                        ("Управляемое СКРМ не изменило напряжение объекта, " +
+                        "изменение отменено"), details, hourEntry);
+
                     hourState.MarkExhausted(controlPoint.Id, device.Id);
                     return false;
                 }
             }
 
             GeneratorState? generatorAfter = null;
+
             if (device.Type == DeviceType.Generator)
             {
                 hourState.AddGeneratorStep(device.Id);
                 generatorAfter = _rastrAdapter.GetGenerator(device.Number);
-                if (generatorAfter != null
-                    && change.ReactivePowerBefore.HasValue
-                    && Math.Abs(generatorAfter.ReactivePower - change.
-                    ReactivePowerBefore.Value) < ReactivePowerTolerance)
+
+                if (generatorAfter != null &&
+                    change.ReactivePowerBefore.HasValue &&
+                    Math.Abs(generatorAfter.ReactivePower - change.
+                        ReactivePowerBefore.Value) < ReactivePowerTolerance)
                 {
                     RestoreChange(hourState.Hour);
                     _protocol.Add(ProtocolTag.Warning,
-                        ("Загрузка генератора не изменилась, изменение отменено"),
-                        device.ToString(), hourEntry);
+                        ("Загрузка генератора не изменилась, " +
+                        "изменение отменено"), device.ToString(), hourEntry);
+
                     hourState.MarkExhausted(controlPoint.Id, device.Id);
                     return false;
                 }
@@ -1305,6 +1239,7 @@ namespace VrdoPdg.Model.Services
 
             string? violation = FindViolation(run, hourState.Hour,
                 protectedPoints);
+
             if (violation != null && !AcceptViolation(run, hourState,
                 controlPoint, device, violation, deviationsBefore, hourEntry))
             {
@@ -1319,16 +1254,15 @@ namespace VrdoPdg.Model.Services
 
             if (voltage.HasValue)
             {
-                _protocol.Add(ProtocolTag.Regime,
-                    "Расчет УР: U = " + ValueFormat.Voltage(voltage.Value)
-                    + " кВ", DescribePosition(voltage.Value, bounds),
-                    hourEntry);
+                _protocol.Add(ProtocolTag.Regime, "Расчет УР: U = " +
+                    ValueFormat.Voltage(voltage.Value) + " кВ",
+                    DescribePosition(voltage.Value, bounds), hourEntry);
             }
             else
             {
                 _protocol.Add(ProtocolTag.Regime,
-                    "Расчет УР: в контролируемом узле объекта "
-                    + "отсутствует напряжение", null,
+                    "Расчет УР: в контролируемом узле объекта " +
+                    "отсутствует напряжение", null,
                     hourEntry);
             }
 
@@ -1336,15 +1270,13 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Сохраняет принятое задание генератора, отменяя его при ошибке.
+        /// Сохраняет принятое задание генератора, отменяя его при ошибке
         /// </summary>
-        /// <param name="run">Данные расчета.</param>
-        /// <param name="hourState">Состояние часа.</param>
-        /// <param name="device">Регулируемое устройство.</param>
-        /// <param name="generatorAfter">
-        /// Принятое состояние генератора.
-        /// </param>
-        /// <param name="hourEntry">Родительская запись протокола.</param>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hourState">Состояние часа</param>
+        /// <param name="device">Регулируемое устройство</param>
+        /// <param name="generatorAfter">Принятое состояние генератора</param>
+        /// <param name="hourEntry">Родительская запись протокола</param>
         private void SaveGeneratorVoltage(RegulationRun run,
             HourState hourState, Device device,
             GeneratorState? generatorAfter,
@@ -1361,10 +1293,10 @@ namespace VrdoPdg.Model.Services
                     {
                         _protocol.Add(ProtocolTag.Info,
                             "Задание генератора сохранено в smp_vzd.csv",
-                            device + "; узел " + generatorAfter.NodeNumber
-                            + "; час " + hourState.Hour + "; Uзад: "
-                            + ValueFormat.Voltage(generatorAfter.SetVoltage)
-                            + " кВ", hourEntry);
+                            device + "; узел " + generatorAfter.NodeNumber +
+                            "; час " + hourState.Hour + "; Uзад: " +
+                            ValueFormat.Voltage(generatorAfter.SetVoltage) +
+                            " кВ", hourEntry);
                     }
                 }
                 catch (VrdoException)
@@ -1378,21 +1310,21 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Отменяет пробное воздействие и проверяет восстановительный УР.
-        /// Несходимость останавливает расчет до публикации результата.
+        /// Несходимость останавливает расчет до публикации результата
         /// </summary>
-        /// <param name="hour">Час суток.</param>
-        /// <exception cref="VrdoException">
-        /// Исходный режим после отмены воздействия не сошелся.
-        /// </exception>
+        /// <param name="hour">Час суток</param>
+        /// <exception cref="VrdoException">Исходный режим после
+        /// отмены воздействия не сошелся</exception>
         private void RestoreChange(int hour)
         {
             _rastrAdapter.UndoLastChange();
+
             if (!_rastrAdapter.CalculateRegime())
             {
                 throw new VrdoException(
                     "Не удалось восстановить исходный режим",
-                    "Час " + hour + "; повторный расчет исходного режима "
-                    + "не сошелся. Расчет остановлен.");
+                    "Час " + hour + "; повторный расчет исходного режима " +
+                    "не сошелся. Расчет остановлен.");
             }
         }
 
@@ -1406,17 +1338,15 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         /// <param name="run">Данные расчета</param>
         /// <param name="hourState">Состояние часа</param>
-        /// <param name="controlPoint">
-        /// объект, для которого выполнено изменение
-        /// </param>
+        /// <param name="controlPoint"> объект, для которого
+        /// выполнено изменение</param>
         /// <param name="device">Измененное СКРМ</param>
-        /// <param name="violation">
-        /// Описание объекта, вышедшего за границы графика
-        /// </param>
+        /// <param name="violation">Описание объекта,
+        /// вышедшего за границы графика</param>
         /// <param name="deviationsBefore">Отклонения напряжения на объекте
         /// до изменения по коду КП</param>
         /// <param name="hourEntry">Запись протокола о часе объекта</param>
-        /// <returns><c>true</c> , если изменение сохранено</returns>
+        /// <returns><c>true</c>, если изменение сохранено</returns>
         private bool AcceptViolation(RegulationRun run, HourState hourState,
             ControlPoint controlPoint, Device device, string violation,
             IReadOnlyDictionary<int, double>? deviationsBefore,
@@ -1426,25 +1356,27 @@ namespace VrdoPdg.Model.Services
             {
                 RestoreChange(hourState.Hour);
                 _protocol.Add(ProtocolTag.Warning,
-                    ("Изменение отложено: напряжение на другом объекте вышло за "
-                    + "границы графика"), device.ToString() + "; "
-                    + violation, hourEntry);
+                    ("Изменение отложено: напряжение на другом объекте " +
+                    "вышло за границы графика"), device.ToString() + "; " +
+                    violation, hourEntry);
+
                 hourState.MarkDeferred(controlPoint.Id, device.Id);
                 return false;
             }
 
-            double maxBefore = deviationsBefore!.Values.DefaultIfEmpty(0).Max(
-                );
-            double maxAfter = GetMaxDeviation(run, hourState.Hour,
-                deviationsBefore.Keys);
-            string details = device.ToString() + "; " + violation
-                + "; наибольшее отклонение: " + FormatDeviation(maxBefore)
-                + " → " + FormatDeviation(maxAfter);
+            double maxBefore = deviationsBefore!.Values.DefaultIfEmpty(0).Max();
+            double maxAfter = GetMaxDeviation(
+                run, hourState.Hour, deviationsBefore.Keys);
+
+            string details = device.ToString() + "; " + violation +
+                "; наибольшее отклонение: " + FormatDeviation(maxBefore) +
+                " → " + FormatDeviation(maxAfter);
+
             if (maxAfter < maxBefore - VoltageBounds.Tolerance)
             {
                 _protocol.Add(ProtocolTag.Warning,
-                    ("Изменение принято с выходом за границы графика "
-                    + "другого объекта"), details, hourEntry);
+                    ("Изменение принято с выходом за границы графика " +
+                    "другого объекта"), details, hourEntry);
                 return true;
             }
 
@@ -1452,6 +1384,7 @@ namespace VrdoPdg.Model.Services
             _protocol.Add(ProtocolTag.Warning,
                 ("Изменение отменено: наибольшее отклонение напряжения" +
                 " на объекте не уменьшилось"), details, hourEntry);
+
             hourState.MarkExhausted(controlPoint.Id, device.Id);
             return false;
         }
@@ -1461,25 +1394,27 @@ namespace VrdoPdg.Model.Services
         /// среди заданных объектов
         /// </summary>
         /// <param name="run">Данные расчета</param>
-        /// <param name="hour">Час суток (1–24)</param>
+        /// <param name="hour">Час суток</param>
         /// <param name="controlPointIds">Коды КП</param>
         /// <returns>Наибольшее отклонение, кВ; бесконечность,
-        /// если в основном узле объекта нет напряжения
-        /// </returns>
+        /// если в основном узле объекта нет напряжения</returns>
         private double GetMaxDeviation(RegulationRun run, int hour,
             IEnumerable<int> controlPointIds)
         {
             HashSet<int> ids = new HashSet<int>(controlPointIds);
             double result = 0;
+
             foreach (ControlPoint controlPoint in run.ControlPoints.Where(
                 item => ids.Contains(item.Id)))
             {
                 double? voltage = _rastrAdapter.GetNodeVoltage(
                     controlPoint.MainNode!.Number);
+
                 double deviation = voltage.HasValue
                     ? run.Session.Schedule.GetBounds(controlPoint.Id,
-                    hour)!.GetDeviation(voltage.Value)
+                        hour)!.GetDeviation(voltage.Value)
                     : double.PositiveInfinity;
+
                 result = Math.Max(result, deviation);
             }
 
@@ -1489,29 +1424,22 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Форматирует отклонение напряжения для протокола
         /// </summary>
-        /// <param name="deviation">
-        /// Отклонение, кВ
-        /// </param>
-        /// <returns>
-        /// Отклонение в кВ или «нет напряжения»
-        /// </returns>
+        /// <param name="deviation">Отклонение, кВ</param>
+        /// <returns>Отклонение в кВ или «нет напряжения»</returns>
         private static string FormatDeviation(double deviation)
         {
-            return double.IsPositiveInfinity(deviation) ? "нет напряжения"
+            return double.IsPositiveInfinity(deviation)
+                ? "нет напряжения"
                 : ValueFormat.Voltage(deviation) + " кВ";
         }
 
         /// <summary>
         /// Проверяет напряжение во всех КП после ввода режима в часе и
         /// регистрирует КП, в которых напряжение не введено в допустимую
-        /// область.
+        /// область
         /// </summary>
-        /// <param name="run">
-        /// Данные расчета.
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24).
-        /// </param>
+        /// <param name="run">Данные расчета</param>
+        /// <param name="hour">Час суток</param>
         private void CheckControlPoints(RegulationRun run, int hour)
         {
             foreach (ControlPoint controlPoint in run.ControlPoints)
@@ -1520,6 +1448,7 @@ namespace VrdoPdg.Model.Services
                     controlPoint.Id, hour)!;
                 double? voltage = _rastrAdapter.GetNodeVoltage(
                     controlPoint.MainNode!.Number);
+
                 if (!voltage.HasValue || bounds.Contains(voltage.Value))
                 {
                     continue;
@@ -1527,35 +1456,40 @@ namespace VrdoPdg.Model.Services
 
                 ProtocolEntry hourEntry = run.GetHourEntry(controlPoint, hour,
                     voltage.Value, bounds);
+
                 _protocol.Add(ProtocolTag.Warning, "Не введено",
                     RegulationRun.DescribeVoltage(voltage.Value, bounds),
                     hourEntry);
+
                 run.Unresolved.Add(new UnresolvedViolation(controlPoint, hour,
                     voltage.Value, bounds));
             }
         }
 
         /// <summary>
-        /// Записывает в протокол итог расчета.
+        /// Записывает в протокол итог расчета
         /// </summary>
         /// <param name="run">Данные расчета</param>
         /// <param name="result">Расчет, помещенный в архив</param>
         private void WriteSummary(RegulationRun run, CalculationResult result)
         {
-            string details = "Количество объектов: " + run.ControlPoints.Count
-                + "; количество часов с выходом за границы графика: "
-                + run.ViolationCount + "; не введено: "
-                + run.Unresolved.Count;
+            string details = "Количество объектов: " +
+                run.ControlPoints.Count + "; количество часов с выходом " +
+                "за границы графика: " + run.ViolationCount +
+                "; не введено: " + run.Unresolved.Count;
+
             if (run.Unresolved.Count == 0)
             {
                 _protocol.Add(ProtocolTag.Info, "Расчет завершен успешно",
-                    details + "; напряжение на всех объектах в допустимой области");
+                    details + "; напряжение на всех объектах " +
+                    "в допустимой области");
             }
             else
             {
                 _protocol.Add(ProtocolTag.Info, "Расчет завершен", details);
                 ProtocolEntry group = _protocol.Add(ProtocolTag.Warning,
                     "Напряжение не введено в допустимую область");
+
                 foreach (var controlPoint in run.Unresolved.GroupBy(item =>
                     item.ControlPoint.Id))
                 {
@@ -1573,32 +1507,30 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Прогресс ВРДО занимает первые 85 процентов; остальное отведено
-        /// актуализации.
+        /// актуализации
         /// </summary>
         private sealed class RegulationProgress : IProgress<int>
         {
             /// <summary>
-            /// Получатель общего прогресса расчета и итоговой актуализации.
+            /// Получатель общего прогресса расчета и итоговой актуализации
             /// </summary>
             private readonly IProgress<int> _target;
 
             /// <summary>
-            /// Создает преобразователь прогресса ВРДО в первые 85 процентов.
+            /// Создает преобразователь прогресса ВРДО в первые 85 процентов
             /// </summary>
-            /// <param name="target">
-            /// Получатель общего прогресса в диапазоне от 0 до 100.
-            /// </param>
+            /// <param name="target">Получатель общего прогресса в
+            /// диапазоне от 0 до 100</param>
             internal RegulationProgress(IProgress<int> target)
             {
                 _target = target;
             }
 
             /// <summary>
-            /// Передает прогресс этапа ВРДО в шкале общего расчета.
+            /// Передает прогресс этапа ВРДО в шкале общего расчета
             /// </summary>
-            /// <param name="value">
-            /// Завершенная доля этапа ВРДО, в процентах
-            /// </param>
+            /// <param name="value">Завершенная доля этапа ВРДО,
+            /// в процентах</param>
             public void Report(int value)
             {
                 _target.Report(value * 85 / 100);
@@ -1606,15 +1538,16 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Форматирует перечень часов.
+        /// Форматирует перечень часов
         /// </summary>
         /// <param name="hours">Часы суток</param>
         /// <returns>Строка вида «час 7» или «часы 1, 2, 5»</returns>
         private static string FormatHours(IEnumerable<int> hours)
         {
             List<int> list = hours.Distinct().OrderBy(hour => hour).ToList();
-            return (list.Count == 1 ? "час " : "часы ") + string.Join(", ",
-                list);
+
+            return (list.Count == 1 ? "час " : "часы ") +
+                string.Join(", ", list);
         }
     }
 }

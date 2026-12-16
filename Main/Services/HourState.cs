@@ -38,9 +38,7 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Создает состояние часа
         /// </summary>
-        /// <param name="hour">
-        /// Час суток
-        /// </param>
+        /// <param name="hour">Час суток</param>
         public HourState(int hour)
         {
             Hour = hour;
@@ -66,12 +64,8 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Откладывает изменение СКРМ для КП до второго этапа ввода режима
         /// </summary>
-        /// <param name="controlPointId">
-        /// Код КП
-        /// </param>
-        /// <param name="deviceId">
-        /// Код СКРМ
-        /// </param>
+        /// <param name="controlPointId">Код КП</param>
+        /// <param name="deviceId">Код СКРМ</param>
         public void MarkDeferred(int controlPointId, int deviceId)
         {
             _deferred.Add((controlPointId, deviceId));
@@ -82,47 +76,32 @@ namespace VrdoPdg.Model.Services
         /// не исключено из перебора, а отложенное изменение доступно только
         /// на втором этапе
         /// </summary>
-        /// <param name="controlPointId">
-        /// Код КП
-        /// </param>
-        /// <param name="deviceId">
-        /// Код СКРМ
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если СКРМ можно использовать
-        /// </returns>
+        /// <param name="controlPointId">Код КП</param>
+        /// <param name="deviceId">Код СКРМ</param>
+        /// <returns><c>true</c> , если СКРМ можно использовать</returns>
         public bool IsAvailable(int controlPointId, int deviceId)
         {
-            return !_exhausted.Contains((controlPointId,
-                deviceId)) && (IsSecondStage
-                || !_deferred.Contains((controlPointId, deviceId)));
+            return !_exhausted.Contains((controlPointId, deviceId)) &&
+                (IsSecondStage || !_deferred.Contains(
+                    (controlPointId, deviceId)));
         }
 
         /// <summary>
         /// Исключает СКРМ из перебора для КП в этом часе
         /// </summary>
-        /// <param name="controlPointId">
-        /// Код КП.
-        /// </param>
-        /// <param name="deviceId">
-        /// Код СКРМ.
-        /// </param>
+        /// <param name="controlPointId">Код КП</param>
+        /// <param name="deviceId">Код СКРМ</param>
         public void MarkExhausted(int controlPointId, int deviceId)
         {
             _exhausted.Add((controlPointId, deviceId));
         }
 
         /// <summary>
-        /// Запоминает направление изменения СКРМ.
+        /// Запоминает направление изменения СКРМ
         /// </summary>
-        /// <param name="deviceId">
-        /// Код СКРМ.
-        /// </param>
-        /// <param name="direction">
-        /// Направление изменения.
-        /// </param>
-        public void RegisterChange(int deviceId,
-            RegulationDirection direction)
+        /// <param name="deviceId">Код СКРМ</param>
+        /// <param name="direction">Направление изменения</param>
+        public void RegisterChange(int deviceId, RegulationDirection direction)
         {
             _directions[deviceId] = direction;
         }
@@ -130,31 +109,24 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Проверяет, изменялось ли СКРМ в этом часе в противоположном
         /// направлении. Такое СКРМ не используется, чтобы ввод режима в одном
-        /// КП не отменял действия, выполненные для другого КП.
+        /// КП не отменял действия, выполненные для другого КП
         /// </summary>
-        /// <param name="deviceId">
-        /// Код СКРМ.
-        /// </param>
-        /// <param name="direction">
-        /// Требуемое направление изменения.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если СКРМ изменялось в противоположном
-        /// направлении.
-        /// </returns>
+        /// <param name="deviceId">Код СКРМ</param>
+        /// <param name="direction">Требуемое направление изменения</param>
+        /// <returns><c>true</c>, если СКРМ изменялось в
+        /// противоположном направлении</returns>
         public bool IsLocked(int deviceId, RegulationDirection direction)
         {
             RegulationDirection previous;
-            return _directions.TryGetValue(deviceId,
-                out previous) && previous != direction;
+
+            return _directions.TryGetValue(deviceId, out previous) &&
+                previous != direction;
         }
 
         /// <summary>
         /// Увеличивает число шагов изменения заданного напряжения генератора
         /// </summary>
-        /// <param name="deviceId">
-        /// Код СКРМ генератора.
-        /// </param>
+        /// <param name="deviceId">Код СКРМ генератора</param>
         public void AddGeneratorStep(int deviceId)
         {
             _generatorSteps[deviceId] = GetGeneratorSteps(deviceId) + 1;
@@ -163,17 +135,15 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Возвращает число шагов изменения заданного напряжения генератора
         /// </summary>
-        /// <param name="deviceId">
-        /// Код СКРМ генератора.
-        /// </param>
-        /// <returns>
-        /// Число шагов.
-        /// </returns>
+        /// <param name="deviceId">Код СКРМ генератора</param>
+        /// <returns>Число шагов</returns>
         public int GetGeneratorSteps(int deviceId)
         {
             int steps;
-            return _generatorSteps.TryGetValue(deviceId,
-                out steps) ? steps : 0;
+
+            return _generatorSteps.TryGetValue(deviceId, out steps)
+                ? steps
+                : 0;
         }
     }
 }

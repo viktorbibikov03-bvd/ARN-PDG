@@ -8,15 +8,9 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает элемент таблицы эффективности
         /// </summary>
-        /// <param name="device">
-        /// СКРМ.
-        /// </param>
-        /// <param name="priority">
-        /// Действующий приоритет.
-        /// </param>
-        /// <param name="defaultPriority">
-        /// Приоритет согласно ПУР.
-        /// </param>
+        /// <param name="device">СКРМ</param>
+        /// <param name="priority">Действующий приоритет</param>
+        /// <param name="defaultPriority">Приоритет согласно ПУР</param>
         public EfficiencyItem(Device device, int priority,
             int? defaultPriority)
         {
@@ -36,7 +30,7 @@ namespace VrdoPdg.Model.Entities
         public int Priority { get; }
 
         /// <summary>
-        /// Приоритет согласно ПУР; <c>null</c> , если СКРМ в ПУР не входит
+        /// Приоритет согласно ПУР; <c>null</c>, если СКРМ в ПУР не входит
         /// </summary>
         public int? DefaultPriority { get; }
     }

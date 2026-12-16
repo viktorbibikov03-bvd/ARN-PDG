@@ -9,12 +9,8 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает энергосистему
         /// </summary>
-        /// <param name="id">
-        /// Код энергосистемы.
-        /// </param>
-        /// <param name="name">
-        /// Наименование энергосистемы.
-        /// </param>
+        /// <param name="id">Код энергосистемы</param>
+        /// <param name="name">Наименование энергосистемы</param>
         public PowerSystem(int id, string name)
         {
             Id = id;

@@ -3,25 +3,17 @@ using VrdoPdg.Model.Entities;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// КП и час, в которых напряжение не введено в допустимую область.
+    /// КП и час, в которых напряжение не введено в допустимую область
     /// </summary>
     public sealed class UnresolvedViolation
     {
         /// <summary>
-        /// Создает сведения о невведенном режиме.
+        /// Создает сведения о невведенном режиме
         /// </summary>
-        /// <param name="controlPoint">
-        /// КП.
-        /// </param>
-        /// <param name="hour">
-        /// Час суток (1–24).
-        /// </param>
-        /// <param name="voltage">
-        /// Напряжение после расчета, кВ.
-        /// </param>
-        /// <param name="bounds">
-        /// Границы графика напряжения.
-        /// </param>
+        /// <param name="controlPoint">КП</param>
+        /// <param name="hour">Час суток</param>
+        /// <param name="voltage">Напряжение после расчета, кВ</param>
+        /// <param name="bounds">Границы графика напряжения</param>
         public UnresolvedViolation(ControlPoint controlPoint, int hour,
             double voltage, VoltageBounds bounds)
         {
@@ -32,22 +24,22 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// КП.
+        /// КП
         /// </summary>
         public ControlPoint ControlPoint { get; }
 
         /// <summary>
-        /// Час суток (1–24).
+        /// Час суток
         /// </summary>
         public int Hour { get; }
 
         /// <summary>
-        /// Напряжение после расчета, кВ.
+        /// Напряжение после расчета, кВ
         /// </summary>
         public double Voltage { get; }
 
         /// <summary>
-        /// Границы графика напряжения.
+        /// Границы графика напряжения
         /// </summary>
         public VoltageBounds Bounds { get; }
     }

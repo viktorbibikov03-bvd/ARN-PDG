@@ -12,81 +12,79 @@ namespace VrdoPdg.Infrastructure
     public sealed class PublicApiSettings
     {
         /// <summary>
-        /// Получать границы из API; false включает локальные настройки.
+        /// Получать границы из API; false включает локальные настройки
         /// </summary>
         public bool Enabled { get; set; } = true;
 
         /// <summary>
-        /// Адрес получения Bearer-токена через Windows Negotiate.
+        /// Адрес получения Bearer-токена через Windows Negotiate
         /// </summary>
         public string TokenUrl { get; set; } =
             "https://web-epok-ido.odusb.so:9443/auth/nego/token";
 
         /// <summary>
-        /// Корневой адрес API моделей из примера подключения в отчете.
+        /// Корневой адрес API моделей из примера подключения в отчете
         /// </summary>
         public string ModelsUrl { get; set; } =
             "https://web-epok-ido.odusb.so/api/public/object-models/v2.3/";
 
         /// <summary>
-        /// Идентификатор объектной модели SCADA из отчета.
+        /// Идентификатор объектной модели SCADA из отчета
         /// </summary>
         public string ModelUid { get; set; } =
             "20000f1d-0000-0000-c000-0000006d746c";
 
         /// <summary>
-        /// actual или явно заданный номер версии объектной модели.
+        /// actual или явно заданный номер версии объектной модели
         /// </summary>
         public string ModelVersion { get; set; } = "actual";
 
         /// <summary>
-        /// Максимальное ожидание одного HTTP-запроса, секунд.
+        /// Максимальное ожидание одного HTTP-запроса, секунд
         /// </summary>
         public int TimeoutSeconds { get; set; } = 60;
 
         /// <summary>
-        /// Файл даты ПДГ, используемый штатным макросом актуализации.
+        /// Файл даты ПДГ, используемый штатным макросом актуализации
         /// </summary>
         public string ScheduleDateFile { get; set; } =
             @"D:\BarsMDP\Macro\Date\tDATE.txt";
 
         /// <summary>
-        /// Формат даты в первой строке ScheduleDateFile.
+        /// Формат даты в первой строке ScheduleDateFile
         /// </summary>
         public string ScheduleDateFormat { get; set; } = "ddMMyy";
 
         /// <summary>
-        /// Явная дата yyyy-MM-dd; пусто означает чтение файла даты ПДГ.
+        /// Явная дата yyyy-MM-dd; пусто означает чтение файла даты ПДГ
         /// </summary>
         public string ScheduleDate { get; set; } = string.Empty;
 
         /// <summary>
         /// Время точки МТ номер 1 в шкале времени мегаточки.
-        /// Последующие точки отстоят на один час; 24-я может сменить дату.
+        /// Последующие точки отстают на один час, 24-я сменяет дату (00:00:00)
         /// </summary>
         public string FirstHourTime { get; set; } = "01:00:00";
 
         /// <summary>
-        /// Сдвиг времени расчетных точек к шкале графиков API, часов.
-        /// Нулевое значение сохраняет местное время мегаточки.
-        /// </summary>
-        public int GraphTimeOffsetHours { get; set; }
-
-        /// <summary>
-        /// Тип дня для понедельника-пятницы, если нет явного исключения.
+        /// Тип дня для понедельника-пятницы
         /// </summary>
         public string WorkdayType { get; set; } = "Рабочий";
 
         /// <summary>
-        /// Тип дня для субботы и воскресенья, если нет исключения.
+        /// Тип дня для субботы и воскресенья
         /// </summary>
         public string WeekendType { get; set; } = "Выходной";
 
         /// <summary>
         /// Типы дня, обозначающие график для любых дней недели.
         /// </summary>
-        public string[] AllDayTypes { get; set; } =
-            new[] { "Все дни", "Все", "Любой" };
+        public string[] AllDayTypes { get; set; } = new[]
+        {
+            "Все дни",
+            "Все",
+            "Любой"
+        };
 
         /// <summary>
         /// Праздники и переносы: дата yyyy-MM-dd и точное имя типа дня API.
@@ -96,8 +94,6 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Имя КП из БД и UID VoltageControlPoint из appsettings.json.
-        /// Точное имя API вместо UID допускается только при
-        /// RequireUidMapping=false.
         /// </summary>
         public Dictionary<string, string> ControlPointMap { get; set; } =
             new Dictionary<string, string>();
@@ -121,21 +117,22 @@ namespace VrdoPdg.Infrastructure
         {
             ValidateConnection();
 
-            if (ControlPointMap == null || DayTypeOverrides == null
-                || AllDayTypes == null
-                || string.IsNullOrWhiteSpace(WorkdayType)
+            if (ControlPointMap == null || DayTypeOverrides == null ||
+                AllDayTypes == null || string.IsNullOrWhiteSpace(WorkdayType)
                 || string.IsNullOrWhiteSpace(WeekendType))
             {
                 throw new ArgumentException(
                     "Не заполнены календарь или соответствие КП API.");
             }
 
-            if (AllDayTypes.Any(string.IsNullOrWhiteSpace)
-                || ControlPointMap.Any(pair => string.IsNullOrWhiteSpace(pair.Key)
-                || string.IsNullOrWhiteSpace(pair.Value))
-                || DayTypeOverrides.Any(pair => !DateTime.TryParseExact(pair.Key,
-                    "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out _)
-                || string.IsNullOrWhiteSpace(pair.Value)))
+            if (AllDayTypes.Any(string.IsNullOrWhiteSpace) ||
+                ControlPointMap.Any(pair =>
+                    string.IsNullOrWhiteSpace(pair.Key) ||
+                    string.IsNullOrWhiteSpace(pair.Value)) ||
+                DayTypeOverrides.Any(pair => !DateTime.TryParseExact(pair.Key,
+                    "yyyy-MM-dd", CultureInfo.InvariantCulture,
+                    DateTimeStyles.None, out _) ||
+                    string.IsNullOrWhiteSpace(pair.Value)))
             {
                 throw new ArgumentException(
                     "Некорректны календарные исключения или привязки КП.");
@@ -149,9 +146,10 @@ namespace VrdoPdg.Infrastructure
         {
             RequireHttps(TokenUrl);
             RequireHttps(ModelsUrl);
-            if (!Guid.TryParse(ModelUid, out _)
-                || string.IsNullOrWhiteSpace(ModelVersion)
-                || TimeoutSeconds < 1 || TimeoutSeconds > 600)
+
+            if (!Guid.TryParse(ModelUid, out _) ||
+                string.IsNullOrWhiteSpace(ModelVersion) ||
+                TimeoutSeconds < 1 || TimeoutSeconds > 600)
             {
                 throw new ArgumentException(
                     "Некорректны модель, версия или таймаут Public API.");
@@ -159,11 +157,9 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Проверяет абсолютный HTTPS-адрес без встроенных учетных данных.
+        /// Проверяет абсолютный HTTPS-адрес без встроенных учетных данных
         /// </summary>
-        /// <param name="address">
-        /// Адрес сервера из настроек приложения.
-        /// </param>
+        /// <param name="address">Адрес сервера из настроек приложения</param>
         private static void RequireHttps(string address)
         {
             if (!Uri.TryCreate(address, UriKind.Absolute, out Uri? uri)

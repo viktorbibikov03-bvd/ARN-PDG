@@ -211,7 +211,7 @@ namespace VrdoPdg.Tests
             Device device = repository.GetDevices().First();
             repository.SaveRegime(
                 new[] { new NodeVoltage(nodeNumber, 1, 530), new NodeVoltage(nodeNumber, 2, 520) },
-                new[] { new DeviceMode(device.Id, 1, true, -180, -180, 0, 525, null, true) });
+                new[] { new DeviceMode(device.Id, 1, true, -180, -180, 0, 525, true) });
             repository.SaveRegime(
                 new[] { new NodeVoltage(nodeNumber, 1, 0) },
                 new DeviceMode[0]);
@@ -360,8 +360,8 @@ namespace VrdoPdg.Tests
                 new NodeVoltage[0],
                 new[]
                 {
-                    new DeviceMode(device.Id, 1, true, -180, -180, 0, 525, null, true),
-                    new DeviceMode(device.Id, 2, false, null, null, null, null, 120, false)
+                    new DeviceMode(device.Id, 1, true, -180, -180, 0, 525, true),
+                    new DeviceMode(device.Id, 2, false, null, null, null, 120, false)
                 });
 
             Assert.That(Scalar("SELECT COUNT(*) FROM Device_mode WHERE is_on = 1 AND is_fixed = 1"), Is.EqualTo(1));

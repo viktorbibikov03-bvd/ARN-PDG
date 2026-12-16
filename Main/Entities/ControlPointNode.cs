@@ -8,12 +8,8 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает узел КП
         /// </summary>
-        /// <param name="number">
-        /// Номер узла в таблице «Узлы» МТ
-        /// </param>
-        /// <param name="isMain">
-        /// Признак основного узла
-        /// </param>
+        /// <param name="number">Номер узла в таблице «Узлы» МТ</param>
+        /// <param name="isMain">Признак основного узла</param>
         public ControlPointNode(int number, bool isMain)
         {
             Number = number;
@@ -21,7 +17,7 @@ namespace VrdoPdg.Model.Entities
         }
 
         /// <summary>
-        /// Номер узла в таблице «Узлы» МТ.
+        /// Номер узла в таблице «Узлы» МТ
         /// </summary>
         public int Number { get; }
 

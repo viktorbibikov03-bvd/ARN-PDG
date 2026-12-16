@@ -391,7 +391,7 @@ namespace VrdoPdg.View
             MinimumSize = new System.Drawing.Size(1500, 600);
             Name = "MainForm";
             StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            Text = "ВРДО ПДГ — Ввод режима по напряжению в допустимую область";
+            Text = "ВРДО ПДГ";
             FormClosing += MainForm_FormClosing;
             _toolbarPanel.ResumeLayout(false);
             _toolbarPanel.PerformLayout();

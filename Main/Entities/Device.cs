@@ -10,21 +10,11 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает СКРМ
         /// </summary>
-        /// <param name="id">
-        /// Код СКРМ в БД
-        /// </param>
-        /// <param name="type">
-        /// Тип СКРМ
-        /// </param>
-        /// <param name="name">
-        /// Наименование СКРМ
-        /// </param>
-        /// <param name="number">
-        /// Номер СКРМ в МТ
-        /// </param>
-        /// <param name="switchedKind">
-        /// Вид коммутируемого СКРМ
-        /// </param>
+        /// <param name="id">Код СКРМ в БД</param>
+        /// <param name="type">Тип СКРМ</param>
+        /// <param name="name">Наименование СКРМ</param>
+        /// <param name="number">Номер СКРМ в МТ</param>
+        /// <param name="switchedKind">Вид коммутируемого СКРМ</param>
         public Device(int id, DeviceType type, string name, int number,
             SwitchedDeviceKind? switchedKind)
         {
@@ -59,13 +49,13 @@ namespace VrdoPdg.Model.Entities
 
         /// <summary>
         /// Номер СКРМ в МТ: номер узла для управляемых СКРМ, номер реактора
-        /// для коммутируемых СКРМ, номер генератора для генераторов.
+        /// для коммутируемых СКРМ, номер генератора для генераторов
         /// </summary>
         public int Number { get; }
 
         /// <summary>
         /// Вид коммутируемого СКРМ (реактор или БСК); для остальных типов не
-        /// задан.
+        /// задан
         /// </summary>
         public SwitchedDeviceKind? SwitchedKind { get; }
 
@@ -89,9 +79,8 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Возвращает наименование СКРМ с номером в МТ
         /// </summary>
-        /// <returns>
-        /// Строка вида «Р-1 ПС 500 кВ Барнаульская (реактор 9)».
-        /// </returns>
+        /// <returns>Строка вида
+        /// «Р-1 ПС 500 кВ Барнаульская (реактор 9)»</returns>
         public override string ToString()
         {
             return Name + " (" + NumberText + ")";

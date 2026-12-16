@@ -9,18 +9,10 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает строку таблицы эффективности.
         /// </summary>
-        /// <param name="controlPointId">
-        /// Код КП.
-        /// </param>
-        /// <param name="deviceId">
-        /// Код СКРМ.
-        /// </param>
-        /// <param name="priority">
-        /// Действующий приоритет.
-        /// </param>
-        /// <param name="defaultPriority">
-        /// Приоритет согласно ПУР.
-        /// </param>
+        /// <param name="controlPointId">Код КП</param>
+        /// <param name="deviceId">Код СКРМ</param>
+        /// <param name="priority">Действующий приоритет</param>
+        /// <param name="defaultPriority">Приоритет согласно ПУР</param>
         public EfficiencyEntry(int controlPointId, int deviceId,
             int? priority, int? defaultPriority)
         {
@@ -31,24 +23,24 @@ namespace VrdoPdg.Model.Entities
         }
 
         /// <summary>
-        /// Код КП.
+        /// Код КП
         /// </summary>
         public int ControlPointId { get; }
 
         /// <summary>
-        /// Код СКРМ.
+        /// Код СКРМ
         /// </summary>
         public int DeviceId { get; }
 
         /// <summary>
-        /// Действующий приоритет; <c>null</c> , если СКРМ исключено
-        /// технологом из действующей таблицы.
+        /// Действующий приоритет; <c>null</c>, если СКРМ исключено
+        /// технологом из действующей таблицы
         /// </summary>
         public int? Priority { get; }
 
         /// <summary>
-        /// Приоритет согласно ПУР; <c>null</c> , если СКРМ добавлено
-        /// технологом и в ПУР не входит.
+        /// Приоритет согласно ПУР; <c>null</c>, если СКРМ добавлено
+        /// технологом и в ПУР не входит
         /// </summary>
         public int? DefaultPriority { get; }
     }

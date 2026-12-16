@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Windows.Forms;
-
 using VrdoPdg.Infrastructure;
 using VrdoPdg.Infrastructure.Bars;
 using VrdoPdg.Model;

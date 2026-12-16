@@ -10,24 +10,12 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Создает запись протокола
         /// </summary>
-        /// <param name="id">
-        /// Порядковый номер записи
-        /// </param>
-        /// <param name="time">
-        /// Время записи
-        /// </param>
-        /// <param name="tag">
-        /// Метка типа записи
-        /// </param>
-        /// <param name="message">
-        /// Текст сообщения
-        /// </param>
-        /// <param name="details">
-        /// Пояснение к сообщению
-        /// </param>
-        /// <param name="parent">
-        /// Родительская запись
-        /// </param>
+        /// <param name="id">Порядковый номер записи</param>
+        /// <param name="time">Время записи</param>
+        /// <param name="tag">Метка типа записи</param>
+        /// <param name="message">Текст сообщения</param>
+        /// <param name="details">Пояснение к сообщению</param>
+        /// <param name="parent">Родительская запись</param>
         internal ProtocolEntry(int id, DateTime time, ProtocolTag tag,
             string message, string details, ProtocolEntry? parent)
         {
@@ -37,7 +25,9 @@ namespace VrdoPdg.Model.Protocol
             Message = message;
             Details = details;
             Parent = parent;
-            Level = parent == null ? 0 : parent.Level + 1;
+            Level = parent == null
+                ? 0
+                : parent.Level + 1;
         }
 
         /// <summary>

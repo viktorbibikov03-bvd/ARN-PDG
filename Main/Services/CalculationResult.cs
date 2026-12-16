@@ -1,52 +1,34 @@
 using System;
 using System.Collections.Generic;
-
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Entities;
-
 using System.Linq;
 
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Завершенный расчет, хранящийся в архиве расчетов текущей сессии.
+    /// Завершенный расчет, хранящийся в архиве расчетов текущей сессии
     /// </summary>
     public sealed class CalculationResult
     {
         /// <summary>
-        /// Создает результат расчета.
+        /// Создает результат расчета
         /// </summary>
-        /// <param name="number">
-        /// Порядковый номер расчета в сессии.
-        /// </param>
-        /// <param name="startedAt">
-        /// Дата и время запуска.
-        /// </param>
-        /// <param name="finishedAt">
-        /// Дата и время окончания.
-        /// </param>
-        /// <param name="session">
-        /// Исходные данные сеанса.
-        /// </param>
-        /// <param name="after">
-        /// Режим после расчета.
-        /// </param>
-        /// <param name="unresolvedViolations">
-        /// КП и часы, в которых напряжение не введено в допустимую область.
-        /// </param>
-        /// <param name="regulationAfter">
-        /// Режим до итоговой актуализации, используемый для экспорта
-        /// воздействий.
-        /// </param>
-        /// <param name="actualizedMegapointPath">
-        /// Путь к МТ после запуска штатного макроса.
-        /// </param>
-        /// <param name="actualizationCsvPath">
-        /// Путь к CSV принятых воздействий.
-        /// </param>
-        /// <param name="mandatoryStates">
-        /// Снимок эффективных обязательных положений этого расчета.
-        /// </param>
+        /// <param name="number">Порядковый номер расчета в сессии</param>
+        /// <param name="startedAt">Дата и время запуска</param>
+        /// <param name="finishedAt">Дата и время окончания</param>
+        /// <param name="session">Исходные данные сеанса</param>
+        /// <param name="after">Режим после расчета</param>
+        /// <param name="unresolvedViolations">КП и часы, в которых
+        /// напряжение не введено в допустимую область</param>
+        /// <param name="regulationAfter">Режим до итоговой актуализации,
+        /// используемый для экспорта воздействий</param>
+        /// <param name="actualizedMegapointPath">Путь к МТ после
+        /// запуска макроса</param>
+        /// <param name="actualizationCsvPath">Путь к CSV принятых
+        /// воздействий</param>
+        /// <param name="mandatoryStates">Снимок эффективных обязательных
+        /// положений этого расчета</param>
         public CalculationResult(int number, DateTime startedAt,
             DateTime finishedAt, SessionData session, RegimeSnapshot after,
             IReadOnlyList<UnresolvedViolation> unresolvedViolations,
@@ -69,32 +51,32 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Порядковый номер расчета в сессии (№1, №2, ...).
+        /// Порядковый номер расчета в сессии (№1, №2, ...)
         /// </summary>
         public int Number { get; }
 
         /// <summary>
-        /// Дата и время запуска расчета.
+        /// Дата и время запуска расчета
         /// </summary>
         public DateTime StartedAt { get; }
 
         /// <summary>
-        /// Дата и время окончания расчета.
+        /// Дата и время окончания расчета
         /// </summary>
         public DateTime FinishedAt { get; }
 
         /// <summary>
-        /// Исходные данные сеанса, на которых выполнен расчет.
+        /// Исходные данные сеанса, на которых выполнен расчет
         /// </summary>
         public SessionData Session { get; }
 
         /// <summary>
-        /// Режим до расчета.
+        /// Режим до расчета
         /// </summary>
         public RegimeSnapshot Before => Session.InitialRegime;
 
         /// <summary>
-        /// Режим после расчета.
+        /// Режим после расчета
         /// </summary>
         public RegimeSnapshot After { get; }
 
@@ -105,27 +87,24 @@ namespace VrdoPdg.Model.Services
         public RegimeSnapshot RegulationAfter { get; }
 
         /// <summary>
-        /// Путь к МТ макроса или null без итоговой актуализации.
+        /// Путь к МТ макроса или null без итоговой актуализации
         /// </summary>
         public string? ActualizedMegapointPath { get; }
 
         /// <summary>
-        /// Путь к CSV макроса или null без итоговой актуализации.
+        /// Путь к CSV макроса или null без итоговой актуализации
         /// </summary>
         public string? ActualizationCsvPath { get; }
 
         /// <summary>
         /// Эффективные положения на момент запуска, независимые от будущих
-        /// правок БД.
+        /// правок БД
         /// </summary>
         public IReadOnlyList<MandatoryDeviceState> MandatoryStates { get; }
 
         /// <summary>
-        /// КП и часы, в которых напряжение не введено в допустимую область.
+        /// КП и часы, в которых напряжение не введено в допустимую область
         /// </summary>
-        public IReadOnlyList<UnresolvedViolation> UnresolvedViolations
-        {
-            get;
-        }
+        public IReadOnlyList<UnresolvedViolation> UnresolvedViolations { get; }
     }
 }

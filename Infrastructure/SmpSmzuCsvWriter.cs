@@ -24,24 +24,20 @@ namespace VrdoPdg.Infrastructure
         /// Создает модуль формирования файла с десятичной точкой по
         /// умолчанию.
         /// </summary>
-        public SmpSmzuCsvWriter() : this('.')
-        {
-        }
+        public SmpSmzuCsvWriter() : this('.') { }
 
         /// <summary>
         /// Создает модуль формирования файла.
         /// </summary>
-        /// <param name="defaultDecimalSeparator">
-        /// Десятичный разделитель по умолчанию: точка или запятая.
-        /// </param>
+        /// <param name="defaultDecimalSeparator">Десятичный разделитель
+        /// по умолчанию: точка</param>
         public SmpSmzuCsvWriter(char defaultDecimalSeparator)
         {
-            if (defaultDecimalSeparator != '.'
-                && defaultDecimalSeparator != ',')
+            if (defaultDecimalSeparator != '.')
             {
                 throw new ArgumentException((
-                    "Десятичный разделитель должен быть точкой или "
-                    + "запятой"), nameof(defaultDecimalSeparator));
+                    "Десятичный разделитель должен быть точкой"),
+                    nameof(defaultDecimalSeparator));
             }
 
             _defaultDecimalSeparator = defaultDecimalSeparator;
@@ -62,19 +58,14 @@ namespace VrdoPdg.Infrastructure
         /// второго блока. Если в файле один блок, перед новыми записями
         /// добавляется пустая строка-разделитель.
         /// </summary>
-        /// <param name="source">
-        /// Содержимое исходного файла.
-        /// </param>
-        /// <param name="addedRecords">
-        /// Добавляемые записи.
-        /// </param>
-        /// <returns>
-        /// Строки файла.
-        /// </returns>
+        /// <param name="source">Содержимое исходного файла</param>
+        /// <param name="addedRecords">Добавляемые записи</param>
+        /// <returns>Строки файла</returns>
         public IReadOnlyList<string> ComposeLines(SmpSmzuDocument source,
             IReadOnlyList<SmpSmzuRecord> addedRecords)
         {
             List<string> lines = source.Lines.ToList();
+
             if (addedRecords.Count == 0)
             {
                 return lines;
@@ -100,15 +91,9 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Формирует строку записи
         /// </summary>
-        /// <param name="record">
-        /// Запись
-        /// </param>
-        /// <param name="decimalSeparator">
-        /// Десятичный разделитель значений
-        /// </param>
-        /// <returns>
-        /// Строка записи
-        /// </returns>
+        /// <param name="record">Запись</param>
+        /// <param name="decimalSeparator">Десятичный разделитель</param>
+        /// <returns>Строка записи</returns>
         public static string FormatRecord(SmpSmzuRecord record,
             char decimalSeparator)
         {
@@ -132,15 +117,9 @@ namespace VrdoPdg.Infrastructure
         /// Форматирует значение параметра: целые числа без дробной части,
         /// дробные — не более трех знаков после разделителя.
         /// </summary>
-        /// <param name="value">
-        /// Значение.
-        /// </param>
-        /// <param name="decimalSeparator">
-        /// Десятичный разделитель.
-        /// </param>
-        /// <returns>
-        /// Текст поля; пустая строка, если значение не задано.
-        /// </returns>
+        /// <param name="value">Значение</param>
+        /// <param name="decimalSeparator">Десятичный разделитель</param>
+        /// <returns>Текст поля</returns>
         private static string FormatValue(double? value,
             char decimalSeparator)
         {
@@ -150,6 +129,7 @@ namespace VrdoPdg.Infrastructure
             }
 
             double rounded = Math.Round(value.Value, 3);
+
             if (rounded == 0)
             {
                 return "0";
@@ -165,15 +145,12 @@ namespace VrdoPdg.Infrastructure
         /// Проверяет, есть ли в файле второй блок: непустая строка после
         /// пустой строки-разделителя.
         /// </summary>
-        /// <param name="lines">
-        /// Строки файла без завершающих пустых строк.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если второй блок есть.
-        /// </returns>
+        /// <param name="lines">Строки файла без завершающих пустых строк</param>
+        /// <returns><c>true</c>, если второй блок есть</returns>
         private static bool HasSecondBlock(IReadOnlyList<string> lines)
         {
             bool isSeparatorFound = false;
+
             foreach (string line in lines)
             {
                 if (SmpSmzuCsvReader.IsBlank(line))

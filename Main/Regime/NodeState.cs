@@ -8,21 +8,12 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Создает значения строки узла
         /// </summary>
-        /// <param name="isOn">
-        /// Признак включенного узла
-        /// </param>
-        /// <param name="voltage">
-        /// Расчетное напряжение (vras), кВ
-        /// </param>
-        /// <param name="setVoltage">
-        /// Заданное напряжение (vzd), кВ
-        /// </param>
-        /// <param name="minReactivePower">
-        /// Минимальная генерация Q (qmin), Мвар
-        /// </param>
-        /// <param name="nominalVoltage">
-        /// Номинальное напряжение узла Uном, кВ; null при отсутствии данных.
-        /// </param>
+        /// <param name="isOn">Признак включенного узла</param>
+        /// <param name="voltage">Расчетное напряжение (vras), кВ</param>
+        /// <param name="setVoltage">Заданное напряжение (vzd), кВ</param>
+        /// <param name="minReactivePower">Минимальная генерация
+        /// Q (qmin)</param>
+        /// <param name="nominalVoltage">Номинальное напряжение</param>
         public NodeState(bool isOn, double voltage, double setVoltage,
             double minReactivePower, double? nominalVoltage = null)
         {
@@ -49,7 +40,7 @@ namespace VrdoPdg.Model.Regime
         public double SetVoltage { get; }
 
         /// <summary>
-        /// Номинальное напряжение узла Uном из расчетной модели, кВ.
+        /// Номинальное напряжение узла Uном из расчетной модели
         /// </summary>
         public double? NominalVoltage { get; }
 

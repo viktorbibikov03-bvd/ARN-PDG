@@ -12,15 +12,10 @@ namespace VrdoPdg.Model.SmpSmzu
         /// без изменений, новые записи добавляются во второй блок файла
         /// (записи о ручных изменениях)
         /// </summary>
-        /// <param name="path">
-        /// Выбранный пользователем путь; каталог должен существовать.
-        /// </param>
-        /// <param name="source">
-        /// Содержимое исходного файла
-        /// </param>
-        /// <param name="addedRecords">
-        /// Добавляемые записи
-        /// </param>
+        /// <param name="path">Выбранный пользователем путь;
+        /// каталог должен существовать</param>
+        /// <param name="source">Содержимое исходного файла</param>
+        /// <param name="addedRecords">Добавляемые записи</param>
         void Write(string path, SmpSmzuDocument source,
             IReadOnlyList<SmpSmzuRecord> addedRecords);
     }

@@ -1,45 +1,37 @@
 using System;
 using System.IO;
-
 using ASTRALib;
-
 using VrdoPdg.Model;
 
 namespace VrdoPdg.Infrastructure.Bars
 {
     /// <summary>
-    /// Запускает штатный макрос Барс-МДП вместо отдельного Actualize.
+    /// Запускает скорректированный макрос "Актуализация МТ"
     /// </summary>
     internal static class RastrFinalActualization
     {
         /// <summary>
-        /// Имя поставляемого макроса без открытия файла Анализ.xlsx.
+        /// Имя поставляемого макроса без открытия файла Анализ.xlsx
         /// </summary>
         internal const string MacroFileName = "Актуализация МТ ВРДО.rbs";
 
         /// <summary>
         /// Проверяет файлы, записывает CSV и синхронно выполняет макрос.
         /// </summary>
-        /// <param name="rastr">
-        /// Объект Барс из рабочего STA-потока приложения.
-        /// </param>
-        /// <param name="topologyPath">
-        /// Загруженный рабочий smp_smzu.csv.
-        /// </param>
-        /// <param name="voltagePath">
-        /// Загруженный smp_vzd.csv или null при его отсутствии.
-        /// </param>
-        /// <param name="writeTopology">
-        /// Сохраняет команды ВРДО после проверки всех входных путей.
-        /// </param>
-        /// <returns>
-        /// Путь к новой МТ, сохраненной макросом после актуализации.
-        /// </returns>
+        /// <param name="rastr">Объект Барс из рабочего
+        /// STA-потока приложения</param>
+        /// <param name="topologyPath">Загруженный smp_smzu.csv</param>
+        /// <param name="voltagePath">Загруженный smp_vzd.csv</param>
+        /// <param name="writeTopology">Сохраняет команды ВРДО после
+        /// проверки всех входных путей</param>
+        /// <returns>Путь к новой МТ, сохраненной макросом
+        /// после актуализации</returns>
         internal static string Run(IRastr rastr, string topologyPath,
             string? voltagePath, Action<string> writeTopology)
         {
             string macroPath = Path.Combine(AppContext.BaseDirectory,
                 "Macro", MacroFileName);
+
             return RunFile(rastr, macroPath, topologyPath, voltagePath,
                 writeTopology);
         }
@@ -48,24 +40,12 @@ namespace VrdoPdg.Infrastructure.Bars
         /// Выполняет указанный файл макроса и восстанавливает CSV при
         /// ошибке его запуска или отсутствии нового результата.
         /// </summary>
-        /// <param name="rastr">
-        /// Объект Барс из рабочего STA-потока.
-        /// </param>
-        /// <param name="macroPath">
-        /// Полный путь к файлу макроса.
-        /// </param>
-        /// <param name="topologyPath">
-        /// Загруженный smp_smzu.csv.
-        /// </param>
-        /// <param name="voltagePath">
-        /// Загруженный smp_vzd.csv или null при его отсутствии.
-        /// </param>
-        /// <param name="writeTopology">
-        /// Записывает команды ВРДО в проверенный рабочий файл.
-        /// </param>
-        /// <returns>
-        /// Путь к вновь сохраненному smzu_mega_act.mptsmz.
-        /// </returns>
+        /// <param name="rastr">Объект Барс из рабочего STA-потока</param>
+        /// <param name="macroPath">Полный путь к файлу макроса</param>
+        /// <param name="topologyPath">Загруженный smp_smzu.csv</param>
+        /// <param name="voltagePath">Загруженный smp_vzd.csv</param>
+        /// <param name="writeTopology">Записывает команды ВРДО в файл</param>
+        /// <returns>Путь к вновь сохраненному smzu_mega_act.mptsmz</returns>
         internal static string RunFile(IRastr rastr, string macroPath,
             string topologyPath, string? voltagePath,
             Action<string> writeTopology)
@@ -79,12 +59,13 @@ namespace VrdoPdg.Infrastructure.Bars
                 files.TopologyPath);
             DateTime previousResult = File.GetLastWriteTimeUtc(
                 files.MegapointPath);
-            using var diagnostics =
-                new RastrActualizationDiagnostics(rastr);
+            using var diagnostics = new RastrActualizationDiagnostics(rastr);
+
             try
             {
                 writeTopology(files.TopologyPath);
                 int previousLock = rastr.LockEvent;
+
                 try
                 {
                     rastr.ExecMacroPath(macroPath, string.Empty);
@@ -95,13 +76,14 @@ namespace VrdoPdg.Infrastructure.Bars
                 }
 
                 var result = new FileInfo(files.MegapointPath);
-                if (!result.Exists || result.Length == 0
-                    || result.LastWriteTimeUtc == previousResult)
+
+                if (!result.Exists || result.Length == 0 ||
+                    result.LastWriteTimeUtc == previousResult)
                 {
                     throw diagnostics.Failure(
-                        "Макрос не сохранил новую итоговую МТ: "
-                        + files.MegapointPath
-                        + ". Старый файл не принят за результат.");
+                        "Макрос не сохранил новую итоговую МТ: " +
+                        files.MegapointPath +
+                        ". Старый файл не принят за результат.");
                 }
 
                 return files.MegapointPath;
@@ -116,21 +98,20 @@ namespace VrdoPdg.Infrastructure.Bars
                 }
                 catch (Exception restoreError)
                 {
-                    throw diagnostics.Failure(exception.Message
-                        + Environment.NewLine
-                        + "Не удалось восстановить исходный CSV: "
-                        + files.TopologyPath + "; "
-                        + restoreError.Message);
+                    throw diagnostics.Failure(exception.Message +
+                        Environment.NewLine +
+                        "Не удалось восстановить исходный CSV: " +
+                        files.TopologyPath + "; " + restoreError.Message);
                 }
 
-                if (exception is OperationCanceledException
-                    || exception is VrdoException)
+                if (exception is OperationCanceledException ||
+                    exception is VrdoException)
                 {
                     throw;
                 }
 
-                throw diagnostics.Failure("Макрос: " + macroPath
-                    + Environment.NewLine + exception.Message);
+                throw diagnostics.Failure("Макрос: " + macroPath +
+                    Environment.NewLine + exception.Message);
             }
         }
     }

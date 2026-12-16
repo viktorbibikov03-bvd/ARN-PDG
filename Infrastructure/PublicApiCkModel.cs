@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Schedules;

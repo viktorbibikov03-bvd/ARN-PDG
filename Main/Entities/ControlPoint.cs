@@ -4,7 +4,7 @@ using System.Linq;
 namespace VrdoPdg.Model.Entities
 {
     /// <summary>
-    /// Контрольный пункт по напряжению (КП), в котором диспетчерский центр
+    /// Контрольный пункт по напряжению, в котором диспетчерский центр
     /// задает допустимый диапазон напряжений
     /// </summary>
     public sealed class ControlPoint
@@ -12,21 +12,12 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Создает КП
         /// </summary>
-        /// <param name="id">
-        /// Код КП.
-        /// </param>
-        /// <param name="powerSystemId">
-        /// Код энергосистемы.
-        /// </param>
-        /// <param name="name">
-        /// Наименование КП.
-        /// </param>
-        /// <param name="nodes">
-        /// Узлы КП.
-        /// </param>
-        /// <param name="nominalVoltage">
-        /// Номинальное напряжение основного узла из Uном МТ, кВ.
-        /// </param>
+        /// <param name="id">Код КП</param>
+        /// <param name="powerSystemId">Код энергосистемы</param>
+        /// <param name="name">Наименование КП</param>
+        /// <param name="nodes">Узлы КП</param>
+        /// <param name="nominalVoltage">Номинальное напряжение
+        /// основного узла</param>
         public ControlPoint(int id, int powerSystemId, string name,
             IEnumerable<ControlPointNode> nodes,
             double? nominalVoltage = null)
@@ -50,23 +41,23 @@ namespace VrdoPdg.Model.Entities
         public int PowerSystemId { get; }
 
         /// <summary>
-        /// Наименование КП.
+        /// Наименование КП
         /// </summary>
         public string Name { get; }
 
         /// <summary>
-        /// Узлы КП, упорядоченные по номеру.
+        /// Узлы КП, упорядоченные по номеру
         /// </summary>
         public IReadOnlyList<ControlPointNode> Nodes { get; }
 
         /// <summary>
-        /// Класс напряжения основного узла по данным текущей МТ, кВ.
+        /// Класс напряжения основного узла по данным текущей МТ, кВ
         /// </summary>
         public double? NominalVoltage { get; }
 
         /// <summary>
         /// Основной узел КП, в котором осуществляется ввод режима; <c>null
-        ///</c> , если основной узел не задан.
+        ///</c>, если основной узел не задан.
         /// </summary>
         public ControlPointNode? MainNode { get; }
     }

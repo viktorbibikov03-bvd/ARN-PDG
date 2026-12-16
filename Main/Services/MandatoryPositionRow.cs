@@ -10,18 +10,10 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Создает строку
         /// </summary>
-        /// <param name="type">
-        /// Тип СКРМ.
-        /// </param>
-        /// <param name="number">
-        /// Номер узла или реактора.
-        /// </param>
-        /// <param name="position">
-        /// Положение.
-        /// </param>
-        /// <param name="deviceId">
-        /// Код в БД.
-        /// </param>
+        /// <param name="type">Тип СКРМ</param>
+        /// <param name="number">Номер узла или реактора</param>
+        /// <param name="position">Положение</param>
+        /// <param name="deviceId">Код в БД</param>
         public MandatoryPositionRow(DeviceType type, int? number,
             MandatoryPosition position, int? deviceId = null)
         {
@@ -54,9 +46,8 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Строка для существующего сопоставления с МТ
         /// </summary>
-        /// <returns>
-        /// Строка сопоставления типа и номера устройства без приоритета.
-        /// </returns>
+        /// <returns>Строка сопоставления типа и
+        /// номера устройства без приоритета</returns>
         public EfficiencyRow ToEfficiencyRow() => new EfficiencyRow(null,
             Type, Number, DeviceId);
     }

@@ -23,8 +23,7 @@ namespace VrdoPdg.Infrastructure
         public const char FieldSeparator = ';';
 
         /// <summary>
-        /// Наименьшее число полей записи: тип, час начала, час конца, адрес
-        /// 1.
+        /// Наименьшее число полей записи: тип, час начала, час конца, адрес 1
         /// </summary>
         private const int MinFieldCount = 4;
 
@@ -40,7 +39,7 @@ namespace VrdoPdg.Infrastructure
         private const int MaxReportedErrors = 5;
 
         /// <summary>
-        /// Кодовая страница Windows-1251.
+        /// Кодовая страница Windows-1251
         /// </summary>
         private const int Windows1251CodePage = 1251;
 
@@ -48,6 +47,7 @@ namespace VrdoPdg.Infrastructure
         public SmpSmzuDocument Read(string path)
         {
             byte[] bytes;
+
             try
             {
                 bytes = File.ReadAllBytes(path);
@@ -77,28 +77,24 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Разбирает содержимое файла smp_smzu.csv.
+        /// Разбирает содержимое файла smp_smzu.csv
         /// </summary>
-        /// <param name="bytes">
-        /// Содержимое файла.
-        /// </param>
-        /// <param name="path">
-        /// Путь к файлу для сообщений об ошибках.
-        /// </param>
-        /// <returns>
-        /// Содержимое файла.
-        /// </returns>
-        /// <exception cref="DataFileException">
-        /// Файл неправильно заполнен.
-        /// </exception>
+        /// <param name="bytes">Содержимое файла</param>
+        /// <param name="path">Путь к файлу для сообщений об ошибках</param>
+        /// <returns>Содержимое файла</returns>
+        /// <exception cref="DataFileException">Файл неправильно заполнен</exception>
         public SmpSmzuDocument Parse(byte[] bytes, string path)
         {
             Encoding encoding;
             string text = Decode(bytes, out encoding);
-            string newLine = text.Contains("\r\n") ? "\r\n"
-                : text.Contains("\n") ? "\n" : "\r\n";
+            string newLine = text.Contains("\r\n")
+                ? "\r\n"
+                : text.Contains("\n")
+                    ? "\n"
+                    : "\r\n";
             List<string> lines = text.Split(new[] { "\r\n", "\n" },
                 StringSplitOptions.None).ToList();
+
             if (lines[lines.Count - 1].Length == 0)
             {
                 lines.RemoveAt(lines.Count - 1);
@@ -108,18 +104,21 @@ namespace VrdoPdg.Infrastructure
             List<string> errors = new List<string>();
             char? decimalSeparator = null;
             bool isFirstContentLine = true;
+
             for (int index = 0; index < lines.Count; index++)
             {
                 string line = lines[index];
+
                 if (IsBlank(line))
                 {
                     continue;
                 }
 
                 string[] fields = line.Split(FieldSeparator);
-                bool isHeader = isFirstContentLine
-                    && fields[0].Any(char.IsLetter);
+                bool isHeader = isFirstContentLine &&
+                    fields[0].Any(char.IsLetter);
                 isFirstContentLine = false;
+
                 if (isHeader)
                 {
                     continue;
@@ -128,6 +127,7 @@ namespace VrdoPdg.Infrastructure
                 string? error;
                 SmpSmzuRecord? record = ParseRecord(fields, index + 1,
                     ref decimalSeparator, out error);
+
                 if (record == null)
                 {
                     errors.Add("строка " + (index + 1) + ": " + error);
@@ -142,6 +142,7 @@ namespace VrdoPdg.Infrastructure
             {
                 string details = string.Join("; ",
                     errors.Take(MaxReportedErrors));
+
                 if (errors.Count > MaxReportedErrors)
                 {
                     details += "; всего ошибок: " + errors.Count;
@@ -156,37 +157,27 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Проверяет, является ли строка пустой (разделителем блоков).
+        /// Проверяет, является ли строка пустой (разделителем блоков)
         /// </summary>
-        /// <param name="line">
-        /// Строка файла.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если строка не содержит значений.
-        /// </returns>
+        /// <param name="line">Строка файла</param>
+        /// <returns><c>true</c> , если строка не содержит значений</returns>
         public static bool IsBlank(string line)
         {
-            return line.All(symbol => char.IsWhiteSpace(symbol)
-                || symbol == FieldSeparator);
+            return line.All(symbol => char.IsWhiteSpace(symbol) ||
+                symbol == FieldSeparator);
         }
 
         /// <summary>
         /// Определяет кодировку и декодирует содержимое файла: UTF-8 с меткой
         /// порядка байтов, UTF-8 без метки или Windows-1251.
         /// </summary>
-        /// <param name="bytes">
-        /// Содержимое файла.
-        /// </param>
-        /// <param name="encoding">
-        /// Определенная кодировка.
-        /// </param>
-        /// <returns>
-        /// Текст файла.
-        /// </returns>
+        /// <param name="bytes">Содержимое файла</param>
+        /// <param name="encoding">Определенная кодировка</param>
+        /// <returns>Текст файла</returns>
         private static string Decode(byte[] bytes, out Encoding encoding)
         {
-            if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB
-                && bytes[2] == 0xBF)
+            if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB &&
+                bytes[2] == 0xBF)
             {
                 encoding = new UTF8Encoding(true);
                 return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
@@ -210,34 +201,27 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Разбирает поля записи
         /// </summary>
-        /// <param name="fields">
-        /// Поля строки.
-        /// </param>
-        /// <param name="lineNumber">
-        /// Номер строки.
-        /// </param>
-        /// <param name="decimalSeparator">
-        /// Десятичный разделитель значений, определенный по файлу.
-        /// </param>
-        /// <param name="error">
-        /// Описание ошибки разбора.
-        /// </param>
-        /// <returns>
-        /// Запись или <c>null</c> , если строка неправильно заполнена.
-        /// </returns>
+        /// <param name="fields">Поля строки</param>
+        /// <param name="lineNumber">Номер строки</param>
+        /// <param name="decimalSeparator">Десятичный разделитель значений,
+        /// определенный по файлу</param>
+        /// <param name="error">Описание ошибки разбора</param>
+        /// <returns>Запись или <c>null</c>,
+        /// если строка неправильно заполнена</returns>
         private static SmpSmzuRecord? ParseRecord(string[] fields,
             int lineNumber, ref char? decimalSeparator, out string? error)
         {
             error = null;
-            if (fields.Length < MinFieldCount
-                || fields.Length > MaxFieldCount)
+
+            if (fields.Length < MinFieldCount || fields.Length > MaxFieldCount)
             {
-                error = "ожидается от " + MinFieldCount + " до "
-                    + MaxFieldCount + " полей, получено " + fields.Length;
+                error = "ожидается от " + MinFieldCount + " до " +
+                    MaxFieldCount + " полей, получено " + fields.Length;
                 return null;
             }
 
             int priority;
+
             if (fields.Length == 10 && !TryParseOptionalInteger(GetField(
                 fields, 9), out priority))
             {
@@ -249,26 +233,28 @@ namespace VrdoPdg.Infrastructure
             int startHour;
             int endHour;
             int address1;
-            if (!TryParseInteger(fields[0], out typeCode)
-                || !TryParseInteger(fields[1],
-                out startHour) || !TryParseInteger(fields[2],
-                out endHour) || !TryParseInteger(fields[3], out address1))
+
+            if (!TryParseInteger(fields[0], out typeCode) ||
+                !TryParseInteger(fields[1], out startHour) ||
+                !TryParseInteger(fields[2], out endHour) ||
+                !TryParseInteger(fields[3], out address1))
             {
-                error = ("тип записи, часы и номер элемента должны быть "
-                    + "целыми числами");
+                error = ("тип записи, часы и номер элемента должны быть " +
+                    "целыми числами");
                 return null;
             }
 
-            if (startHour < 1 || endHour > RegimeSnapshot.HourCount
-                || startHour > endHour)
+            if (startHour < 1 || endHour > RegimeSnapshot.HourCount ||
+                startHour > endHour)
             {
-                error = "неверный диапазон часов " + startHour + "–"
-                    + endHour;
+                error = "неверный диапазон часов " + startHour +
+                    "–" + endHour;
                 return null;
             }
 
             int address2;
             int address3;
+
             if (!TryParseOptionalInteger(GetField(fields, 4),
                 out address2) || !TryParseOptionalInteger(GetField(fields, 5),
                 out address3))
@@ -280,10 +266,11 @@ namespace VrdoPdg.Infrastructure
             double? value1;
             double? value2;
             double? value3;
+
             if (!TryParseValue(GetField(fields, 6), ref decimalSeparator,
                 out value1) || !TryParseValue(GetField(fields, 7),
-                ref decimalSeparator, out value2)
-                || !TryParseValue(GetField(fields, 8), ref decimalSeparator,
+                ref decimalSeparator, out value2) ||
+                !TryParseValue(GetField(fields, 8), ref decimalSeparator,
                 out value3))
             {
                 error = "значения параметров должны быть числами";
@@ -297,33 +284,22 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Возвращает поле строки или пустую строку, если поля нет.
         /// </summary>
-        /// <param name="fields">
-        /// Поля строки.
-        /// </param>
-        /// <param name="index">
-        /// Индекс поля.
-        /// </param>
-        /// <returns>
-        /// Значение поля.
-        /// </returns>
+        /// <param name="fields">Поля строки</param>
+        /// <param name="index">Индекс поля</param>
+        /// <returns>Значение поля</returns>
         private static string GetField(string[] fields, int index)
         {
-            return index < fields.Length ? fields[index].Trim()
+            return index < fields.Length
+                ? fields[index].Trim()
                 : string.Empty;
         }
 
         /// <summary>
         /// Разбирает целое число.
         /// </summary>
-        /// <param name="text">
-        /// Текст поля.
-        /// </param>
-        /// <param name="value">
-        /// Значение.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если поле содержит целое число.
-        /// </returns>
+        /// <param name="text">Текст поля</param>
+        /// <param name="value">Значение</param>
+        /// <returns><c>true</c> , если поле содержит целое число</returns>
         private static bool TryParseInteger(string text, out int value)
         {
             return int.TryParse(text.Trim(), NumberStyles.Integer,
@@ -331,17 +307,12 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Разбирает необязательное целое число; пустое поле означает 0.
+        /// Разбирает необязательное целое число; пустое поле означает 0
         /// </summary>
-        /// <param name="text">
-        /// Текст поля.
-        /// </param>
-        /// <param name="value">
-        /// Значение.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если поле пустое или содержит целое число.
-        /// </returns>
+        /// <param name="text">Текст поля</param>
+        /// <param name="value">Значение</param>
+        /// <returns><c>true</c>, если поле пустое или
+        /// содержит целое число</returns>
         private static bool TryParseOptionalInteger(string text,
             out int value)
         {
@@ -358,22 +329,16 @@ namespace VrdoPdg.Infrastructure
         /// Разбирает значение параметра с десятичной точкой или запятой;
         /// пустое поле — значение не задано.
         /// </summary>
-        /// <param name="text">
-        /// Текст поля.
-        /// </param>
-        /// <param name="decimalSeparator">
-        /// Десятичный разделитель, определенный по файлу.
-        /// </param>
-        /// <param name="value">
-        /// Значение.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если поле пустое или содержит число.
-        /// </returns>
+        /// <param name="text">Текст поля</param>
+        /// <param name="decimalSeparator">Десятичный разделитель,
+        /// определенный по файлу</param>
+        /// <param name="value">Значение</param>
+        /// <returns><c>true</c>, если поле пустое или содержит число</returns>
         private static bool TryParseValue(string text,
             ref char? decimalSeparator, out double? value)
         {
             value = null;
+
             if (text.Length == 0)
             {
                 return true;
@@ -392,6 +357,7 @@ namespace VrdoPdg.Infrastructure
             }
 
             double result;
+
             if (!double.TryParse(text.Replace(',', '.'), NumberStyles.Float,
                 CultureInfo.InvariantCulture, out result))
             {

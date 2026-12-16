@@ -3,38 +3,24 @@ using System;
 namespace VrdoPdg.Model.Entities
 {
     /// <summary>
-    /// Верхняя и нижняя границы графика напряжения КП в определенном часе
-    /// суток
+    /// Верхняя и нижняя границы графика в определенном часе
     /// </summary>
     public sealed class VoltageBounds
     {
         /// <summary>
-        /// Допустимая погрешность сравнения напряжения с границами графика,
-        /// кВ
+        /// Допустимая погрешность сравнения напряжения с границами графика
         /// </summary>
         public const double Tolerance = 0.001;
 
         /// <summary>
         /// Создает границы графика напряжения
         /// </summary>
-        /// <param name="controlPointId">
-        /// Код КП
-        /// </param>
-        /// <param name="hour">
-        /// Час суток
-        /// </param>
-        /// <param name="lowerBound">
-        /// Нижняя граница графика, кВ
-        /// </param>
-        /// <param name="upperBound">
-        /// Верхняя граница графика, кВ
-        /// </param>
-        /// <param name="receivedAt">
-        /// Дата и время получения границ
-        /// </param>
-        /// <param name="scheduleDate">
-        /// Дата суток ПДГ; null для старых или локальных границ.
-        /// </param>
+        /// <param name="controlPointId">Код КП</param>
+        /// <param name="hour">Час суток</param>
+        /// <param name="lowerBound">Нижняя граница графика, кВ</param>
+        /// <param name="upperBound">Верхняя граница графика, кВ</param>
+        /// <param name="receivedAt">Дата и время получения границ</param>
+        /// <param name="scheduleDate">Дата суток ПДГ</param>
         public VoltageBounds(int controlPointId, int hour, double lowerBound,
             double upperBound, DateTime receivedAt,
             DateTime? scheduleDate = null)
@@ -79,19 +65,15 @@ namespace VrdoPdg.Model.Entities
         public DateTime ReceivedAt { get; }
 
         /// <summary>
-        /// Дата суток ПДГ, для которых получены границы Public API.
+        /// Дата суток ПДГ, для которых получены границы Public API
         /// </summary>
         public DateTime? ScheduleDate { get; }
 
         /// <summary>
         /// Проверяет, превышает ли напряжение верхнюю границу графика
         /// </summary>
-        /// <param name="voltage">
-        /// Напряжение, кВ.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если напряжение выше верхней границы.
-        /// </returns>
+        /// <param name="voltage">Напряжение, кВ</param>
+        /// <returns><c>true</c>, если напряжение выше верхней границы</returns>
         public bool IsAbove(double voltage)
         {
             return voltage > UpperBound + Tolerance;
@@ -100,12 +82,8 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Проверяет, ниже ли напряжение нижней границы графика
         /// </summary>
-        /// <param name="voltage">
-        /// Напряжение, кВ
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если напряжение ниже нижней границы
-        /// </returns>
+        /// <param name="voltage">Напряжение, кВ</param>
+        /// <returns><c>true</c>, если напряжение ниже нижней границы</returns>
         public bool IsBelow(double voltage)
         {
             return voltage < LowerBound - Tolerance;
@@ -114,12 +92,8 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Проверяет, находится ли напряжение в допустимой области
         /// </summary>
-        /// <param name="voltage">
-        /// Напряжение, кВ
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если напряжение в границах графика
-        /// </returns>
+        /// <param name="voltage">Напряжение, кВ</param>
+        /// <returns><c>true</c>, если напряжение в границах графика</returns>
         public bool Contains(double voltage)
         {
             return !IsAbove(voltage) && !IsBelow(voltage);
@@ -128,13 +102,9 @@ namespace VrdoPdg.Model.Entities
         /// <summary>
         /// Возвращает отклонение напряжения от допустимой области
         /// </summary>
-        /// <param name="voltage">
-        /// Напряжение, кВ
-        /// </param>
-        /// <returns>
-        /// Превышение верхней границы или снижение ниже нижней границы, кВ; 0
-        /// в границах графика
-        /// </returns>
+        /// <param name="voltage">Напряжение, кВ</param>
+        /// <returns>Превышение верхней границы или
+        /// снижение ниже нижней границы; 0 - в границах графика</returns>
         public double GetDeviation(double voltage)
         {
             if (IsAbove(voltage))
@@ -142,7 +112,9 @@ namespace VrdoPdg.Model.Entities
                 return voltage - UpperBound;
             }
 
-            return IsBelow(voltage) ? LowerBound - voltage : 0;
+            return IsBelow(voltage)
+                ? LowerBound - voltage
+                : 0;
         }
     }
 }

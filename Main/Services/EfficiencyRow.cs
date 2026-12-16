@@ -3,26 +3,19 @@ using VrdoPdg.Model.Entities;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Редактируемая строка таблицы эффективности КП.
+    /// Редактируемая строка таблицы эффективности КП
     /// </summary>
     public sealed class EfficiencyRow
     {
         /// <summary>
-        /// Создает строку таблицы эффективности.
+        /// Создает строку таблицы эффективности
         /// </summary>
-        /// <param name="priority">
-        /// Действующий приоритет.
-        /// </param>
-        /// <param name="deviceType">
-        /// Тип СКРМ.
-        /// </param>
-        /// <param name="deviceNumber">
-        /// Номер узла, реактора или узла подключения генератора
-        /// </param>
-        /// <param name="deviceId">
-        /// Код СКРМ в БД; <c>null</c> — строка добавлена или изменена
-        /// пользователем
-        /// </param>
+        /// <param name="priority">Действующий приоритет</param>
+        /// <param name="deviceType">Тип СКРМ</param>
+        /// <param name="deviceNumber">Номер узла, реактора или
+        /// узла подключения генератора</param>
+        /// <param name="deviceId">Код СКРМ в БД; <c>null</c> —
+        /// строка добавлена или изменена пользователем</param>
         public EfficiencyRow(int? priority, DeviceType deviceType,
             int? deviceNumber, int? deviceId = null)
         {
@@ -33,12 +26,12 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Действующий приоритет.
+        /// Действующий приоритет
         /// </summary>
         public int? Priority { get; set; }
 
         /// <summary>
-        /// Тип СКРМ.
+        /// Тип СКРМ
         /// </summary>
         public DeviceType DeviceType { get; set; }
 
@@ -57,11 +50,9 @@ namespace VrdoPdg.Model.Services
         public int? DeviceId { get; set; }
 
         /// <summary>
-        /// Создает копию строки.
+        /// Создает копию строки
         /// </summary>
-        /// <returns>
-        /// Копия строки.
-        /// </returns>
+        /// <returns>Копия строки</returns>
         public EfficiencyRow Clone()
         {
             return new EfficiencyRow(Priority, DeviceType, DeviceNumber,
@@ -70,19 +61,15 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Проверяет, совпадает ли строка с другой строкой по приоритету и
-        /// СКРМ.
+        /// СКРМ
         /// </summary>
-        /// <param name="other">
-        /// Другая строка.
-        /// </param>
-        /// <returns>
-        /// <c>true</c> , если строки совпадают.
-        /// </returns>
+        /// <param name="other">Другая строка</param>
+        /// <returns><c>true</c>, если строки совпадают</returns>
         public bool IsSameAs(EfficiencyRow? other)
         {
-            return other != null && other.Priority == Priority
-                && other.DeviceType == DeviceType
-                && other.DeviceNumber == DeviceNumber;
+            return other != null && other.Priority == Priority &&
+                other.DeviceType == DeviceType &&
+                other.DeviceNumber == DeviceNumber;
         }
     }
 }

@@ -270,8 +270,10 @@ namespace VrdoPdg.Infrastructure
                         transaction, ("INSERT INTO Device (type_dev, name_dev) " +
                             "VALUES ($type, $name); SELECT last_insert_rowid()")))
                     {
-                        insert.Parameters.AddWithValue("$type", template.TypeName);
-                        insert.Parameters.AddWithValue("$name", template.Name);
+                        insert.Parameters.
+                            AddWithValue("$type", template.TypeName);
+                        insert.Parameters.
+                            AddWithValue("$name", template.Name);
                         id = Convert.ToInt64(insert.ExecuteScalar(),
                             CultureInfo.InvariantCulture);
                     }
@@ -344,11 +346,13 @@ namespace VrdoPdg.Infrastructure
                             "FROM Efficiency_table WHERE id_cp = $cp")))
                     {
                         select.Parameters.AddWithValue("$cp", controlPointId);
-                        using (SqliteDataReader reader = select.ExecuteReader())
+                        using (SqliteDataReader reader =
+                            select.ExecuteReader())
                         {
                             while (reader.Read())
                             {
-                                existing[reader.GetInt32(0)] = !reader.IsDBNull(1);
+                                existing[reader.GetInt32(0)] =
+                                    !reader.IsDBNull(1);
                             }
                         }
                     }
@@ -375,8 +379,10 @@ namespace VrdoPdg.Infrastructure
                         using (SqliteCommand remove =
                             CreateCommand(connection, transaction, sql))
                         {
-                            remove.Parameters.AddWithValue("$cp", controlPointId);
-                            remove.Parameters.AddWithValue("$dev", pair.Key);
+                            remove.Parameters.
+                                AddWithValue("$cp", controlPointId);
+                            remove.Parameters.
+                                AddWithValue("$dev", pair.Key);
                             remove.ExecuteNonQuery();
                         }
                     }
@@ -580,9 +586,6 @@ namespace VrdoPdg.Infrastructure
                             "$qmax", SqliteType.Real);
                         SqliteParameter u = insert.Parameters.Add(
                             "$u", SqliteType.Real);
-                        SqliteParameter? p = hasActivePower
-                            ? insert.Parameters.Add("$p", SqliteType.Real)
-                            : null;
                         SqliteParameter isFixed = insert.Parameters.Add(
                             "$fixed", SqliteType.Integer);
 
@@ -597,12 +600,6 @@ namespace VrdoPdg.Infrastructure
                             qmin.Value = ToDbValue(item.MinReactivePower);
                             qmax.Value = ToDbValue(item.MaxReactivePower);
                             u.Value = ToDbValue(item.SetVoltage);
-
-                            if (p != null)
-                            {
-                                p.Value = ToDbValue(item.ActivePower);
-                            }
-
                             isFixed.Value = item.IsFixed
                                 ? 1
                                 : 0;
@@ -713,8 +710,8 @@ namespace VrdoPdg.Infrastructure
 
                 if (!reader.Read())
                 {
-                    throw new VrdoException(
-                        "Объект не найден в БД", "Код объекта: " + controlPointId);
+                    throw new VrdoException("Объект не найден в БД",
+                        "Код объекта: " + controlPointId);
                 }
                 systemId = reader.GetInt32(0);
                 name = reader.GetString(1);
@@ -788,7 +785,7 @@ namespace VrdoPdg.Infrastructure
         /// Добавляет дату графика без удаления существующих строк БД.
         /// Старые границы остаются без даты и не заменяют графики API.
         /// </summary>
-        /// <param name="connection">Открытое соединение с существующей БД</param>
+        /// <param name="connection">Открытое соединение с БД</param>
         private static void EnsureScheduleDateColumn(
             SqliteConnection connection)
         {
@@ -822,9 +819,9 @@ namespace VrdoPdg.Infrastructure
             DateTime value;
 
             if (DateTime.TryParseExact(text, DateTimeFormat,
-                    CultureInfo.InvariantCulture, DateTimeStyles.None, out value) ||
-                DateTime.TryParse(text, CultureInfo.InvariantCulture,
-                    DateTimeStyles.None, out value))
+                CultureInfo.InvariantCulture, DateTimeStyles.None, out value)
+                || DateTime.TryParse(text, CultureInfo.InvariantCulture,
+                DateTimeStyles.None, out value))
             {
                 return value;
             }
@@ -850,8 +847,8 @@ namespace VrdoPdg.Infrastructure
         /// <param name="transaction">Транзакция</param>
         /// <param name="sql">Текст запроса</param>
         /// <returns>Команда</returns>
-        private static SqliteCommand CreateCommand(
-            SqliteConnection connection, SqliteTransaction transaction, string sql)
+        private static SqliteCommand CreateCommand(SqliteConnection connection,
+            SqliteTransaction transaction, string sql)
         {
             SqliteCommand command = connection.CreateCommand();
             command.Transaction = transaction;
@@ -883,7 +880,8 @@ namespace VrdoPdg.Infrastructure
         /// <param name="connection">Открытое соединение с базой SQLite</param>
         /// <param name="column">Имя проверяемого столбца Device_mode</param>
         /// <returns>True, если столбец найден без учета регистра имени</returns>
-        private static bool HasColumn(SqliteConnection connection, string column)
+        private static bool HasColumn(
+            SqliteConnection connection, string column)
         {
             using var command = connection.CreateCommand();
             command.CommandText = "PRAGMA table_info(Device_mode)";
@@ -918,7 +916,8 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <inheritdoc />
-        public IReadOnlyDictionary<int, MandatoryPosition> GetMandatoryPositions()
+        public IReadOnlyDictionary<int, MandatoryPosition>
+            GetMandatoryPositions()
         {
             using var connection = OpenConnection();
             EnsurePositionColumn(connection);

@@ -11,21 +11,13 @@ namespace VrdoPdg.Model.SmpSmzu
         /// <summary>
         /// Создает содержимое файла smp_smzu.csv
         /// </summary>
-        /// <param name="lines">
-        /// Исходные строки файла без символов перевода строки
-        /// </param>
-        /// <param name="records">
-        /// Разобранные записи
-        /// </param>
-        /// <param name="newLine">
-        /// Последовательность перевода строки, используемая в файле
-        /// </param>
-        /// <param name="encoding">
-        /// Кодировка файла.
-        /// </param>
-        /// <param name="decimalSeparator">
-        /// Десятичный разделитель значений; <c>null</c> , если не определен
-        /// </param>
+        /// <param name="lines">Исходные строки файла без
+        /// символов перевода строки</param>
+        /// <param name="records">Разобранные записи</param>
+        /// <param name="newLine">Последовательность перевода строки, используемая в файле</param>
+        /// <param name="encoding">Кодировка файла</param>
+        /// <param name="decimalSeparator">Десятичный разделитель значений;
+        /// <c>null</c>, если не определен</param>
         public SmpSmzuDocument(IReadOnlyList<string> lines,
             IReadOnlyList<SmpSmzuRecord> records, string newLine,
             Encoding encoding, char? decimalSeparator)

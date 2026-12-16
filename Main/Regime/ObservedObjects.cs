@@ -12,14 +12,10 @@ namespace VrdoPdg.Model.Regime
     public sealed class ObservedObjects
     {
         /// <summary>
-        /// Создает перечень наблюдаемых объектов.
+        /// Создает перечень наблюдаемых объектов
         /// </summary>
-        /// <param name="nodeNumbers">
-        /// Номера узлов (ny).
-        /// </param>
-        /// <param name="reactorNumbers">
-        /// Номера реакторов (Id).
-        /// </param>
+        /// <param name="nodeNumbers">Номера узлов (ny)</param>
+        /// <param name="reactorNumbers">Номера реакторов (Id)</param>
         public ObservedObjects(IEnumerable<int> nodeNumbers,
             IEnumerable<int> reactorNumbers)
         {
@@ -40,12 +36,12 @@ namespace VrdoPdg.Model.Regime
         }
 
         /// <summary>
-        /// Номера узлов (ny).
+        /// Номера узлов (ny)
         /// </summary>
         public IReadOnlyList<int> NodeNumbers { get; private set; }
 
         /// <summary>
-        /// Номера реакторов (Id).
+        /// Номера реакторов (Id)
         /// </summary>
         public IReadOnlyList<int> ReactorNumbers { get; private set; }
 

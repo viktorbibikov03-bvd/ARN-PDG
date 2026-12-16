@@ -9,15 +9,9 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Создает состояние реактора
         /// </summary>
-        /// <param name="reactorNumber">
-        /// Номер реактора
-        /// </param>
-        /// <param name="hour">
-        /// Час суток
-        /// </param>
-        /// <param name="isOn">
-        /// Признак состояния «Включено»
-        /// </param>
+        /// <param name="reactorNumber">Номер реактора</param>
+        /// <param name="hour">Час суток</param>
+        /// <param name="isOn">Признак состояния «Включено»</param>
         public ObservedReactorState(int reactorNumber, int hour, bool isOn)
         {
             ReactorNumber = reactorNumber;

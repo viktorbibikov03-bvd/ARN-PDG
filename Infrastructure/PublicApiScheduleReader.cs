@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Text.RegularExpressions;
-
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Regime;
@@ -51,25 +50,15 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Выбирает почасовые границы однозначно сопоставленных по UID КП.
-        /// При allowMissing пропуски остаются для заполнения из БД/МТ.
-        /// Противоречивые графики не используются как данные API.
+        /// При allowMissing пропуски остаются для заполнения из БД.
         /// </summary>
-        /// <param name="json">
-        /// Ответ execute-script с оболочкой modelVersion/value.
-        /// </param>
-        /// <param name="controlPoints">
-        /// Справочник контрольных пунктов приложения.
-        /// </param>
-        /// <param name="date">
-        /// Дата суток ПДГ; не заменяется текущей датой компьютера.
-        /// </param>
-        /// <param name="allowMissing">
-        /// Вернуть имеющиеся часы; пропуски заполнит сервис резерва БД/МТ.
-        /// </param>
-        /// <returns>
-        /// Действующие границы с датой суток и временем получения.
-        /// При allowMissing результат может содержать не все часы КП.
-        /// </returns>
+        /// <param name="json">Ответ execute-script с оболочкой
+        /// modelVersion/value</param>
+        /// <param name="controlPoints">Список контрольных пунктов </param>
+        /// <param name="date">Дата суток ПДГ</param>
+        /// <param name="allowMissing">Возврат имеющихся часов</param>
+        /// <returns>Действующие границы с датой суток и
+        /// временем получения</returns>
         public IReadOnlyList<VoltageBounds> Read(string json,
             IReadOnlyList<ControlPoint> controlPoints, DateTime date,
             bool allowMissing = false)
@@ -77,6 +66,7 @@ namespace VrdoPdg.Infrastructure
             ArgumentNullException.ThrowIfNull(controlPoints);
             _settings.Validate();
             TimeSpan first = Clock(_settings.FirstHourTime);
+
             if (first >= TimeSpan.FromDays(1))
             {
                 throw new InvalidDataException(
@@ -85,51 +75,61 @@ namespace VrdoPdg.Infrastructure
 
             using JsonDocument document = JsonDocument.Parse(json);
             JsonElement root = document.RootElement;
+
             ModelVersion = root.TryGetProperty("modelVersion", out var model)
-                ? model.ToString() : null;
+                ? model.ToString()
+                : null;
+
             List<JsonElement> points = Array(root.GetProperty("value"))
                 .SelectMany(row => Array(row.GetProperty("vcp"))).ToList();
+
             ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
                 "Графики напряжения Public API",
                 "Версия модели: " + ModelVersion
                 + "; КП в ответе: " + points.Count);
+
             var byUid = new Dictionary<Guid, List<JsonElement>>();
             var byName = new Dictionary<string, List<JsonElement>>(
                 StringComparer.OrdinalIgnoreCase);
+
             foreach (JsonElement point in points)
             {
-                if (point.TryGetProperty("uid", out JsonElement identifier)
-                    && identifier.ValueKind == JsonValueKind.String
-                    && Guid.TryParse(identifier.GetString(), out Guid uid))
+                if (point.TryGetProperty("uid", out JsonElement identifier) &&
+                    identifier.ValueKind == JsonValueKind.String &&
+                    Guid.TryParse(identifier.GetString(), out Guid uid))
                 {
                     AddPoint(byUid, uid, point);
                 }
 
-                if (!_settings.RequireUidMapping
-                    && point.TryGetProperty("name", out JsonElement name)
-                    && name.ValueKind == JsonValueKind.String)
+                if (!_settings.RequireUidMapping &&
+                    point.TryGetProperty("name", out JsonElement name) &&
+                    name.ValueKind == JsonValueKind.String)
                 {
                     AddPoint(byName, Normalize(name.GetString()!), point);
                 }
             }
 
             var bindings = _settings.ControlPointMap.GroupBy(pair =>
-                Normalize(pair.Key), StringComparer.OrdinalIgnoreCase)
-                .ToDictionary(items => items.Key, items => items.Select(
-                item => item.Value).Distinct().ToArray(),
-                StringComparer.OrdinalIgnoreCase);
+                Normalize(pair.Key), StringComparer.OrdinalIgnoreCase).
+                    ToDictionary(items => items.Key, items => items.Select(
+                        item => item.Value).Distinct().ToArray(),
+                        StringComparer.OrdinalIgnoreCase);
+
             DateTime[] instants = Enumerable.Range(0,
-                RegimeSnapshot.HourCount).Select(index => date.Date.Add(first)
-                .AddHours(index + _settings.GraphTimeOffsetHours)).ToArray();
+                RegimeSnapshot.HourCount).Select(index => date.Date.
+                    Add(first).AddHours(index)).ToArray();
+
             var result = new List<VoltageBounds>();
             DateTime receivedAt = DateTime.Now;
             ProtocolEntry? incompleteGroup = null;
+
             foreach (ControlPoint cp in controlPoints)
             {
                 try
                 {
                     JsonElement? point = FindPoint(byUid, byName, bindings,
                         cp.Name, allowMissing);
+
                     if (!point.HasValue)
                     {
                         continue;
@@ -139,15 +139,18 @@ namespace VrdoPdg.Infrastructure
                         "limitSets")).ToArray();
                     var hourly = instants.Select(_ =>
                         new List<(double Low, double High)>()).ToArray();
+
                     foreach (JsonElement rule in rules)
                     {
                         int[] hours = GetHours(rule, instants);
+
                         if (hours.Length == 0)
                         {
                             continue;
                         }
 
                         var bounds = Bounds(rule);
+
                         foreach (int index in hours)
                         {
                             hourly[index].Add(bounds);
@@ -155,10 +158,12 @@ namespace VrdoPdg.Infrastructure
                     }
 
                     var complete = new List<VoltageBounds>();
+
                     for (int hour = 1; hour <= RegimeSnapshot.HourCount;
                         hour++)
                     {
                         var limits = hourly[hour - 1].Distinct().ToArray();
+
                         if (limits.Length == 0 && allowMissing)
                         {
                             continue;
@@ -168,8 +173,8 @@ namespace VrdoPdg.Infrastructure
                         {
                             throw new InvalidDataException("Час " + hour
                                 + ": " + (limits.Length == 0
-                                ? "нет действующих границ"
-                                : "несколько разных диапазонов"));
+                                    ? "нет действующих границ"
+                                    : "несколько разных диапазонов"));
                         }
 
                         complete.Add(new VoltageBounds(cp.Id, hour,
@@ -190,12 +195,12 @@ namespace VrdoPdg.Infrastructure
                 }
             }
 
-            if (!allowMissing && controlPoints.Count > 0
-                && result.Count == 0)
+            if (!allowMissing && controlPoints.Count > 0 &&
+                result.Count == 0)
             {
                 throw new InvalidDataException(
-                    "Public API не вернул полных графиков выбранных КП. "
-                    + "Проверьте соответствие КП, дату и тип дня.");
+                    "Public API не вернул полных графиков выбранных КП. " +
+                    "Проверьте соответствие КП, дату и тип дня.");
             }
 
             return result;
@@ -238,6 +243,7 @@ namespace VrdoPdg.Infrastructure
         {
             bindings.TryGetValue(Normalize(name), out string[]? configured);
             configured ??= System.Array.Empty<string>();
+
             if (configured.Length > 1)
             {
                 throw new InvalidDataException(
@@ -245,6 +251,7 @@ namespace VrdoPdg.Infrastructure
             }
 
             string? target = configured.SingleOrDefault();
+
             if (target == null && _settings.RequireUidMapping)
             {
                 if (allowMissing)
@@ -257,6 +264,7 @@ namespace VrdoPdg.Infrastructure
 
             target ??= name;
             bool uid = Guid.TryParse(target, out Guid wanted);
+
             if (_settings.RequireUidMapping && !uid)
             {
                 throw new InvalidDataException(
@@ -264,6 +272,7 @@ namespace VrdoPdg.Infrastructure
             }
 
             List<JsonElement>? matches;
+
             if (uid)
             {
                 byUid.TryGetValue(wanted, out matches);
@@ -299,24 +308,27 @@ namespace VrdoPdg.Infrastructure
         {
             int year = Integer(rule, "year");
             int month = Integer(rule, "month");
+
             if (year < 0 || year > 9999 || month < 0 || month > 12)
             {
                 throw new InvalidDataException("Некорректны год или месяц.");
             }
 
             int[] hours = Enumerable.Range(0, instants.Length).Where(index =>
-                (year == 0 || year == instants[index].Year)
-                && (month == 0 || month == instants[index].Month)).ToArray();
+                (year == 0 || year == instants[index].Year) &&
+                (month == 0 || month == instants[index].Month)).ToArray();
+
             if (hours.Length == 0)
             {
                 return hours;
             }
 
             string day = Text(rule, "dayType");
-            bool allDays = _settings.AllDayTypes.Any(value =>
-                Equal(value, day));
-            hours = hours.Where(index => allDays
-                || Equal(day, DayType(instants[index]))).ToArray();
+            bool allDays = _settings.AllDayTypes.Any(
+                value => Equal(value, day));
+            hours = hours.Where(index => allDays ||
+                Equal(day, DayType(instants[index]))).ToArray();
+
             if (hours.Length == 0 || !string.IsNullOrWhiteSpace(
                 _settings.TimeZoneName) && !Equal(Text(rule, "timeZoneName"),
                 _settings.TimeZoneName))
@@ -325,11 +337,13 @@ namespace VrdoPdg.Infrastructure
             }
 
             JsonElement span = rule.GetProperty("timeSpan");
-            if (span.TryGetProperty("validityPeriod", out var period)
-                && period.ValueKind == JsonValueKind.Object)
+
+            if (span.TryGetProperty("validityPeriod", out var period) &&
+                period.ValueKind == JsonValueKind.Object)
             {
                 DateTime? startDate = Date(period, "startDate");
                 DateTime? endDate = Date(period, "endDate");
+
                 if (startDate > endDate)
                 {
                     throw new InvalidDataException(
@@ -338,6 +352,7 @@ namespace VrdoPdg.Infrastructure
 
                 hours = hours.Where(index => !(instants[index].Date
                     < startDate || instants[index].Date > endDate)).ToArray();
+
                 if (hours.Length == 0)
                 {
                     return hours;
@@ -346,6 +361,7 @@ namespace VrdoPdg.Infrastructure
 
             TimeSpan start = Clock(Text(span, "startTime"));
             TimeSpan end = Clock(Text(span, "endTime"));
+
             if (start >= TimeSpan.FromDays(1))
             {
                 throw new InvalidDataException(
@@ -362,56 +378,45 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Возвращает тип дня с учетом явных праздников и переносов.
+        /// Возвращает тип дня с учетом явных праздников и переносов
         /// </summary>
-        /// <param name="date">
-        /// Дата конкретной расчетной точки.
-        /// </param>
-        /// <returns>
-        /// Имя типа дня из модели SCADA.
-        /// </returns>
+        /// <param name="date">Дата конкретной расчетной точки</param>
+        /// <returns>Имя типа дня из модели SCADA</returns>
         private string DayType(DateTime date)
         {
             string key = date.ToString("yyyy-MM-dd",
                 CultureInfo.InvariantCulture);
-            return _settings.DayTypeOverrides.TryGetValue(key,
-                out string? day) ? day
+            return _settings.DayTypeOverrides.TryGetValue(key, out string? day)
+                ? day
                 : date.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday
-                ? _settings.WeekendType : _settings.WorkdayType;
+                    ? _settings.WeekendType
+                    : _settings.WorkdayType;
         }
 
         /// <summary>
-        /// Читает физически допустимый диапазон напряжения, кВ.
+        /// Читает физически допустимый диапазон напряжения, кВ
         /// </summary>
-        /// <param name="rule">
-        /// Действующий набор ограничений API.
-        /// </param>
-        /// <returns>
-        /// Нижняя и верхняя границы диапазона.
-        /// </returns>
+        /// <param name="rule">Действующий набор ограничений API</param>
+        /// <returns>Нижняя и верхняя границы диапазона</returns>
         private static (double Low, double High) Bounds(JsonElement rule)
         {
             double low = Number(rule.GetProperty("uMin"));
             double high = Number(rule.GetProperty("uMax"));
-            if (!double.IsFinite(low) || !double.IsFinite(high)
-                || low <= 0 || low > high)
+
+            if (!double.IsFinite(low) || !double.IsFinite(high) ||
+                low <= 0 || low > high)
             {
                 throw new InvalidDataException(
                     "Некорректны значения uMin/uMax.");
             }
-
             return (low, high);
         }
 
         /// <summary>
         /// Читает массив Lua, включая пустую таблицу, представленную {}.
         /// </summary>
-        /// <param name="value">
-        /// Массив JSON или пустой объект JSON от Lua.
-        /// </param>
-        /// <returns>
-        /// Элементы массива; для пустой таблицы пустая последовательность.
-        /// </returns>
+        /// <param name="value">Массив JSON</param>
+        /// <returns>Элементы массива</returns>
         private static IEnumerable<JsonElement> Array(JsonElement value)
         {
             if (value.ValueKind == JsonValueKind.Array)
@@ -419,8 +424,8 @@ namespace VrdoPdg.Infrastructure
                 return value.EnumerateArray().ToArray();
             }
 
-            if (value.ValueKind == JsonValueKind.Object
-                && !value.EnumerateObject().Any())
+            if (value.ValueKind == JsonValueKind.Object &&
+                !value.EnumerateObject().Any())
             {
                 return System.Array.Empty<JsonElement>();
             }
@@ -429,17 +434,11 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Читает обязательное строковое поле JSON.
+        /// Читает обязательное строковое поле JSON
         /// </summary>
-        /// <param name="value">
-        /// Объект JSON с нужным полем.
-        /// </param>
-        /// <param name="name">
-        /// Имя поля в ответе Lua.
-        /// </param>
-        /// <returns>
-        /// Значение строкового поля.
-        /// </returns>
+        /// <param name="value">Объект JSON с нужным полем</param>
+        /// <param name="name">Имя поля в ответе Lua</param>
+        /// <returns>Значение строкового поля</returns>
         private static string Text(JsonElement value, string name)
         {
             return value.GetProperty(name).GetString()
@@ -449,12 +448,8 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Читает числовое значение, включая строковое представление API.
         /// </summary>
-        /// <param name="value">
-        /// Число JSON или строка с десятичной точкой.
-        /// </param>
-        /// <returns>
-        /// Значение числа без округления границ графика.
-        /// </returns>
+        /// <param name="value">Число JSON или строка с десятичной точкой</param>
+        /// <returns>Значение числа без округления границ графика</returns>
         private static double Number(JsonElement value)
         {
             if (value.ValueKind == JsonValueKind.Number
@@ -477,18 +472,13 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Читает обязательное целое календарное значение.
         /// </summary>
-        /// <param name="value">
-        /// Набор ограничений JSON.
-        /// </param>
-        /// <param name="name">
-        /// Имя календарного поля year или month.
-        /// </param>
-        /// <returns>
-        /// Целое число; явный ноль означает любое значение.
-        /// </returns>
+        /// <param name="value">Набор ограничений JSON</param>
+        /// <param name="name">Имя календарного поля year или month</param>
+        /// <returns>Целое число ноль означает любое значение</returns>
         private static int Integer(JsonElement value, string name)
         {
             double number = Number(value.GetProperty(name));
+
             if (!double.IsFinite(number) || number != Math.Truncate(number)
                 || number < int.MinValue || number > int.MaxValue)
             {
@@ -501,19 +491,13 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Читает календарную дату периода, не преобразуя ее часовой пояс.
         /// </summary>
-        /// <param name="value">
-        /// Объект validityPeriod.
-        /// </param>
-        /// <param name="name">
-        /// Поле startDate или endDate.
-        /// </param>
-        /// <returns>
-        /// Дата включительно либо null для открытого конца периода.
-        /// </returns>
+        /// <param name="value">Объект validityPeriod</param>
+        /// <param name="name">Поле startDate или endDate</param>
+        /// <returns>Дата, либо null для открытого конца периода</returns>
         private static DateTime? Date(JsonElement value, string name)
         {
-            if (!value.TryGetProperty(name, out var item)
-                || item.ValueKind == JsonValueKind.Null)
+            if (!value.TryGetProperty(name, out var item) ||
+                item.ValueKind == JsonValueKind.Null)
             {
                 return null;
             }
@@ -533,12 +517,8 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Разбирает время суток, включая конец дня 24:00:00.
         /// </summary>
-        /// <param name="value">
-        /// Текст времени из API или настроек приложения.
-        /// </param>
-        /// <returns>
-        /// Время в пределах от 00:00:00 до 24:00:00.
-        /// </returns>
+        /// <param name="value">Текст времени из API или настроек приложения</param>
+        /// <returns>Время в пределах от 00:00:00 до 24:00:00</returns>
         private static TimeSpan Clock(string value)
         {
             if (value is "24:00" or "24:00:00")
@@ -550,8 +530,7 @@ namespace VrdoPdg.Infrastructure
                 out TimeSpan time) || time < TimeSpan.Zero
                 || time > TimeSpan.FromDays(1))
             {
-                throw new InvalidDataException("Некорректное время "
-                    + value);
+                throw new InvalidDataException("Некорректное время " + value);
             }
 
             return time;
@@ -561,15 +540,10 @@ namespace VrdoPdg.Infrastructure
         /// Сравнивает имена без учета регистра и повторных пробелов.
         /// Напряжение и обозначение шин из имени не удаляются.
         /// </summary>
-        /// <param name="left">
-        /// Имя из справочника приложения или настройки.
-        /// </param>
-        /// <param name="right">
-        /// Имя объекта или типа дня из API.
-        /// </param>
-        /// <returns>
-        /// Имена совпадают после нормализации пробелов и буквы ё.
-        /// </returns>
+        /// <param name="left">Имя из справочника приложения</param>
+        /// <param name="right">Имя объекта или типа дня из API</param>
+        /// <returns>Совпадение имен после нормализации
+        /// пробелов и буквы ё</returns>
         private static bool Equal(string left, string right)
         {
             return string.Equals(Normalize(left), Normalize(right),
@@ -579,12 +553,12 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Нормализует пробелы и букву ё для индексов и сравнения имен.
         /// </summary>
-        /// <param name="value">Имя из API или настроек.</param>
-        /// <returns>Нормализованное имя.</returns>
+        /// <param name="value">Имя из API или настроек</param>
+        /// <returns>Нормализованное имя</returns>
         private static string Normalize(string value)
         {
-            return Regex.Replace(value.Trim(), @"\s+", " ")
-                .Replace('ё', 'е').Replace('Ё', 'Е');
+            return Regex.Replace(value.Trim(), @"\s+", " ").
+                Replace('ё', 'е').Replace('Ё', 'Е');
         }
     }
 }

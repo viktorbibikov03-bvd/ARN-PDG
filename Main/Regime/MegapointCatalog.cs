@@ -36,15 +36,10 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Создает перечень объектов МТ
         /// </summary>
-        /// <param name="nodes">
-        /// Наименования узлов по номеру узла (ny)
-        /// </param>
-        /// <param name="reactors">
-        /// Наименования реакторов по номеру реактора (Id)
-        /// </param>
-        /// <param name="generators">
-        /// Генераторы
-        /// </param>
+        /// <param name="nodes">Наименования узлов по номеру узла (ny)</param>
+        /// <param name="reactors">Наименования реакторов по
+        /// номеру реактора (Id)</param>
+        /// <param name="generators">Генераторы</param>
         public MegapointCatalog(IReadOnlyDictionary<int, string> nodes,
             IReadOnlyDictionary<int, string> reactors,
             IEnumerable<MegapointGenerator> generators)
@@ -54,6 +49,7 @@ namespace VrdoPdg.Model.Regime
             _reactors = reactors.ToDictionary(pair => pair.Key,
                 pair => pair.Value ?? string.Empty);
             _generators = new Dictionary<int, MegapointGenerator>();
+
             foreach (MegapointGenerator generator in generators)
             {
                 _generators[generator.Number] = generator;
@@ -63,65 +59,55 @@ namespace VrdoPdg.Model.Regime
         /// <summary>
         /// Возвращает наименование узла
         /// </summary>
-        /// <param name="nodeNumber">
-        /// Номер узла (ny)
-        /// </param>
+        /// <param name="nodeNumber"> Номер узла (ny)</param>
         /// <returns>
-        /// Наименование или <c>null</c> , если узла нет в МТ
+        /// Наименование или <c>null</c>, если узла нет в МТ
         /// </returns>
         public string? GetNodeName(int nodeNumber)
         {
             string? name;
-            return _nodes.TryGetValue(nodeNumber, out name) ? name : null;
+            return _nodes.TryGetValue(nodeNumber, out name)
+                ? name
+                : null;
         }
 
         /// <summary>
         /// Возвращает наименование реактора
         /// </summary>
-        /// <param name="reactorNumber">
-        /// Номер реактора (Id)
-        /// </param>
-        /// <returns>
-        /// Наименование или <c>null</c> , если реактора нет в МТ
-        /// </returns>
+        /// <param name="reactorNumber">Номер реактора (Id)</param>
+        /// <returns>Наименование или <c>null</c>, если реактора нет</returns>
         public string? GetReactorName(int reactorNumber)
         {
             string? name;
-            return _reactors.TryGetValue(reactorNumber,
-                out name) ? name : null;
+            return _reactors.TryGetValue(reactorNumber, out name)
+                ? name
+                : null;
         }
 
         /// <summary>
         /// Возвращает генератор по номеру
         /// </summary>
-        /// <param name="generatorNumber">
-        /// Номер генератора (Num)
-        /// </param>
-        /// <returns>
-        /// Генератор или <c>null</c> , если генератора нет в МТ
-        /// </returns>
+        /// <param name="generatorNumber">Номер генератора (Num)</param>
+        /// <returns>Генератор или <c>null</c>, если генератора нет</returns>
         public MegapointGenerator? GetGenerator(int generatorNumber)
         {
             MegapointGenerator? generator;
-            return _generators.TryGetValue(generatorNumber,
-                out generator) ? generator : null;
+            return _generators.TryGetValue(generatorNumber, out generator)
+                ? generator
+                : null;
         }
 
         /// <summary>
         /// Возвращает генераторы, подключенные к узлу, в порядке номеров
         /// </summary>
-        /// <param name="nodeNumber">
-        /// Номер узла (ny)
-        /// </param>
-        /// <returns>
-        /// Генераторы узла
-        /// </returns>
+        /// <param name="nodeNumber">Номер узла (ny)</param>
+        /// <returns>Генераторы узла</returns>
         public IReadOnlyList<MegapointGenerator> GetGeneratorsAtNode(
             int nodeNumber)
         {
             return _generators.Values.Where(generator =>
                 generator.NodeNumber == nodeNumber).OrderBy(generator =>
-                generator.Number).ToList();
+                    generator.Number).ToList();
         }
     }
 }
