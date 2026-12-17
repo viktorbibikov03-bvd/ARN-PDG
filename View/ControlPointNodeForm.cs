@@ -1,7 +1,6 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
-
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
@@ -12,33 +11,43 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Редактор основного узла выбранного контрольного пункта.
+    /// Редактор основного узла выбранного контрольного пункта
     /// </summary>
     internal sealed class ControlPointNodeForm : BorderlessForm
     {
-        /// <summary>Исходный контрольный пункт.</summary>
+        /// <summary>
+        /// Исходный контрольный пункт
+        /// </summary>
         private readonly ControlPoint _point;
 
-        /// <summary>Согласованное сохранение узла и схемы таблиц.</summary>
+        /// <summary>
+        /// Согласованное сохранение узла и схемы таблиц
+        /// </summary>
         private readonly ControlPointNodeService _service;
 
-        /// <summary>Каталог МТ для проверки нового узла.</summary>
+        /// <summary>
+        /// Каталог МТ для проверки нового узла
+        /// </summary>
         private readonly MegapointCatalog? _catalog;
 
-        /// <summary>Поле ввода нового номера узла.</summary>
+        /// <summary>
+        /// Поле ввода нового номера узла
+        /// </summary>
         private readonly TextBox _number;
 
-        /// <summary>Признак сохранения или закрытия без правок.</summary>
+        /// <summary>
+        /// Признак сохранения или закрытия без правок
+        /// </summary>
         private bool _confirmed;
 
-        /// <summary>Создает форму смены узла.</summary>
-        /// <param name="point">КП, выбранный в таблице эффективности.</param>
-        /// <param name="service">Сервис изменения БД и JSON.</param>
-        /// <param name="catalog">Каталог открытой МТ или null.</param>
-        public ControlPointNodeForm(
-            ControlPoint point,
-            ControlPointNodeService service,
-            MegapointCatalog? catalog)
+        /// <summary>
+        /// Создает форму смены узла
+        /// </summary>
+        /// <param name="point">КП, выбранный в таблице эффективности</param>
+        /// <param name="service">Сервис изменения БД и JSON</param>
+        /// <param name="catalog">Каталог открытой МТ или null</param>
+        public ControlPointNodeForm(ControlPoint point,
+            ControlPointNodeService service, MegapointCatalog? catalog)
         {
             _point = point;
             _service = service;
@@ -150,17 +159,23 @@ namespace VrdoPdg.View
             PerformLayout();
         }
 
-        /// <summary>Данные КП после успешного сохранения.</summary>
+        /// <summary>
+        /// Данные КП после успешного сохранения
+        /// </summary>
         public ControlPoint? UpdatedPoint { get; private set; }
 
-        /// <summary>Обновленная схема таблиц для текущего сеанса.</summary>
+        /// <summary>
+        /// Обновленная схема таблиц для текущего сеанса
+        /// </summary>
         public HourlyLayout? UpdatedLayout { get; private set; }
 
-        /// <summary>Создает подписанное поле номера узла.</summary>
-        /// <param name="caption">Подпись над полем.</param>
-        /// <param name="readOnly">Признак поля текущего узла.</param>
-        /// <param name="input">Созданное поле ввода.</param>
-        /// <returns>Панель поля с подписью и скругленной рамкой.</returns>
+        /// <summary>
+        /// Создает подписанное поле номера узла
+        /// </summary>
+        /// <param name="caption">Подпись над полем</param>
+        /// <param name="readOnly">Признак поля текущего узла</param>
+        /// <param name="input">Созданное поле ввода</param>
+        /// <returns>Панель поля с подписью и скругленной рамкой</returns>
         private static Panel CreateField(
             string caption, bool readOnly, out TextBox input)
         {
@@ -192,10 +207,13 @@ namespace VrdoPdg.View
             panel.Controls.Add(frame);
             panel.Controls.Add(label);
             input = edit;
+
             return panel;
         }
 
-        /// <summary>Проверяет номер и сохраняет основной узел КП.</summary>
+        /// <summary>
+        /// Проверяет номер и сохраняет основной узел КП
+        /// </summary>
         private void SaveNode()
         {
             if (!int.TryParse(_number.Text, out int number) || number <= 0)
@@ -233,15 +251,14 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Запрещает разворачивание модальной формы без рамки.
+        /// Запрещает разворачивание модальной формы без рамки
         /// </summary>
-        /// <param name="m">Сообщение Windows.</param>
+        /// <param name="m">Сообщение Windows</param>
         protected override void WndProc(ref Message m)
         {
-            if ((m.Msg == 0x00A3
-                && m.WParam == (IntPtr)NativeMethods.HtCaption)
-                || (m.Msg == 0x0112
-                    && (m.WParam.ToInt64() & 0xFFF0) == 0xF030))
+            if ((m.Msg == 0x00A3 &&
+                m.WParam == (IntPtr)NativeMethods.HtCaption) ||
+                (m.Msg == 0x0112 && (m.WParam.ToInt64() & 0xFFF0) == 0xF030))
             {
                 m.Result = IntPtr.Zero;
                 return;

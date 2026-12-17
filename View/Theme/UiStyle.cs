@@ -1,6 +1,5 @@
 using System.Drawing;
 using System.Windows.Forms;
-
 using VrdoPdg.View.Controls;
 
 namespace VrdoPdg.View.Theme
@@ -8,17 +7,17 @@ namespace VrdoPdg.View.Theme
     /// <summary>
     /// Применение оформления к элементам управления: кнопкам панели
     /// инструментов, кнопкам основного и второстепенного действия,
-    /// меткам-индикаторам и таблицам.
+    /// меткам-индикаторам и таблицам
     /// </summary>
     internal static class UiStyle
     {
         /// <summary>
-        /// Радиус скругления кнопок.
+        /// Радиус скругления кнопок
         /// </summary>
         public const int ButtonRadius = 8;
 
         /// <summary>
-        /// Размер значков кнопок, пикселей.
+        /// Размер значков кнопок, пикселей
         /// </summary>
         public const int IconSize = 32;
 
@@ -26,12 +25,8 @@ namespace VrdoPdg.View.Theme
         /// Оформляет кнопку без заливки (панель инструментов, «Загрузить»,
         /// «Справка»).
         /// </summary>
-        /// <param name="button">
-        /// Кнопка.
-        /// </param>
-        /// <param name="glyph">
-        /// Значок.
-        /// </param>
+        /// <param name="button">Кнопка</param>
+        /// <param name="glyph">Значок</param>
         public static void ApplyFlat(RoundedButton button, char? glyph)
         {
             ApplyCommon(button);
@@ -48,14 +43,10 @@ namespace VrdoPdg.View.Theme
 
         /// <summary>
         /// Оформляет кнопку с рамкой (второстепенное действие:
-        /// «Предпросмотр», «Отмена»).
+        /// «Предпросмотр», «Отмена»)
         /// </summary>
-        /// <param name="button">
-        /// Кнопка.
-        /// </param>
-        /// <param name="glyph">
-        /// Значок.
-        /// </param>
+        /// <param name="button">Кнопка</param>
+        /// <param name="glyph">Значок</param>
         public static void ApplyOutlined(RoundedButton button, char? glyph)
         {
             ApplyCommon(button);
@@ -74,14 +65,10 @@ namespace VrdoPdg.View.Theme
 
         /// <summary>
         /// Оформляет кнопку основного действия с зеленой заливкой
-        /// («Запустить», «Готово», «Сохранить», «Сравнить»).
+        /// («Запустить», «Готово», «Сохранить», «Сравнить»)
         /// </summary>
-        /// <param name="button">
-        /// Кнопка.
-        /// </param>
-        /// <param name="glyph">
-        /// Значок.
-        /// </param>
+        /// <param name="button">Кнопка</param>
+        /// <param name="glyph">Значок</param>
         public static void ApplyPrimary(RoundedButton button, char? glyph)
         {
             ApplyFilled(button, glyph, Palette.Accent, Palette.OnAccent);
@@ -89,34 +76,22 @@ namespace VrdoPdg.View.Theme
 
         /// <summary>
         /// Оформляет кнопку опасного действия с красной заливкой
-        /// («Остановить»).
+        /// («Остановить»)
         /// </summary>
-        /// <param name="button">
-        /// Кнопка.
-        /// </param>
-        /// <param name="glyph">
-        /// Значок.
-        /// </param>
+        /// <param name="button">Кнопка</param>
+        /// <param name="glyph">Значок</param>
         public static void ApplyDanger(RoundedButton button, char? glyph)
         {
             ApplyFilled(button, glyph, Palette.Danger, Palette.OnAccent);
         }
 
         /// <summary>
-        /// Оформляет метку-индикатор со скругленными краями.
+        /// Оформляет метку-индикатор со скругленными краями
         /// </summary>
-        /// <param name="button">
-        /// Кнопка, используемая как метка.
-        /// </param>
-        /// <param name="foreColor">
-        /// Цвет текста.
-        /// </param>
-        /// <param name="fillColor">
-        /// Цвет заливки.
-        /// </param>
-        /// <param name="glyph">
-        /// Значок.
-        /// </param>
+        /// <param name="button">Кнопка, используемая как метка</param>
+        /// <param name="foreColor">Цвет текста</param>
+        /// <param name="fillColor">Цвет заливки</param>
+        /// <param name="glyph">Значок</param>
         public static void ApplyPill(RoundedButton button, Color foreColor,
             Color fillColor, char? glyph)
         {
@@ -130,16 +105,15 @@ namespace VrdoPdg.View.Theme
             button.HoverState.FillColor = fillColor;
             button.HoverState.ForeColor = foreColor;
             button.PressedState.FillColor = fillColor;
-            button.Image = glyph.HasValue ? IconFactory.Create(glyph.Value,
-                foreColor, 24) : null;
+            button.Image = glyph.HasValue
+                ? IconFactory.Create(glyph.Value, foreColor, 24)
+                : null;
         }
 
         /// <summary>
-        /// Оформляет таблицу DataGridView в темной теме.
+        /// Оформляет таблицу DataGridView в темной теме
         /// </summary>
-        /// <param name="grid">
-        /// Таблица.
-        /// </param>
+        /// <param name="grid">Таблица</param>
         public static void ApplyGrid(DataGridView grid)
         {
             grid.BackgroundColor = Palette.Background;
@@ -152,8 +126,8 @@ namespace VrdoPdg.View.Theme
             grid.AllowUserToAddRows = false;
             grid.AllowUserToDeleteRows = false;
             grid.AllowUserToResizeRows = false;
-            grid.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None
-                ;
+            grid.ColumnHeadersBorderStyle =
+                DataGridViewHeaderBorderStyle.None;
             grid.ColumnHeadersHeightSizeMode =
                 DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             grid.ColumnHeadersDefaultCellStyle.BackColor =
@@ -171,20 +145,12 @@ namespace VrdoPdg.View.Theme
         }
 
         /// <summary>
-        /// Устанавливает значок кнопки для обычного и недоступного состояний.
+        /// Устанавливает значок кнопки для обычного и недоступного состояний
         /// </summary>
-        /// <param name="button">
-        /// Кнопка.
-        /// </param>
-        /// <param name="glyph">
-        /// Значок.
-        /// </param>
-        /// <param name="color">
-        /// Цвет значка.
-        /// </param>
-        /// <param name="disabledColor">
-        /// Цвет значка недоступной кнопки.
-        /// </param>
+        /// <param name="button">Кнопка</param>
+        /// <param name="glyph">Значок</param>
+        /// <param name="color">Цвет значка</param>
+        /// <param name="disabledColor">Цвет значка недоступной кнопки</param>
         public static void SetIcon(RoundedButton button, char? glyph,
             Color color, Color disabledColor)
         {
@@ -201,20 +167,12 @@ namespace VrdoPdg.View.Theme
         }
 
         /// <summary>
-        /// Оформляет кнопку с заливкой.
+        /// Оформляет кнопку с заливкой
         /// </summary>
-        /// <param name="button">
-        /// Кнопка.
-        /// </param>
-        /// <param name="glyph">
-        /// Значок.
-        /// </param>
-        /// <param name="fillColor">
-        /// Цвет заливки.
-        /// </param>
-        /// <param name="foreColor">
-        /// Цвет текста.
-        /// </param>
+        /// <param name="button">Кнопка</param>
+        /// <param name="glyph">Значок</param>
+        /// <param name="fillColor">Цвет заливки</param>
+        /// <param name="foreColor">Цвет текста</param>
         private static void ApplyFilled(RoundedButton button, char? glyph,
             Color fillColor, Color foreColor)
         {
@@ -222,8 +180,7 @@ namespace VrdoPdg.View.Theme
             button.FillColor = fillColor;
             button.ForeColor = foreColor;
             button.BorderThickness = 0;
-            button.HoverState.FillColor = ControlPaint.Light(fillColor,
-                0.15f);
+            button.HoverState.FillColor = ControlPaint.Light(fillColor, 0.15f);
             button.HoverState.ForeColor = foreColor;
             button.DisabledState.FillColor = Palette.SurfaceRaised;
             button.DisabledState.ForeColor = Palette.TextMuted;
@@ -232,11 +189,9 @@ namespace VrdoPdg.View.Theme
         }
 
         /// <summary>
-        /// Задает общие свойства кнопок.
+        /// Задает общие свойства кнопок
         /// </summary>
-        /// <param name="button">
-        /// Кнопка.
-        /// </param>
+        /// <param name="button">Кнопка</param>
         private static void ApplyCommon(RoundedButton button)
         {
             button.BorderRadius = ButtonRadius;

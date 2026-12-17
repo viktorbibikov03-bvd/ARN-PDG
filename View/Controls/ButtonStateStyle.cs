@@ -8,38 +8,38 @@ namespace VrdoPdg.View.Controls
     /// Оформление кнопки <see cref="RoundedButton" /> в одном из состояний:
     /// при наведении указателя, при нажатии, в отмеченном и в недоступном
     /// состояниях. Незаданные цвета и значок берутся из обычного состояния
-    /// кнопки.
+    /// кнопки
     /// </summary>
     [TypeConverter(typeof(ExpandableObjectConverter))]
     internal sealed class ButtonStateStyle
     {
         /// <summary>
-        /// Цвет заливки.
+        /// Цвет заливки
         /// </summary>
         private Color _fillColor = Color.Empty;
 
         /// <summary>
-        /// Цвет текста.
+        /// Цвет текста
         /// </summary>
         private Color _foreColor = Color.Empty;
 
         /// <summary>
-        /// Цвет рамки.
+        /// Цвет рамки
         /// </summary>
         private Color _borderColor = Color.Empty;
 
         /// <summary>
-        /// Значок.
+        /// Значок
         /// </summary>
         private Image? _image;
 
         /// <summary>
-        /// Возникает при изменении оформления.
+        /// Возникает при изменении оформления
         /// </summary>
         public event EventHandler? Changed;
 
         /// <summary>
-        /// Цвет заливки; пустой цвет — цвет обычного состояния.
+        /// Цвет заливки; пустой цвет — цвет обычного состояния
         /// </summary>
         [Description("Цвет заливки; пустой цвет — цвет обычного состояния.")]
         [DefaultValue(typeof(Color), "")]
@@ -58,7 +58,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет текста; пустой цвет — цвет обычного состояния.
+        /// Цвет текста; пустой цвет — цвет обычного состояния
         /// </summary>
         [Description("Цвет текста; пустой цвет — цвет обычного состояния.")]
         [DefaultValue(typeof(Color), "")]
@@ -77,7 +77,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет рамки; пустой цвет — цвет обычного состояния.
+        /// Цвет рамки; пустой цвет — цвет обычного состояния
         /// </summary>
         [Description("Цвет рамки; пустой цвет — цвет обычного состояния.")]
         [DefaultValue(typeof(Color), "")]
@@ -96,7 +96,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Значок; <c>null</c> — значок обычного состояния.
+        /// Значок; <c>null</c> — значок обычного состояния
         /// </summary>
         [Description("Значок; пусто — значок обычного состояния.")]
         [DefaultValue(null)]
@@ -116,10 +116,10 @@ namespace VrdoPdg.View.Controls
 
         /// <summary>
         /// Возвращает пустую строку, чтобы в окне свойств не выводилось имя
-        /// типа.
+        /// типа
         /// </summary>
         /// <returns>
-        /// Пустая строка.
+        /// Пустая строка
         /// </returns>
         public override string ToString()
         {
@@ -127,7 +127,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Сообщает об изменении оформления.
+        /// Сообщает об изменении оформления
         /// </summary>
         private void OnChanged()
         {

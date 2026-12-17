@@ -1,19 +1,15 @@
 namespace VrdoPdg.View.Layout
 {
     /// <summary>
-    /// Столбец таблицы по часам: вид значения и номер узла или реактора в МТ.
+    /// Столбец таблицы по часам: вид значения и номер узла или реактора в МТ
     /// </summary>
     internal sealed class HourlyLayoutColumn
     {
         /// <summary>
-        /// Создает столбец.
+        /// Создает столбец
         /// </summary>
-        /// <param name="kind">
-        /// Вид значения.
-        /// </param>
-        /// <param name="number">
-        /// Номер узла (ny) или реактора (Id).
-        /// </param>
+        /// <param name="kind">Вид значения</param>
+        /// <param name="number">Номер узла (ny) или реактора (Id)</param>
         public HourlyLayoutColumn(HourlyLayoutColumnKind kind, int number)
         {
             Kind = kind;
@@ -21,17 +17,17 @@ namespace VrdoPdg.View.Layout
         }
 
         /// <summary>
-        /// Вид значения.
+        /// Вид значения
         /// </summary>
         public HourlyLayoutColumnKind Kind { get; }
 
         /// <summary>
-        /// Номер узла (ny) или реактора (Id).
+        /// Номер узла (ny) или реактора (Id)
         /// </summary>
         public int Number { get; }
 
         /// <summary>
-        /// Признак столбца реактора.
+        /// Признак столбца реактора
         /// </summary>
         public bool IsReactor => Kind == HourlyLayoutColumnKind.Reactor;
     }

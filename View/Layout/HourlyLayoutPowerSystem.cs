@@ -10,12 +10,8 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Создает энергосистему
         /// </summary>
-        /// <param name="name">
-        /// Наименование энергосистемы
-        /// </param>
-        /// <param name="blocks">
-        /// Блоки КП.
-        /// </param>
+        /// <param name="name">Наименование энергосистемы</param>
+        /// <param name="blocks">Блоки КП</param>
         public HourlyLayoutPowerSystem(string name,
             IReadOnlyList<HourlyLayoutBlock> blocks)
         {

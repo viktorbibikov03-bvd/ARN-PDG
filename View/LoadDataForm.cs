@@ -2,7 +2,6 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
-
 using VrdoPdg.Model;
 using VrdoPdg.Model.Services;
 using VrdoPdg.View.Controls;
@@ -12,37 +11,37 @@ namespace VrdoPdg.View
 {
     /// <summary>
     /// Модальное окно «Загрузка данных»: выбор МТ и топологии. Задания
-    /// smp_vzd.csv загружаются автоматически по дате СМЗУ.
+    /// smp_vzd.csv загружаются автоматически по дате СМЗУ
     /// </summary>
     internal sealed partial class LoadDataForm : BorderlessForm
     {
         /// <summary>
-        /// Имя файла МТ по умолчанию.
+        /// Имя файла МТ по умолчанию
         /// </summary>
         private const string MegapointFileName = "smzu_mega_act.mptsmz";
 
         /// <summary>
-        /// Имя файла топологии по умолчанию.
+        /// Имя файла топологии по умолчанию
         /// </summary>
         private const string SmpSmzuFileName = "smp_smzu.csv";
 
         /// <summary>
-        /// Каталог исходных режимов по датам СМЗУ.
+        /// Каталог исходных режимов по датам СМЗУ
         /// </summary>
         private readonly string _filesRegimDirectory;
 
         /// <summary>
-        /// Файл с именем каталога даты СМЗУ.
+        /// Файл с именем каталога даты СМЗУ
         /// </summary>
         private readonly string _smzuDateFile;
 
         /// <summary>
-        /// Каталог файла топологии внутри каталога результатов суток.
+        /// Каталог файла топологии внутри каталога результатов суток
         /// </summary>
         private const string SmpSmzuDirectory = "BarsCSV";
 
         /// <summary>
-        /// Создает окно для конструктора форм.
+        /// Создает окно для конструктора форм
         /// </summary>
         public LoadDataForm()
         {
@@ -53,23 +52,16 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает окно загрузки данных.
+        /// Создает окно загрузки данных
         /// </summary>
-        /// <param name="megapointPath">
-        /// Путь к ранее загруженному файлу МТ.
-        /// </param>
-        /// <param name="smpSmzuPath">
-        /// Путь к ранее загруженному файлу smp_smzu.csv.
-        /// </param>
-        /// <param name="resultsDirectory">
-        /// Каталог результатов ПО Барс-МДП.
-        /// </param>
-        /// <param name="filesRegimDirectory">
-        /// Каталог исходных режимов FilesRegim.
-        /// </param>
-        /// <param name="smzuDateFile">
-        /// Файл tDATE_smzu.txt с именем каталога даты СМЗУ.
-        /// </param>
+        /// <param name="megapointPath">Путь к ранее загруженному файлу МТ</param>
+        /// <param name="smpSmzuPath">Путь к ранее загруженному
+        /// файлу smp_smzu.csv</param>
+        /// <param name="resultsDirectory">Каталог результатов ПО Барс-МДП</param>
+        /// <param name="filesRegimDirectory">Каталог исходных
+        /// режимов FilesRegim</param>
+        /// <param name="smzuDateFile">Файл tDATE_smzu.txt с именем
+        /// каталога даты СМЗУ</param>
         public LoadDataForm(string? megapointPath, string? smpSmzuPath,
             string resultsDirectory, string filesRegimDirectory,
             string smzuDateFile) : this()
@@ -83,6 +75,7 @@ namespace VrdoPdg.View
             _smpSmzuCard.Extension = SourceFileValidator.SmpSmzuExtension;
             _smpSmzuCard.SetHint(SmpSmzuFileName);
             string? dayDirectory = FindLatestDayDirectory(resultsDirectory);
+
             if (dayDirectory != null)
             {
                 _megapointCard.SetHint(Path.Combine(dayDirectory,
@@ -111,41 +104,39 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Путь к выбранному файлу МТ.
+        /// Путь к выбранному файлу МТ
         /// </summary>
         public string? MegapointPath => _megapointCard.FilePath;
 
         /// <summary>
-        /// Путь к выбранному файлу smp_smzu.csv.
+        /// Путь к выбранному файлу smp_smzu.csv
         /// </summary>
         public string? SmpSmzuPath => _smpSmzuCard.FilePath;
 
         /// <summary>
-        /// Путь к smp_vzd.csv, определенный при нажатии «Готово».
+        /// Путь к smp_vzd.csv, определенный при нажатии «Готово»
         /// </summary>
         public string? SmpVzdPath { get; private set; }
 
         /// <summary>
-        /// Ищет последний по времени изменения каталог результатов суток.
+        /// Ищет последний по времени изменения каталог результатов суток
         /// </summary>
-        /// <param name="resultsDirectory">
-        /// Каталог результатов ПО Барс-МДП.
-        /// </param>
-        /// <returns>
-        /// Каталог суток или <c>null</c> , если каталог результатов
-        /// недоступен.
-        /// </returns>
+        /// <param name="resultsDirectory">Каталог результатов
+        /// ПО Барс-МДП</param>
+        /// <returns>Каталог суток или <c>null</c>, если каталог
+        /// результатов недоступен</returns>
         private static string? FindLatestDayDirectory(string resultsDirectory)
         {
             try
             {
                 return Directory.Exists(resultsDirectory)
-                    ? Directory.GetDirectories(
-                    resultsDirectory).OrderByDescending(
-                    Directory.GetLastWriteTime).FirstOrDefault() : null;
+                    ? Directory.GetDirectories(resultsDirectory).
+                        OrderByDescending(Directory.GetLastWriteTime).
+                            FirstOrDefault()
+                    : null;
             }
-            catch (Exception exception) when (exception is IOException
-                || exception is UnauthorizedAccessException)
+            catch (Exception exception) when (exception is IOException ||
+                exception is UnauthorizedAccessException)
             {
                 return null;
             }
@@ -153,20 +144,12 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Открывает диалог выбора файла и проверяет выбранный файл. Если
-        /// файл не прошел проверку, карточка сохраняет прежнее состояние.
+        /// файл не прошел проверку, карточка сохраняет прежнее состояние
         /// </summary>
-        /// <param name="card">
-        /// Карточка файла.
-        /// </param>
-        /// <param name="filter">
-        /// Фильтр диалога по расширению.
-        /// </param>
-        /// <param name="extension">
-        /// Ожидаемое расширение.
-        /// </param>
-        /// <param name="hintPath">
-        /// Предлагаемый путь к файлу.
-        /// </param>
+        /// <param name="card">Карточка файла</param>
+        /// <param name="filter">Фильтр диалога по расширению</param>
+        /// <param name="extension">Ожидаемое расширение</param>
+        /// <param name="hintPath">Предлагаемый путь к файлу</param>
         private void ChooseFile(FileCard card, string filter,
             string extension, string hintPath)
         {
@@ -176,8 +159,10 @@ namespace VrdoPdg.View
                 dialog.Filter = filter;
                 dialog.CheckFileExists = false;
                 string currentPath = hintPath;
-                string? directory = string.IsNullOrEmpty(currentPath) ? null
+                string? directory = string.IsNullOrEmpty(currentPath)
+                    ? null
                     : Path.GetDirectoryName(currentPath);
+
                 if (directory != null && Directory.Exists(directory))
                 {
                     dialog.InitialDirectory = directory;
@@ -207,7 +192,7 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Делает кнопку «Готово» доступной после выбора МТ и топологии.
+        /// Делает кнопку «Готово» доступной после выбора МТ и топологии
         /// </summary>
         private void UpdateDoneButton()
         {
@@ -216,16 +201,12 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Выбирает файл МТ.
+        /// Выбирает файл МТ
         /// </summary>
-        /// <param name="sender">
-        /// Карточка.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
-        private void MegapointCard_ChooseRequested(object? sender,
-            EventArgs e)
+        /// <param name="sender">Карточка</param>
+        /// <param name="e">Аргументы события</param>
+        private void MegapointCard_ChooseRequested(
+            object? sender, EventArgs e)
         {
             ChooseFile(_megapointCard, "Мегаточка СМЗУ (*.mptsmz)|*.mptsmz",
                 SourceFileValidator.MegapointExtension,
@@ -233,14 +214,10 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Выбирает файл smp_smzu.csv.
+        /// Выбирает файл smp_smzu.csv
         /// </summary>
-        /// <param name="sender">
-        /// Карточка.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Карточка</param>
+        /// <param name="e">Аргументы события</param>
         private void SmpSmzuCard_ChooseRequested(object? sender, EventArgs e)
         {
             ChooseFile(_smpSmzuCard, "Топология сети (*.csv)|*.csv",
@@ -250,14 +227,10 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Определяет smp_vzd.csv по текущей дате СМЗУ и подтверждает выбор.
-        /// При ошибке оставляет окно открытым и показывает причину.
+        /// При ошибке оставляет окно открытым и показывает причину
         /// </summary>
-        /// <param name="sender">
-        /// Кнопка «Готово».
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Кнопка «Готово»</param>
+        /// <param name="e">Аргументы события</param>
         private void DoneButton_Click(object? sender, EventArgs e)
         {
             if (!_megapointCard.IsLoaded || !_smpSmzuCard.IsLoaded)
@@ -281,28 +254,20 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Закрывает окно без изменения ранее загруженных данных.
+        /// Закрывает окно без изменения ранее загруженных данных
         /// </summary>
-        /// <param name="sender">
-        /// Кнопка «Отмена» или кнопка закрытия.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Кнопка «Отмена» или кнопка закрытия</param>
+        /// <param name="e">Аргументы события</param>
         private void CancelButton_Click(object? sender, EventArgs e)
         {
             DialogResult = DialogResult.Cancel;
         }
 
         /// <summary>
-        /// Закрывает окно клавишей Esc.
+        /// Закрывает окно клавишей Esc
         /// </summary>
-        /// <param name="sender">
-        /// Окно.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Окно</param>
+        /// <param name="e">Аргументы события</param>
         private void LoadDataForm_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)

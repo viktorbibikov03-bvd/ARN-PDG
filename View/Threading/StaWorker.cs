@@ -9,23 +9,23 @@ namespace VrdoPdg.View.Threading
     /// Рабочий поток с однопоточным подразделением (STA) для обращений к
     /// ASTRALib. Загрузка данных и расчет выполняются в этом потоке
     /// асинхронно, не блокируя главное окно; объект ASTRALib создается и
-    /// используется только в нем.
+    /// используется только в нем
     /// </summary>
     internal sealed class StaWorker : IDisposable
     {
         /// <summary>
-        /// Очередь операций рабочего потока.
+        /// Очередь операций рабочего потока
         /// </summary>
         private readonly BlockingCollection<Action> _queue =
             new BlockingCollection<Action>();
 
         /// <summary>
-        /// Рабочий поток.
+        /// Рабочий поток
         /// </summary>
         private readonly Thread _thread;
 
         /// <summary>
-        /// Создает и запускает рабочий поток.
+        /// Создает и запускает рабочий поток
         /// </summary>
         public StaWorker()
         {
@@ -39,21 +39,14 @@ namespace VrdoPdg.View.Threading
         }
 
         /// <summary>
-        /// Выполняет функцию в рабочем потоке.
+        /// Выполняет функцию в рабочем потоке
         /// </summary>
-        /// <typeparam name="T">
-        /// Тип результата.
-        /// </typeparam>
-        /// <param name="function">
-        /// Функция.
-        /// </param>
-        /// <returns>
-        /// Задача с результатом функции.
-        /// </returns>
+        /// <typeparam name="T">Тип результата</typeparam>
+        /// <param name="function">Функция</param>
+        /// <returns>Задача с результатом функции</returns>
         public Task<T> Run<T>(Func<T> function)
         {
-            TaskCompletionSource<T> completion =
-                new TaskCompletionSource<T>(
+            TaskCompletionSource<T> completion = new TaskCompletionSource<T>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
             _queue.Add(() =>
             {
@@ -74,14 +67,10 @@ namespace VrdoPdg.View.Threading
         }
 
         /// <summary>
-        /// Выполняет действие в рабочем потоке.
+        /// Выполняет действие в рабочем потоке
         /// </summary>
-        /// <param name="action">
-        /// Действие.
-        /// </param>
-        /// <returns>
-        /// Задача выполнения действия.
-        /// </returns>
+        /// <param name="action">Действие</param>
+        /// <returns>Задача выполнения действия</returns>
         public Task Run(Action action)
         {
             return Run(() =>
@@ -92,7 +81,7 @@ namespace VrdoPdg.View.Threading
         }
 
         /// <summary>
-        /// Завершает рабочий поток после выполнения поставленных операций.
+        /// Завершает рабочий поток после выполнения поставленных операций
         /// </summary>
         public void Dispose()
         {
@@ -102,7 +91,7 @@ namespace VrdoPdg.View.Threading
         }
 
         /// <summary>
-        /// Выполняет операции очереди до завершения добавления.
+        /// Выполняет операции очереди до завершения добавления
         /// </summary>
         private void ProcessQueue()
         {

@@ -12,22 +12,15 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Создает КП
         /// </summary>
-        /// <param name="name">
-        /// Наименование КП
-        /// </param>
-        /// <param name="groups">
-        /// Разделы КП
-        /// </param>
-        /// <param name="lowerVoltageBound">
-        /// Нижняя граница напряжения на шинах КП, кВ; <c>null</c> — общая
-        /// </param>
-        /// <param name="upperVoltageBound">
-        /// Верхняя граница напряжения на шинах КП, кВ; <c>null</c> — общая
-        /// </param>
+        /// <param name="name">Наименование КП</param>
+        /// <param name="groups">Разделы КП</param>
+        /// <param name="lowerVoltageBound">Нижняя граница напряжения на
+        /// шинах КП, кВ; <c>null</c> — общая</param>
+        /// <param name="upperVoltageBound">Верхняя граница напряжения на
+        /// шинах КП, кВ; <c>null</c> — общая</param>
         public HourlyLayoutControlPoint(string name,
             IReadOnlyList<HourlyLayoutGroup> groups,
-            double? lowerVoltageBound = null, double? upperVoltageBound = null
-            )
+            double? lowerVoltageBound = null, double? upperVoltageBound = null)
         {
             Name = name;
             Groups = groups;

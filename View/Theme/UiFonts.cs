@@ -85,12 +85,13 @@ namespace VrdoPdg.View.Theme
         /// Возвращает шрифт из кэша, создавая его при первом обращении
         /// </summary>
         /// <param name="family">Семейство шрифта</param>
-        /// <param name="size">Размер, пт.</param>
+        /// <param name="size">Размер, пт</param>
         /// <param name="style">Стиль</param>
         /// <returns>Шрифт</returns>
         private static Font Get(string family, float size, FontStyle style)
         {
             Font? font;
+
             if (!_fonts.TryGetValue((family, size, style), out font))
             {
                 font = new Font(family, size, style, GraphicsUnit.Point);

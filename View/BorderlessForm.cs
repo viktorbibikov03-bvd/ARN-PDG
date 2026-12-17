@@ -2,7 +2,6 @@ using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-
 using VrdoPdg.View.Theme;
 
 namespace VrdoPdg.View
@@ -13,27 +12,27 @@ namespace VrdoPdg.View
     /// углы скругляет система, в Windows 10 окно обрезается по контуру со
     /// скругленными углами и обводится рамкой. Окно перетаскивается за
     /// свободную область и за элементы, переданные методу
-    /// <see cref="EnableWindowDrag" /> .
+    /// <see cref="EnableWindowDrag" />
     /// </summary>
     internal class BorderlessForm : Form
     {
         /// <summary>
-        /// Стиль класса окна CS_DROPSHADOW: тень под окном.
+        /// Стиль класса окна CS_DROPSHADOW: тень под окном
         /// </summary>
         private const int DropShadowClassStyle = 0x00020000;
 
         /// <summary>
-        /// Радиус скругления углов по умолчанию, пикселей.
+        /// Радиус скругления углов по умолчанию, пикселей
         /// </summary>
         private const int DefaultCornerRadius = 18;
 
         /// <summary>
-        /// Признак скругления углов средствами системы (Windows 11).
+        /// Признак скругления углов средствами системы (Windows 11)
         /// </summary>
         private bool _hasSystemCorners;
 
         /// <summary>
-        /// Создает окно без рамки.
+        /// Создает окно без рамки
         /// </summary>
         public BorderlessForm()
         {
@@ -44,7 +43,7 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Параметры создания окна: добавляется тень под окном.
+        /// Параметры создания окна: добавляется тень под окном
         /// </summary>
         protected override CreateParams CreateParams
         {
@@ -58,7 +57,7 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Делает элементы управления областью перетаскивания окна:
-        /// заголовок, пояснения, панели.
+        /// заголовок, пояснения, панели
         /// </summary>
         /// <param name="controls">
         /// Элементы управления.
@@ -72,11 +71,9 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Скругляет углы окна после создания его дескриптора.
+        /// Скругляет углы окна после создания его дескриптора
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="e">Аргументы события</param>
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
@@ -86,11 +83,9 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Обновляет контур окна при изменении размера.
+        /// Обновляет контур окна при изменении размера
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="e">Аргументы события</param>
         protected override void OnSizeChanged(EventArgs e)
         {
             base.OnSizeChanged(e);
@@ -98,14 +93,13 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Рисует рамку окна, если углы окна не скругляет система.
+        /// Рисует рамку окна, если углы окна не скругляет система
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="e">Аргументы события</param>
         protected override void OnPaint(PaintEventArgs e)
         {
             base.OnPaint(e);
+
             if (_hasSystemCorners)
             {
                 return;
@@ -128,16 +122,15 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Обрабатывает сообщения окна: свободная область окна считается
-        /// заголовком, за который окно перетаскивается.
+        /// заголовком, за который окно перетаскивается
         /// </summary>
-        /// <param name="m">
-        /// Сообщение.
-        /// </param>
+        /// <param name="m">Сообщение</param>
         protected override void WndProc(ref Message m)
         {
             base.WndProc(ref m);
-            if (!DesignMode && m.Msg == NativeMethods.WmNcHitTest
-                && m.Result == (IntPtr)NativeMethods.HtClient)
+
+            if (!DesignMode && m.Msg == NativeMethods.WmNcHitTest &&
+                m.Result == (IntPtr)NativeMethods.HtClient)
             {
                 m.Result = (IntPtr)NativeMethods.HtCaption;
             }
@@ -145,7 +138,7 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Обрезает окно по контуру со скругленными углами, если углы окна не
-        /// скругляет система.
+        /// скругляет система
         /// </summary>
         private void UpdateRegion()
         {
@@ -167,14 +160,10 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Начинает перетаскивание окна при нажатии левой кнопки мыши на
-        /// области перетаскивания.
+        /// области перетаскивания
         /// </summary>
-        /// <param name="sender">
-        /// Область перетаскивания.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Область перетаскивания</param>
+        /// <param name="e">Аргументы события</param>
         private void DragArea_MouseDown(object? sender, MouseEventArgs e)
         {
             if (e.Button != MouseButtons.Left)

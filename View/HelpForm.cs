@@ -3,45 +3,45 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
 using System.Windows.Forms;
-
 using VrdoPdg.View.Theme;
 
 namespace VrdoPdg.View
 {
     /// <summary>
     /// Окно справки: оглавление руководства пользователя и содержимое
-    /// выбранного раздела.
+    /// выбранного раздела
     /// </summary>
     internal sealed partial class HelpForm : Form
     {
         /// <summary>
-        /// Имя ресурса руководства пользователя.
+        /// Имя ресурса руководства пользователя
         /// </summary>
         private const string GuideResourceName = "VrdoPdg.View.UserGuide.md";
 
         /// <summary>
-        /// Признак заголовка раздела в тексте руководства.
+        /// Признак заголовка раздела в тексте руководства
         /// </summary>
         private const string SectionPrefix = "# ";
 
         /// <summary>
-        /// Признак пункта списка в тексте руководства.
+        /// Признак пункта списка в тексте руководства
         /// </summary>
         private const string BulletPrefix = "- ";
 
         /// <summary>
-        /// Разделы руководства: заголовок и строки текста.
+        /// Разделы руководства: заголовок и строки текста
         /// </summary>
         private readonly List<KeyValuePair<string, List<string>>> _sections =
             new List<KeyValuePair<string, List<string>>>();
 
         /// <summary>
-        /// Создает окно справки.
+        /// Создает окно справки
         /// </summary>
         public HelpForm()
         {
             InitializeComponent();
             LoadGuide();
+
             foreach (KeyValuePair<string, List<string>> section in _sections)
             {
                 _sectionList.Items.Add(section.Key);
@@ -54,11 +54,9 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Включает темный заголовок окна.
+        /// Включает темный заголовок окна
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="e">Аргументы события</param>
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
@@ -67,13 +65,13 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Загружает руководство пользователя из ресурсов и делит его на
-        /// разделы.
+        /// разделы
         /// </summary>
         private void LoadGuide()
         {
             using (Stream? stream =
                 typeof(HelpForm).Assembly.GetManifestResourceStream(
-                GuideResourceName))
+                    GuideResourceName))
             {
                 if (stream == null)
                 {
@@ -87,6 +85,7 @@ namespace VrdoPdg.View
                 {
                     List<string>? lines = null;
                     string? line;
+
                     while ((line = reader.ReadLine()) != null)
                     {
                         if (line.StartsWith(SectionPrefix,
@@ -109,11 +108,9 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Выводит содержимое раздела.
+        /// Выводит содержимое раздела
         /// </summary>
-        /// <param name="index">
-        /// Индекс раздела.
-        /// </param>
+        /// <param name="index">Индекс раздела</param>
         private void ShowSection(int index)
         {
             if (index < 0 || index >= _sections.Count)
@@ -125,8 +122,9 @@ namespace VrdoPdg.View
             _contentBox.Clear();
             _contentBox.SelectionFont = UiFonts.Semibold(16f);
             _contentBox.SelectionColor = Palette.Text;
-            _contentBox.AppendText(section.Key + Environment.NewLine
-                + Environment.NewLine);
+            _contentBox.AppendText(section.Key + Environment.NewLine +
+                Environment.NewLine);
+
             foreach (string line in section.Value)
             {
                 bool isBullet = line.StartsWith(BulletPrefix,
@@ -135,10 +133,13 @@ namespace VrdoPdg.View
                 _contentBox.SelectionColor = Color.FromArgb(220, 220, 220);
                 _contentBox.SelectionIndent = isBullet ? 18 : 0;
                 _contentBox.SelectionHangingIndent = isBullet ? 14 : 0;
-                string text = isBullet ? "•  "
-                    + line.Substring(BulletPrefix.Length) : line;
+                string text = isBullet
+                    ? "•  " + line.Substring(BulletPrefix.Length)
+                    : line;
+
                 _contentBox.AppendText(text + Environment.NewLine + (isBullet
-                    ? string.Empty : Environment.NewLine));
+                    ? string.Empty
+                    : Environment.NewLine));
             }
 
             _contentBox.SelectionStart = 0;
@@ -146,14 +147,10 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Рисует пункт оглавления.
+        /// Рисует пункт оглавления
         /// </summary>
-        /// <param name="sender">
-        /// Оглавление.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Оглавление</param>
+        /// <param name="e">Аргументы события</param>
         private void SectionList_DrawItem(object? sender, DrawItemEventArgs e)
         {
             if (e.Index < 0)
@@ -163,7 +160,8 @@ namespace VrdoPdg.View
 
             bool isSelected = (e.State & DrawItemState.Selected) != 0;
             using (SolidBrush brush = new SolidBrush(isSelected
-                ? Palette.AccentDark : Palette.Surface))
+                ? Palette.AccentDark
+                : Palette.Surface))
             {
                 e.Graphics.FillRectangle(brush, e.Bounds);
             }
@@ -174,44 +172,41 @@ namespace VrdoPdg.View
                 {
                     Rectangle markerBounds = new Rectangle(e.Bounds.Left,
                         e.Bounds.Top + 8, 3, e.Bounds.Height - 16);
+
                     e.Graphics.FillRectangle(marker, markerBounds);
                 }
             }
 
             Rectangle textBounds = new Rectangle(e.Bounds.Left + 18,
                 e.Bounds.Top, e.Bounds.Width - 24, e.Bounds.Height);
+
             string? title = _sectionList.Items[e.Index].ToString();
+
             TextRenderer.DrawText(e.Graphics, title, UiFonts.Regular(10.5f),
-                textBounds, isSelected ? Palette.Accent : Palette.Text,
+                textBounds, isSelected
+                    ? Palette.Accent
+                    : Palette.Text,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
                 TextFormatFlags.EndEllipsis);
         }
 
         /// <summary>
-        /// Выводит выбранный раздел.
+        /// Выводит выбранный раздел
         /// </summary>
-        /// <param name="sender">
-        /// Оглавление.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
-        private void SectionList_SelectedIndexChanged(object? sender,
-            EventArgs e)
+        /// <param name="sender">Оглавление</param>
+        /// <param name="e">Аргументы события</param>
+        private void SectionList_SelectedIndexChanged(
+            object? sender, EventArgs e)
         {
             ShowSection(_sectionList.SelectedIndex);
             _sectionList.Invalidate();
         }
 
         /// <summary>
-        /// Закрывает окно клавишей Esc.
+        /// Закрывает окно клавишей Esc
         /// </summary>
-        /// <param name="sender">
-        /// Окно.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Окно</param>
+        /// <param name="e">Аргументы события</param>
         private void HelpForm_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape)

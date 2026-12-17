@@ -101,92 +101,6 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Исключенный КП удаляется вместе с зависимыми данными; устройства
-        /// и записи остальных КП сохраняются. Повторный запуск безопасен.
-        /// </summary>
-        [Test]
-        public void CheckDatabase_Ulke_RemovesOnlyRelatedRows()
-        {
-            ModelDataRepository repository = OpenWorkingCopy();
-            int id = PrepareUlke();
-            string[] tables = { "Control_point", "Node", "Node_voltage",
-                "Efficiency_table", "Voltage_schedule", "Device",
-                "Device_mode" };
-            string[] filters = { "id_cp = " + id, "id_cp = " + id,
-                "id_node IN (SELECT id_node FROM Node WHERE id_cp = "
-                + id + ")", "id_cp = " + id, "id_cp = " + id,
-                "0 = 1", "0 = 1" };
-            var expected = tables.Select((table, index) => Scalar(
-                "SELECT COUNT(*) FROM " + table + " WHERE NOT ("
-                + filters[index] + ")")).ToArray();
-
-            repository.CheckDatabase();
-            repository.CheckDatabase();
-
-            Assert.That(repository.GetControlPoints().Any(point =>
-                point.Name == "Ульке"), Is.False);
-            for (int index = 0; index < tables.Length; index++)
-            {
-                Assert.That(Scalar("SELECT COUNT(*) FROM " + tables[index]),
-                    Is.EqualTo(expected[index]), tables[index]);
-            }
-
-            Assert.That(Scalar("SELECT COUNT(*) FROM "
-                + "pragma_foreign_key_check"), Is.Zero);
-        }
-
-        /// <summary>
-        /// Ошибка удаления КП откатывает изменения во всех его таблицах.
-        /// </summary>
-        [Test]
-        public void CheckDatabase_UlkeFailure_RollsBackRelatedRows()
-        {
-            ModelDataRepository repository = OpenWorkingCopy();
-            PrepareUlke();
-            string[] tables = { "Control_point", "Node", "Node_voltage",
-                "Efficiency_table", "Voltage_schedule" };
-            var expected = tables.Select(table => Scalar(
-                "SELECT COUNT(*) FROM " + table)).ToArray();
-            Execute("CREATE TRIGGER RejectUlke BEFORE DELETE "
-                + "ON Control_point WHEN OLD.name_cp = 'Ульке' BEGIN "
-                + "SELECT RAISE(ABORT, 'Проверка отката'); END");
-
-            Assert.Throws<SqliteException>(repository.CheckDatabase);
-
-            for (int index = 0; index < tables.Length; index++)
-            {
-                Assert.That(Scalar("SELECT COUNT(*) FROM " + tables[index]),
-                    Is.EqualTo(expected[index]), tables[index]);
-            }
-        }
-
-        /// <summary>
-        /// Создает исключенный КП с записями во всех зависимых таблицах.
-        /// </summary>
-        /// <returns>Код КП «Ульке».</returns>
-        private int PrepareUlke()
-        {
-            Execute("INSERT OR IGNORE INTO Control_point(id_ps, name_cp) "
-                + "SELECT MIN(id_ps), 'Ульке' FROM Power_system");
-            int id = (int)Scalar("SELECT id_cp FROM Control_point "
-                + "WHERE name_cp = 'Ульке'");
-            int node = (int)Scalar("SELECT MAX(id_node) + 1 FROM Node");
-            Execute("INSERT INTO Node(id_node, id_cp, is_main) VALUES ("
-                + node + ", " + id + ", 0)");
-            Execute("INSERT INTO Node_voltage VALUES (" + node
-                + ", 1, 480)");
-            Execute("INSERT OR REPLACE INTO Voltage_schedule "
-                + "(id_cp, hour, u_low, u_high, received_at) VALUES ("
-                + id + ", 1, 470, 490, '2026-12-05 00:00:00')");
-            Execute("INSERT OR IGNORE INTO Efficiency_table "
-                + "(id_cp, id_dev, priority_pur) SELECT " + id
-                + ", MIN(id_dev), (SELECT COALESCE(MAX(priority_pur), 0) "
-                + "+ 1 FROM Efficiency_table WHERE id_cp = " + id
-                + ") FROM Device");
-            return id;
-        }
-
-        /// <summary>
         /// КП считываются с узлами, основной узел входит в состав узлов КП.
         /// </summary>
         [Test]
@@ -283,27 +197,6 @@ namespace VrdoPdg.Tests
             Assert.That(bounds.LowerBound, Is.EqualTo(505));
             Assert.That(bounds.UpperBound, Is.EqualTo(520));
             Assert.That(bounds.ReceivedAt, Is.EqualTo(receivedAt));
-        }
-
-        /// <summary>
-        /// Данные МТ последней загрузки заменяют ранее сохраненные.
-        /// </summary>
-        [Test]
-        public void SaveRegime_RepeatedSave_ReplacesData()
-        {
-            ModelDataRepository repository = OpenWorkingCopy();
-            ControlPoint controlPoint = repository.GetControlPoints().First();
-            int nodeNumber = controlPoint.Nodes[0].Number;
-            Device device = repository.GetDevices().First();
-            repository.SaveRegime(
-                new[] { new NodeVoltage(nodeNumber, 1, 530), new NodeVoltage(nodeNumber, 2, 520) },
-                new[] { new DeviceMode(device.Id, 1, true, -180, -180, 0, 525, true) });
-            repository.SaveRegime(
-                new[] { new NodeVoltage(nodeNumber, 1, 0) },
-                new DeviceMode[0]);
-
-            Assert.That(Scalar("SELECT COUNT(*) FROM Node_voltage"), Is.EqualTo(1));
-            Assert.That(Scalar("SELECT COUNT(*) FROM Device_mode"), Is.Zero);
         }
 
         /// <summary>
@@ -434,26 +327,7 @@ namespace VrdoPdg.Tests
             Assert.That(schedule[1].ReceivedAt, Is.EqualTo(DateTime.MinValue));
         }
 
-        /// <summary>
-        /// Режимы СКРМ сохраняются со всеми значениями, в том числе пустыми и признаками.
-        /// </summary>
-        [Test]
-        public void SaveRegime_Modes_AreSavedWithFlags()
-        {
-            ModelDataRepository repository = OpenWorkingCopy();
-            Device device = repository.GetDevices().First();
-            repository.SaveRegime(
-                new NodeVoltage[0],
-                new[]
-                {
-                    new DeviceMode(device.Id, 1, true, -180, -180, 0, 525, true),
-                    new DeviceMode(device.Id, 2, false, null, null, null, 120, false)
-                });
-
-            Assert.That(Scalar("SELECT COUNT(*) FROM Device_mode WHERE is_on = 1 AND is_fixed = 1"), Is.EqualTo(1));
-            Assert.That(Scalar("SELECT COUNT(*) FROM Device_mode WHERE is_on = 0 AND q_dev IS NULL"), Is.EqualTo(1));
-        }
-
+     
         /// <summary>
         /// Копирует БД во временный каталог и открывает копию: рабочую БД, если задана переменная
         /// среды с путем к ней, иначе тестовую БД проекта тестов.

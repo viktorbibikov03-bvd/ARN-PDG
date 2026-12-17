@@ -6,7 +6,6 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
@@ -18,31 +17,33 @@ namespace VrdoPdg.View
 {
     /// <summary>
     /// Согласованное сохранение основного узла в БД и схеме таблиц JSON.
-    /// Каталоги, резервные копии и диагностические файлы не создаются.
+    /// Каталоги, резервные копии и диагностические файлы не создаются
     /// </summary>
     internal sealed class ControlPointNodeService
     {
-        /// <summary>Репозиторий справочников системы.</summary>
+        /// <summary>
+        /// Репозиторий справочников системы
+        /// </summary>
         private readonly IModelDataRepository _repository;
 
-        /// <summary>Путь к действующему файлу схемы таблиц.</summary>
+        /// <summary>
+        /// Путь к действующему файлу схемы таблиц
+        /// </summary>
         private readonly string _path;
 
-        /// <summary>Протокол сообщений интерфейса.</summary>
+        /// <summary>
+        /// Протокол сообщений интерфейса
+        /// </summary>
         private readonly CalculationProtocol _protocol;
 
-        /// <summary>Создает сервис сохранения узла КП.</summary>
-        /// <param name="repository">
-        /// Репозиторий с поддержкой смены узла.
-        /// </param>
-        /// <param name="path">
-        /// Путь к существующему hourly-layout.json.
-        /// </param>
-        /// <param name="protocol">Протокол текущего сеанса.</param>
-        public ControlPointNodeService(
-            IModelDataRepository repository,
-            string path,
-            CalculationProtocol protocol)
+        /// <summary>
+        /// Создает сервис сохранения узла КП
+        /// </summary>
+        /// <param name="repository">Репозиторий с поддержкой смены узла</param>
+        /// <param name="path">Путь к существующему hourly-layout.json</param>
+        /// <param name="protocol">Протокол текущего сеанса</param>
+        public ControlPointNodeService(IModelDataRepository repository,
+            string path, CalculationProtocol protocol)
         {
             _repository = repository
                 ?? throw new ArgumentNullException(nameof(repository));
@@ -53,18 +54,14 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Сохраняет новый узел. При сбое JSON отменяется транзакция БД,
-        /// при сбое фиксации БД восстанавливаются прежние байты JSON.
+        /// при сбое фиксации БД восстанавливаются прежние байты JSON
         /// </summary>
-        /// <param name="controlPointId">Идентификатор выбранного КП.</param>
-        /// <param name="nodeNumber">Новый положительный номер узла.</param>
-        /// <param name="catalog">
-        /// Каталог МТ или null, если МТ не открыта.
-        /// </param>
-        /// <returns>Обновленные данные КП и схема таблиц.</returns>
+        /// <param name="controlPointId">Идентификатор выбранного КП</param>
+        /// <param name="nodeNumber">Новый положительный номер узла</param>
+        /// <param name="catalog">Каталог МТ или null, если МТ не открыта</param>
+        /// <returns>Обновленные данные КП и схема таблиц</returns>
         public (ControlPoint Point, HourlyLayout Layout) Save(
-            int controlPointId,
-            int nodeNumber,
-            MegapointCatalog? catalog)
+            int controlPointId, int nodeNumber, MegapointCatalog? catalog)
         {
             if (nodeNumber <= 0)
             {
@@ -112,6 +109,7 @@ namespace VrdoPdg.View
             };
             bool written = false;
             ControlPoint point;
+
             try
             {
                 point = _repository.SaveMainNode(
@@ -125,8 +123,9 @@ namespace VrdoPdg.View
                         json = json.Replace("\n", newline) + newline;
                         byte[] bytes = encoding.GetBytes(json);
                         byte[] preamble = encoding.GetPreamble();
-                        if (preamble.Length > 0
-                            && original.AsSpan().StartsWith(preamble))
+
+                        if (preamble.Length > 0 &&
+                            original.AsSpan().StartsWith(preamble))
                         {
                             bytes = preamble.Concat(bytes).ToArray();
                         }
@@ -147,8 +146,8 @@ namespace VrdoPdg.View
                     {
                         throw new VrdoException(
                             "Не удалось восстановить схему таблицы",
-                            updateError.Message + Environment.NewLine
-                            + restoreError.Message, updateError);
+                            updateError.Message + Environment.NewLine +
+                            restoreError.Message, updateError);
                     }
                 }
 
@@ -156,17 +155,17 @@ namespace VrdoPdg.View
             }
 
             _protocol.Add(
-                ProtocolTag.Info,
-                "Основной узел КП сохранен",
-                point.Name + "; узел " + nodeNumber);
+                ProtocolTag.Info, "Основной узел КП сохранен", point.Name +
+                "; узел " + nodeNumber);
+
             return (point, layout);
         }
 
         /// <summary>
-        /// Перезаписывает открытый файл без создания каталогов.
+        /// Перезаписывает открытый файл без создания каталогов
         /// </summary>
-        /// <param name="stream">Открытый файл схемы с правом записи.</param>
-        /// <param name="bytes">Полное содержимое файла.</param>
+        /// <param name="stream">Открытый файл схемы с правом записи</param>
+        /// <param name="bytes">Полное содержимое файла</param>
         private static void WriteBytes(FileStream stream, byte[] bytes)
         {
             stream.Position = 0;
@@ -177,29 +176,28 @@ namespace VrdoPdg.View
 
         /// <summary>
         /// Обновляет только столбцы напряжения выбранного КП. Сначала
-        /// используется имя КП, затем его старый узел для имен-псевдонимов.
+        /// используется имя КП, затем его старый узел для имен-псевдонимов
         /// </summary>
-        /// <param name="document">Редактируемое дерево JSON.</param>
-        /// <param name="before">Данные КП до смены узла.</param>
-        /// <param name="after">Данные КП после смены узла.</param>
-        /// <param name="systems">
-        /// Имена энергосистем по идентификаторам.
-        /// </param>
-        private static void UpdateDocument(
-            JsonObject document,
-            ControlPoint before,
-            ControlPoint after,
+        /// <param name="document">Редактируемое дерево JSON</param>
+        /// <param name="before">Данные КП до смены узла</param>
+        /// <param name="after">Данные КП после смены узла</param>
+        /// <param name="systems">Имена энергосистем по идентификаторам</param>
+        private static void UpdateDocument(JsonObject document,
+            ControlPoint before, ControlPoint after,
             IReadOnlyDictionary<int, string> systems)
         {
             var powerSystems = document["powerSystems"]!.AsArray();
+
             var points = powerSystems.OfType<JsonObject>()
                 .SelectMany(system => system["blocks"]!.AsArray())
-                .OfType<JsonObject>()
-                .SelectMany(block => block["controlPoints"]!.AsArray())
-                .OfType<JsonObject>().ToList();
+                    .OfType<JsonObject>().SelectMany(
+                        block => block["controlPoints"]!.AsArray())
+                            .OfType<JsonObject>().ToList();
+
             var matches = points.Where(point => string.Equals(
                 point["name"]!.GetValue<string>().Trim(), before.Name.Trim(),
                 StringComparison.OrdinalIgnoreCase)).ToList();
+
             if (matches.Count == 0 && before.MainNode != null)
             {
                 matches = points.Where(point => Columns(point).Any(item =>
@@ -215,6 +213,7 @@ namespace VrdoPdg.View
             }
 
             JsonObject target;
+
             if (matches.Count == 0)
             {
                 if (!systems.TryGetValue(after.PowerSystemId, out var name))
@@ -227,6 +226,7 @@ namespace VrdoPdg.View
                     .FirstOrDefault(item => string.Equals(
                         item["name"]!.GetValue<string>(), name,
                         StringComparison.OrdinalIgnoreCase));
+
                 if (system == null)
                 {
                     system = new JsonObject
@@ -252,14 +252,16 @@ namespace VrdoPdg.View
 
             int number = after.MainNode!.Number;
             var columns = Columns(target).ToList();
+
             foreach (var item in columns.Where(item =>
                 item.Column["number"]!.GetValue<int>()
                     == before.MainNode?.Number))
             {
                 bool duplicate = Columns(target).Any(other =>
-                    !ReferenceEquals(other.Column, item.Column)
-                    && Kind(other.Column) == Kind(item.Column)
-                    && other.Column["number"]!.GetValue<int>() == number);
+                    !ReferenceEquals(other.Column, item.Column) &&
+                    Kind(other.Column) == Kind(item.Column) &&
+                    other.Column["number"]!.GetValue<int>() == number);
+
                 if (duplicate)
                 {
                     item.Columns.Remove(item.Column);
@@ -274,9 +276,11 @@ namespace VrdoPdg.View
                 item.Column["number"]!.GetValue<int>() == number))
             {
                 var groups = target["groups"]!.AsArray();
+
                 var group = groups.OfType<JsonObject>().FirstOrDefault(item =>
                     item["caption"]!.GetValue<string>().StartsWith(
                         "U", StringComparison.OrdinalIgnoreCase));
+
                 if (group == null)
                 {
                     group = new JsonObject
@@ -294,10 +298,10 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Возвращает столбцы напряжения, относящиеся к КП.
+        /// Возвращает столбцы напряжения, относящиеся к КП
         /// </summary>
-        /// <param name="point">Объект КП в дереве JSON.</param>
-        /// <returns>Массив-владелец и каждый столбец напряжения КП.</returns>
+        /// <param name="point">Объект КП в дереве JSON</param>
+        /// <returns>Массив-владелец и каждый столбец напряжения КП</returns>
         private static IEnumerable<(JsonArray Columns, JsonObject Column)>
             Columns(JsonObject point)
         {
@@ -307,14 +311,15 @@ namespace VrdoPdg.View
                 var columns = group["columns"]!.AsArray();
                 bool voltageGroup = group["caption"]!.GetValue<string>()
                     .StartsWith("U", StringComparison.OrdinalIgnoreCase);
+
                 foreach (var column in columns.OfType<JsonObject>())
                 {
                     var kind = Kind(column);
-                    if (kind == HourlyLayoutColumnKind.BusVoltage
-                        || (voltageGroup
-                            && (kind == HourlyLayoutColumnKind.SetVoltage
-                                || kind ==
-                                    HourlyLayoutColumnKind.GeneratorVoltage)))
+
+                    if (kind == HourlyLayoutColumnKind.BusVoltage ||
+                        (voltageGroup &&
+                        (kind == HourlyLayoutColumnKind.SetVoltage || kind ==
+                            HourlyLayoutColumnKind.GeneratorVoltage)))
                     {
                         yield return (columns, column);
                     }
@@ -322,12 +327,15 @@ namespace VrdoPdg.View
             }
         }
 
-        /// <summary>Читает строковый или числовой вид столбца JSON.</summary>
-        /// <param name="column">Столбец схемы таблицы.</param>
-        /// <returns>Вид отображаемого значения.</returns>
+        /// <summary>
+        /// Читает строковый или числовой вид столбца JSON
+        /// </summary>
+        /// <param name="column">Столбец схемы таблицы</param>
+        /// <returns>Вид отображаемого значения</returns>
         private static HourlyLayoutColumnKind Kind(JsonObject column)
         {
             var value = column["kind"]!.AsValue();
+
             return value.TryGetValue<string>(out var name)
                 ? Enum.Parse<HourlyLayoutColumnKind>(name, true)
                 : (HourlyLayoutColumnKind)value.GetValue<int>();
