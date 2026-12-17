@@ -273,10 +273,10 @@ namespace VrdoPdg.View.Controls
 
             _blocksPanel.SuspendLayout();
             ClearBlocks();
-            IReadOnlyList<HourlyLayoutBlock> blocks =
+            IReadOnlyList<IReadOnlyList<HourlyLayoutControlPoint>> blocks =
                 _model != null && index < _model.PowerSystems.Count
                 ? _model.PowerSystems[index].Blocks
-                : new HourlyLayoutBlock[0];
+                : Array.Empty<IReadOnlyList<HourlyLayoutControlPoint>>();
             for (int blockIndex = blocks.Count - 1; blockIndex >= 0;
                 blockIndex--)
             {

@@ -24,9 +24,9 @@ namespace VrdoPdg.Tests
                 new HourlyLayoutGroup[0], 470, 490);
             var model = HourlyTableModel.CreatePreview(layout, session,
                 session.InitialRegime);
-            var first = model.GetBounds(model.Sources[0], point, 99999, 1);
-            var repeated = model.GetBounds(model.Sources[0], point, 99998, 1);
-            var secondHour = model.GetBounds(model.Sources[0], point,
+            var first = model.GetBounds(0, point, 99999, 1);
+            var repeated = model.GetBounds(0, point, 99998, 1);
+            var secondHour = model.GetBounds(0, point,
                 99999, 2);
 
             Assert.That(repeated, Is.SameAs(first));
@@ -50,7 +50,7 @@ namespace VrdoPdg.Tests
             var model = HourlyTableModel.CreatePreview(layout, session,
                 session.InitialRegime);
 
-            var bounds = model.GetBounds(model.Sources[0], point,
+            var bounds = model.GetBounds(0, point,
                 RegulationScenario.MainNode, 1);
 
             Assert.That(bounds, Is.SameAs(session.Schedule.GetBounds(

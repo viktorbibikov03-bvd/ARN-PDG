@@ -13,7 +13,7 @@ namespace VrdoPdg.View.Layout
         /// <param name="name">Наименование энергосистемы</param>
         /// <param name="blocks">Блоки КП</param>
         public HourlyLayoutPowerSystem(string name,
-            IReadOnlyList<HourlyLayoutBlock> blocks)
+            IReadOnlyList<IReadOnlyList<HourlyLayoutControlPoint>> blocks)
         {
             Name = name;
             Blocks = blocks;
@@ -25,8 +25,9 @@ namespace VrdoPdg.View.Layout
         public string Name { get; }
 
         /// <summary>
-        /// Блоки КП
+        /// Списки КП отдельных блоков таблицы
         /// </summary>
-        public IReadOnlyList<HourlyLayoutBlock> Blocks { get; }
+        public IReadOnlyList<IReadOnlyList<HourlyLayoutControlPoint>>
+            Blocks { get; }
     }
 }

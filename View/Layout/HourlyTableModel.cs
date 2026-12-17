@@ -24,17 +24,38 @@ namespace VrdoPdg.View.Layout
             (double Lower, double Upper, int Hour), VoltageBounds>();
 
         /// <summary>
+        /// Коды КП по номеру источника и номеру узла. Индексы сеансов
+        /// независимы, даже если номера узлов совпадают
+        /// </summary>
+        private readonly Dictionary<(int Source, int Node), int>
+            _controlPointByNode =
+                new Dictionary<(int Source, int Node), int>();
+
+        /// <summary>
         /// Создает данные таблиц
         /// </summary>
         /// <param name="layout">Схема таблиц</param>
         /// <param name="sources">Источники значений</param>
         public HourlyTableModel(HourlyLayout layout,
-            IReadOnlyList<HourlyValueSource> sources)
+            IReadOnlyList<(RegimeSnapshot Regime, SessionData Session)>
+                sources)
         {
             Layout = layout
                 ?? throw new ArgumentNullException(nameof(layout));
-            Sources = sources
+            Sources = sources?.ToArray()
                 ?? throw new ArgumentNullException(nameof(sources));
+            for (int index = 0; index < Sources.Count; index++)
+            {
+                foreach (ControlPoint point in Sources[index].Session.
+                    ControlPoints)
+                {
+                    foreach (ControlPointNode node in point.Nodes)
+                    {
+                        _controlPointByNode.TryAdd((index, node.Number),
+                            point.Id);
+                    }
+                }
+            }
         }
 
         /// <summary>
@@ -45,7 +66,8 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Источники значений
         /// </summary>
-        public IReadOnlyList<HourlyValueSource> Sources { get; }
+        public IReadOnlyList<(RegimeSnapshot Regime, SessionData Session)>
+            Sources { get; }
 
         /// <summary>
         /// Энергосистемы схемы таблиц
@@ -64,8 +86,8 @@ namespace VrdoPdg.View.Layout
         {
             string[] names = Sources.Select(source =>
                 column.Kind == HourlyLayoutColumnKind.Reactor
-                    ? source.Catalog.GetReactorName(column.Number)
-                    : source.Catalog.GetNodeName(column.Number))
+                    ? source.Session.Catalog.GetReactorName(column.Number)
+                    : source.Session.Catalog.GetNodeName(column.Number))
                         .Where(name => !string.IsNullOrWhiteSpace(name))
                             .Select(name => name!).Distinct().ToArray();
 
@@ -89,10 +111,10 @@ namespace VrdoPdg.View.Layout
                 HourlyLayoutColumnKind.BusVoltage).Select(column =>
                 column.Number).Distinct().DefaultIfEmpty(0).ToArray();
 
-            string[] descriptions = Sources.Select(source =>
-                string.Join(Environment.NewLine, nodes.Select(node =>
-                DescribeControlPoint(source, controlPoint, node)).Distinct()))
-                    .ToArray();
+            string[] descriptions = Enumerable.Range(0, Sources.Count)
+                .Select(index => string.Join(Environment.NewLine,
+                    nodes.Select(node => DescribeControlPoint(index,
+                        controlPoint, node)).Distinct())).ToArray();
 
             if (descriptions.Length == 0)
             {
@@ -112,14 +134,15 @@ namespace VrdoPdg.View.Layout
         /// Формирует подпись узла с диапазоном за сутки либо с отдельными
         /// диапазонами для последовательных интервалов часов
         /// </summary>
-        /// <param name="source">Источник режима и графиков</param>
+        /// <param name="sourceIndex">Индекс режима и графиков</param>
         /// <param name="controlPoint">КП схемы таблиц</param>
         /// <param name="nodeNumber">Номер узла шин</param>
         /// <returns>Название и границы напряжения</returns>
-        private string DescribeControlPoint(HourlyValueSource source,
+        private string DescribeControlPoint(int sourceIndex,
             HourlyLayoutControlPoint controlPoint, int nodeNumber)
         {
-            string? name = source.Catalog.GetNodeName(nodeNumber);
+            string? name = Sources[sourceIndex].Session.Catalog.GetNodeName(
+                nodeNumber);
 
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -128,13 +151,13 @@ namespace VrdoPdg.View.Layout
 
             var intervals = new List<string>();
             int first = 1;
-            VoltageBounds bounds = GetBounds(source, controlPoint,
+            VoltageBounds bounds = GetBounds(sourceIndex, controlPoint,
                 nodeNumber, first);
 
             for (int hour = 2; hour <= RegimeSnapshot.HourCount + 1; hour++)
             {
                 VoltageBounds? next = hour <= RegimeSnapshot.HourCount
-                    ? GetBounds(source, controlPoint, nodeNumber, hour)
+                    ? GetBounds(sourceIndex, controlPoint, nodeNumber, hour)
                     : null;
 
                 if (next != null && next.LowerBound == bounds.LowerBound &&
@@ -185,7 +208,7 @@ namespace VrdoPdg.View.Layout
             SessionData session, RegimeSnapshot regime)
         {
             return new HourlyTableModel(layout,
-                new[] { new HourlyValueSource(regime, session) });
+                new[] { (regime, session) });
         }
 
         /// <summary>
@@ -198,10 +221,10 @@ namespace VrdoPdg.View.Layout
         public static HourlyTableModel CreateComparison(HourlyLayout layout,
             CalculationResult first, CalculationResult second)
         {
-            HourlyValueSource[] sources =
+            var sources = new[]
             {
-                new HourlyValueSource(first.After, first.Session),
-                new HourlyValueSource(second.After, second.Session)
+                (first.After, first.Session),
+                (second.After, second.Session)
             };
 
             return new HourlyTableModel(layout, sources);
@@ -212,15 +235,19 @@ namespace VrdoPdg.View.Layout
         /// входит узел, для остальных узлов — границы КП схемы таблиц или
         /// общие границы схемы
         /// </summary>
-        /// <param name="source">Источник значений</param>
+        /// <param name="sourceIndex">Индекс источника значений</param>
         /// <param name="controlPoint">КП схемы таблиц</param>
         /// <param name="nodeNumber">Номер узла</param>
         /// <param name="hour">Час суток</param>
         /// <returns>Границы напряжения</returns>
-        public VoltageBounds GetBounds(HourlyValueSource source,
+        public VoltageBounds GetBounds(int sourceIndex,
             HourlyLayoutControlPoint controlPoint, int nodeNumber, int hour)
         {
-            VoltageBounds? bounds = source.GetScheduleBounds(nodeNumber, hour);
+            SessionData session = Sources[sourceIndex].Session;
+            VoltageBounds? bounds = _controlPointByNode.TryGetValue(
+                (sourceIndex, nodeNumber), out int pointId)
+                    ? session.Schedule.GetBounds(pointId, hour)
+                    : null;
 
             if (bounds != null)
             {

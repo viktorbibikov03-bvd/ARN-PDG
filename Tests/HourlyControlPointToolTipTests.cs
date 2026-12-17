@@ -145,7 +145,7 @@ namespace VrdoPdg.Tests
         /// <param name="sources">Источники режимов и графиков.</param>
         /// <returns>Модель таблицы.</returns>
         private static HourlyTableModel Model(
-            params HourlyValueSource[] sources)
+            params (RegimeSnapshot Regime, SessionData Session)[] sources)
         {
             return new HourlyTableModel(Layout(), sources);
         }
@@ -157,8 +157,8 @@ namespace VrdoPdg.Tests
         /// <param name="lower">Нижняя граница первых часов.</param>
         /// <param name="variable">График изменяется в часах 6 и 24.</param>
         /// <returns>Источник таблицы.</returns>
-        private static HourlyValueSource Source(string name, double lower,
-            bool variable = false)
+        private static (RegimeSnapshot Regime, SessionData Session) Source(
+            string name, double lower, bool variable = false)
         {
             SessionData original = new RegulationScenario().CreateSession();
             var bounds = Enumerable.Range(1, 24).Select(hour =>
@@ -176,7 +176,7 @@ namespace VrdoPdg.Tests
                 original.Devices, new VoltageSchedule(bounds),
                 original.InitialRegime, new Dictionary<int, int>(),
                 original.FixedDeviceHours, original.LoadedAt, catalog);
-            return new HourlyValueSource(session.InitialRegime, session);
+            return (session.InitialRegime, session);
         }
     }
 }

@@ -153,7 +153,8 @@ namespace VrdoPdg.View.Controls
         /// <param name="block">
         /// Блок КП схемы таблиц.
         /// </param>
-        public void Bind(HourlyTableModel model, HourlyLayoutBlock block)
+        public void Bind(HourlyTableModel model,
+            IReadOnlyList<HourlyLayoutControlPoint> block)
         {
             HideToolTip();
             _toolTipTexts.Clear();
@@ -165,8 +166,7 @@ namespace VrdoPdg.View.Controls
                 "ЧАС", true);
             int offset = 0;
             _offsets.Add(0);
-            foreach (HourlyLayoutControlPoint controlPoint in block.
-                ControlPoints)
+            foreach (HourlyLayoutControlPoint controlPoint in block)
             {
                 int columnWidth = GetValueColumnWidth(controlPoint);
                 string description = model.GetControlPointDescription(
@@ -730,7 +730,7 @@ namespace VrdoPdg.View.Controls
                         : partHeight;
                     Rectangle part = new Rectangle(bounds.Left, top,
                         bounds.Width, height);
-                    CellText value = GetCellText(column, model.Sources[index],
+                    CellText value = GetCellText(column, index,
                         hour, count > 1 ? index : -1);
                     if (value.BackColor.HasValue)
                     {
@@ -799,8 +799,8 @@ namespace VrdoPdg.View.Controls
         /// <param name="gridColumn">
         /// Описание столбца таблицы
         /// </param>
-        /// <param name="source">
-        /// Источник значений.
+        /// <param name="sourceIndex">
+        /// Индекс источника значений.
         /// </param>
         /// <param name="hour">
         /// Час суток.
@@ -812,12 +812,12 @@ namespace VrdoPdg.View.Controls
         /// Текст и цвета.
         /// </returns>
         private CellText GetCellText(HourlyColumn gridColumn,
-            HourlyValueSource source, int hour, int runIndex)
+            int sourceIndex, int hour, int runIndex)
         {
             HourlyLayoutColumn column = gridColumn.Source!;
             Color numberColor = runIndex < 0 ? Palette.Text : runIndex == 0
                 ? Palette.FirstRun : Palette.SecondRun;
-            RegimeSnapshot regime = source.Regime;
+            RegimeSnapshot regime = _model!.Sources[sourceIndex].Regime;
             if (column.Kind == HourlyLayoutColumnKind.Reactor)
             {
                 ObservedReactorState? reactor =
@@ -842,7 +842,7 @@ namespace VrdoPdg.View.Controls
             {
                 case HourlyLayoutColumnKind.BusVoltage:
                     return GetBusVoltageText(gridColumn.ControlPoint!, node,
-                        source, hour, numberColor);
+                        sourceIndex, hour, numberColor);
                 case HourlyLayoutColumnKind.SetVoltage:
                     return new CellText(ValueFormat.ShortVoltage(
                         node.SetVoltage), numberColor, null);
@@ -870,8 +870,8 @@ namespace VrdoPdg.View.Controls
         /// <param name="node">
         /// Значения узла.
         /// </param>
-        /// <param name="source">
-        /// Источник значений.
+        /// <param name="sourceIndex">
+        /// Индекс источника значений.
         /// </param>
         /// <param name="hour">
         /// Час суток.
@@ -884,7 +884,7 @@ namespace VrdoPdg.View.Controls
         /// </returns>
         private CellText GetBusVoltageText(
             HourlyLayoutControlPoint controlPoint, ObservedNodeState node,
-            HourlyValueSource source, int hour, Color numberColor)
+            int sourceIndex, int hour, Color numberColor)
         {
             if (!node.IsOn || node.Voltage == 0)
             {
@@ -897,8 +897,8 @@ namespace VrdoPdg.View.Controls
                 return new CellText(text, numberColor, null);
             }
 
-            VoltageBounds bounds = _model!.GetBounds(source, controlPoint,
-                node.NodeNumber, hour);
+            VoltageBounds bounds = _model!.GetBounds(sourceIndex,
+                controlPoint, node.NodeNumber, hour);
             if (bounds.IsAbove(node.Voltage))
             {
                 return new CellText(text, _aboveText, Palette.BlueDark);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using VrdoPdg.Model.Regime;
 
@@ -123,8 +124,18 @@ namespace VrdoPdg.View.Layout
 
             try
             {
-                layout = JsonSerializer.Deserialize<HourlyLayout>(
-                    json, options);
+                JsonNode? document = JsonNode.Parse(json,
+                    new JsonNodeOptions
+                    {
+                        PropertyNameCaseInsensitive = true
+                    },
+                    new JsonDocumentOptions
+                    {
+                        CommentHandling = JsonCommentHandling.Skip,
+                        AllowTrailingCommas = true
+                    });
+                ReadBlocks(document);
+                layout = document?.Deserialize<HourlyLayout>(options);
             }
             catch (Exception exception) when (exception is IOException ||
                 exception is UnauthorizedAccessException ||
@@ -153,12 +164,49 @@ namespace VrdoPdg.View.Layout
 
             foreach (HourlyLayoutControlPoint controlPoint in layout.
                 PowerSystems.SelectMany(powerSystem =>
-                powerSystem.Blocks).SelectMany(block => block.ControlPoints))
+                powerSystem.Blocks).SelectMany(block => block))
             {
                 CheckControlPointBounds(controlPoint);
             }
 
             return layout;
+        }
+
+        /// <summary>
+        /// Преобразует прежние объекты blocks/controlPoints в списки КП.
+        /// Исходный JSON не изменяется: правка выполняется в дереве памяти
+        /// только перед десериализацией схемы
+        /// </summary>
+        /// <param name="document">Дерево исходного JSON</param>
+        private static void ReadBlocks(JsonNode? document)
+        {
+            if (document is not JsonObject root ||
+                root["powerSystems"] is not JsonArray systems)
+            {
+                return;
+            }
+
+            foreach (JsonNode? item in systems)
+            {
+                if (item is not JsonObject system ||
+                    system["blocks"] is not JsonArray blocks)
+                {
+                    continue;
+                }
+
+                for (int index = 0; index < blocks.Count; index++)
+                {
+                    if (blocks[index] is not JsonObject block ||
+                        block["controlPoints"] is not JsonArray points)
+                    {
+                        throw new JsonException(
+                            "Блок схемы должен содержать массив " +
+                            "controlPoints");
+                    }
+
+                    blocks[index] = points.DeepClone();
+                }
+            }
         }
 
         /// <summary>
@@ -216,7 +264,7 @@ namespace VrdoPdg.View.Layout
             List<HourlyLayoutColumn> columns =
                 PowerSystems.SelectMany(powerSystem =>
                 powerSystem.Blocks).SelectMany(block =>
-                block.ControlPoints).SelectMany(controlPoint =>
+                block).SelectMany(controlPoint =>
                 controlPoint.Groups).SelectMany(group =>
                 group.Columns).ToList();
 

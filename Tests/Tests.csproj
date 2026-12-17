@@ -30,6 +30,8 @@
     <ProjectReference Include="..\Infrastructure\Infrastructure.csproj" />
     <ProjectReference Include="..\Infrastructure.Bars\Infrastructure.Bars.csproj" />
     <Compile Include="..\View\Layout\*.cs" Link="Layout\%(Filename).cs" />
+    <Compile Include="..\View\ControlPointNodeService.cs"
+      Link="ControlPointNodeService.cs" />
     <Reference Include="ASTRALib">
       <HintPath>..\lib\ASTRALib.dll</HintPath>
       <EmbedInteropTypes>false</EmbedInteropTypes>
