@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading;
 
@@ -440,6 +441,66 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
+        /// Прогресс передается исходному получателю в том же потоке;
+        /// первые 85 процентов отводятся ВРДО при наличии актуализации.
+        /// </summary>
+        /// <param name="withActualization">Включить итоговый макрос.</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void Run_Progress_KeepsStageRangesAndSynchronousForwarding(
+            bool withActualization)
+        {
+            var scenario = new RegulationScenario();
+            SessionData session = scenario.CreateSession();
+            var progress = new ProgressRecorder();
+            int thread = Environment.CurrentManagedThreadId;
+            string directory = Path.Combine(Path.GetTempPath(),
+                "vrdo_progress_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(directory);
+            try
+            {
+                bool macroCalled = false;
+                scenario.Adapter.ActualizationMacro = (source, voltage,
+                    write) =>
+                {
+                    macroCalled = true;
+                    Assert.That(progress.Values.Last(), Is.EqualTo(85));
+                    Assert.That(progress.Values.All(value => value <= 85),
+                        Is.True);
+                    write(Path.Combine(directory, "smp_smzu.csv"));
+                    return Path.Combine(directory, "actual.mptsmz");
+                };
+                FinalActualizationService? final = withActualization
+                    ? new FinalActualizationService(scenario.Adapter,
+                        new SmpSmzuCsvWriter(), scenario.Protocol,
+                        RegulationScenario.Observed)
+                    : null;
+                var service = new VoltageRegulationService(scenario.Adapter,
+                    scenario.Repository, scenario.Archive, scenario.Protocol,
+                    RegulationScenario.Observed, final);
+
+                service.Run(session, progress, CancellationToken.None);
+
+                Assert.That(macroCalled, Is.EqualTo(withActualization));
+                Assert.That(progress.Values.Last(), Is.EqualTo(100));
+                Assert.That(progress.Values, Is.Ordered);
+                Assert.That(progress.ThreadIds.All(id => id == thread),
+                    Is.True);
+                Assert.That(scenario.Adapter.RegimeCalculationCount,
+                    Is.Zero);
+                if (withActualization)
+                {
+                    Assert.That(progress.Values.Any(value => value > 85),
+                        Is.True);
+                }
+            }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
+        }
+
+        /// <summary>
         /// Ошибки БД и ПО «Барс» прерывают расчет и записываются в протокол.
         /// </summary>
         [Test]
@@ -845,10 +906,16 @@ namespace VrdoPdg.Tests
             /// </summary>
             public List<int> Values { get; } = new List<int>();
 
+            /// <summary>
+            /// Потоки фактического вызова получателя прогресса.
+            /// </summary>
+            public List<int> ThreadIds { get; } = new List<int>();
+
             /// <inheritdoc/>
             public void Report(int value)
             {
                 Values.Add(value);
+                ThreadIds.Add(Environment.CurrentManagedThreadId);
             }
         }
     }

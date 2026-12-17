@@ -12,8 +12,7 @@ namespace VrdoPdg.Infrastructure
     /// Получает границы напряжений через Public API и выбирает графики
     /// для конкретных суток ПДГ и расчетных точек мегаточки.
     /// </summary>
-    public sealed class PublicApiCkModel : IDatedCkModel,
-        IVoltageScheduleFallbackSource, IDisposable
+    public sealed class PublicApiCkModel : ICkModel, IDisposable
     {
         /// <summary>
         /// Настройки подключения, сопоставления КП и календаря
@@ -64,7 +63,10 @@ namespace VrdoPdg.Infrastructure
             (_modelVersion ?? _settings.ModelVersion);
 
         /// <inheritdoc />
-        public DateTime GetScheduleDate()
+        public bool UseFallbackBounds => true;
+
+        /// <inheritdoc />
+        public DateTime? GetScheduleDate()
         {
             if (!string.IsNullOrWhiteSpace(_settings.ScheduleDate))
             {

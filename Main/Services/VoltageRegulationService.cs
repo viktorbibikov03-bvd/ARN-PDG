@@ -151,10 +151,11 @@ namespace VrdoPdg.Model.Services
                 run.MandatoryStates = new MandatoryPositionService(
                     _repository, _protocol).GetEffectiveStates(session);
 
-                IProgress<int>? regulationProgress =
-                    _finalActualization == null || progress == null
-                        ? progress
-                        : new RegulationProgress(progress);
+                Action<int>? regulationProgress = progress == null
+                    ? null
+                    : value => progress.Report(_finalActualization == null
+                        ? value
+                        : value * 85 / 100);
 
                 OpenMegapoint(session.MegapointPath);
 
@@ -357,7 +358,7 @@ namespace VrdoPdg.Model.Services
         /// <param name="progress">Получатель процента выполнения</param>
         /// <param name="cancellationToken">Токен остановки расчета</param>
         private void ProcessHour(RegulationRun run, int hour,
-            IProgress<int>? progress, CancellationToken cancellationToken)
+            Action<int>? progress, CancellationToken cancellationToken)
         {
             if (!_rastrAdapter.SelectHour(hour))
             {
@@ -373,7 +374,7 @@ namespace VrdoPdg.Model.Services
                     "Час " + hour + ": расчет режима МТ не сошелся",
                     "ввод режима в этом часе не выполнялся");
                 run.After.CopyHour(run.Session.InitialRegime, hour);
-                progress?.Report(hour * 100 / RegimeSnapshot.HourCount);
+                progress?.Invoke(hour * 100 / RegimeSnapshot.HourCount);
                 return;
             }
 
@@ -418,7 +419,7 @@ namespace VrdoPdg.Model.Services
                     run.Session.ControlPoints, run.Session.Devices,
                     run.Session.FixedDeviceHours, _observedObjects,
                     run.After);
-                progress?.Report(hour * 100 / RegimeSnapshot.HourCount);
+                progress?.Invoke(hour * 100 / RegimeSnapshot.HourCount);
             }
             finally
             {
@@ -547,7 +548,7 @@ namespace VrdoPdg.Model.Services
         /// ход сообщается в первом проходе</param>
         /// <param name="cancellationToken">Токен остановки расчета</param>
         private void RunPasses(RegulationRun run, HourState hourState,
-            IProgress<int>? progress, CancellationToken cancellationToken)
+            Action<int>? progress, CancellationToken cancellationToken)
         {
             int count = run.ControlPoints.Count;
 
@@ -566,7 +567,7 @@ namespace VrdoPdg.Model.Services
                     if (pass == 1)
                     {
                         int done = (hourState.Hour - 1) * count + index + 1;
-                        progress?.Report(
+                        progress?.Invoke(
                             done * 100 / (RegimeSnapshot.HourCount * count));
                     }
                 }
@@ -1503,38 +1504,6 @@ namespace VrdoPdg.Model.Services
             _protocol.Add(ProtocolTag.Info,
                 "Расчет №" + result.Number + " сохранен в архив",
                 result.StartedAt.ToString("dd.MM.yyyy HH:mm:ss"));
-        }
-
-        /// <summary>
-        /// Прогресс ВРДО занимает первые 85 процентов; остальное отведено
-        /// актуализации
-        /// </summary>
-        private sealed class RegulationProgress : IProgress<int>
-        {
-            /// <summary>
-            /// Получатель общего прогресса расчета и итоговой актуализации
-            /// </summary>
-            private readonly IProgress<int> _target;
-
-            /// <summary>
-            /// Создает преобразователь прогресса ВРДО в первые 85 процентов
-            /// </summary>
-            /// <param name="target">Получатель общего прогресса в
-            /// диапазоне от 0 до 100</param>
-            internal RegulationProgress(IProgress<int> target)
-            {
-                _target = target;
-            }
-
-            /// <summary>
-            /// Передает прогресс этапа ВРДО в шкале общего расчета
-            /// </summary>
-            /// <param name="value">Завершенная доля этапа ВРДО,
-            /// в процентах</param>
-            public void Report(int value)
-            {
-                _target.Report(value * 85 / 100);
-            }
         }
 
         /// <summary>

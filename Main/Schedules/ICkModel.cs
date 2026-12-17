@@ -5,7 +5,7 @@ using VrdoPdg.Model.Entities;
 namespace VrdoPdg.Model.Schedules
 {
     /// <summary>
-    /// Модуль взаимодействия с ОИК «СК-11»: запрос границ графиков напряжений
+    /// Источник графиков напряжений: ОИК «СК-11» или локальные настройки
     /// </summary>
     public interface ICkModel
     {
@@ -13,6 +13,19 @@ namespace VrdoPdg.Model.Schedules
         /// Наименование источника границ графиков для протокола
         /// </summary>
         string SourceName { get; }
+
+        /// <summary>
+        /// Применять последние границы БД и класс напряжения узла МТ,
+        /// если источник не вернул действующий график
+        /// </summary>
+        bool UseFallbackBounds { get; }
+
+        /// <summary>
+        /// Определяет дату суток ПДГ из рабочего файла или настройки
+        /// </summary>
+        /// <returns>Дата графиков; null для постоянных локальных границ.
+        /// Ошибка чтения обязательной даты прерывает загрузку</returns>
+        DateTime? GetScheduleDate();
 
         /// <summary>
         /// Запрашивает границы графиков напряжений КП на 24 часа

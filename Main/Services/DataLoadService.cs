@@ -145,17 +145,17 @@ namespace VrdoPdg.Model.Services
                 HashSet<(int DeviceId, int Hour)> fixedDeviceHours =
                     GetFixedDeviceHours(document, reference.Devices);
 
-                MegapointData megapoint = ReadMegapoint(megapointPath,
+                var megapoint = ReadMegapoint(megapointPath,
                     reference, fixedDeviceHours, group);
 
                 IReadOnlyList<ControlPoint> controlPoints =
-                    _ckModel is IVoltageScheduleFallbackSource
+                    _ckModel.UseFallbackBounds
                         ? ReadNominalVoltages(reference.ControlPoints)
                         : reference.ControlPoints;
 
                 VoltageSchedule schedule =
                     ReadVoltageSchedule(controlPoints, group);
-                SaveMegapointData(megapoint, group);
+                SaveRegime(megapoint.Regime, group);
 
                 SessionData session = new SessionData(megapointPath,
                     smpSmzuPath, document, reference.PowerSystems,
@@ -442,8 +442,11 @@ namespace VrdoPdg.Model.Services
         /// <param name="fixedDeviceHours">Часы, в которых состояние СКРМ
         /// задано в файле smp_smzu.csv</param>
         /// <param name="group">Запись протокола о загрузке</param>
-        /// <returns>Данные МТ</returns>
-        private MegapointData ReadMegapoint(string path,
+        /// <returns>Режим по часам, узлы подключения генераторов и
+        /// перечень объектов МТ</returns>
+        private (RegimeSnapshot Regime,
+            IReadOnlyDictionary<int, int> GeneratorNodes,
+            MegapointCatalog Catalog) ReadMegapoint(string path,
             ReferenceData reference,
             HashSet<(int DeviceId, int Hour)> fixedDeviceHours,
             ProtocolEntry group)
@@ -485,7 +488,7 @@ namespace VrdoPdg.Model.Services
                     "; значений напряжения: " + regime.Voltages.Count +
                     "; режимов СКРМ: " + regime.Modes.Count, group);
 
-                return new MegapointData(regime, generatorNodes, catalog);
+                return (regime, generatorNodes, catalog);
             }
             catch (Exception exception) when (!(exception is VrdoException))
             {
@@ -599,12 +602,12 @@ namespace VrdoPdg.Model.Services
             IReadOnlyList<ControlPoint> controlPoints, ProtocolEntry group)
         {
             DateTime date;
-            bool requiresDate = _ckModel is IDatedCkModel;
+            bool requiresDate;
             try
             {
-                date = _ckModel is IDatedCkModel dated
-                    ? dated.GetScheduleDate()
-                    : DateTime.Today;
+                DateTime? scheduleDate = _ckModel.GetScheduleDate();
+                requiresDate = scheduleDate.HasValue;
+                date = scheduleDate ?? DateTime.Today;
             }
             catch (Exception exception)
             {
@@ -635,7 +638,7 @@ namespace VrdoPdg.Model.Services
                     exception.Message, group);
             }
 
-            if (_ckModel is IVoltageScheduleFallbackSource)
+            if (_ckModel.UseFallbackBounds)
             {
                 return ReadFallbackSchedule(controlPoints, date, received,
                     group);
@@ -758,15 +761,14 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Сохраняет данные МТ в БД
         /// </summary>
-        /// <param name="megapoint">Данные МТ</param>
+        /// <param name="regime">Режим по часам</param>
         /// <param name="group">Запись протокола о загрузке</param>
-        private void SaveMegapointData(MegapointData megapoint,
-            ProtocolEntry group)
+        private void SaveRegime(RegimeSnapshot regime, ProtocolEntry group)
         {
             try
             {
-                IReadOnlyList<NodeVoltage> voltages = megapoint.Regime.Voltages;
-                IReadOnlyList<DeviceMode> modes = megapoint.Regime.Modes;
+                IReadOnlyList<NodeVoltage> voltages = regime.Voltages;
+                IReadOnlyList<DeviceMode> modes = regime.Modes;
 
                 _repository.SaveRegime(voltages, modes);
                 _protocol.Add(ProtocolTag.Info, "Данные МТ сохранены в БД",
@@ -814,42 +816,6 @@ namespace VrdoPdg.Model.Services
             /// СКРМ
             /// </summary>
             public IReadOnlyList<Device> Devices { get; }
-        }
-
-        /// <summary>
-        /// Данные, считанные из МТ
-        /// </summary>
-        private sealed class MegapointData
-        {
-            /// <summary>
-            /// Создает данные МТ
-            /// </summary>
-            /// <param name="regime">Режим по часам</param>
-            /// <param name="generatorNodes">Узлы подключения генераторов</param>
-            /// <param name="catalog">Перечень объектов МТ</param>
-            public MegapointData(RegimeSnapshot regime,
-                IReadOnlyDictionary<int, int> generatorNodes,
-                MegapointCatalog catalog)
-            {
-                Regime = regime;
-                GeneratorNodes = generatorNodes;
-                Catalog = catalog;
-            }
-
-            /// <summary>
-            /// Режим по часам
-            /// </summary>
-            public RegimeSnapshot Regime { get; }
-
-            /// <summary>
-            /// Узлы подключения генераторов по коду СКРМ
-            /// </summary>
-            public IReadOnlyDictionary<int, int> GeneratorNodes { get; }
-
-            /// <summary>
-            /// Перечень объектов МТ
-            /// </summary>
-            public MegapointCatalog Catalog { get; }
         }
     }
 }

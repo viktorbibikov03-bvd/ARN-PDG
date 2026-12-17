@@ -101,6 +101,15 @@ namespace VrdoPdg.Infrastructure
                 FormatBounds)));
 
         /// <inheritdoc />
+        public bool UseFallbackBounds => false;
+
+        /// <inheritdoc />
+        public DateTime? GetScheduleDate()
+        {
+            return null;
+        }
+
+        /// <inheritdoc />
         public IReadOnlyList<VoltageBounds> GetVoltageSchedule(
             IReadOnlyList<ControlPoint> controlPoints, DateTime date)
         {
