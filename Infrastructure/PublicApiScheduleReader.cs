@@ -85,8 +85,7 @@ namespace VrdoPdg.Infrastructure
 
             ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
                 "Графики напряжения Public API",
-                "Версия модели: " + ModelVersion
-                + "; КП в ответе: " + points.Count);
+                "Версия модели: " + ModelVersion);
 
             var byUid = new Dictionary<Guid, List<JsonElement>>();
             var byName = new Dictionary<string, List<JsonElement>>(
@@ -127,8 +126,8 @@ namespace VrdoPdg.Infrastructure
             {
                 try
                 {
-                    JsonElement? point = FindPoint(byUid, byName, bindings,
-                        cp.Name, allowMissing);
+                    JsonElement? point = FindPoint(
+                        byUid, byName, bindings,  cp.Name, allowMissing);
 
                     if (!point.HasValue)
                     {

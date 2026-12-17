@@ -634,7 +634,7 @@ namespace VrdoPdg.View
                 StopCalculationClock();
                 _calculationTimer.Stop();
                 _services.Protocol.Add(ProtocolTag.Info,
-                    "Время расчета : " + TextFormat.Duration(
+                    "Время расчета: " + TextFormat.Duration(
                         GetCalculationElapsed()));
                 _isCalculating = false;
                 _cancellation = null;

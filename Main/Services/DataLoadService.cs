@@ -266,9 +266,7 @@ namespace VrdoPdg.Model.Services
                 "Окончание чтения файла smp_vzd.csv",
                 "записей: " + document.Records.Count + "; узлов: " +
                 document.Records.Select(record =>
-                    record.Address1).Distinct().Count() +
-                ("; управляемые СКРМ исключаются только в часы действия " +
-                "записей"), group);
+                    record.Address1).Distinct().Count(), group);
 
             return document;
         }
@@ -430,9 +428,7 @@ namespace VrdoPdg.Model.Services
 
             _protocol.Add(ProtocolTag.Info,
                 "Окончание чтения файла smp_smzu.csv",
-                "записей: " + document.Records.Count +
-                "; записей о состоянии реакторов и БСК: " +
-                reactorRecordCount, group);
+                "записей: " + document.Records.Count, group);
 
             return document;
         }
@@ -529,8 +525,9 @@ namespace VrdoPdg.Model.Services
                     {
                         _protocol.AddGrouped(ref missingNodeGroup,
                             ProtocolTag.Warning,
-                            "Узел КП не найден в МТ или отключен",
-                            controlPoint.Name, "узел " + node.Number, group);
+                            "Узел контролируемого объекта отключен или " +
+                            "не найден", controlPoint.Name, "узел " +
+                            node.Number, group);
                     }
                 }
             }

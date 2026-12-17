@@ -92,8 +92,7 @@ namespace VrdoPdg.Infrastructure
             IReadOnlyList<ControlPoint> controlPoints, DateTime date)
         {
             _protocol.Add(ProtocolTag.Info, "Дата графиков Public API",
-                date.ToString("dd.MM.yyyy") + "; время точки 1: " +
-                _settings.FirstHourTime);
+                date.ToString("dd.MM.yyyy"));
 
             _client ??= new PublicApiClient(_settings);
 
