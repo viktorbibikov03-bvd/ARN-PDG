@@ -7,9 +7,10 @@ using VrdoPdg.Model;
 namespace VrdoPdg.Infrastructure.Bars
 {
     /// <summary>
-    /// Рабочие пути макроса "Актуализация МТ".
+    /// Рабочие пути макроса "Актуализация МТ" и проверка выбранных файлов
+    /// перед загрузкой исходных данных.
     /// </summary>
-    internal sealed class ActualizationMacroFiles
+    public sealed class ActualizationMacroFiles
     {
         /// <summary>
         /// Создает проверенный набор рабочих путей.
@@ -45,10 +46,13 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Читает PATH_ROOT и файлы дат, проверяет обязательные входы.
         /// </summary>
-        /// <param name="macroPath">Путь к макросу</param>
+        /// <param name="macroPath">Путь к макросу;
+        /// <c>null</c> — макрос в каталоге Macro приложения</param>
         /// <returns>Проверенные рабочие пути макроса</returns>
-        internal static ActualizationMacroFiles Read(string macroPath)
+        public static ActualizationMacroFiles Read(string? macroPath = null)
         {
+            macroPath ??= Path.Combine(AppContext.BaseDirectory, "Macro",
+                RastrFinalActualization.MacroFileName);
             RequireFile(macroPath);
             Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
             string source = File.ReadAllText(macroPath,
@@ -100,6 +104,24 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
+        /// Проверяет МТ и CSV при подтверждении выбора исходных данных.
+        /// МТ должна быть итоговой мегаточкой актуализации текущих суток,
+        /// CSV — рабочими файлами того же макроса.
+        /// </summary>
+        /// <param name="megapointPath">Выбранная мегаточка.</param>
+        /// <param name="topologyPath">Выбранный smp_smzu.csv.</param>
+        /// <param name="voltagePath">Автоматически найденный smp_vzd.csv.
+        /// </param>
+        public void ValidateSelection(string megapointPath,
+            string topologyPath, string? voltagePath)
+        {
+            RequireSamePath(megapointPath, MegapointPath,
+                "Загруженная МТ отличается от рабочей МТ макроса");
+            RequireFile(MegapointPath);
+            ValidateSelection(topologyPath, voltagePath);
+        }
+
+        /// <summary>
         /// Проверяет, что выбранные CSV совпадают с входами макроса.
         /// </summary>
         /// <param name="topologyPath">smp_smzu.csv</param>
@@ -122,20 +144,21 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Сравнивает полные пути, исключая выбор CSV других суток.
+        /// Сравнивает полные пути, исключая выбор файлов других суток.
         /// </summary>
         /// <param name="selected">Путь, выбранный
         /// пользователем при загрузке</param>
         /// <param name="expected">Путь, который определяет макрос</param>
+        /// <param name="message">Сообщение при несовпадении путей.</param>
         private static void RequireSamePath(string selected,
-            string expected)
+            string expected, string message =
+                "Загруженный CSV отличается от входа макроса")
         {
             if (!string.Equals(Path.GetFullPath(selected),
                 Path.GetFullPath(expected),
                 StringComparison.OrdinalIgnoreCase))
             {
-                throw new VrdoException(
-                    "Загруженный CSV отличается от входа макроса",
+                throw new VrdoException(message,
                     "Загружен: " + selected + Environment.NewLine +
                     "Загрузите файл: " + expected);
             }

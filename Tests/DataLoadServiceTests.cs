@@ -182,7 +182,8 @@ namespace VrdoPdg.Tests
             var entries = scenario.Protocol.GetEntries();
             AssertWarning(entries, "Не задан основной узел КП",
                 "Рубцовская", "КП не участвует в расчете");
-            AssertWarning(entries, "Узел КП не найден в МТ или отключен",
+            AssertWarning(entries,
+                "Узел контролируемого объекта отключен или не найден",
                 "Рубцовская", "узел 7777");
             AssertWarning(entries, "СКРМ не найдено в МТ",
                 "СТК-2 (узел 7001)", string.Empty);

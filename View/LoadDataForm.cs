@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Windows.Forms;
+using VrdoPdg.Infrastructure.Bars;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Services;
 using VrdoPdg.View.Controls;
@@ -226,8 +227,9 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Определяет smp_vzd.csv по текущей дате СМЗУ и подтверждает выбор.
-        /// При ошибке оставляет окно открытым и показывает причину
+        /// Определяет smp_vzd.csv по дате СМЗУ и проверяет выбранные МТ
+        /// и CSV по рабочим путям макроса. При ошибке оставляет окно
+        /// открытым и показывает причину
         /// </summary>
         /// <param name="sender">Кнопка «Готово»</param>
         /// <param name="e">Аргументы события</param>
@@ -240,15 +242,27 @@ namespace VrdoPdg.View
 
             try
             {
-                SmpVzdPath = SourceFileValidator.GetSmpVzdPath(
+                string voltagePath = SourceFileValidator.GetSmpVzdPath(
                     _filesRegimDirectory, _smzuDateFile);
+                ActualizationMacroFiles.Read().ValidateSelection(
+                    MegapointPath!, SmpSmzuPath!, voltagePath);
+                SmpVzdPath = voltagePath;
                 DialogResult = DialogResult.OK;
             }
-            catch (DataFileException exception)
+            catch (VrdoException exception)
             {
                 MessageBox.Show(this, exception.Message
                     + Environment.NewLine + exception.Details,
-                    "Загрузка smp_vzd.csv", MessageBoxButtons.OK,
+                    "Загрузка данных", MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+            catch (Exception exception) when (exception is IOException
+                || exception is UnauthorizedAccessException
+                || exception is ArgumentException
+                || exception is NotSupportedException)
+            {
+                MessageBox.Show(this, exception.Message,
+                    "Загрузка данных", MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
             }
         }
