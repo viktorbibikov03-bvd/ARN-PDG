@@ -860,9 +860,7 @@ namespace VrdoPdg.View.Controls
 
         /// <summary>
         /// Формирует значение напряжения на шинах с выделением выхода за
-        /// границы графика. Напряжения КП без своих границ вне диапазона
-        /// выделения схемы таблиц (узлы другого класса напряжения) не
-        /// выделяются
+        /// границы графика для всех отображаемых напряжений
         /// </summary>
         /// <param name="controlPoint">
         /// КП схемы таблиц
@@ -892,11 +890,6 @@ namespace VrdoPdg.View.Controls
             }
 
             string text = ValueFormat.ShortVoltage(node.Voltage);
-            if (!_model!.Layout.IsHighlighted(controlPoint, node.Voltage))
-            {
-                return new CellText(text, numberColor, null);
-            }
-
             VoltageBounds bounds = _model!.GetBounds(sourceIndex,
                 controlPoint, node.NodeNumber, hour);
             if (bounds.IsAbove(node.Voltage))
