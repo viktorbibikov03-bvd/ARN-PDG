@@ -125,8 +125,7 @@ namespace VrdoPdg.Model.Services
 
         /// <summary>
         /// Формирует действующие таблицы эффективности КП: СКРМ упорядочены
-        /// группами (управляемые, коммутируемые, генераторы), внутри группы —
-        /// по приоритету
+        /// по действующему приоритету независимо от типа
         /// </summary>
         /// <param name="entries">Строки таблиц эффективности</param>
         /// <param name="devices">Справочник СКРМ</param>
@@ -149,8 +148,7 @@ namespace VrdoPdg.Model.Services
                     new EfficiencyItem(devicesById[entry.DeviceId],
                     entry.Priority.GetValueOrDefault(),
                     entry.DefaultPriority)).OrderBy(item =>
-                        item.Device.Type).ThenBy(item =>
-                            item.Priority).ToList();
+                        item.Priority).ToList();
             }
 
             return tables;

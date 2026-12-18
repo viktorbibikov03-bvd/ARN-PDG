@@ -28,6 +28,49 @@ namespace VrdoPdg.Tests
         private const double Tolerance = 1e-6;
 
         /// <summary>
+        /// Приоритет меняется после загрузки сеанса. Реактор или генератор
+        /// с приоритетом 1 вводит режим раньше управляемого СКРМ с
+        /// приоритетом 2, хотя его приоритет ПУР ниже.
+        /// </summary>
+        /// <param name="firstDeviceId">СКРМ с первым приоритетом.</param>
+        /// <param name="initialVoltage">Исходное напряжение, кВ.</param>
+        /// <param name="expectedVoltage">Напряжение
+        /// после воздействия.</param>
+        [TestCase(RegulationScenario.ReactorId, 530, 524)]
+        [TestCase(RegulationScenario.GeneratorId, 525.1, 524.95)]
+        public void Run_ChangedPriority_UsesDeviceBeforeControlled(
+            int firstDeviceId, double initialVoltage,
+            double expectedVoltage)
+        {
+            RegulationScenario scenario = new RegulationScenario();
+            scenario.SetVoltage(1, initialVoltage);
+            SessionData session = scenario.CreateSession();
+            scenario.Repository.EfficiencyEntries.Clear();
+            scenario.Repository.EfficiencyEntries.Add(new EfficiencyEntry(
+                RegulationScenario.ControlPointId,
+                RegulationScenario.ControlledId, 2, 1));
+            scenario.Repository.EfficiencyEntries.Add(new EfficiencyEntry(
+                RegulationScenario.ControlPointId, firstDeviceId, 1, 2));
+            Device firstDevice = scenario.Repository.Devices.Single(
+                device => device.Id == firstDeviceId);
+
+            CalculationResult result = scenario.Service.Run(session, null,
+                CancellationToken.None);
+
+            Assert.That(scenario.Protocol.GetEntries().Where(entry =>
+                entry.Tag == ProtocolTag.Device).Select(entry =>
+                    entry.Message),
+                Is.EqualTo(new[] { firstDevice.ToString() }));
+            Assert.That(result.After.GetMode(
+                RegulationScenario.ControlledId, 1)!.ReactivePower,
+                Is.EqualTo(0).Within(Tolerance));
+            Assert.That(result.After.GetVoltage(
+                RegulationScenario.MainNode, 1),
+                Is.EqualTo(expectedVoltage).Within(Tolerance));
+            Assert.That(result.UnresolvedViolations, Is.Empty);
+        }
+
+        /// <summary>
         /// Напряжение выше верхней границы: управляемое СКРМ разгружается до Qmin.
         /// </summary>
         [Test]

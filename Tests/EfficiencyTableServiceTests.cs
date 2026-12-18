@@ -251,6 +251,39 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
+        /// Все сочетания типов упорядочиваются только по действующему
+        /// приоритету, независимо от порядка строк и приоритетов ПУР.
+        /// </summary>
+        /// <param name="controlledPriority">Приоритет
+        /// управляемого СКРМ.</param>
+        /// <param name="switchedPriority">Приоритет
+        /// коммутируемого СКРМ.</param>
+        /// <param name="generatorPriority">Приоритет генератора.</param>
+        [TestCase(1, 2, 3)]
+        [TestCase(1, 3, 2)]
+        [TestCase(2, 1, 3)]
+        [TestCase(2, 3, 1)]
+        [TestCase(3, 1, 2)]
+        [TestCase(3, 2, 1)]
+        public void BuildActiveTables_MixedTypes_UsesOnlyActivePriority(
+            int controlledPriority, int switchedPriority,
+            int generatorPriority)
+        {
+            EfficiencyEntry[] entries =
+            {
+                new EfficiencyEntry(1, 4, generatorPriority, 1),
+                new EfficiencyEntry(1, 1, controlledPriority, 3),
+                new EfficiencyEntry(1, 2, switchedPriority, 2)
+            };
+
+            IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>> tables =
+                EfficiencyTableService.BuildActiveTables(entries, _devices);
+
+            Assert.That(tables[1].Select(item => item.Priority),
+                Is.EqualTo(new[] { 1, 2, 3 }));
+        }
+
+        /// <summary>
         /// Аргументы конструктора и КП сохраняемой таблицы обязательны.
         /// </summary>
         [Test]
