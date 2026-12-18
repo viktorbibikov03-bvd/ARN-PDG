@@ -195,7 +195,7 @@ namespace VrdoPdg.Model.Services
             {
                 foreach (int index in group)
                 {
-                    errors.Add(new EfficiencyValidationError(index,
+                    errors.Add((index,
                         "Приоритет " + group.Key + " повторяется"));
                 }
             }
