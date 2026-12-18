@@ -16,6 +16,11 @@ namespace VrdoPdg.Model.Services
     public sealed class EfficiencyTableService
     {
         /// <summary>
+        /// Индекс строки для ошибок, относящихся ко всей таблице
+        /// </summary>
+        public const int TableRowIndex = -1;
+
+        /// <summary>
         /// Репозиторий БД
         /// </summary>
         private readonly IModelDataRepository _repository;
@@ -161,12 +166,12 @@ namespace VrdoPdg.Model.Services
         /// <param name="resolver">Сопоставление строк таблицы со СКРМ</param>
         /// <returns>Ошибки проверки;
         /// пустой список, если таблица корректна</returns>
-        public static IReadOnlyList<EfficiencyValidationError> Validate(
+        public static IReadOnlyList<(int RowIndex, string Message)> Validate(
             IReadOnlyList<EfficiencyRow> rows,
             EfficiencyDeviceResolver resolver)
         {
-            List<EfficiencyValidationError> errors =
-                new List<EfficiencyValidationError>();
+            List<(int RowIndex, string Message)> errors =
+                new List<(int RowIndex, string Message)>();
 
             for (int index = 0; index < rows.Count; index++)
             {
@@ -174,13 +179,13 @@ namespace VrdoPdg.Model.Services
 
                 if (!row.Priority.HasValue || row.Priority.Value <= 0)
                 {
-                    errors.Add(new EfficiencyValidationError(index,
+                    errors.Add((index,
                         "Не задан приоритет"));
                 }
 
                 if (!row.DeviceNumber.HasValue)
                 {
-                    errors.Add(new EfficiencyValidationError(index,
+                    errors.Add((index,
                         "Не задан номер узла или реактора"));
                 }
             }
@@ -210,8 +215,7 @@ namespace VrdoPdg.Model.Services
                 {
                     if (priorities[index] != index + 1)
                     {
-                        errors.Add(new EfficiencyValidationError(
-                            EfficiencyValidationError.TableRowIndex,
+                        errors.Add((TableRowIndex,
                             ("Приоритеты должны образовывать " +
                             "последовательность 1, 2, ..., ") +
                             priorities.Count));
@@ -245,7 +249,7 @@ namespace VrdoPdg.Model.Services
                 throw new ArgumentNullException(nameof(resolver));
             }
 
-            IReadOnlyList<EfficiencyValidationError> errors =
+            IReadOnlyList<(int RowIndex, string Message)> errors =
                 Validate(rows, resolver);
 
             if (errors.Count > 0)
@@ -257,7 +261,8 @@ namespace VrdoPdg.Model.Services
             }
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
-                resolver.Resolve(rows, new List<EfficiencyValidationError>());
+                resolver.Resolve(rows,
+                    new List<(int RowIndex, string Message)>());
 
             List<(int DeviceId, int Priority)> priorities =
                 new List<(int DeviceId, int Priority)>();

@@ -52,15 +52,16 @@ namespace VrdoPdg.Tests
             DeviceType type;
             SwitchedDeviceKind kind;
 
-            Assert.That(DeviceNames.TryParseType("Генераторы", out type), Is.True);
+            Assert.That(Device.TryParseType("Генераторы", out type), Is.True);
             Assert.That(type, Is.EqualTo(DeviceType.Generator));
-            Assert.That(DeviceNames.TryParseType("Синхронные компенсаторы", out type), Is.False);
-            Assert.That(DeviceNames.TryParseType(null, out type), Is.False);
-            Assert.That(DeviceNames.TryParseKind("БСК", out kind), Is.True);
+            Assert.That(Device.TryParseType("Синхронные компенсаторы",
+                out type), Is.False);
+            Assert.That(Device.TryParseType(null, out type), Is.False);
+            Assert.That(Device.TryParseKind("БСК", out kind), Is.True);
             Assert.That(kind, Is.EqualTo(SwitchedDeviceKind.CapacitorBank));
-            Assert.That(DeviceNames.TryParseKind("Реактор", out kind), Is.True);
+            Assert.That(Device.TryParseKind("Реактор", out kind), Is.True);
             Assert.That(kind, Is.EqualTo(SwitchedDeviceKind.Reactor));
-            Assert.That(DeviceNames.TryParseKind("СТК", out kind), Is.False);
+            Assert.That(Device.TryParseKind("СТК", out kind), Is.False);
         }
 
         /// <summary>
@@ -69,7 +70,8 @@ namespace VrdoPdg.Tests
         [Test]
         public void GetTypeName_UnknownType_Throws()
         {
-            Assert.Throws<ArgumentOutOfRangeException>(() => DeviceNames.GetTypeName((DeviceType)99));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                Device.GetTypeName((DeviceType)99));
         }
     }
 }

@@ -125,8 +125,10 @@ namespace VrdoPdg.View
                 return new PublicApiCkModel(api, protocol);
             }
 
-            List<ControlPointBounds> controlPointBounds =
-                new List<ControlPointBounds>();
+            List<(string ControlPointName, double LowerBound,
+                double UpperBound)> controlPointBounds =
+                    new List<(string ControlPointName, double LowerBound,
+                        double UpperBound)>();
             List<string> errors = new List<string>();
 
             foreach (ControlPointBoundsSetting setting in
@@ -134,9 +136,10 @@ namespace VrdoPdg.View
             {
                 try
                 {
-                    controlPointBounds.Add(new ControlPointBounds(
-                        setting.ControlPoint, setting.LowerBound,
-                        setting.UpperBound));
+                    CkModel.CheckControlPointBounds(setting.ControlPoint,
+                        setting.LowerBound, setting.UpperBound);
+                    controlPointBounds.Add((setting.ControlPoint,
+                        setting.LowerBound, setting.UpperBound));
                 }
                 catch (ArgumentException exception)
                 {

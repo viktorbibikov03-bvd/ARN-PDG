@@ -312,8 +312,8 @@ namespace VrdoPdg.Infrastructure
                         {
                             subtype.Parameters.AddWithValue("$kind",
                                 template.IsCapacitorBank
-                                    ? DeviceNames.CapacitorBank
-                                    : DeviceNames.Reactor);
+                                    ? Device.CapacitorBank
+                                    : Device.Reactor);
                         }
                         subtype.ExecuteNonQuery();
                     }
@@ -745,7 +745,7 @@ namespace VrdoPdg.Infrastructure
         {
             DeviceType type;
 
-            if (!DeviceNames.TryParseType(reader.GetString(1), out type))
+            if (!Device.TryParseType(reader.GetString(1), out type))
             {
                 return null;
             }
@@ -764,7 +764,7 @@ namespace VrdoPdg.Infrastructure
                 {
                     SwitchedDeviceKind kind;
 
-                    if (reader.IsDBNull(4) || !DeviceNames.TryParseKind(
+                    if (reader.IsDBNull(4) || !Device.TryParseKind(
                         reader.GetString(5), out kind))
                     {
                         return null;

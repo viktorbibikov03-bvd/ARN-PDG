@@ -37,8 +37,8 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Границы графиков отдельных КП по наименованию КП
         /// </summary>
-        private readonly Dictionary
-            <string, ControlPointBounds> _controlPointBounds;
+        private readonly Dictionary<string, (string ControlPointName,
+            double LowerBound, double UpperBound)> _controlPointBounds;
 
         /// <summary>
         /// Создает модуль с границами графиков по умолчанию (500–525 кВ).
@@ -51,7 +51,8 @@ namespace VrdoPdg.Infrastructure
         /// <param name="lowerBound">Нижняя граница графика, кВ</param>
         /// <param name="upperBound">Верхняя граница графика, кВ</param>
         public CkModel(double lowerBound, double upperBound)
-            : this(lowerBound, upperBound, new ControlPointBounds[0]) { }
+            : this(lowerBound, upperBound,
+                new (string, double, double)[0]) { }
 
         /// <summary>
         /// Создает модуль с заданными постоянными границами графиков и
@@ -66,7 +67,8 @@ namespace VrdoPdg.Infrastructure
         /// <exception cref="ArgumentNullException">Ошибка отсутствия
         /// границ графика</exception>
         public CkModel(double lowerBound, double upperBound,
-            IEnumerable<ControlPointBounds> controlPointBounds)
+            IEnumerable<(string ControlPointName, double LowerBound,
+                double UpperBound)> controlPointBounds)
         {
             if (lowerBound > upperBound)
             {
@@ -81,12 +83,18 @@ namespace VrdoPdg.Infrastructure
 
             _lowerBound = lowerBound;
             _upperBound = upperBound;
-            _controlPointBounds = new Dictionary<string, ControlPointBounds>(
-                StringComparer.OrdinalIgnoreCase);
+            _controlPointBounds = new Dictionary<string,
+                (string ControlPointName, double LowerBound,
+                    double UpperBound)>(StringComparer.OrdinalIgnoreCase);
 
-            foreach (ControlPointBounds bounds in controlPointBounds)
+            foreach ((string ControlPointName, double LowerBound,
+                double UpperBound) bounds in controlPointBounds)
             {
-                _controlPointBounds[bounds.ControlPointName] = bounds;
+                CheckControlPointBounds(bounds.ControlPointName,
+                    bounds.LowerBound, bounds.UpperBound);
+                string name = bounds.ControlPointName.Trim();
+                _controlPointBounds[name] = (name, bounds.LowerBound,
+                    bounds.UpperBound);
             }
         }
 
@@ -123,11 +131,12 @@ namespace VrdoPdg.Infrastructure
 
             foreach (ControlPoint controlPoint in controlPoints)
             {
-                ControlPointBounds? bounds;
-                _controlPointBounds.TryGetValue(controlPoint.Name.Trim(),
-                    out bounds);
-                double lowerBound = bounds?.LowerBound ?? _lowerBound;
-                double upperBound = bounds?.UpperBound ?? _upperBound;
+                bool hasBounds = _controlPointBounds.TryGetValue(
+                    controlPoint.Name.Trim(), out var bounds);
+                double lowerBound = hasBounds
+                    ? bounds.LowerBound : _lowerBound;
+                double upperBound = hasBounds
+                    ? bounds.UpperBound : _upperBound;
 
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
@@ -139,11 +148,36 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
+        /// Проверяет постоянные границы графика отдельного КП.
+        /// Используется конструктором и при чтении настроек приложения
+        /// </summary>
+        /// <param name="controlPointName">Наименование объекта</param>
+        /// <param name="lowerBound">Нижняя граница графика, кВ</param>
+        /// <param name="upperBound">Верхняя граница графика, кВ</param>
+        /// <exception cref="ArgumentException">Ошибка аргумента</exception>
+        public static void CheckControlPointBounds(string controlPointName,
+            double lowerBound, double upperBound)
+        {
+            if (string.IsNullOrWhiteSpace(controlPointName))
+            {
+                throw new ArgumentException("Не задано наименование КП",
+                    nameof(controlPointName));
+            }
+
+            if (lowerBound > upperBound)
+            {
+                throw new ArgumentException(
+                    "Нижняя граница графика напряжения больше верхней");
+            }
+        }
+
+        /// <summary>
         /// Форматирует границы графика КП для описания источника
         /// </summary>
         /// <param name="bounds">Границы графика КП</param>
         /// <returns>Наименование КП и границы</returns>
-        private static string FormatBounds(ControlPointBounds bounds)
+        private static string FormatBounds((string ControlPointName,
+            double LowerBound, double UpperBound) bounds)
         {
             return bounds.ControlPointName + " " +
                 ValueFormat.ShortPower(bounds.LowerBound) + "–" +

@@ -76,7 +76,8 @@ namespace VrdoPdg.Tests
                 new EfficiencyRow(2, DeviceType.Generator, 6001),
                 new EfficiencyRow(3, DeviceType.Generator, 6001)
             };
-            List<EfficiencyValidationError> errors = new List<EfficiencyValidationError>();
+            List<(int RowIndex, string Message)> errors =
+                new List<(int RowIndex, string Message)>();
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches = resolver.Resolve(rows, errors);
 
@@ -102,7 +103,8 @@ namespace VrdoPdg.Tests
             EfficiencyRow[] rows = { resolver.CreateRow(1, second), resolver.CreateRow(2, _devices[2]) };
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
-                resolver.Resolve(rows, new List<EfficiencyValidationError>());
+                resolver.Resolve(rows,
+                    new List<(int RowIndex, string Message)>());
 
             Assert.That(matches[0]!.Device, Is.SameAs(second));
             Assert.That(matches[1]!.Device, Is.SameAs(_devices[2]));
@@ -125,7 +127,8 @@ namespace VrdoPdg.Tests
             };
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
-                resolver.Resolve(rows, new List<EfficiencyValidationError>());
+                resolver.Resolve(rows,
+                    new List<(int RowIndex, string Message)>());
 
             Assert.That(matches[0]!.IsNew, Is.True);
             Assert.That(matches[0]!.Name, Is.EqualTo("Рубцовская 220"));
@@ -154,8 +157,10 @@ namespace VrdoPdg.Tests
                 new EfficiencyRow(3, DeviceType.Generator, 6270),
                 new EfficiencyRow(4, DeviceType.Generator, null)
             };
-            List<EfficiencyValidationError> errors = new List<EfficiencyValidationError>();
-            List<EfficiencyValidationError> databaseErrors = new List<EfficiencyValidationError>();
+            List<(int RowIndex, string Message)> errors =
+                new List<(int RowIndex, string Message)>();
+            List<(int RowIndex, string Message)> databaseErrors =
+                new List<(int RowIndex, string Message)>();
 
             resolver.Resolve(rows, errors);
             withoutMegapoint.Resolve(rows, databaseErrors);

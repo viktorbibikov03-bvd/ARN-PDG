@@ -371,7 +371,7 @@ namespace VrdoPdg.View
             foreach (EfficiencyRow row in _rows)
             {
                 _grid.Rows.Add(string.Empty, row.Priority?.ToString()
-                    ?? string.Empty, DeviceNames.GetTypeName(row.DeviceType),
+                    ?? string.Empty, Device.GetTypeName(row.DeviceType),
                     row.DeviceNumber?.ToString()
                     ?? string.Empty, GetDeviceName(row), string.Empty,
                     string.Empty, string.Empty);
@@ -581,12 +581,12 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="errors">Ошибки проверки</param>
         private void ShowErrors(
-            IReadOnlyList<EfficiencyValidationError> errors)
+            IReadOnlyList<(int RowIndex, string Message)> errors)
         {
             _errors.Clear();
             List<string> tableErrors = new List<string>();
 
-            foreach (EfficiencyValidationError error in errors)
+            foreach ((int RowIndex, string Message) error in errors)
             {
                 if (error.RowIndex < 0 || error.RowIndex >= _rows.Count)
                 {
@@ -699,7 +699,7 @@ namespace VrdoPdg.View
                 Color foreColor;
                 Color backColor;
                 GetTypeColors(row.DeviceType, out foreColor, out backColor);
-                string text = DeviceNames.GetTypeName(row.DeviceType);
+                string text = Device.GetTypeName(row.DeviceType);
                 int width = TextRenderer.MeasureText(text,
                     UiFonts.Semibold(10f)).Width + 22;
 
@@ -996,7 +996,7 @@ namespace VrdoPdg.View
             {
                 DeviceType type;
 
-                if (DeviceNames.TryParseType(value?.ToString(), out type))
+                if (Device.TryParseType(value?.ToString(), out type))
                 {
                     row.DeviceType = type;
                     row.DeviceId = null;
@@ -1201,7 +1201,7 @@ namespace VrdoPdg.View
             }
 
             _grid.EndEdit();
-            IReadOnlyList<EfficiencyValidationError> errors =
+            IReadOnlyList<(int RowIndex, string Message)> errors =
                 EfficiencyTableService.Validate(_rows, _resolver);
 
             if (errors.Count > 0)

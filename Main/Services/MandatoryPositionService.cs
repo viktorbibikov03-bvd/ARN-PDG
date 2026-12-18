@@ -84,7 +84,7 @@ namespace VrdoPdg.Model.Services
 
             rows = rows.Where(row => row.Position != MandatoryPosition.
                 Unspecified).ToList();
-            var errors = new List<EfficiencyValidationError>();
+            var errors = new List<(int RowIndex, string Message)>();
 
             for (int i = 0; i < rows.Count; i++)
             {
@@ -93,7 +93,7 @@ namespace VrdoPdg.Model.Services
                     !rows[i].Number.HasValue || rows[i].Number <= 0 ||
                     !Enum.IsDefined(rows[i].Position))
                 {
-                    errors.Add(new EfficiencyValidationError(i,
+                    errors.Add((i,
                         "Не заполнен тип, номер или положение СКРМ"));
                 }
             }

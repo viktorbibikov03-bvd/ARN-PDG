@@ -64,7 +64,8 @@ namespace VrdoPdg.Tests
                 new EfficiencyRow(3, DeviceType.Switched, 8)
             };
 
-            IReadOnlyList<EfficiencyValidationError> errors = EfficiencyTableService.Validate(rows, _resolver);
+            IReadOnlyList<(int RowIndex, string Message)> errors =
+                EfficiencyTableService.Validate(rows, _resolver);
 
             Assert.That(errors.Select(error => error.RowIndex), Is.EquivalentTo(new[] { 1, 2 }));
             Assert.That(errors.All(error => error.Message == "Приоритет 3 повторяется"), Is.True);
@@ -81,7 +82,8 @@ namespace VrdoPdg.Tests
                 new EfficiencyRow(1, DeviceType.Switched, 6299)
             };
 
-            IReadOnlyList<EfficiencyValidationError> errors = EfficiencyTableService.Validate(rows, _resolver);
+            IReadOnlyList<(int RowIndex, string Message)> errors =
+                EfficiencyTableService.Validate(rows, _resolver);
 
             Assert.That(errors, Has.Count.EqualTo(1));
             Assert.That(errors[0].RowIndex, Is.Zero);
@@ -100,10 +102,12 @@ namespace VrdoPdg.Tests
                 new EfficiencyRow(3, DeviceType.Switched, 7)
             };
 
-            IReadOnlyList<EfficiencyValidationError> errors = EfficiencyTableService.Validate(rows, _resolver);
+            IReadOnlyList<(int RowIndex, string Message)> errors =
+                EfficiencyTableService.Validate(rows, _resolver);
 
             Assert.That(errors, Has.Count.EqualTo(1));
-            Assert.That(errors[0].RowIndex, Is.EqualTo(EfficiencyValidationError.TableRowIndex));
+            Assert.That(errors[0].RowIndex,
+                Is.EqualTo(EfficiencyTableService.TableRowIndex));
         }
 
         /// <summary>
@@ -118,7 +122,8 @@ namespace VrdoPdg.Tests
                 new EfficiencyRow(2, DeviceType.Switched, 7)
             };
 
-            IReadOnlyList<EfficiencyValidationError> errors = EfficiencyTableService.Validate(rows, _resolver);
+            IReadOnlyList<(int RowIndex, string Message)> errors =
+                EfficiencyTableService.Validate(rows, _resolver);
 
             Assert.That(errors, Has.Count.EqualTo(1));
             Assert.That(errors[0].RowIndex, Is.EqualTo(1));
@@ -184,7 +189,8 @@ namespace VrdoPdg.Tests
                 new EfficiencyRow(1, DeviceType.Switched, null)
             };
 
-            IReadOnlyList<EfficiencyValidationError> errors = EfficiencyTableService.Validate(rows, _resolver);
+            IReadOnlyList<(int RowIndex, string Message)> errors =
+                EfficiencyTableService.Validate(rows, _resolver);
 
             Assert.That(errors.Count(error => error.Message == "Не задан приоритет"), Is.EqualTo(2));
             Assert.That(

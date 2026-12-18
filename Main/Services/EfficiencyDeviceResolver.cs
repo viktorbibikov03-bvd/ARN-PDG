@@ -123,7 +123,7 @@ namespace VrdoPdg.Model.Services
         /// или без номера</returns>
         public IReadOnlyList<EfficiencyDeviceMatch?> Resolve(
             IReadOnlyList<EfficiencyRow> rows,
-            List<EfficiencyValidationError> errors)
+            List<(int RowIndex, string Message)> errors)
         {
             List<EfficiencyDeviceMatch?> result =
                 new List<EfficiencyDeviceMatch?>();
@@ -146,7 +146,7 @@ namespace VrdoPdg.Model.Services
 
                 if (candidates.Count == 0)
                 {
-                    errors.Add(new EfficiencyValidationError(index, error!));
+                    errors.Add((index, error!));
                     result.Add(null);
                     continue;
                 }
@@ -160,7 +160,7 @@ namespace VrdoPdg.Model.Services
                 {
                     int firstRow = usedRows[(candidates[0].Type,
                         candidates[0].Number)];
-                    errors.Add(new EfficiencyValidationError(index,
+                    errors.Add((index,
                         "СКРМ уже есть в таблице (строка " +
                         (firstRow + 1) + ")"));
                     result.Add(null);
@@ -281,7 +281,7 @@ namespace VrdoPdg.Model.Services
             {
                 string name = megapointName.Length > 0
                     ? megapointName
-                    : DeviceNames.GetNumberCaption(type) + " " + number;
+                    : Device.GetNumberCaption(type) + " " + number;
 
                 SwitchedDeviceKind? kind = type == DeviceType.Switched
                     ? GetSwitchedKind(name)

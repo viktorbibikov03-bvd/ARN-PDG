@@ -58,7 +58,8 @@ namespace VrdoPdg.Tests
                 new ControlPoint(1, 1, "Барнаульская", new ControlPointNode[0]),
                 new ControlPoint(2, 1, " бцбк ", new ControlPointNode[0])
             };
-            CkModel model = new CkModel(500, 525, new[] { new ControlPointBounds("БЦБК", 220, 252) });
+            CkModel model = new CkModel(500, 525,
+                new[] { (" БЦБК ", 220d, 252d) });
 
             IReadOnlyList<VoltageBounds> schedule = model.GetVoltageSchedule(controlPoints, DateTime.Today);
 
@@ -74,11 +75,14 @@ namespace VrdoPdg.Tests
         /// перечень границ КП обязателен
         /// </summary>
         [Test]
-        public void ControlPointBounds_InvalidArguments_Throw()
+        public void Constructor_InvalidControlPointBounds_Throw()
         {
-            Assert.Throws<ArgumentException>(() => new ControlPointBounds(" ", 220, 252));
-            Assert.Throws<ArgumentException>(() => new ControlPointBounds("БЦБК", 252, 220));
-            Assert.Throws<ArgumentNullException>(() => new CkModel(500, 525, null!));
+            Assert.Throws<ArgumentException>(() => new CkModel(500, 525,
+                new[] { (" ", 220d, 252d) }));
+            Assert.Throws<ArgumentException>(() => new CkModel(500, 525,
+                new[] { ("БЦБК", 252d, 220d) }));
+            Assert.Throws<ArgumentNullException>(() =>
+                new CkModel(500, 525, null!));
         }
     }
 }
