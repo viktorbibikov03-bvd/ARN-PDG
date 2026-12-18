@@ -2,21 +2,20 @@
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Определяет элементы интерфейса окна справки пользователя.
+    /// Определяет элементы интерфейса окна справки пользователя
     /// </summary>
     partial class HelpForm
     {
         /// <summary>
-        /// Контейнер компонентов формы.
+        /// Контейнер компонентов формы
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        /// Освобождает ресурсы формы.
+        /// Освобождает ресурсы формы
         /// </summary>
-        /// <param name="disposing">
-        /// Признак освобождения управляемых ресурсов.
-        /// </param>
+        /// <param name="disposing">Признак освобождения
+        /// управляемых ресурсов</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -28,13 +27,13 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает элементы управления формы.
+        /// Создает элементы управления формы
         /// </summary>
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources =
-                new System.ComponentModel.ComponentResourceManager(typeof(
-                HelpForm));
+                new System.ComponentModel.ComponentResourceManager(
+                    typeof(HelpForm));
             _sectionList = new System.Windows.Forms.ListBox();
             _separator = new System.Windows.Forms.Panel();
             _contentPanel = new System.Windows.Forms.Panel();
@@ -44,20 +43,18 @@ namespace VrdoPdg.View
             //
             // _sectionList
             //
-            _sectionList.BackColor = System.Drawing.Color.FromArgb(24, 24,
-                24);
+            _sectionList.BackColor = System.Drawing.Color.FromArgb(24, 24, 24);
             _sectionList.BorderStyle = System.Windows.Forms.BorderStyle.None;
             _sectionList.Dock = System.Windows.Forms.DockStyle.Left;
             _sectionList.DrawMode =
                 System.Windows.Forms.DrawMode.OwnerDrawFixed;
             _sectionList.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            _sectionList.ForeColor = System.Drawing.Color.FromArgb(236, 236,
-                236);
+            _sectionList.ForeColor =
+                System.Drawing.Color.FromArgb(236, 236, 236);
             _sectionList.IntegralHeight = false;
             _sectionList.ItemHeight = 40;
             _sectionList.Location = new System.Drawing.Point(0, 0);
-            _sectionList.Margin = new System.Windows.Forms.Padding(4, 4, 4,
-                4);
+            _sectionList.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _sectionList.Name = "_sectionList";
             _sectionList.Size = new System.Drawing.Size(435, 960);
             _sectionList.TabIndex = 0;
@@ -77,16 +74,14 @@ namespace VrdoPdg.View
             //
             // _contentPanel
             //
-            _contentPanel.BackColor = System.Drawing.Color.FromArgb(17, 17,
-                17);
+            _contentPanel.BackColor = System.Drawing.Color.FromArgb(17, 17, 17);
             _contentPanel.Controls.Add(_contentBox);
             _contentPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             _contentPanel.Location = new System.Drawing.Point(437, 0);
-            _contentPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4,
-                4);
+            _contentPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _contentPanel.Name = "_contentPanel";
-            _contentPanel.Padding = new System.Windows.Forms.Padding(42, 36,
-                30, 30);
+            _contentPanel.Padding =
+                new System.Windows.Forms.Padding(42, 36, 30, 30);
             _contentPanel.Size = new System.Drawing.Size(1063, 960);
             _contentPanel.TabIndex = 2;
             //
@@ -96,8 +91,8 @@ namespace VrdoPdg.View
             _contentBox.BorderStyle = System.Windows.Forms.BorderStyle.None;
             _contentBox.Dock = System.Windows.Forms.DockStyle.Fill;
             _contentBox.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            _contentBox.ForeColor = System.Drawing.Color.FromArgb(220, 220,
-                220);
+            _contentBox.ForeColor =
+                System.Drawing.Color.FromArgb(220, 220, 220);
             _contentBox.Location = new System.Drawing.Point(42, 36);
             _contentBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _contentBox.Name = "_contentBox";
@@ -120,8 +115,8 @@ namespace VrdoPdg.View
             Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             MinimumSize = new System.Drawing.Size(1069, 602);
             Name = "HelpForm";
-            StartPosition = System.Windows.Forms.FormStartPosition.
-                CenterParent;
+            StartPosition =
+                System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "ВРДО ПДГ — Справка";
             KeyDown += HelpForm_KeyDown;
             _contentPanel.ResumeLayout(false);
@@ -129,22 +124,22 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Оглавление руководства пользователя.
+        /// Оглавление руководства пользователя
         /// </summary>
         private System.Windows.Forms.ListBox _sectionList;
 
         /// <summary>
-        /// Вертикальный разделитель.
+        /// Вертикальный разделитель
         /// </summary>
         private System.Windows.Forms.Panel _separator;
 
         /// <summary>
-        /// Область содержимого раздела.
+        /// Область содержимого раздела
         /// </summary>
         private System.Windows.Forms.Panel _contentPanel;
 
         /// <summary>
-        /// Содержимое выбранного раздела.
+        /// Содержимое выбранного раздела
         /// </summary>
         private System.Windows.Forms.RichTextBox _contentBox;
     }

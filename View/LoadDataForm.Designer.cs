@@ -13,7 +13,8 @@ namespace VrdoPdg.View
         /// <summary>
         /// Освобождает ресурсы формы.
         /// </summary>
-        /// <param name="disposing">Признак освобождения управляемых ресурсов</param>
+        /// <param name="disposing">Признак освобождения
+        /// управляемых ресурсов</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -30,7 +31,8 @@ namespace VrdoPdg.View
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources =
-                new System.ComponentModel.ComponentResourceManager(typeof(LoadDataForm));
+                new System.ComponentModel.ComponentResourceManager(
+                    typeof(LoadDataForm));
             _titleLabel = new System.Windows.Forms.Label();
             _closeButton = new VrdoPdg.View.Controls.RoundedButton();
             _megapointCard = new VrdoPdg.View.Controls.FileCard();
@@ -58,21 +60,25 @@ namespace VrdoPdg.View
             //
             // _closeButton
             //
-            _closeButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _closeButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _closeButton.Location = new System.Drawing.Point(729, 30);
             _closeButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _closeButton.Name = "_closeButton";
-            _closeButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _closeButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _closeButton.Size = new System.Drawing.Size(54, 54);
             _closeButton.TabIndex = 7;
             _closeButton.Click += CancelButton_Click;
             //
             // _megapointCard
             //
-            _megapointCard.BackColor = System.Drawing.Color.FromArgb(24, 24, 24);
+            _megapointCard.BackColor =
+                System.Drawing.Color.FromArgb(24, 24, 24);
             _megapointCard.Extension = "";
             _megapointCard.Location = new System.Drawing.Point(36, 120);
-            _megapointCard.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
+            _megapointCard.Margin =
+                new System.Windows.Forms.Padding(4, 4, 4, 4);
             _megapointCard.Name = "_megapointCard";
             _megapointCard.Size = new System.Drawing.Size(747, 144);
             _megapointCard.TabIndex = 1;
@@ -112,8 +118,8 @@ namespace VrdoPdg.View
             _hintLabel.Name = "_hintLabel";
             _hintLabel.Size = new System.Drawing.Size(654, 69);
             _hintLabel.TabIndex = 1;
-            _hintLabel.Text =
-                "Выберите файлы мегаточки smzu_mega_act.mptsmz и топологии smp_smzu.csv.";
+            _hintLabel.Text = "Выберите файлы мегаточки smzu_mega_act.mptsmz " +
+                "и топологии smp_smzu.csv.";
             _hintLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // _hintIcon
@@ -123,17 +129,20 @@ namespace VrdoPdg.View
             _hintIcon.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _hintIcon.Name = "_hintIcon";
             _hintIcon.Size = new System.Drawing.Size(42, 42);
-            _hintIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            _hintIcon.SizeMode =
+                System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             _hintIcon.TabIndex = 0;
             _hintIcon.TabStop = false;
             //
             // _cancelButton
             //
-            _cancelButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _cancelButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _cancelButton.Location = new System.Drawing.Point(429, 585);
             _cancelButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _cancelButton.Name = "_cancelButton";
-            _cancelButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _cancelButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _cancelButton.Size = new System.Drawing.Size(168, 63);
             _cancelButton.TabIndex = 6;
             _cancelButton.Text = "Отмена";
@@ -141,11 +150,13 @@ namespace VrdoPdg.View
             //
             // _doneButton
             //
-            _doneButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _doneButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _doneButton.Location = new System.Drawing.Point(615, 585);
             _doneButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _doneButton.Name = "_doneButton";
-            _doneButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _doneButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _doneButton.Size = new System.Drawing.Size(168, 63);
             _doneButton.TabIndex = 5;
             _doneButton.Text = "Готово";
@@ -169,7 +180,8 @@ namespace VrdoPdg.View
             Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             Name = "LoadDataForm";
             ShowInTaskbar = false;
-            StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
+            StartPosition =
+                System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "Загрузка данных";
             KeyDown += LoadDataForm_KeyDown;
             _hintPanel.ResumeLayout(false);
@@ -179,47 +191,47 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Заголовок окна.
+        /// Заголовок окна
         /// </summary>
         private System.Windows.Forms.Label _titleLabel;
 
         /// <summary>
-        /// Кнопка закрытия окна.
+        /// Кнопка закрытия окна
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _closeButton;
 
         /// <summary>
-        /// Карточка файла МТ.
+        /// Карточка файла МТ
         /// </summary>
         private VrdoPdg.View.Controls.FileCard _megapointCard;
 
         /// <summary>
-        /// Карточка файла smp_smzu.csv.
+        /// Карточка файла smp_smzu.csv
         /// </summary>
         private VrdoPdg.View.Controls.FileCard _smpSmzuCard;
 
         /// <summary>
-        /// Подсказка о цветовой индикации.
+        /// Подсказка о цветовой индикации
         /// </summary>
         private VrdoPdg.View.Controls.RoundedPanel _hintPanel;
 
         /// <summary>
-        /// Значок подсказки.
+        /// Значок подсказки
         /// </summary>
         private System.Windows.Forms.PictureBox _hintIcon;
 
         /// <summary>
-        /// Текст подсказки.
+        /// Текст подсказки
         /// </summary>
         private System.Windows.Forms.Label _hintLabel;
 
         /// <summary>
-        /// Кнопка «Отмена».
+        /// Кнопка «Отмена»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _cancelButton;
 
         /// <summary>
-        /// Кнопка «Готово».
+        /// Кнопка «Готово»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _doneButton;
     }

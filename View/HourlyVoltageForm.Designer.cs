@@ -2,21 +2,20 @@
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Определяет элементы интерфейса окна почасовых напряжений.
+    /// Определяет элементы интерфейса окна почасовых напряжений
     /// </summary>
     partial class HourlyVoltageForm
     {
         /// <summary>
-        /// Контейнер компонентов формы.
+        /// Контейнер компонентов формы
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        /// Освобождает ресурсы формы.
+        /// Освобождает ресурсы формы
         /// </summary>
-        /// <param name="disposing">
-        /// Признак освобождения управляемых ресурсов.
-        /// </param>
+        /// <param name="disposing">Признак освобождения
+        /// управляемых ресурсов</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -28,13 +27,13 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает элементы управления формы.
+        /// Создает элементы управления формы
         /// </summary>
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources =
-                new System.ComponentModel.ComponentResourceManager(typeof(
-                HourlyVoltageForm));
+                new System.ComponentModel.ComponentResourceManager(
+                    typeof(HourlyVoltageForm));
             _headerPanel = new System.Windows.Forms.Panel();
             _titleLabel = new System.Windows.Forms.Label();
             _backButton = new VrdoPdg.View.Controls.RoundedButton();
@@ -56,42 +55,39 @@ namespace VrdoPdg.View
             _headerPanel.Controls.Add(_modePanel);
             _headerPanel.Dock = System.Windows.Forms.DockStyle.Top;
             _headerPanel.Location = new System.Drawing.Point(0, 0);
-            _headerPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4,
-                4);
+            _headerPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _headerPanel.Name = "_headerPanel";
-            _headerPanel.Padding = new System.Windows.Forms.Padding(36, 24,
-                36, 24);
+            _headerPanel.Padding =
+                new System.Windows.Forms.Padding(36, 24, 36, 24);
             _headerPanel.Size = new System.Drawing.Size(1896, 114);
             _headerPanel.TabIndex = 0;
             //
             // _titleLabel
             //
             _titleLabel.Dock = System.Windows.Forms.DockStyle.Fill;
-            _titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold",
-                18F);
-            _titleLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236,
-                236);
+            _titleLabel.Font =
+                new System.Drawing.Font("Segoe UI Semibold", 18F);
+            _titleLabel.ForeColor =
+                System.Drawing.Color.FromArgb(236, 236, 236);
             _titleLabel.Location = new System.Drawing.Point(261, 24);
             _titleLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             _titleLabel.Name = "_titleLabel";
-            _titleLabel.Padding = new System.Windows.Forms.Padding(24, 0, 0,
-                0);
+            _titleLabel.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
             _titleLabel.Size = new System.Drawing.Size(1149, 66);
             _titleLabel.TabIndex = 1;
             _titleLabel.Text = "Напряжение по часам";
-            _titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
-                ;
+            _titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // _backButton
             //
-            _backButton.AccessibleRole = System.Windows.Forms.AccessibleRole.
-                PushButton;
+            _backButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _backButton.Dock = System.Windows.Forms.DockStyle.Left;
             _backButton.Location = new System.Drawing.Point(36, 24);
             _backButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _backButton.Name = "_backButton";
-            _backButton.Padding = new System.Windows.Forms.Padding(21, 0, 21,
-                0);
+            _backButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _backButton.Size = new System.Drawing.Size(225, 66);
             _backButton.TabIndex = 0;
             _backButton.Text = "К расчёту";
@@ -112,15 +108,14 @@ namespace VrdoPdg.View
             //
             // _afterButton
             //
-            _afterButton.AccessibleRole = System.Windows.Forms.AccessibleRole.
-                PushButton;
+            _afterButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _afterButton.Dock = System.Windows.Forms.DockStyle.Fill;
             _afterButton.Location = new System.Drawing.Point(216, 6);
-            _afterButton.Margin = new System.Windows.Forms.Padding(4, 4, 4,
-                4);
+            _afterButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _afterButton.Name = "_afterButton";
-            _afterButton.Padding = new System.Windows.Forms.Padding(21, 0, 21,
-                0);
+            _afterButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _afterButton.Size = new System.Drawing.Size(228, 54);
             _afterButton.TabIndex = 1;
             _afterButton.Text = "После расчёта";
@@ -128,15 +123,14 @@ namespace VrdoPdg.View
             //
             // _beforeButton
             //
-            _beforeButton.AccessibleRole = System.Windows.Forms.AccessibleRole
-                .PushButton;
+            _beforeButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _beforeButton.Dock = System.Windows.Forms.DockStyle.Left;
             _beforeButton.Location = new System.Drawing.Point(6, 6);
-            _beforeButton.Margin = new System.Windows.Forms.Padding(4, 4, 4,
-                4);
+            _beforeButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _beforeButton.Name = "_beforeButton";
-            _beforeButton.Padding = new System.Windows.Forms.Padding(21, 0,
-                21, 0);
+            _beforeButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _beforeButton.Size = new System.Drawing.Size(210, 54);
             _beforeButton.TabIndex = 0;
             _beforeButton.Text = "До расчёта";
@@ -159,8 +153,8 @@ namespace VrdoPdg.View
             _bodyPanel.Location = new System.Drawing.Point(0, 116);
             _bodyPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _bodyPanel.Name = "_bodyPanel";
-            _bodyPanel.Padding = new System.Windows.Forms.Padding(36, 18, 36,
-                36);
+            _bodyPanel.Padding =
+                new System.Windows.Forms.Padding(36, 18, 36, 36);
             _bodyPanel.Size = new System.Drawing.Size(1896, 1024);
             _bodyPanel.TabIndex = 2;
             //
@@ -189,8 +183,8 @@ namespace VrdoPdg.View
             Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             MinimumSize = new System.Drawing.Size(1339, 722);
             Name = "HourlyVoltageForm";
-            StartPosition = System.Windows.Forms.FormStartPosition.
-                CenterParent;
+            StartPosition =
+                System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "ВРДО ПДГ — Напряжение по часам";
             KeyDown += HourlyVoltageForm_KeyDown;
             _headerPanel.ResumeLayout(false);
@@ -200,47 +194,47 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Заголовок формы.
+        /// Заголовок формы
         /// </summary>
         private System.Windows.Forms.Panel _headerPanel;
 
         /// <summary>
-        /// Название формы.
+        /// Название формы
         /// </summary>
         private System.Windows.Forms.Label _titleLabel;
 
         /// <summary>
-        /// Кнопка «К расчёту».
+        /// Кнопка «К расчёту»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _backButton;
 
         /// <summary>
-        /// Переключатель «До расчёта» / «После расчёта».
+        /// Переключатель «До расчёта» / «После расчёта»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedPanel _modePanel;
 
         /// <summary>
-        /// Кнопка «До расчёта».
+        /// Кнопка «До расчёта»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _beforeButton;
 
         /// <summary>
-        /// Кнопка «После расчёта».
+        /// Кнопка «После расчёта»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _afterButton;
 
         /// <summary>
-        /// Линия под заголовком.
+        /// Линия под заголовком
         /// </summary>
         private System.Windows.Forms.Panel _headerLine;
 
         /// <summary>
-        /// Область таблицы.
+        /// Область таблицы
         /// </summary>
         private System.Windows.Forms.Panel _bodyPanel;
 
         /// <summary>
-        /// Таблица по часам.
+        /// Таблица по часам
         /// </summary>
         private VrdoPdg.View.Controls.HourlyTableView _tableView;
     }

@@ -2,21 +2,20 @@
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Определяет элементы интерфейса окна подтверждения действия.
+    /// Определяет элементы интерфейса окна подтверждения действия
     /// </summary>
     partial class ConfirmationForm
     {
         /// <summary>
-        /// Контейнер компонентов формы.
+        /// Контейнер компонентов формы
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        /// Освобождает ресурсы формы.
+        /// Освобождает ресурсы формы
         /// </summary>
-        /// <param name="disposing">
-        /// Признак освобождения управляемых ресурсов.
-        /// </param>
+        /// <param name="disposing">Признак освобождения
+        /// управляемых ресурсов</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -28,7 +27,7 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает элементы управления формы.
+        /// Создает элементы управления формы
         /// </summary>
         private void InitializeComponent()
         {
@@ -57,18 +56,18 @@ namespace VrdoPdg.View
             _icon.BackColor = System.Drawing.Color.Transparent;
             _icon.Dock = System.Windows.Forms.DockStyle.Fill;
             _icon.Name = "_icon";
-            _icon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.
-                CenterImage;
+            _icon.SizeMode =
+                System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             _icon.TabIndex = 0;
             _icon.TabStop = false;
             //
             // _titleLabel
             //
             _titleLabel.AutoEllipsis = true;
-            _titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold",
-                16F);
-            _titleLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236,
-                236);
+            _titleLabel.Font =
+                new System.Drawing.Font("Segoe UI Semibold", 16F);
+            _titleLabel.ForeColor =
+                System.Drawing.Color.FromArgb(236, 236, 236);
             _titleLabel.Location = new System.Drawing.Point(22, 82);
             _titleLabel.Name = "_titleLabel";
             _titleLabel.Size = new System.Drawing.Size(376, 36);
@@ -78,8 +77,8 @@ namespace VrdoPdg.View
             // _messageLabel
             //
             _messageLabel.Font = new System.Drawing.Font("Segoe UI", 10.5F);
-            _messageLabel.ForeColor = System.Drawing.Color.FromArgb(140, 140,
-                140);
+            _messageLabel.ForeColor =
+                System.Drawing.Color.FromArgb(140, 140, 140);
             _messageLabel.Location = new System.Drawing.Point(24, 122);
             _messageLabel.Name = "_messageLabel";
             _messageLabel.Size = new System.Drawing.Size(372, 66);
@@ -119,8 +118,8 @@ namespace VrdoPdg.View
             KeyPreview = true;
             Name = "ConfirmationForm";
             ShowInTaskbar = false;
-            StartPosition = System.Windows.Forms.FormStartPosition.
-                CenterParent;
+            StartPosition =
+                System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "Подтверждение";
             KeyDown += ConfirmationForm_KeyDown;
             _iconBox.ResumeLayout(false);
@@ -129,32 +128,32 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Подложка значка.
+        /// Подложка значка
         /// </summary>
         private VrdoPdg.View.Controls.RoundedPanel _iconBox;
 
         /// <summary>
-        /// Значок предупреждения.
+        /// Значок предупреждения
         /// </summary>
         private System.Windows.Forms.PictureBox _icon;
 
         /// <summary>
-        /// Заголовок вопроса.
+        /// Заголовок вопроса
         /// </summary>
         private System.Windows.Forms.Label _titleLabel;
 
         /// <summary>
-        /// Текст вопроса.
+        /// Текст вопроса
         /// </summary>
         private System.Windows.Forms.Label _messageLabel;
 
         /// <summary>
-        /// Кнопка отказа от действия.
+        /// Кнопка отказа от действия
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _cancelButton;
 
         /// <summary>
-        /// Кнопка подтверждения действия.
+        /// Кнопка подтверждения действия
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _confirmButton;
     }

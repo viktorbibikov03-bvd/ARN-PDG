@@ -3,7 +3,6 @@ using System.ComponentModel;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
-
 using VrdoPdg.View.Theme;
 
 namespace VrdoPdg.View.Controls
@@ -11,42 +10,42 @@ namespace VrdoPdg.View.Controls
     /// <summary>
     /// Панель со скругленными углами, заливкой и рамкой. Фон панели
     /// прозрачен, поэтому под скругленными углами виден фон родителя, а
-    /// вложенные элементы с прозрачным фоном выводятся поверх заливки панели.
+    /// вложенные элементы с прозрачным фоном выводятся поверх заливки панели
     /// </summary>
     internal class RoundedPanel : Panel
     {
         /// <summary>
-        /// Радиус скругления углов по умолчанию, пикселей.
+        /// Радиус скругления углов по умолчанию, пикселей
         /// </summary>
         private const int DefaultBorderRadius = 12;
 
         /// <summary>
-        /// Радиус скругления углов, пикселей.
+        /// Радиус скругления углов, пикселей
         /// </summary>
         private int _borderRadius = DefaultBorderRadius;
 
         /// <summary>
-        /// Цвет заливки.
+        /// Цвет заливки
         /// </summary>
         private Color _fillColor = Color.Transparent;
 
         /// <summary>
-        /// Цвет рамки.
+        /// Цвет рамки
         /// </summary>
         private Color _borderColor = Color.Transparent;
 
         /// <summary>
-        /// Толщина рамки, пикселей.
+        /// Толщина рамки, пикселей
         /// </summary>
         private int _borderThickness;
 
         /// <summary>
-        /// Стиль линии рамки.
+        /// Стиль линии рамки
         /// </summary>
         private DashStyle _borderDashStyle = DashStyle.Solid;
 
         /// <summary>
-        /// Создает панель.
+        /// Создает панель
         /// </summary>
         public RoundedPanel()
         {
@@ -59,7 +58,7 @@ namespace VrdoPdg.View.Controls
 
         /// <summary>
         /// Цвет фона под скругленными углами; по умолчанию прозрачный — виден
-        /// фон родителя.
+        /// фон родителя
         /// </summary>
         [DefaultValue(typeof(Color), "Transparent")]
         public override Color BackColor
@@ -76,7 +75,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Радиус скругления углов, пикселей.
+        /// Радиус скругления углов, пикселей
         /// </summary>
         [Category("Appearance")]
         [Description("Радиус скругления углов, пикселей.")]
@@ -96,7 +95,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет заливки.
+        /// Цвет заливки
         /// </summary>
         [Category("Appearance")]
         [Description("Цвет заливки.")]
@@ -116,7 +115,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет рамки.
+        /// Цвет рамки
         /// </summary>
         [Category("Appearance")]
         [Description("Цвет рамки.")]
@@ -136,7 +135,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Толщина рамки, пикселей; 0 — без рамки.
+        /// Толщина рамки, пикселей; 0 — без рамки
         /// </summary>
         [Category("Appearance")]
         [Description("Толщина рамки, пикселей; 0 — без рамки.")]
@@ -156,7 +155,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Стиль линии рамки: сплошная, пунктирная.
+        /// Стиль линии рамки: сплошная, пунктирная
         /// </summary>
         [Category("Appearance")]
         [Description("Стиль линии рамки.")]
@@ -176,11 +175,9 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Возвращает цвет рамки для текущего состояния панели.
+        /// Возвращает цвет рамки для текущего состояния панели
         /// </summary>
-        /// <returns>
-        /// Цвет рамки.
-        /// </returns>
+        /// <returns>Цвет рамки</returns>
         protected virtual Color GetCurrentBorderColor()
         {
             return _borderColor;
@@ -188,11 +185,9 @@ namespace VrdoPdg.View.Controls
 
         /// <summary>
         /// Перерисовывает панель и вложенные элементы при изменении цвета
-        /// заливки.
+        /// заливки
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="e">Аргументы события</param>
         protected virtual void OnFillColorChanged(EventArgs e)
         {
             Invalidate(true);
@@ -200,11 +195,9 @@ namespace VrdoPdg.View.Controls
 
         /// <summary>
         /// Рисует фон родителя под скругленными углами, заливку и рамку
-        /// панели.
+        /// панели
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="e">Аргументы события</param>
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             base.OnPaintBackground(e);
@@ -212,6 +205,7 @@ namespace VrdoPdg.View.Controls
             SmoothingMode smoothingMode = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             float radius = LogicalToDeviceUnits(_borderRadius);
+
             if (_fillColor.A > 0)
             {
                 using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
@@ -225,6 +219,7 @@ namespace VrdoPdg.View.Controls
             }
 
             Color borderColor = GetCurrentBorderColor();
+
             if (borderColor.A > 0 && _borderThickness > 0)
             {
                 RectangleF bounds = UiDrawing.GetStrokeBounds(Size,

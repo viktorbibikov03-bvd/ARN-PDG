@@ -3,7 +3,6 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
 using System.Windows.Forms;
-
 using VrdoPdg.View.Theme;
 
 namespace VrdoPdg.View.Controls
@@ -11,57 +10,57 @@ namespace VrdoPdg.View.Controls
     /// <summary>
     /// Карточка исходного файла окна «Загрузка данных»: формат и имя файла,
     /// путь и статус загрузки. Незагруженный файл — серый фон и пунктирная
-    /// рамка, загруженный — зеленые фон и рамка с флажком.
+    /// рамка, загруженный — зеленые фон и рамка с флажком
     /// </summary>
     internal sealed class FileCard : UserControl
     {
         /// <summary>
-        /// Рамка карточки.
+        /// Рамка карточки
         /// </summary>
         private readonly RoundedPanel _frame;
 
         /// <summary>
-        /// Значок карточки.
+        /// Значок карточки
         /// </summary>
         private readonly RoundedPanel _iconBox;
 
         /// <summary>
-        /// Изображение значка.
+        /// Изображение значка
         /// </summary>
         private readonly PictureBox _icon;
 
         /// <summary>
-        /// Наименование файла: «Мегаточка» или «Топология сети».
+        /// Наименование файла: «Мегаточка» или «Топология сети»
         /// </summary>
         private readonly Label _titleLabel;
 
         /// <summary>
-        /// Расширение файла.
+        /// Расширение файла
         /// </summary>
         private readonly Label _extensionLabel;
 
         /// <summary>
-        /// Имя файла или «Файл не выбран».
+        /// Имя файла или «Файл не выбран»
         /// </summary>
         private readonly Label _nameLabel;
 
         /// <summary>
-        /// Путь к файлу или статус загрузки.
+        /// Путь к файлу или статус загрузки
         /// </summary>
         private readonly Label _statusLabel;
 
         /// <summary>
-        /// Кнопка «Выбрать файл» / «Заменить».
+        /// Кнопка «Выбрать файл» / «Заменить»
         /// </summary>
         private readonly RoundedButton _chooseButton;
 
         /// <summary>
-        /// Подсказка: предлагаемый путь к файлу.
+        /// Подсказка: предлагаемый путь к файлу
         /// </summary>
         private string _hintPath = string.Empty;
 
         /// <summary>
-        /// Создает карточку файла.
+        /// Создает карточку файла
         /// </summary>
         public FileCard()
         {
@@ -124,15 +123,13 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Размещает элементы карточки с учетом ширины и масштаба Windows.
+        /// Размещает элементы карточки с учетом ширины и масштаба Windows
         /// </summary>
-        /// <param name="e">
-        /// Аргументы изменения компоновки.
-        /// </param>
+        /// <param name="e">Аргументы изменения компоновки</param>
         protected override void OnLayout(LayoutEventArgs e)
         {
             base.OnLayout(e);
-            // Компоновка может выполняться до завершения конструктора.
+
             if (_frame == null || _iconBox == null || _icon == null
                 || _chooseButton == null || _titleLabel == null
                 || _extensionLabel == null || _nameLabel == null
@@ -149,24 +146,25 @@ namespace VrdoPdg.View.Controls
                 (_frame.ClientSize.Height - iconSize) / 2), iconSize,
                 iconSize);
             _icon.SetBounds(D(8), D(8), iconSize - D(16), iconSize - D(16));
-            _chooseButton.SetBounds(width - D(16) - D(180), D(16), D(180),
-                D(36));
+            _chooseButton.SetBounds(
+                width - D(16) - D(180), D(16), D(180), D(36));
             _titleLabel.Location = new Point(textLeft, D(12));
-            _extensionLabel.Location = new Point(_titleLabel.Right + D(12),
-                D(14));
-            _nameLabel.SetBounds(textLeft, D(38), Math.Max(0,
-                _chooseButton.Left - textLeft - D(12)), D(22));
-            _statusLabel.SetBounds(textLeft, D(64), Math.Max(0,
-                width - textLeft - D(16)), D(24));
+            _extensionLabel.Location =
+                new Point(_titleLabel.Right + D(12), D(14));
+
+            _nameLabel.SetBounds(textLeft, D(38),
+                Math.Max(0, _chooseButton.Left - textLeft - D(12)), D(22));
+            _statusLabel.SetBounds(textLeft, D(64),
+                Math.Max(0, width - textLeft - D(16)), D(24));
         }
 
         /// <summary>
-        /// Возникает при нажатии кнопки «Выбрать файл» / «Заменить».
+        /// Возникает при нажатии кнопки «Выбрать файл» / «Заменить»
         /// </summary>
         public event EventHandler? ChooseRequested;
 
         /// <summary>
-        /// Наименование файла: «Мегаточка» или «Топология сети».
+        /// Наименование файла: «Мегаточка» или «Топология сети»
         /// </summary>
         public string Title
         {
@@ -183,7 +181,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Расширение файла, например «.mptsmz».
+        /// Расширение файла, например «.mptsmz»
         /// </summary>
         public string Extension
         {
@@ -199,27 +197,25 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Путь к загруженному файлу; <c>null</c> , если файл не выбран.
+        /// Путь к загруженному файлу; <c>null</c> , если файл не выбран
         /// </summary>
         public string? FilePath { get; private set; }
 
         /// <summary>
-        /// Признак загруженного файла.
+        /// Признак загруженного файла
         /// </summary>
         public bool IsLoaded => FilePath != null;
 
         /// <summary>
-        /// Предлагаемый путь к файлу.
+        /// Предлагаемый путь к файлу
         /// </summary>
         public string HintPath => _hintPath;
 
         /// <summary>
         /// Устанавливает предлагаемый путь к файлу, выводимый для
-        /// незагруженного файла.
+        /// незагруженного файла
         /// </summary>
-        /// <param name="path">
-        /// Предлагаемый путь.
-        /// </param>
+        /// <param name="path">Предлагаемый путь</param>
         public void SetHint(string? path)
         {
             _hintPath = path ?? string.Empty;
@@ -227,11 +223,9 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Отмечает файл как загруженный.
+        /// Отмечает файл как загруженный
         /// </summary>
-        /// <param name="path">
-        /// Путь к файлу.
-        /// </param>
+        /// <param name="path">Путь к файлу</param>
         public void SetLoaded(string path)
         {
             FilePath = path;
@@ -239,22 +233,14 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Создает надпись карточки.
+        /// Создает надпись карточки
         /// </summary>
-        /// <param name="location">
-        /// Положение.
-        /// </param>
-        /// <param name="font">
-        /// Шрифт.
-        /// </param>
-        /// <param name="color">
-        /// Цвет текста.
-        /// </param>
-        /// <returns>
-        /// Надпись.
-        /// </returns>
-        private static Label CreateLabel(Point location, Font font,
-            Color color)
+        /// <param name="location">Положение</param>
+        /// <param name="font">Шрифт</param>
+        /// <param name="color">Цвет текста</param>
+        /// <returns>Надпись</returns>
+        private static Label CreateLabel(
+            Point location, Font font, Color color)
         {
             return new Label
             {
@@ -267,7 +253,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Обновляет оформление карточки по состоянию загрузки.
+        /// Обновляет оформление карточки по состоянию загрузки
         /// </summary>
         private void UpdateView()
         {
@@ -277,8 +263,8 @@ namespace VrdoPdg.View.Controls
                 _frame.BorderColor = Palette.Accent;
                 _frame.BorderDashStyle = DashStyle.Solid;
                 _iconBox.FillColor = Palette.Accent;
-                _icon.Image = IconFactory.Create(IconFactory.CheckMark,
-                    Palette.OnAccent, 64);
+                _icon.Image = IconFactory.Create(
+                    IconFactory.CheckMark, Palette.OnAccent, 64);
                 _extensionLabel.ForeColor = Palette.Accent;
                 _nameLabel.Text = Path.GetFileName(FilePath);
                 _nameLabel.ForeColor = Palette.Text;
@@ -291,8 +277,8 @@ namespace VrdoPdg.View.Controls
                 _frame.BorderColor = Palette.Border;
                 _frame.BorderDashStyle = DashStyle.Dash;
                 _iconBox.FillColor = Palette.SurfaceSunken;
-                _icon.Image = IconFactory.Create(IconFactory.Document,
-                    Palette.TextSecondary, 64);
+                _icon.Image = IconFactory.Create(
+                    IconFactory.Document, Palette.TextSecondary, 64);
                 _extensionLabel.ForeColor = Palette.TextSecondary;
                 _nameLabel.Text = "Файл не выбран";
                 _nameLabel.ForeColor = Palette.TextSecondary;
@@ -302,14 +288,10 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Передает запрос выбора файла окну.
+        /// Передает запрос выбора файла окну
         /// </summary>
-        /// <param name="sender">
-        /// Кнопка.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Кнопка</param>
+        /// <param name="e">Аргументы события</param>
         private void ChooseButton_Click(object? sender, EventArgs e)
         {
             ChooseRequested?.Invoke(this, EventArgs.Empty);

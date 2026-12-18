@@ -9,37 +9,37 @@ namespace VrdoPdg.View.Controls
 {
     /// <summary>
     /// Тонкая полоса хода расчета со скругленными краями, выводимая по центру
-    /// элемента по вертикали.
+    /// элемента по вертикали
     /// </summary>
     internal sealed class SlimProgressBar : Control
     {
         /// <summary>
-        /// Максимальное значение по умолчанию.
+        /// Максимальное значение по умолчанию
         /// </summary>
         private const int DefaultMaximum = 100;
 
         /// <summary>
-        /// Толщина полосы по умолчанию, пикселей.
+        /// Толщина полосы по умолчанию, пикселей
         /// </summary>
         private const int DefaultBarHeight = 6;
 
         /// <summary>
-        /// Текущее значение.
+        /// Текущее значение
         /// </summary>
         private int _value;
 
         /// <summary>
-        /// Цвет незаполненной части полосы.
+        /// Цвет незаполненной части полосы
         /// </summary>
         private Color _trackColor = Palette.SurfaceRaised;
 
         /// <summary>
-        /// Цвет заполненной части полосы.
+        /// Цвет заполненной части полосы
         /// </summary>
         private Color _progressColor = Palette.Purple;
 
         /// <summary>
-        /// Создает полосу хода расчета.
+        /// Создает полосу хода расчета
         /// </summary>
         public SlimProgressBar()
         {
@@ -52,7 +52,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Текущее значение от 0 до 100.
+        /// Текущее значение от 0 до 100
         /// </summary>
         [Category("Behavior")]
         [Description("Текущее значение от 0 до максимального.")]
@@ -76,7 +76,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет незаполненной части полосы.
+        /// Цвет незаполненной части полосы
         /// </summary>
         [Category("Appearance")]
         [Description("Цвет незаполненной части полосы.")]
@@ -95,7 +95,7 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Цвет заполненной части полосы.
+        /// Цвет заполненной части полосы
         /// </summary>
         [Category("Appearance")]
         [Description("Цвет заполненной части полосы.")]
@@ -114,11 +114,9 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Рисует незаполненную и заполненную части полосы.
+        /// Рисует незаполненную и заполненную части полосы
         /// </summary>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="e">Аргументы события</param>
         protected override void OnPaint(PaintEventArgs e)
         {
             Graphics graphics = e.Graphics;
@@ -128,6 +126,7 @@ namespace VrdoPdg.View.Controls
             RectangleF track = new RectangleF(-0.5f,
                 ((Height - height) / 2f) - 0.5f, Width, height);
             FillBar(graphics, _trackColor, track);
+
             if (_value > 0)
             {
                 float width = Math.Max(height,
@@ -140,19 +139,13 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Заливает участок полосы со скругленными краями.
+        /// Заливает участок полосы со скругленными краями
         /// </summary>
-        /// <param name="graphics">
-        /// Поверхность рисования.
-        /// </param>
-        /// <param name="color">
-        /// Цвет заливки.
-        /// </param>
-        /// <param name="bounds">
-        /// Участок полосы.
-        /// </param>
-        private static void FillBar(Graphics graphics, Color color,
-            RectangleF bounds)
+        /// <param name="graphics">Поверхность рисования</param>
+        /// <param name="color">Цвет заливки</param>
+        /// <param name="bounds">Участок полосы</param>
+        private static void FillBar(
+            Graphics graphics, Color color, RectangleF bounds)
         {
             using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
                 bounds, bounds.Height / 2f))

@@ -2,21 +2,20 @@
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Определяет элементы интерфейса окна главного окна приложения.
+    /// Определяет элементы интерфейса окна главного окна приложения
     /// </summary>
     partial class MainForm
     {
         /// <summary>
-        /// Контейнер компонентов формы.
+        /// Контейнер компонентов формы
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        /// Освобождает ресурсы формы.
+        /// Освобождает ресурсы формы
         /// </summary>
-        /// <param name="disposing">
-        /// Признак освобождения управляемых ресурсов.
-        /// </param>
+        /// <param name="disposing">Признак освобождения
+        /// управляемых ресурсов</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -28,7 +27,7 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает элементы управления формы.
+        /// Создает элементы управления формы
         /// </summary>
         private void InitializeComponent()
         {
@@ -77,7 +76,8 @@ namespace VrdoPdg.View
             _toolbarPanel.Location = new System.Drawing.Point(0, 0);
             _toolbarPanel.Margin = new System.Windows.Forms.Padding(4);
             _toolbarPanel.Name = "_toolbarPanel";
-            _toolbarPanel.Padding = new System.Windows.Forms.Padding(24, 18, 24, 18);
+            _toolbarPanel.Padding =
+                new System.Windows.Forms.Padding(24, 18, 24, 18);
             _toolbarPanel.Size = new System.Drawing.Size(2178, 99);
             _toolbarPanel.TabIndex = 0;
             // 
@@ -97,11 +97,14 @@ namespace VrdoPdg.View
             // 
             // _megapointIndicator
             // 
-            _megapointIndicator.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _megapointIndicator.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _megapointIndicator.Location = new System.Drawing.Point(0, 9);
-            _megapointIndicator.Margin = new System.Windows.Forms.Padding(0, 9, 12, 0);
+            _megapointIndicator.Margin =
+                new System.Windows.Forms.Padding(0, 9, 12, 0);
             _megapointIndicator.Name = "_megapointIndicator";
-            _megapointIndicator.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _megapointIndicator.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _megapointIndicator.Size = new System.Drawing.Size(150, 45);
             _megapointIndicator.TabIndex = 0;
             _megapointIndicator.TabStop = false;
@@ -109,11 +112,14 @@ namespace VrdoPdg.View
             // 
             // _smpSmzuIndicator
             // 
-            _smpSmzuIndicator.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _smpSmzuIndicator.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _smpSmzuIndicator.Location = new System.Drawing.Point(162, 9);
-            _smpSmzuIndicator.Margin = new System.Windows.Forms.Padding(0, 9, 24, 0);
+            _smpSmzuIndicator.Margin =
+                new System.Windows.Forms.Padding(0, 9, 24, 0);
             _smpSmzuIndicator.Name = "_smpSmzuIndicator";
-            _smpSmzuIndicator.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _smpSmzuIndicator.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _smpSmzuIndicator.Size = new System.Drawing.Size(150, 45);
             _smpSmzuIndicator.TabIndex = 1;
             _smpSmzuIndicator.TabStop = false;
@@ -121,12 +127,14 @@ namespace VrdoPdg.View
             // 
             // _settingsButton
             // 
-            _settingsButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _settingsButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _settingsButton.AutoSize = true;
             _settingsButton.Location = new System.Drawing.Point(336, 0);
             _settingsButton.Margin = new System.Windows.Forms.Padding(0);
             _settingsButton.Name = "_settingsButton";
-            _settingsButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _settingsButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _settingsButton.Size = new System.Drawing.Size(132, 60);
             _settingsButton.TabIndex = 2;
             _settingsButton.Text = "Настройка";
@@ -153,12 +161,14 @@ namespace VrdoPdg.View
             // 
             // _loadButton
             // 
-            _loadButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _loadButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _loadButton.AutoSize = true;
             _loadButton.Location = new System.Drawing.Point(0, 0);
             _loadButton.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
             _loadButton.Name = "_loadButton";
-            _loadButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _loadButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _loadButton.Size = new System.Drawing.Size(125, 60);
             _loadButton.TabIndex = 0;
             _loadButton.Text = "Загрузить";
@@ -166,12 +176,14 @@ namespace VrdoPdg.View
             // 
             // _saveButton
             // 
-            _saveButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _saveButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _saveButton.AutoSize = true;
             _saveButton.Location = new System.Drawing.Point(131, 0);
             _saveButton.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
             _saveButton.Name = "_saveButton";
-            _saveButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _saveButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _saveButton.Size = new System.Drawing.Size(131, 60);
             _saveButton.TabIndex = 1;
             _saveButton.Text = "Сохранить";
@@ -179,12 +191,14 @@ namespace VrdoPdg.View
             // 
             // _helpButton
             // 
-            _helpButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _helpButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _helpButton.AutoSize = true;
             _helpButton.Location = new System.Drawing.Point(268, 0);
             _helpButton.Margin = new System.Windows.Forms.Padding(0, 0, 6, 0);
             _helpButton.Name = "_helpButton";
-            _helpButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _helpButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _helpButton.Size = new System.Drawing.Size(114, 60);
             _helpButton.TabIndex = 2;
             _helpButton.Text = "Справка";
@@ -192,16 +206,19 @@ namespace VrdoPdg.View
             // 
             // _separatorPanel
             // 
-            _separatorPanel.BackColor = System.Drawing.Color.FromArgb(48, 48, 48);
+            _separatorPanel.BackColor =
+                System.Drawing.Color.FromArgb(48, 48, 48);
             _separatorPanel.Location = new System.Drawing.Point(406, 6);
-            _separatorPanel.Margin = new System.Windows.Forms.Padding(18, 6, 24, 6);
+            _separatorPanel.Margin =
+                new System.Windows.Forms.Padding(18, 6, 24, 6);
             _separatorPanel.Name = "_separatorPanel";
             _separatorPanel.Size = new System.Drawing.Size(2, 48);
             _separatorPanel.TabIndex = 3;
             // 
             // _runButton
             // 
-            _runButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _runButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _runButton.Location = new System.Drawing.Point(432, 0);
             _runButton.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
             _runButton.Name = "_runButton";
@@ -213,12 +230,15 @@ namespace VrdoPdg.View
             // 
             // _previewButton
             // 
-            _previewButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _previewButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _previewButton.AutoSize = true;
             _previewButton.Location = new System.Drawing.Point(669, 0);
-            _previewButton.Margin = new System.Windows.Forms.Padding(0, 0, 12, 0);
+            _previewButton.Margin =
+                new System.Windows.Forms.Padding(0, 0, 12, 0);
             _previewButton.Name = "_previewButton";
-            _previewButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _previewButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _previewButton.Size = new System.Drawing.Size(122, 60);
             _previewButton.TabIndex = 5;
             _previewButton.Text = "Результат";
@@ -226,12 +246,14 @@ namespace VrdoPdg.View
             // 
             // _archiveButton
             // 
-            _archiveButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _archiveButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _archiveButton.AutoSize = true;
             _archiveButton.Location = new System.Drawing.Point(803, 0);
             _archiveButton.Margin = new System.Windows.Forms.Padding(0);
             _archiveButton.Name = "_archiveButton";
-            _archiveButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _archiveButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _archiveButton.Size = new System.Drawing.Size(96, 60);
             _archiveButton.TabIndex = 6;
             _archiveButton.Text = "Архив";
@@ -239,12 +261,15 @@ namespace VrdoPdg.View
             // 
             // _mandatoryButton
             // 
-            _mandatoryButton.AccessibleRole = System.Windows.Forms.AccessibleRole.PushButton;
+            _mandatoryButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _mandatoryButton.AutoSize = true;
             _mandatoryButton.Location = new System.Drawing.Point(911, 0);
-            _mandatoryButton.Margin = new System.Windows.Forms.Padding(12, 0, 0, 0);
+            _mandatoryButton.Margin =
+                new System.Windows.Forms.Padding(12, 0, 0, 0);
             _mandatoryButton.Name = "_mandatoryButton";
-            _mandatoryButton.Padding = new System.Windows.Forms.Padding(21, 0, 21, 0);
+            _mandatoryButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _mandatoryButton.Size = new System.Drawing.Size(92, 60);
             _mandatoryButton.TabIndex = 7;
             _mandatoryButton.Text = "СКРМ";
@@ -262,7 +287,8 @@ namespace VrdoPdg.View
             // 
             // _progressPanel
             // 
-            _progressPanel.BackColor = System.Drawing.Color.FromArgb(24, 24, 24);
+            _progressPanel.BackColor =
+                System.Drawing.Color.FromArgb(24, 24, 24);
             _progressPanel.Controls.Add(_progressBar);
             _progressPanel.Controls.Add(_progressPercentLabel);
             _progressPanel.Controls.Add(_progressTextPanel);
@@ -271,49 +297,62 @@ namespace VrdoPdg.View
             _progressPanel.Location = new System.Drawing.Point(0, 101);
             _progressPanel.Margin = new System.Windows.Forms.Padding(4);
             _progressPanel.Name = "_progressPanel";
-            _progressPanel.Padding = new System.Windows.Forms.Padding(30, 18, 30, 18);
+            _progressPanel.Padding =
+                new System.Windows.Forms.Padding(30, 18, 30, 18);
             _progressPanel.Size = new System.Drawing.Size(2178, 105);
             _progressPanel.TabIndex = 2;
             _progressPanel.Visible = false;
             // 
             // _progressBar
             // 
-            _progressBar.AccessibleRole = System.Windows.Forms.AccessibleRole.ProgressBar;
+            _progressBar.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.ProgressBar;
             _progressBar.Dock = System.Windows.Forms.DockStyle.Fill;
             _progressBar.Location = new System.Drawing.Point(300, 18);
             _progressBar.Margin = new System.Windows.Forms.Padding(4);
             _progressBar.Name = "_progressBar";
-            _progressBar.ProgressColor = System.Drawing.Color.FromArgb(176, 150, 255);
+            _progressBar.ProgressColor =
+                System.Drawing.Color.FromArgb(176, 150, 255);
             _progressBar.Size = new System.Drawing.Size(1758, 33);
             _progressBar.TabIndex = 0;
             _progressBar.TabStop = false;
-            _progressBar.TrackColor = System.Drawing.Color.FromArgb(40, 40, 40);
+            _progressBar.TrackColor =
+                System.Drawing.Color.FromArgb(40, 40, 40);
             // 
             // _progressPercentLabel
             // 
             _progressPercentLabel.Dock = System.Windows.Forms.DockStyle.Right;
-            _progressPercentLabel.Font = new System.Drawing.Font("Consolas", 10F);
-            _progressPercentLabel.ForeColor = System.Drawing.Color.FromArgb(176, 150, 255);
-            _progressPercentLabel.Location = new System.Drawing.Point(2058, 18);
-            _progressPercentLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            _progressPercentLabel.Font =
+                new System.Drawing.Font("Consolas", 10F);
+            _progressPercentLabel.ForeColor =
+                System.Drawing.Color.FromArgb(176, 150, 255);
+            _progressPercentLabel.Location =
+                new System.Drawing.Point(2058, 18);
+            _progressPercentLabel.Margin =
+                new System.Windows.Forms.Padding(4, 0, 4, 0);
             _progressPercentLabel.Name = "_progressPercentLabel";
             _progressPercentLabel.Size = new System.Drawing.Size(90, 33);
             _progressPercentLabel.TabIndex = 1;
             _progressPercentLabel.Text = "0%";
-            _progressPercentLabel.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            _progressPercentLabel.TextAlign =
+                System.Drawing.ContentAlignment.MiddleRight;
             // 
             // _progressLabel
             // 
             _progressLabel.Dock = System.Windows.Forms.DockStyle.Top;
-            _progressLabel.Font = new System.Drawing.Font("Segoe UI Semibold", 10.5F);
-            _progressLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236, 236);
+            _progressLabel.Font =
+                new System.Drawing.Font("Segoe UI Semibold", 10.5F);
+            _progressLabel.ForeColor =
+                System.Drawing.Color.FromArgb(236, 236, 236);
             _progressLabel.Location = new System.Drawing.Point(75, 18);
-            _progressLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
+            _progressLabel.Margin =
+                new System.Windows.Forms.Padding(4, 0, 4, 0);
             _progressLabel.Name = "_progressLabel";
             _progressLabel.Size = new System.Drawing.Size(225, 33);
             _progressLabel.TabIndex = 2;
             _progressLabel.Text = "Идёт расчёт…";
-            _progressLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            _progressLabel.TextAlign =
+                System.Drawing.ContentAlignment.MiddleLeft;
             //
             // _progressTextPanel
             //
@@ -349,7 +388,8 @@ namespace VrdoPdg.View
             _progressIcon.Margin = new System.Windows.Forms.Padding(4);
             _progressIcon.Name = "_progressIcon";
             _progressIcon.Size = new System.Drawing.Size(45, 33);
-            _progressIcon.SizeMode = System.Windows.Forms.PictureBoxSizeMode.CenterImage;
+            _progressIcon.SizeMode =
+                System.Windows.Forms.PictureBoxSizeMode.CenterImage;
             _progressIcon.TabIndex = 3;
             _progressIcon.TabStop = false;
             // 
@@ -367,7 +407,8 @@ namespace VrdoPdg.View
             // 
             // _protocolPanel
             // 
-            _protocolPanel.BackColor = System.Drawing.Color.FromArgb(17, 17, 17);
+            _protocolPanel.BackColor =
+                System.Drawing.Color.FromArgb(17, 17, 17);
             _protocolPanel.Dock = System.Windows.Forms.DockStyle.Fill;
             _protocolPanel.Location = new System.Drawing.Point(30, 30);
             _protocolPanel.Margin = new System.Windows.Forms.Padding(4);
@@ -390,7 +431,8 @@ namespace VrdoPdg.View
             Margin = new System.Windows.Forms.Padding(4);
             MinimumSize = new System.Drawing.Size(1500, 600);
             Name = "MainForm";
-            StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
+            StartPosition =
+                System.Windows.Forms.FormStartPosition.CenterScreen;
             Text = "ВРДО ПДГ";
             FormClosing += MainForm_FormClosing;
             _toolbarPanel.ResumeLayout(false);
@@ -407,128 +449,128 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Панель инструментов.
+        /// Панель инструментов
         /// </summary>
         private System.Windows.Forms.Panel _toolbarPanel;
 
         /// <summary>
         /// Левая группа панели инструментов: файловые операции, справка,
-        /// расчет и просмотр.
+        /// расчет и просмотр
         /// </summary>
         private System.Windows.Forms.FlowLayoutPanel _leftToolbar;
 
         /// <summary>
-        /// Правая группа панели инструментов: индикаторы файлов и настройка.
+        /// Правая группа панели инструментов: индикаторы файлов и настройка
         /// </summary>
         private System.Windows.Forms.FlowLayoutPanel _rightToolbar;
 
         /// <summary>
-        /// Кнопка «Загрузить».
+        /// Кнопка «Загрузить»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _loadButton;
 
         /// <summary>
-        /// Кнопка «Сохранить».
+        /// Кнопка «Сохранить»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _saveButton;
 
         /// <summary>
-        /// Кнопка «Справка».
+        /// Кнопка «Справка»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _helpButton;
 
         /// <summary>
-        /// Вертикальный разделитель панели инструментов.
+        /// Вертикальный разделитель панели инструментов
         /// </summary>
         private System.Windows.Forms.Panel _separatorPanel;
 
         /// <summary>
-        /// Кнопка «Запустить» / «Остановить».
+        /// Кнопка «Запустить» / «Остановить»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _runButton;
 
         /// <summary>
-        /// Кнопка «Предпросмотр».
+        /// Кнопка «Предпросмотр»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _previewButton;
 
         /// <summary>
-        /// Кнопка «Архив».
+        /// Кнопка «Архив»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _archiveButton;
 
         /// <summary>
-        /// Обязательные положения СКРМ.
+        /// Обязательные положения СКРМ
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _mandatoryButton;
 
         /// <summary>
-        /// Индикатор загрузки файла МТ.
+        /// Индикатор загрузки файла МТ
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _megapointIndicator;
 
         /// <summary>
-        /// Индикатор загрузки файла smp_smzu.csv.
+        /// Индикатор загрузки файла smp_smzu.csv
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _smpSmzuIndicator;
 
         /// <summary>
-        /// Кнопка «Настройка».
+        /// Кнопка «Настройка»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _settingsButton;
 
         /// <summary>
-        /// Линия под панелью инструментов.
+        /// Линия под панелью инструментов
         /// </summary>
         private System.Windows.Forms.Panel _toolbarLine;
 
         /// <summary>
-        /// Строка хода расчета.
+        /// Строка хода расчета
         /// </summary>
         private System.Windows.Forms.Panel _progressPanel;
 
         /// <summary>
-        /// Значок строки хода расчета.
+        /// Значок строки хода расчета
         /// </summary>
         private System.Windows.Forms.PictureBox _progressIcon;
 
         /// <summary>
-        /// Надпись «Идёт расчёт…».
+        /// Надпись «Идёт расчёт…»
         /// </summary>
         private System.Windows.Forms.Label _progressLabel;
 
         /// <summary>
-        /// Две строки подписи и прошедшего времени расчета.
+        /// Две строки подписи и прошедшего времени расчета
         /// </summary>
         private System.Windows.Forms.Panel _progressTextPanel;
 
         /// <summary>
-        /// Прошедшее время текущего расчета в формате ЧЧ:ММ:СС.
+        /// Прошедшее время текущего расчета в формате ЧЧ:ММ:СС
         /// </summary>
         private System.Windows.Forms.Label _calculationTimeLabel;
 
         /// <summary>
-        /// Таймер обновления интерфейса; освобождается контейнером формы.
+        /// Таймер обновления интерфейса; освобождается контейнером формы
         /// </summary>
         private System.Windows.Forms.Timer _calculationTimer;
 
         /// <summary>
-        /// Процент выполнения расчета.
+        /// Процент выполнения расчета
         /// </summary>
         private System.Windows.Forms.Label _progressPercentLabel;
 
         /// <summary>
-        /// Полоса хода расчета.
+        /// Полоса хода расчета
         /// </summary>
         private VrdoPdg.View.Controls.SlimProgressBar _progressBar;
 
         /// <summary>
-        /// Область панели протокола.
+        /// Область панели протокола
         /// </summary>
         private System.Windows.Forms.Panel _contentPanel;
 
         /// <summary>
-        /// Панель «Протокол расчета».
+        /// Панель «Протокол расчета»
         /// </summary>
         private VrdoPdg.View.Controls.ProtocolPanel _protocolPanel;
     }

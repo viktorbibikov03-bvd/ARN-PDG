@@ -2,21 +2,20 @@
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Определяет элементы интерфейса окна сравнения расчетов.
+    /// Определяет элементы интерфейса окна сравнения расчетов
     /// </summary>
     partial class ComparisonForm
     {
         /// <summary>
-        /// Контейнер компонентов формы.
+        /// Контейнер компонентов формы
         /// </summary>
         private System.ComponentModel.IContainer components = null;
 
         /// <summary>
-        /// Освобождает ресурсы формы.
+        /// Освобождает ресурсы формы
         /// </summary>
-        /// <param name="disposing">
-        /// Признак освобождения управляемых ресурсов.
-        /// </param>
+        /// <param name="disposing">Признак освобождения
+        /// управляемых ресурсов</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing && (components != null))
@@ -28,13 +27,13 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Создает элементы управления формы.
+        /// Создает элементы управления формы
         /// </summary>
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources =
-                new System.ComponentModel.ComponentResourceManager(typeof(
-                ComparisonForm));
+                new System.ComponentModel.ComponentResourceManager(
+                    typeof(ComparisonForm));
             _headerPanel = new System.Windows.Forms.Panel();
             _titlePanel = new System.Windows.Forms.Panel();
             _subtitleLabel = new System.Windows.Forms.Label();
@@ -54,11 +53,10 @@ namespace VrdoPdg.View
             _headerPanel.Controls.Add(_backButton);
             _headerPanel.Dock = System.Windows.Forms.DockStyle.Top;
             _headerPanel.Location = new System.Drawing.Point(0, 0);
-            _headerPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4,
-                4);
+            _headerPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _headerPanel.Name = "_headerPanel";
-            _headerPanel.Padding = new System.Windows.Forms.Padding(36, 21,
-                36, 21);
+            _headerPanel.Padding =
+                new System.Windows.Forms.Padding(36, 21, 36, 21);
             _headerPanel.Size = new System.Drawing.Size(1896, 120);
             _headerPanel.TabIndex = 0;
             //
@@ -70,8 +68,7 @@ namespace VrdoPdg.View
             _titlePanel.Location = new System.Drawing.Point(261, 21);
             _titlePanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _titlePanel.Name = "_titlePanel";
-            _titlePanel.Padding = new System.Windows.Forms.Padding(24, 0, 0,
-                0);
+            _titlePanel.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
             _titlePanel.Size = new System.Drawing.Size(1599, 78);
             _titlePanel.TabIndex = 1;
             //
@@ -79,11 +76,11 @@ namespace VrdoPdg.View
             //
             _subtitleLabel.Dock = System.Windows.Forms.DockStyle.Fill;
             _subtitleLabel.Font = new System.Drawing.Font("Segoe UI", 9.5F);
-            _subtitleLabel.ForeColor = System.Drawing.Color.FromArgb(140, 140,
-                140);
+            _subtitleLabel.ForeColor =
+                System.Drawing.Color.FromArgb(140, 140, 140);
             _subtitleLabel.Location = new System.Drawing.Point(24, 51);
-            _subtitleLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4,
-                0);
+            _subtitleLabel.Margin =
+                new System.Windows.Forms.Padding(4, 0, 4, 0);
             _subtitleLabel.Name = "_subtitleLabel";
             _subtitleLabel.Size = new System.Drawing.Size(1575, 27);
             _subtitleLabel.TabIndex = 1;
@@ -91,10 +88,10 @@ namespace VrdoPdg.View
             // _titleLabel
             //
             _titleLabel.Dock = System.Windows.Forms.DockStyle.Top;
-            _titleLabel.Font = new System.Drawing.Font("Segoe UI Semibold",
-                18F);
-            _titleLabel.ForeColor = System.Drawing.Color.FromArgb(236, 236,
-                236);
+            _titleLabel.Font =
+                new System.Drawing.Font("Segoe UI Semibold", 18F);
+            _titleLabel.ForeColor =
+                System.Drawing.Color.FromArgb(236, 236, 236);
             _titleLabel.Location = new System.Drawing.Point(24, 0);
             _titleLabel.Margin = new System.Windows.Forms.Padding(4, 0, 4, 0);
             _titleLabel.Name = "_titleLabel";
@@ -104,14 +101,14 @@ namespace VrdoPdg.View
             //
             // _backButton
             //
-            _backButton.AccessibleRole = System.Windows.Forms.AccessibleRole.
-                PushButton;
+            _backButton.AccessibleRole =
+                System.Windows.Forms.AccessibleRole.PushButton;
             _backButton.Dock = System.Windows.Forms.DockStyle.Left;
             _backButton.Location = new System.Drawing.Point(36, 21);
             _backButton.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _backButton.Name = "_backButton";
-            _backButton.Padding = new System.Windows.Forms.Padding(21, 0, 21,
-                0);
+            _backButton.Padding =
+                new System.Windows.Forms.Padding(21, 0, 21, 0);
             _backButton.Size = new System.Drawing.Size(225, 78);
             _backButton.TabIndex = 0;
             _backButton.Text = "К архиву";
@@ -134,8 +131,8 @@ namespace VrdoPdg.View
             _bodyPanel.Location = new System.Drawing.Point(0, 122);
             _bodyPanel.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             _bodyPanel.Name = "_bodyPanel";
-            _bodyPanel.Padding = new System.Windows.Forms.Padding(36, 18, 36,
-                36);
+            _bodyPanel.Padding =
+                new System.Windows.Forms.Padding(36, 18, 36, 36);
             _bodyPanel.Size = new System.Drawing.Size(1896, 1078);
             _bodyPanel.TabIndex = 2;
             //
@@ -165,8 +162,8 @@ namespace VrdoPdg.View
             MinimumSize = new System.Drawing.Size(1339, 722);
             Name = "ComparisonForm";
             ShowInTaskbar = false;
-            StartPosition = System.Windows.Forms.FormStartPosition.
-                CenterParent;
+            StartPosition =
+                System.Windows.Forms.FormStartPosition.CenterParent;
             Text = "ВРДО ПДГ — Сравнение расчётов";
             KeyDown += ComparisonForm_KeyDown;
             _headerPanel.ResumeLayout(false);
@@ -176,42 +173,42 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Заголовок формы.
+        /// Заголовок формы
         /// </summary>
         private System.Windows.Forms.Panel _headerPanel;
 
         /// <summary>
-        /// Область названия формы.
+        /// Область названия формы
         /// </summary>
         private System.Windows.Forms.Panel _titlePanel;
 
         /// <summary>
-        /// Название формы.
+        /// Название формы
         /// </summary>
         private System.Windows.Forms.Label _titleLabel;
 
         /// <summary>
-        /// Сутки и сравниваемые расчеты.
+        /// Сутки и сравниваемые расчеты
         /// </summary>
         private System.Windows.Forms.Label _subtitleLabel;
 
         /// <summary>
-        /// Кнопка «К архиву».
+        /// Кнопка «К архиву»
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _backButton;
 
         /// <summary>
-        /// Линия под заголовком.
+        /// Линия под заголовком
         /// </summary>
         private System.Windows.Forms.Panel _headerLine;
 
         /// <summary>
-        /// Область таблицы.
+        /// Область таблицы
         /// </summary>
         private System.Windows.Forms.Panel _bodyPanel;
 
         /// <summary>
-        /// Таблица сравнения по часам.
+        /// Таблица сравнения по часам
         /// </summary>
         private VrdoPdg.View.Controls.HourlyTableView _tableView;
     }

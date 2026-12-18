@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
-
 using VrdoPdg.View.Layout;
 using VrdoPdg.View.Theme;
 
@@ -12,53 +11,53 @@ namespace VrdoPdg.View.Controls
     /// Таблицы по часам по схеме файла «Анализ.xlsx»: переключатель
     /// энергосистем (листы «U-500»), блоки КП выбранной энергосистемы один
     /// под другим и легенда цветовой индикации. Используется формами
-    /// «Напряжение по часам» и «Сравнение расчетов».
+    /// «Напряжение по часам» и «Сравнение расчетов»
     /// </summary>
     internal sealed class HourlyTableView : UserControl
     {
         /// <summary>
-        /// Расстояние между блоками КП, пикселей.
+        /// Расстояние между блоками КП, пикселей
         /// </summary>
         private const int BlockSpacing = 16;
 
         /// <summary>
-        /// Панель переключателя энергосистем.
+        /// Панель переключателя энергосистем
         /// </summary>
         private readonly FlowLayoutPanel _powerSystemPanel;
 
         /// <summary>
-        /// Панель легенды.
+        /// Панель легенды
         /// </summary>
         private readonly FlowLayoutPanel _legendPanel;
 
         /// <summary>
-        /// Панель блоков КП с вертикальной прокруткой.
+        /// Панель блоков КП с вертикальной прокруткой
         /// </summary>
         private readonly StableScrollPanel _blocksPanel;
 
         /// <summary>
-        /// Сообщение об отсутствии КП в энергосистеме.
+        /// Сообщение об отсутствии КП в энергосистеме
         /// </summary>
         private readonly Label _emptyLabel;
 
         /// <summary>
-        /// Кнопки энергосистем.
+        /// Кнопки энергосистем
         /// </summary>
         private readonly List<RoundedButton> _powerSystemButtons =
             new List<RoundedButton>();
 
         /// <summary>
-        /// Данные таблиц.
+        /// Данные таблиц
         /// </summary>
         private HourlyTableModel? _model;
 
         /// <summary>
-        /// Индекс выбранной энергосистемы.
+        /// Индекс выбранной энергосистемы
         /// </summary>
         private int _powerSystemIndex;
 
         /// <summary>
-        /// Создает таблицы по часам.
+        /// Создает таблицы по часам
         /// </summary>
         public HourlyTableView()
         {
@@ -121,15 +120,11 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Выводит данные в таблицы.
+        /// Выводит данные в таблицы
         /// </summary>
-        /// <param name="model">
-        /// Данные таблиц.
-        /// </param>
-        /// <param name="runCaptions">
-        /// Подписи сравниваемых расчетов для легенды; <c>null</c> —
-        /// предпросмотр.
-        /// </param>
+        /// <param name="model">Данные таблиц</param>
+        /// <param name="runCaptions">Подписи сравниваемых расчетов для
+        /// легенды; <c>null</c> — предпросмотр</param>
         public void Display(HourlyTableModel model,
             IReadOnlyList<string>? runCaptions)
         {
@@ -137,16 +132,16 @@ namespace VrdoPdg.View.Controls
             BuildPowerSystemButtons(model.PowerSystems);
             BuildLegend(runCaptions);
             int index = _powerSystemIndex < model.PowerSystems.Count
-                ? _powerSystemIndex : 0;
+                ? _powerSystemIndex
+                : 0;
             SelectPowerSystem(index);
         }
 
         /// <summary>
-        /// Освобождает ресурсы таблиц блоков.
+        /// Освобождает ресурсы таблиц блоков
         /// </summary>
-        /// <param name="disposing">
-        /// Признак освобождения управляемых ресурсов.
-        /// </param>
+        /// <param name="disposing">Признак освобождения
+        /// управляемых ресурсов</param>
         protected override void Dispose(bool disposing)
         {
             if (disposing)
@@ -158,22 +153,14 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Создает кнопку-метку легенды.
+        /// Создает кнопку-метку легенды
         /// </summary>
-        /// <param name="text">
-        /// Текст.
-        /// </param>
-        /// <param name="foreColor">
-        /// Цвет текста.
-        /// </param>
-        /// <param name="fillColor">
-        /// Цвет заливки.
-        /// </param>
-        /// <returns>
-        /// Метка легенды.
-        /// </returns>
-        private RoundedButton CreateLegendItem(string text, Color foreColor,
-            Color fillColor)
+        /// <param name="text">Текст</param>
+        /// <param name="foreColor">Цвет текста</param>
+        /// <param name="fillColor">Цвет заливки</param>
+        /// <returns>Метка легенды</returns>
+        private RoundedButton CreateLegendItem(
+            string text, Color foreColor, Color fillColor)
         {
             RoundedButton item = new RoundedButton
             {
@@ -184,28 +171,29 @@ namespace VrdoPdg.View.Controls
             };
             UiStyle.ApplyPill(item, foreColor, fillColor, null);
             item.Font = UiFonts.Regular(9f);
-            item.Padding = new Padding(LogicalToDeviceUnits(12), 0,
-                LogicalToDeviceUnits(12), 0);
+            item.Padding = new Padding(
+                LogicalToDeviceUnits(12), 0, LogicalToDeviceUnits(12), 0);
             item.AutoSize = true;
+
             return item;
         }
 
         /// <summary>
-        /// Создает переключатель энергосистем.
+        /// Создает переключатель энергосистем
         /// </summary>
-        /// <param name="powerSystems">
-        /// Энергосистемы схемы таблиц.
-        /// </param>
+        /// <param name="powerSystems">Энергосистемы схемы таблиц</param>
         private void BuildPowerSystemButtons(
             IReadOnlyList<HourlyLayoutPowerSystem> powerSystems)
         {
             _powerSystemPanel.Controls.Clear();
+
             foreach (RoundedButton button in _powerSystemButtons)
             {
                 button.Dispose();
             }
 
             _powerSystemButtons.Clear();
+
             for (int index = 0; index < powerSystems.Count; index++)
             {
                 RoundedButton button = new RoundedButton
@@ -229,14 +217,13 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Создает легенду цветовой индикации.
+        /// Создает легенду цветовой индикации
         /// </summary>
-        /// <param name="runCaptions">
-        /// Подписи сравниваемых расчетов.
-        /// </param>
+        /// <param name="runCaptions">Подписи сравниваемых расчетов</param>
         private void BuildLegend(IReadOnlyList<string>? runCaptions)
         {
             _legendPanel.Controls.Clear();
+
             if (runCaptions != null && runCaptions.Count >= 2)
             {
                 _legendPanel.Controls.Add(CreateLegendItem("● сверху — "
@@ -258,14 +245,13 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Выбирает энергосистему и выводит ее блоки КП один под другим.
+        /// Выбирает энергосистему и выводит ее блоки КП один под другим
         /// </summary>
-        /// <param name="index">
-        /// Индекс энергосистемы.
-        /// </param>
+        /// <param name="index">Индекс энергосистемы</param>
         private void SelectPowerSystem(int index)
         {
             _powerSystemIndex = index;
+
             foreach (RoundedButton button in _powerSystemButtons)
             {
                 button.Checked = (int)button.Tag! == index;
@@ -275,8 +261,9 @@ namespace VrdoPdg.View.Controls
             ClearBlocks();
             IReadOnlyList<IReadOnlyList<HourlyLayoutControlPoint>> blocks =
                 _model != null && index < _model.PowerSystems.Count
-                ? _model.PowerSystems[index].Blocks
-                : Array.Empty<IReadOnlyList<HourlyLayoutControlPoint>>();
+                    ? _model.PowerSystems[index].Blocks
+                    : Array.Empty<IReadOnlyList<HourlyLayoutControlPoint>>();
+
             for (int blockIndex = blocks.Count - 1; blockIndex >= 0;
                 blockIndex--)
             {
@@ -298,17 +285,19 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Удаляет таблицы блоков КП и освобождает их ресурсы.
+        /// Удаляет таблицы блоков КП и освобождает их ресурсы
         /// </summary>
         private void ClearBlocks()
         {
             List<Control> controls = new List<Control>();
+
             foreach (Control control in _blocksPanel.Controls)
             {
                 controls.Add(control);
             }
 
             _blocksPanel.Controls.Clear();
+
             foreach (Control control in controls)
             {
                 control.Dispose();
@@ -316,17 +305,14 @@ namespace VrdoPdg.View.Controls
         }
 
         /// <summary>
-        /// Переключает энергосистему.
+        /// Переключает энергосистему
         /// </summary>
-        /// <param name="sender">
-        /// Кнопка энергосистемы.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Кнопка энергосистемы</param>
+        /// <param name="e">Аргументы события</param>
         private void PowerSystemButton_Click(object? sender, EventArgs e)
         {
             RoundedButton? button = sender as RoundedButton;
+
             if (button?.Tag is int index)
             {
                 SelectPowerSystem(index);
@@ -336,19 +322,16 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Прокручивает список блоков колесом мыши над таблицей: в таблице
         /// видны все 24 часа, поэтому прокрутка по вертикали передается
-        /// панели блоков.
+        /// панели блоков
         /// </summary>
-        /// <param name="sender">
-        /// Таблица блока.
-        /// </param>
-        /// <param name="e">
-        /// Аргументы события.
-        /// </param>
+        /// <param name="sender">Таблица блока</param>
+        /// <param name="e">Аргументы события</param>
         private void Grid_MouseWheel(object? sender, MouseEventArgs e)
         {
             Point position = _blocksPanel.AutoScrollPosition;
             _blocksPanel.AutoScrollPosition = new Point(-position.X,
                 Math.Max(0, -position.Y - e.Delta));
+
             if (e is HandledMouseEventArgs handled)
             {
                 handled.Handled = true;
