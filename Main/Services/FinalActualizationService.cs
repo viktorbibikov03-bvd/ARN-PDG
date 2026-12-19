@@ -16,14 +16,9 @@ namespace VrdoPdg.Model.Services
     public sealed class FinalActualizationService
     {
         /// <summary>
-        /// Адаптер открытия исходной МТ и чтения расчетных значений
+        /// Адаптер открытия МТ, запуска макроса и чтения расчетных значений
         /// </summary>
         private readonly IRastrAdapter _adapter;
-
-        /// <summary>
-        /// Интерфейс запуска макроса и чтения рассчитанных точек
-        /// </summary>
-        private readonly IFinalActualizationAdapter _actualizer;
 
         /// <summary>
         /// Сервис формирования списка принятых воздействий без записи CSV
@@ -48,8 +43,7 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Создает сервис итоговой актуализации
         /// </summary>
-        /// <param name="adapter">Адаптер, поддерживающий
-        /// IFinalActualizationAdapter</param>
+        /// <param name="adapter">Адаптер взаимодействия с ПО «Барс»</param>
         /// <param name="writer">Модуль записи команд ВРДО в CSV,
         /// который читает макрос</param>
         /// <param name="protocol">Протокол</param>
@@ -60,9 +54,6 @@ namespace VrdoPdg.Model.Services
         {
             _adapter = adapter
                 ?? throw new ArgumentNullException(nameof(adapter));
-            _actualizer = adapter as IFinalActualizationAdapter
-                ?? throw new ArgumentException("Адаптер не поддерживает " +
-                    "итоговую актуализацию МТ", nameof(adapter));
             _protocol = protocol
                 ?? throw new ArgumentNullException(nameof(protocol));
             _observed = observed
@@ -108,7 +99,7 @@ namespace VrdoPdg.Model.Services
                 _adapter.Open(session.MegapointPath);
                 progress?.Invoke(5);
 
-                string actualizedPath = _actualizer.RunActualizationMacro(
+                string actualizedPath = _adapter.RunActualizationMacro(
                     session.SmpSmzuPath, session.SmpVzdPath, path =>
                     {
                         cancellationToken.ThrowIfCancellationRequested();
@@ -134,7 +125,7 @@ namespace VrdoPdg.Model.Services
                 {
                     cancellationToken.ThrowIfCancellationRequested();
 
-                    if (!_actualizer.ReadSavedHour(hour))
+                    if (!_adapter.ReadSavedHour(hour))
                     {
                         throw new VrdoException(
                             "Не удалось прочитать результат актуализации",

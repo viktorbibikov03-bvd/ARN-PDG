@@ -1,0 +1,152 @@
+diff --git a/Infrastructure.Bars/RastrAdapter.cs b/Infrastructure.Bars/RastrAdapter.cs
+index 6f60f49bfc6b8122a249f2a578525ee1919a11e5..ea69a60e1a95b114e6dff73d40d0d52f6593dc7e 100644
+--- a/Infrastructure.Bars/RastrAdapter.cs
++++ b/Infrastructure.Bars/RastrAdapter.cs
+@@ -14,7 +14,7 @@ namespace VrdoPdg.Infrastructure.Bars
+     /// выполняет расчет установившегося режима
+     /// </summary>
+     [SupportedOSPlatform("windows")]
+-    public sealed class RastrAdapter : IRastrAdapter, IFinalActualizationAdapter
++    public sealed class RastrAdapter : IRastrAdapter
+     {
+         /// <summary>
+         /// Таблица «Узлы».
+diff --git a/Main/Regime/IFinalActualizationAdapter.cs b/Main/Regime/IFinalActualizationAdapter.cs
+deleted file mode 100644
+index 8e31259c3c99077a7cdfb882826cec25432cf9e3..0000000000000000000000000000000000000000
+--- a/Main/Regime/IFinalActualizationAdapter.cs
++++ /dev/null
+@@ -1,31 +0,0 @@
+-using System;
+-
+-namespace VrdoPdg.Model.Regime
+-{
+-    /// <summary>
+-    /// Итоговая актуализация открытой МТ и чтение результата без нового
+-    /// расчета УР
+-    /// </summary>
+-    public interface IFinalActualizationAdapter
+-    {
+-        /// <summary>
+-        /// Проверяет рабочие файлы, сохраняет команды ВРДО и запускает
+-        /// макрос актуализации через ASTRALib в текущем STA-потоке
+-        /// </summary>
+-        /// <param name="topologyPath">Загруженный smp_smzu.csv из
+-        /// рабочего каталога макроса</param>
+-        /// <param name="voltagePath">Загруженный smp_vzd.csv</param>
+-        /// <param name="writeTopology">Записывает исходные команды и
+-        /// воздействия ВРДО по переданному пути</param>
+-        /// <returns>Путь к МТ, сохраненной успешно
+-        /// завершенным макросом</returns>
+-        string RunActualizationMacro(string topologyPath,
+-            string? voltagePath, Action<string> writeTopology);
+-
+-        /// <summary>
+-        /// Читает сохраненную точку через ReadPnt</summary>
+-        /// <param name="hour">Час суток</param>
+-        /// <returns>Признак успешного чтения</returns>
+-        bool ReadSavedHour(int hour);
+-    }
+-}
+diff --git a/Main/Regime/IRastrAdapter.cs b/Main/Regime/IRastrAdapter.cs
+index 0653edb536cd214100abdfe945171a32bc7bed79..0ee0764671fd8b963a6896fe72a6ea222cd1eca3 100644
+--- a/Main/Regime/IRastrAdapter.cs
++++ b/Main/Regime/IRastrAdapter.cs
+@@ -4,8 +4,8 @@ namespace VrdoPdg.Model.Regime
+ {
+     /// <summary>
+     /// Модуль взаимодействия с ПО «Барс»: открывает МТ, считывает таблицы по
+-    /// часам, изменяет состояние и загрузку СКРМ и выполняет расчет
+-    /// установившегося режима
++    /// часам, изменяет состояние и загрузку СКРМ, выполняет расчет
++    /// установившегося режима и запускает макрос актуализации
+     /// </summary>
+     public interface IRastrAdapter : IDisposable
+     {
+@@ -30,6 +30,27 @@ namespace VrdoPdg.Model.Regime
+         /// <returns><c>true</c>, если расчет режима сошелся</returns>
+         bool SelectHour(int hour);
+ 
++        /// <summary>
++        /// Проверяет рабочие файлы, сохраняет команды ВРДО и запускает
++        /// макрос актуализации через ASTRALib в текущем STA-потоке
++        /// </summary>
++        /// <param name="topologyPath">Загруженный smp_smzu.csv из
++        /// рабочего каталога макроса</param>
++        /// <param name="voltagePath">Загруженный smp_vzd.csv</param>
++        /// <param name="writeTopology">Записывает исходные команды и
++        /// воздействия ВРДО по переданному пути</param>
++        /// <returns>Путь к МТ, сохраненной успешно
++        /// завершенным макросом</returns>
++        string RunActualizationMacro(string topologyPath,
++            string? voltagePath, Action<string> writeTopology);
++
++        /// <summary>
++        /// Читает сохраненную точку через ReadPnt без нового расчета УР
++        /// </summary>
++        /// <param name="hour">Час суток</param>
++        /// <returns>Признак успешного чтения</returns>
++        bool ReadSavedHour(int hour);
++
+         /// <summary>
+         /// Рассчитывает установившийся режим текущего часа
+         /// </summary>
+diff --git a/Main/Services/FinalActualizationService.cs b/Main/Services/FinalActualizationService.cs
+index e95c0a2749bcaec156d22766e62b192c1b0a1a14..11859293872a80039a19e70c660eeef4c86cf263 100644
+--- a/Main/Services/FinalActualizationService.cs
++++ b/Main/Services/FinalActualizationService.cs
+@@ -16,15 +16,10 @@ namespace VrdoPdg.Model.Services
+     public sealed class FinalActualizationService
+     {
+         /// <summary>
+-        /// Адаптер открытия исходной МТ и чтения расчетных значений
++        /// Адаптер открытия МТ, запуска макроса и чтения расчетных значений
+         /// </summary>
+         private readonly IRastrAdapter _adapter;
+ 
+-        /// <summary>
+-        /// Интерфейс запуска макроса и чтения рассчитанных точек
+-        /// </summary>
+-        private readonly IFinalActualizationAdapter _actualizer;
+-
+         /// <summary>
+         /// Сервис формирования списка принятых воздействий без записи CSV
+         /// </summary>
+@@ -48,8 +43,7 @@ namespace VrdoPdg.Model.Services
+         /// <summary>
+         /// Создает сервис итоговой актуализации
+         /// </summary>
+-        /// <param name="adapter">Адаптер, поддерживающий
+-        /// IFinalActualizationAdapter</param>
++        /// <param name="adapter">Адаптер взаимодействия с ПО «Барс»</param>
+         /// <param name="writer">Модуль записи команд ВРДО в CSV,
+         /// который читает макрос</param>
+         /// <param name="protocol">Протокол</param>
+@@ -60,9 +54,6 @@ namespace VrdoPdg.Model.Services
+         {
+             _adapter = adapter
+                 ?? throw new ArgumentNullException(nameof(adapter));
+-            _actualizer = adapter as IFinalActualizationAdapter
+-                ?? throw new ArgumentException("Адаптер не поддерживает " +
+-                    "итоговую актуализацию МТ", nameof(adapter));
+             _protocol = protocol
+                 ?? throw new ArgumentNullException(nameof(protocol));
+             _observed = observed
+@@ -108,7 +99,7 @@ namespace VrdoPdg.Model.Services
+                 _adapter.Open(session.MegapointPath);
+                 progress?.Invoke(5);
+ 
+-                string actualizedPath = _actualizer.RunActualizationMacro(
++                string actualizedPath = _adapter.RunActualizationMacro(
+                     session.SmpSmzuPath, session.SmpVzdPath, path =>
+                     {
+                         cancellationToken.ThrowIfCancellationRequested();
+@@ -134,7 +125,7 @@ namespace VrdoPdg.Model.Services
+                 {
+                     cancellationToken.ThrowIfCancellationRequested();
+ 
+-                    if (!_actualizer.ReadSavedHour(hour))
++                    if (!_adapter.ReadSavedHour(hour))
+                     {
+                         throw new VrdoException(
+                             "Не удалось прочитать результат актуализации",

@@ -4,8 +4,8 @@ namespace VrdoPdg.Model.Regime
 {
     /// <summary>
     /// Модуль взаимодействия с ПО «Барс»: открывает МТ, считывает таблицы по
-    /// часам, изменяет состояние и загрузку СКРМ и выполняет расчет
-    /// установившегося режима
+    /// часам, изменяет состояние и загрузку СКРМ, выполняет расчет
+    /// установившегося режима и запускает макрос актуализации
     /// </summary>
     public interface IRastrAdapter : IDisposable
     {
@@ -29,6 +29,27 @@ namespace VrdoPdg.Model.Regime
         /// <param name="hour">Час суток</param>
         /// <returns><c>true</c>, если расчет режима сошелся</returns>
         bool SelectHour(int hour);
+
+        /// <summary>
+        /// Проверяет рабочие файлы, сохраняет команды ВРДО и запускает
+        /// макрос актуализации через ASTRALib в текущем STA-потоке
+        /// </summary>
+        /// <param name="topologyPath">Загруженный smp_smzu.csv из
+        /// рабочего каталога макроса</param>
+        /// <param name="voltagePath">Загруженный smp_vzd.csv</param>
+        /// <param name="writeTopology">Записывает исходные команды и
+        /// воздействия ВРДО по переданному пути</param>
+        /// <returns>Путь к МТ, сохраненной успешно
+        /// завершенным макросом</returns>
+        string RunActualizationMacro(string topologyPath,
+            string? voltagePath, Action<string> writeTopology);
+
+        /// <summary>
+        /// Читает сохраненную точку через ReadPnt без нового расчета УР
+        /// </summary>
+        /// <param name="hour">Час суток</param>
+        /// <returns>Признак успешного чтения</returns>
+        bool ReadSavedHour(int hour);
 
         /// <summary>
         /// Рассчитывает установившийся режим текущего часа

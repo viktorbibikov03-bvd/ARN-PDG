@@ -14,7 +14,7 @@ namespace VrdoPdg.Infrastructure.Bars
     /// выполняет расчет установившегося режима
     /// </summary>
     [SupportedOSPlatform("windows")]
-    public sealed class RastrAdapter : IRastrAdapter, IFinalActualizationAdapter
+    public sealed class RastrAdapter : IRastrAdapter
     {
         /// <summary>
         /// Таблица «Узлы».

@@ -14,7 +14,7 @@ namespace VrdoPdg.View
         /// <summary>
         /// Общий изменяемый перечень наблюдаемых объектов МТ
         /// </summary>
-        private readonly VrdoPdg.Model.Regime.ObservedObjects _observed;
+        private readonly Model.Regime.ObservedObjects _observed;
 
         /// <summary>
         /// Создает набор сервисов
@@ -117,13 +117,15 @@ namespace VrdoPdg.View
         /// </summary>
         public HourlyLayout HourlyLayout { get; private set; }
 
-        /// <summary>Сервис изменения основного узла КП</summary>
+        /// <summary>
+        /// Сервис изменения основного узла КП
+        /// </summary>
         public ControlPointNodeService ControlPointNodes { get; }
 
         /// <summary>
         /// Обновляет схему и перечень объектов всех сервисов
         /// </summary>
-        /// <param name="layout">Сохраненная схема таблиц.</param>
+        /// <param name="layout">Сохраненная схема таблиц</param>
         public void UpdateHourlyLayout(HourlyLayout layout)
         {
             _observed.ReplaceWith(layout.GetObservedObjects());
