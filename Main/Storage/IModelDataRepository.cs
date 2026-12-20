@@ -7,7 +7,7 @@ namespace VrdoPdg.Model.Storage
     /// <summary>
     /// Репозиторий базы данных системы: доступ к данным об узлах и СКРМ,
     /// графикам напряжений, таблицам эффективности и обязательным
-    /// положениям СКРМ
+    /// состояниями СКРМ
     /// </summary>
     public interface IModelDataRepository
     {
@@ -70,17 +70,17 @@ namespace VrdoPdg.Model.Storage
             IReadOnlyList<(int DeviceId, int Priority)> priorities);
 
         /// <summary>
-        /// Возвращает заданные положения из Device_mode.position_dev
+        /// Возвращает заданные состояния из Device_mode.position_dev
         /// </summary>
-        /// <returns>Положения по идентификатору устройства;
+        /// <returns>Состояния по идентификатору устройства;
         /// незаданные значения не включаются</returns>
         IReadOnlyDictionary<int, MandatoryPosition> GetMandatoryPositions();
 
         /// <summary>
-        /// Сохраняет глобальные положения во всех 24 часах; отсутствующие в
+        /// Сохраняет глобальные состояния во всех 24 часах; отсутствующие в
         /// списке снимаются
         /// </summary>
-        /// <param name="positions">Код СКРМ и положение</param>
+        /// <param name="positions">Код СКРМ и состояние</param>
         void SaveMandatoryPositions(
             IReadOnlyDictionary<int, MandatoryPosition> positions);
 

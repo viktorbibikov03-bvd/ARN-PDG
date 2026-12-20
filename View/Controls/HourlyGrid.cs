@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
+using VrdoPdg.Model.Storage;
 using VrdoPdg.View.Layout;
 using VrdoPdg.View.Theme;
 

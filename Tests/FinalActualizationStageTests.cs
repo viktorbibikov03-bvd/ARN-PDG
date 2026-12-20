@@ -88,7 +88,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Нарушенное обязательное положение не подтверждается.
+        /// Нарушенное обязательное состояние не подтверждается.
         /// </summary>
         [Test]
         public void Complete_UnexpectedDeviceStateRejectsResult()
@@ -103,7 +103,7 @@ namespace VrdoPdg.Tests
                     CancellationToken.None, required))!;
 
             Assert.That(error.Message, Does.Contain(
-                "нарушено обязательное положение СКРМ"));
+                "нарушено обязательное состояние СКРМ"));
             Assert.That(error.Details, Does.Contain("час 1"));
         }
 

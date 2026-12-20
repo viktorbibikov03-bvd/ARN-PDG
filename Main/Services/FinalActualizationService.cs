@@ -73,7 +73,7 @@ namespace VrdoPdg.Model.Services
         /// <param name="progress">Процент выполнения итогового этапа</param>
         /// <param name="cancellationToken">Токен остановки между
         /// обращениями к COM</param>
-        /// <param name="mandatoryStates">Снимок обязательных положений с
+        /// <param name="mandatoryStates">Снимок обязательных состояний с
         /// приоритетом CSV</param>
         /// <returns>Актуализированный режим и фактические нарушения</returns>
         public FinalActualizationOutcome Complete(SessionData session,
@@ -176,10 +176,10 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Проверяет обязательные положения в сохраненной точке МТ
+        /// Проверяет обязательные состояния в сохраненной точке МТ
         /// </summary>
         /// <param name="actual">Считанный режим</param>
-        /// <param name="mandatoryStates">Положения текущего часа</param>
+        /// <param name="mandatoryStates">Состояния текущего часа</param>
         /// <param name="hour">Час суток</param>
         private static void CheckMandatoryStates(RegimeSnapshot actual,
             IReadOnlyList<MandatoryDeviceState> mandatoryStates, int hour)
@@ -191,7 +191,7 @@ namespace VrdoPdg.Model.Services
                 if (mode == null || mode.IsOn != state.IsOn)
                 {
                     throw new VrdoException(("После актуализации нарушено " +
-                        "обязательное положение СКРМ"), state.Device +
+                        "обязательное состояние СКРМ"), state.Device +
                         "; час " + hour + "; требуется " + (state.IsOn
                             ? "Вкл"
                             : "Откл") + (state.FromCsv
@@ -207,7 +207,7 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         /// <param name="session">Исходные данные</param>
         /// <param name="actual">Считанный режим</param>
-        /// <param name="mandatoryStates">Положения текущего часа</param>
+        /// <param name="mandatoryStates">Состояние текущего часа</param>
         /// <param name="hour">Час суток</param>
         /// <param name="group">Родительская запись протокола</param>
         /// <param name="disabledGroup">Группа отключенных объектов</param>
@@ -243,7 +243,7 @@ namespace VrdoPdg.Model.Services
                     {
                         _protocol.AddGrouped(ref disabledGroup,
                             ProtocolTag.Info,
-                            ("КП отключен заданным положением " +
+                            ("КП отключен заданным состоянием " +
                             "СКРМ после актуализации"), cp.Name, "узел " +
                             cp.MainNode.Number + "; час " + hour +
                             ("; напряжение не оценивается по графику"), group);

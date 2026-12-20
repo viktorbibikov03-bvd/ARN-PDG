@@ -1,7 +1,7 @@
 namespace VrdoPdg.Model.Entities
 {
     /// <summary>
-    /// Обязательное положение СКРМ в кодировке position_dev
+    /// Обязательное состояние СКРМ в кодировке position_dev
     /// </summary>
     public enum MandatoryPosition
     {
@@ -16,7 +16,7 @@ namespace VrdoPdg.Model.Entities
         Off = 1,
 
         /// <summary>
-        /// Обязательное положение не задано
+        /// Обязательное состояние не задано
         /// </summary>
         Unspecified = 2
     }

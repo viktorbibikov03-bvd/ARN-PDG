@@ -10,7 +10,8 @@ namespace VrdoPdg.View.Layout
         /// </summary>
         /// <param name="kind">Вид значения</param>
         /// <param name="number">Номер узла (ny) или реактора (Id)</param>
-        public HourlyLayoutColumn(HourlyLayoutColumnKind kind, int number)
+        public HourlyLayoutColumn(
+            Model.Storage.HourlyLayoutColumnKind kind, int number)
         {
             Kind = kind;
             Number = number;
@@ -19,7 +20,7 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Вид значения
         /// </summary>
-        public HourlyLayoutColumnKind Kind { get; }
+        public Model.Storage.HourlyLayoutColumnKind Kind { get; }
 
         /// <summary>
         /// Номер узла (ny) или реактора (Id)
@@ -29,6 +30,7 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Признак столбца реактора
         /// </summary>
-        public bool IsReactor => Kind == HourlyLayoutColumnKind.Reactor;
+        public bool IsReactor => Kind ==
+            Model.Storage.HourlyLayoutColumnKind.Reactor;
     }
 }

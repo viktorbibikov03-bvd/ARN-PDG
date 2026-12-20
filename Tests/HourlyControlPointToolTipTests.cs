@@ -7,6 +7,7 @@ using NUnit.Framework;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Services;
+using VrdoPdg.Model.Storage;
 using VrdoPdg.Tests.Fakes;
 using VrdoPdg.View.Layout;
 

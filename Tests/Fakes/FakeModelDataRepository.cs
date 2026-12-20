@@ -53,7 +53,7 @@ namespace VrdoPdg.Tests.Fakes
         public HashSet<string> FailingMethods { get; } = new HashSet<string>();
 
         /// <summary>
-        /// Обязательные положения устройств тестовой модели.
+        /// Обязательные состояния устройств тестовой модели.
         /// </summary>
         public Dictionary<int, MandatoryPosition> MandatoryPositions
             { get; } = new Dictionary<int, MandatoryPosition>();

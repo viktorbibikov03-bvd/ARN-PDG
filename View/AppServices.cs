@@ -31,7 +31,7 @@ namespace VrdoPdg.View
         /// <param name="hourlyLayout">Схема таблиц форм «Напряжение по
         /// часам» и «Сравнение расчетов»</param>
         /// <param name="mandatoryPositions">Сервис обязательных
-        /// положений СКРМ</param>
+        /// состояний СКРМ</param>
         /// <param name="controlPointNodes">Сервис смены узла КП</param>
         /// <param name="observed">Общий перечень объектов чтения режима</param>
         public AppServices(AppSettings settings, StaWorker worker,
@@ -73,7 +73,7 @@ namespace VrdoPdg.View
         public AppSettings Settings { get; }
 
         /// <summary>
-        /// Сервис обязательных положений СКРМ
+        /// Сервис обязательных состояний СКРМ
         /// </summary>
         public MandatoryPositionService MandatoryPositions { get; }
 

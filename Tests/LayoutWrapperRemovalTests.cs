@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 
 using NUnit.Framework;
 
+using VrdoPdg.Infrastructure;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Services;
@@ -144,7 +145,8 @@ namespace VrdoPdg.Tests
                 File.WriteAllText(path, LayoutJson);
                 var scenario = new RegulationScenario();
                 var service = new ControlPointNodeService(
-                    scenario.Repository, path, scenario.Protocol);
+                    scenario.Repository, new HourlyLayoutStorage(path),
+                    scenario.Protocol);
 
                 var saved = service.Save(1, 565, null);
                 JsonNode root = JsonNode.Parse(File.ReadAllText(path))!;
@@ -158,8 +160,10 @@ namespace VrdoPdg.Tests
                     Is.TypeOf<JsonArray>());
                 Assert.That(saved.Layout.PowerSystems[0].Blocks[0][0]
                     .Groups[0].Columns[0].Number, Is.EqualTo(565));
-                Assert.That(HourlyLayout.Load(path).PowerSystems[0].Blocks[1]
-                    [0].Name, Is.EqualTo("КП 220 кВ"));
+                var loaded = HourlyLayout.Parse(
+                    new HourlyLayoutStorage(path).Read());
+                Assert.That(loaded.PowerSystems[0].Blocks[1][0].Name,
+                    Is.EqualTo("КП 220 кВ"));
             }
             finally
             {

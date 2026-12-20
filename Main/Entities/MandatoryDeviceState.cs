@@ -1,12 +1,12 @@
 namespace VrdoPdg.Model.Entities
 {
     /// <summary>
-    /// Неизменяемое эффективное положение устройства в конкретном часе
+    /// Неизменяемое эффективное состояние устройства в конкретном часе
     /// </summary>
     public sealed class MandatoryDeviceState
     {
         /// <summary>
-        /// Создает эффективное положение.
+        /// Создает эффективное состояние
         /// </summary>
         /// <param name="device">СКРМ</param>
         /// <param name="hour">Час</param>

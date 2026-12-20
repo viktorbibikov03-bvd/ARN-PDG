@@ -28,7 +28,7 @@ namespace VrdoPdg.Model.Services
         /// <param name="actualizationCsvPath">Путь к CSV принятых
         /// воздействий</param>
         /// <param name="mandatoryStates">Снимок эффективных обязательных
-        /// положений этого расчета</param>
+        /// состояний этого расчета</param>
         public CalculationResult(int number, DateTime startedAt,
             DateTime finishedAt, SessionData session, RegimeSnapshot after,
             IReadOnlyList<UnresolvedViolation> unresolvedViolations,
@@ -97,7 +97,7 @@ namespace VrdoPdg.Model.Services
         public string? ActualizationCsvPath { get; }
 
         /// <summary>
-        /// Эффективные положения на момент запуска, независимые от будущих
+        /// Эффективные состояния на момент запуска, независимые от будущих
         /// правок БД
         /// </summary>
         public IReadOnlyList<MandatoryDeviceState> MandatoryStates { get; }

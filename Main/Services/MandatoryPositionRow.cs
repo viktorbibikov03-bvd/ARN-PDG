@@ -3,7 +3,7 @@ using VrdoPdg.Model.Entities;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Редактируемая строка обязательных положений
+    /// Редактируемая строка обязательных состояний
     /// </summary>
     public sealed class MandatoryPositionRow
     {
@@ -12,7 +12,7 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         /// <param name="type">Тип СКРМ</param>
         /// <param name="number">Номер узла или реактора</param>
-        /// <param name="position">Положение</param>
+        /// <param name="position">Состояние</param>
         /// <param name="deviceId">Код в БД</param>
         public MandatoryPositionRow(DeviceType type, int? number,
             MandatoryPosition position, int? deviceId = null)
@@ -34,7 +34,7 @@ namespace VrdoPdg.Model.Services
         public int? Number { get; set; }
 
         /// <summary>
-        /// Обязательное положение
+        /// Обязательное состояние
         /// </summary>
         public MandatoryPosition Position { get; set; }
 

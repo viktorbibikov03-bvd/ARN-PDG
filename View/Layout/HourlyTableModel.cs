@@ -5,6 +5,7 @@ using System.Linq;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Services;
+using VrdoPdg.Model.Storage;
 
 namespace VrdoPdg.View.Layout
 {

@@ -9,13 +9,13 @@ using VrdoPdg.Model.Storage;
 namespace VrdoPdg.Model.Services
 {
     /// <summary>
-    /// Редактирование и применение обязательных положений с приоритетом
+    /// Редактирование и применение обязательных состояний с приоритетом
     /// команд состояния CSV
     /// </summary>
     public sealed class MandatoryPositionService
     {
         /// <summary>
-        /// Репозиторий справочника устройств и обязательных положений
+        /// Репозиторий справочника устройств и обязательных состояний
         /// </summary>
         private readonly IModelDataRepository _repository;
 
@@ -48,9 +48,9 @@ namespace VrdoPdg.Model.Services
                 new EfficiencyDeviceResolver(_repository.GetDevices(), catalog);
 
         /// <summary>
-        /// Возвращает заданные обязательные положения
+        /// Возвращает заданные обязательные состояния
         /// </summary>
-        /// <returns>Настроенные положения
+        /// <returns>Настроенные состояния
         /// управляемых и коммутируемых СКРМ</returns>
         public IReadOnlyList<MandatoryPositionRow> GetRows()
         {
@@ -77,8 +77,8 @@ namespace VrdoPdg.Model.Services
                     (row.Type != DeviceType.Controlled &&
                         row.Type != DeviceType.Switched))
                 {
-                    throw new VrdoException("Положения не сохранены",
-                        "Недопустимый тип или положение СКРМ");
+                    throw new VrdoException("Состояния не сохранены",
+                        "Недопустимый тип или состояние СКРМ");
                 }
             }
 
@@ -94,7 +94,7 @@ namespace VrdoPdg.Model.Services
                     !Enum.IsDefined(rows[i].Position))
                 {
                     errors.Add((i,
-                        "Не заполнен тип, номер или положение СКРМ"));
+                        "Не заполнен тип, номер или состояние СКРМ"));
                 }
             }
 
@@ -103,7 +103,7 @@ namespace VrdoPdg.Model.Services
 
             if (errors.Count > 0)
             {
-                throw new VrdoException("Положения не сохранены",
+                throw new VrdoException("Состояния не сохранены",
                     string.Join("; ", errors.Select(e =>
                         "Строка " + (e.RowIndex + 1) + ": " + e.Message)));
             }
@@ -127,7 +127,7 @@ namespace VrdoPdg.Model.Services
 
             _repository.SaveMandatoryPositions(saved);
             _protocol.Add(ProtocolTag.Info,
-                "Обязательные положения СКРМ сохранены", "задано: " +
+                "Обязательные состояния СКРМ сохранены", "задано: " +
                 saved.Count(p =>
                     p.Value != MandatoryPosition.Unspecified) +
                     "; команды состояния smp_smzu.csv имеют приоритет");
@@ -168,7 +168,7 @@ namespace VrdoPdg.Model.Services
                 if (device.Type == DeviceType.Generator)
                 {
                     throw new VrdoException(
-                        "Недопустимый тип обязательного положения",
+                        "Недопустимый тип обязательного состояния",
                         device.ToString());
                 }
 
@@ -198,7 +198,7 @@ namespace VrdoPdg.Model.Services
                     if (fromCsv && effective != required)
                     {
                         _protocol.Add(ProtocolTag.Warning,
-                            "Обязательное положение уступает smp_smzu.csv",
+                            "Обязательное состояние уступает smp_smzu.csv",
                             device + "; час " + hour + "; применено " +
                             (effective
                                 ? "Вкл"

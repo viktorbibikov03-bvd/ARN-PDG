@@ -55,24 +55,6 @@ namespace VrdoPdg.View.Layout
         public IReadOnlyList<HourlyLayoutPowerSystem> PowerSystems { get; }
 
         /// <summary>
-        /// Загружает и проверяет схему таблиц из существующего файла
-        /// </summary>
-        /// <param name="path">Путь к hourly-layout.json</param>
-        /// <returns>Проверенная схема таблиц</returns>
-        public static HourlyLayout Load(string path)
-        {
-            try
-            {
-                return Parse(File.ReadAllText(path));
-            }
-            catch (Exception exception) when (exception is IOException ||
-                exception is UnauthorizedAccessException)
-            {
-                throw new InvalidDataException(exception.Message, exception);
-            }
-        }
-
-        /// <summary>
         /// Разбирает и проверяет схему таблиц в тексте JSON
         /// </summary>
         /// <param name="json">Текст схемы таблиц hourly-layout.json</param>

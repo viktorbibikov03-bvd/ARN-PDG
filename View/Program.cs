@@ -8,6 +8,7 @@ using VrdoPdg.Model;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Services;
+using VrdoPdg.Model.Storage;
 using VrdoPdg.Model.Schedules;
 using VrdoPdg.View.Layout;
 using VrdoPdg.View.Threading;
@@ -57,8 +58,10 @@ namespace VrdoPdg.View
                 return;
             }
 
-            HourlyLayout hourlyLayout =
-                LoadHourlyLayout(settings.GetHourlyLayoutPath());
+            string layoutPath = settings.GetHourlyLayoutPath();
+            var layoutStorage = new HourlyLayoutStorage(layoutPath);
+            HourlyLayout hourlyLayout = LoadHourlyLayout(
+                layoutStorage, layoutPath);
 
             ObservedObjects observedObjects =
                 hourlyLayout.GetObservedObjects();
@@ -89,12 +92,13 @@ namespace VrdoPdg.View
                             repository, ckModel, new SmpSmzuCsvReader(),
                             protocol, observedObjects),
                         new VoltageRegulationService(rastrAdapter, repository,
-                        archive, protocol, observedObjects, finalActualization),
+                        archive, protocol, observedObjects,
+                            new SmpVzdCsvWriter(), finalActualization),
                         new ResultExportService(csvWriter, protocol),
                         new EfficiencyTableService(repository, protocol),
                         hourlyLayout, new MandatoryPositionService(repository,
                             protocol), new ControlPointNodeService(repository,
-                            settings.GetHourlyLayoutPath(), protocol),
+                            layoutStorage, protocol),
                         observedObjects);
 
                     Application.Run(new MainForm(services));
@@ -167,13 +171,15 @@ namespace VrdoPdg.View
         /// неправильно, выводится предупреждение и таблицы форм просмотра
         /// режима остаются пустыми
         /// </summary>
-        /// <param name="path">Путь к файлу схемы таблиц</param>
+        /// <param name="storage">Хранилище схемы таблиц</param>
+        /// <param name="path">Путь схемы для сообщения об ошибке</param>
         /// <returns>Схема таблиц</returns>
-        private static HourlyLayout LoadHourlyLayout(string path)
+        private static HourlyLayout LoadHourlyLayout(
+            IHourlyLayoutStorage storage, string path)
         {
             try
             {
-                return HourlyLayout.Load(path);
+                return HourlyLayout.Parse(storage.Read());
             }
             catch (InvalidDataException exception)
             {

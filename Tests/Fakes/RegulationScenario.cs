@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading;
 
+using VrdoPdg.Infrastructure;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Regime;
@@ -127,7 +128,8 @@ namespace VrdoPdg.Tests.Fakes
             Repository.EfficiencyEntries.Add(new EfficiencyEntry(ControlPointId, CapacitorId, 3, 3));
             Repository.EfficiencyEntries.Add(new EfficiencyEntry(ControlPointId, GeneratorId, 4, 4));
 
-            Service = new VoltageRegulationService(Adapter, Repository, Archive, Protocol, Observed);
+            Service = new VoltageRegulationService(Adapter, Repository,
+                Archive, Protocol, Observed, new SmpVzdCsvWriter());
         }
 
         /// <summary>

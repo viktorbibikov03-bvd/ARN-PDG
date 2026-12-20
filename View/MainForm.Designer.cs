@@ -500,7 +500,7 @@ namespace VrdoPdg.View
         private VrdoPdg.View.Controls.RoundedButton _archiveButton;
 
         /// <summary>
-        /// Обязательные положения СКРМ
+        /// Обязательные состояния СКРМ
         /// </summary>
         private VrdoPdg.View.Controls.RoundedButton _mandatoryButton;
 

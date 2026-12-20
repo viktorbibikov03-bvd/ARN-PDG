@@ -13,7 +13,7 @@ using VrdoPdg.View.Theme;
 namespace VrdoPdg.View
 {
     /// <summary>
-    /// Таблица обязательных положений СКРМ без приоритетов и кнопок
+    /// Таблица обязательных состояний СКРМ без приоритетов и кнопок
     /// перемещения
     /// </summary>
     internal sealed class MandatoryPositionsForm : BorderlessForm
@@ -34,12 +34,12 @@ namespace VrdoPdg.View
         private const int NameColumn = 2;
 
         /// <summary>
-        /// Индекс столбца обязательного положения
+        /// Индекс столбца обязательного состояния
         /// </summary>
         private const int PositionColumn = 3;
 
         /// <summary>
-        /// Индекс ячейки снятия обязательного положения
+        /// Индекс ячейки снятия обязательного состояния
         /// </summary>
         private const int RemoveColumn = 4;
 
@@ -59,7 +59,7 @@ namespace VrdoPdg.View
         private const int ScMaximize = 0xF030;
 
         /// <summary>
-        /// Сервис проверки и сохранения обязательных положений в БД
+        /// Сервис проверки и сохранения обязательных состояний в БД
         /// </summary>
         private readonly MandatoryPositionService _service;
 
@@ -69,7 +69,7 @@ namespace VrdoPdg.View
         private readonly EfficiencyDeviceResolver _resolver;
 
         /// <summary>
-        /// Таблица редактируемых обязательных положений СКРМ
+        /// Таблица редактируемых обязательных состояний СКРМ
         /// </summary>
         private readonly DataGridView _grid = new DataGridView();
 
@@ -101,10 +101,10 @@ namespace VrdoPdg.View
             _originalRows;
 
         /// <summary>
-        /// Создает редактор обязательных положений в оформлении таблицы
+        /// Создает редактор обязательных состояний в оформлении таблицы
         /// эффективности
         /// </summary>
-        /// <param name="service">Сервис обязательных положений СКРМ</param>
+        /// <param name="service">Сервис обязательных состояний СКРМ</param>
         /// <param name="catalog">Каталог открытой МТ или
         /// null для работы только по БД</param>
         public MandatoryPositionsForm(
@@ -116,7 +116,7 @@ namespace VrdoPdg.View
             SuspendLayout();
             AutoScaleDimensions = new SizeF(96, 96);
             AutoScaleMode = AutoScaleMode.Dpi;
-            Text = "СКРМ — обязательные положения";
+            Text = "СКРМ — обязательные состояния";
             BackColor = Palette.Surface;
             ForeColor = Palette.Text;
             Font = UiFonts.Regular(10f);
@@ -298,7 +298,7 @@ namespace VrdoPdg.View
             {
                 Dock = DockStyle.Top,
                 Height = 28,
-                Text = "Обязательные положения СКРМ",
+                Text = "Обязательные состояния СКРМ",
                 Font = UiFonts.Semibold(15),
                 AutoEllipsis = true,
                 TextAlign = ContentAlignment.MiddleLeft
@@ -306,7 +306,7 @@ namespace VrdoPdg.View
             var hint = new Label
             {
                 Dock = DockStyle.Fill,
-                Text = ("Положение на все 24 часа. Команды состояния " +
+                Text = ("Состояние на все 24 часа. Команды состояния " +
                     "smp_smzu.csv имеют приоритет."),
                 Font = UiFonts.Regular(9.5f),
                 ForeColor = Palette.TextSecondary,
@@ -508,7 +508,7 @@ namespace VrdoPdg.View
             _grid.Columns.Add(new DataGridViewComboBoxColumn
             {
                 Name = "Position",
-                HeaderText = "ОБЯЗАТЕЛЬНОЕ ПОЛОЖЕНИЕ",
+                HeaderText = "ОБЯЗАТЕЛЬНОЕ СОСТОЯНИЕ",
                 Width = 240,
                 DataSource = new[]
                 {
@@ -531,7 +531,7 @@ namespace VrdoPdg.View
                 HeaderText = "",
                 ReadOnly = true,
                 Width = 44,
-                ToolTipText = "Снять обязательное положение",
+                ToolTipText = "Снять обязательное состояние",
                 Resizable = DataGridViewTriState.False
             });
 
@@ -542,7 +542,7 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Рисует цветные метки типов и красную кнопку снятия положения
+        /// Рисует цветные метки типов и красную кнопку снятия состояния
         /// </summary>
         /// <param name="sender">Элемент управления, вызвавший событие</param>
         /// <param name="e">Данные события интерфейса</param>
@@ -742,7 +742,7 @@ namespace VrdoPdg.View
         /// <summary>
         /// Добавляет строку без запуска обработчиков пользовательского ввода
         /// </summary>
-        /// <param name="row">Редактируемое положение добавляемого СКРМ</param>
+        /// <param name="row">Редактируемое состояние добавляемого СКРМ</param>
         private void AddRow(MandatoryPositionRow row)
         {
             bool wasUpdating = _updating;
@@ -845,7 +845,7 @@ namespace VrdoPdg.View
         /// Считывает только редактируемые значения; поиск, названия и фокус
         /// не являются изменениями
         /// </summary>
-        /// <returns>Копия типов, нормализованных номеров и положений
+        /// <returns>Копия типов, нормализованных номеров и состояний
         /// видимых и скрытых строк</returns>
         private
             List<(DeviceType Type, string Number, MandatoryPosition Position)>
@@ -927,7 +927,7 @@ namespace VrdoPdg.View
                 "несохранённое изменение", "несохранённых изменения",
                 "несохранённых изменений");
             return ConfirmationForm.Confirm(this, "Отменить изменения?",
-                "В таблице обязательных положений СКРМ есть " + changes
+                "В таблице обязательных состояний СКРМ есть " + changes
                 + ". Если закрыть окно, они будут потеряны.", "Отменить",
                 "Продолжить редактирование", true);
         }
@@ -937,10 +937,10 @@ namespace VrdoPdg.View
         /// </summary>
         private void UpdateStatus() => _status.Text =
             "СКРМ в таблице: " + _grid.Rows.Count +
-            ". Удаление строки снимает обязательное положение.";
+            ". Удаление строки снимает обязательное состояние.";
 
         /// <summary>
-        /// Проверяет и сохраняет положения, затем закрывает редактор без
+        /// Проверяет и сохраняет состояния, затем закрывает редактор без
         /// нового вопроса
         /// </summary>
         private void SaveChanges()
@@ -962,7 +962,7 @@ namespace VrdoPdg.View
                     ? error.Message + Environment.NewLine + error.Details
                     : exception.Message;
                 MessageBox.Show(this, message,
-                    "Обязательные положения не сохранены",
+                    "Обязательные состояния не сохранены",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
             }
         }

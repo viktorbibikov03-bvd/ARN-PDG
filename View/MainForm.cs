@@ -451,7 +451,7 @@ namespace VrdoPdg.View
         }
 
         /// <summary>
-        /// Открывает таблицу обязательных положений СКРМ
+        /// Открывает таблицу обязательных состояний СКРМ
         /// </summary>
         /// <param name="sender">Элемент управления, вызвавший событие</param>
         /// <param name="e">Данные события интерфейса</param>
@@ -470,10 +470,10 @@ namespace VrdoPdg.View
             }
             catch (Exception exception)
             {
-                ShowError("Не удалось открыть обязательные положения СКРМ",
+                ShowError("Не удалось открыть обязательные состояния СКРМ",
                     exception is VrdoException error
-                    ? error.Message + Environment.NewLine + error.Details
-                    : exception.Message);
+                        ? error.Message + Environment.NewLine + error.Details
+                        : exception.Message);
             }
         }
 

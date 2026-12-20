@@ -5,6 +5,7 @@ using System.Threading;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.Model.Regime;
+using VrdoPdg.Model.SmpSmzu;
 using VrdoPdg.Model.Storage;
 
 namespace VrdoPdg.Model.Services
@@ -77,6 +78,11 @@ namespace VrdoPdg.Model.Services
         private readonly ObservedObjects _observedObjects;
 
         /// <summary>
+        /// Сервис сохранения принятых заданий генераторов
+        /// </summary>
+        private readonly SmpVzdVoltageService _smpVzdVoltageService;
+
+        /// <summary>
         /// Итоговая актуализация; задается при создании приложения
         /// </summary>
         private readonly FinalActualizationService? _finalActualization;
@@ -90,12 +96,15 @@ namespace VrdoPdg.Model.Services
         /// <param name="protocol">Протокол расчета</param>
         /// <param name="observedObjects">Объекты МТ, значения которых
         /// считываются для форм просмотра режима</param>
+        /// <param name="smpVzdWriter">Модуль сохранения заданий
+        /// напряжения в CSV</param>
         /// <param name="finalActualization">Итоговая актуализация;
         /// null оставляет только ВРДО для совместимости</param>
         public VoltageRegulationService(IRastrAdapter rastrAdapter,
             IModelDataRepository repository,
             CalculationArchiveService archiveService,
             CalculationProtocol protocol, ObservedObjects observedObjects,
+            ISmpVzdCsvWriter smpVzdWriter,
             FinalActualizationService? finalActualization = null)
         {
             _rastrAdapter = rastrAdapter
@@ -108,6 +117,7 @@ namespace VrdoPdg.Model.Services
                 ?? throw new ArgumentNullException(nameof(protocol));
             _observedObjects = observedObjects
                 ?? throw new ArgumentNullException(nameof(observedObjects));
+            _smpVzdVoltageService = new SmpVzdVoltageService(smpVzdWriter);
             _finalActualization = finalActualization;
         }
 
@@ -365,7 +375,7 @@ namespace VrdoPdg.Model.Services
                 if (run.MandatoryStates.Any(s => s.Hour == hour))
                 {
                     throw new VrdoException(
-                        "Не удалось применить обязательные положения СКРМ",
+                        "Не удалось применить обязательные состояния СКРМ",
                         "Исходный режим часа " + hour +
                         " не сошелся; результат не подтвержден.");
                 }
@@ -385,6 +395,7 @@ namespace VrdoPdg.Model.Services
             {
                 ApplyMandatoryStates(run, hourState.Hour);
                 RunPasses(run, hourState, progress, cancellationToken);
+
                 if (hourState.HasDeferredChanges && HasViolations(run, hour))
                 {
                     hourState.IsSecondStage = true;
@@ -397,8 +408,8 @@ namespace VrdoPdg.Model.Services
                     RunPasses(run, hourState, null, cancellationToken);
                 }
 
-                foreach (var required in run.MandatoryStates.Where(s =>
-                    s.Hour == hour))
+                foreach (var required in run.MandatoryStates.Where(
+                    s => s.Hour == hour))
                 {
                     var mode = RegimeReader.ReadMode(_rastrAdapter,
                         required.Device, hour, run.Session.FixedDeviceHours);
@@ -406,7 +417,7 @@ namespace VrdoPdg.Model.Services
                     if (mode == null || mode.IsOn != required.IsOn)
                     {
                         throw new VrdoException(
-                            "Не выполнено обязательное положение СКРМ",
+                            "Не задано обязательное состояние СКРМ",
                             required.Device + "; час " + hour + "; требуется "
                             + (required.IsOn
                                 ? "Вкл"
@@ -428,11 +439,11 @@ namespace VrdoPdg.Model.Services
         }
 
         /// <summary>
-        /// Применяет эффективные положения до оптимизации, в том числе к СКРМ
+        /// Применяет необходимые состояния до оптимизации, в том числе к СКРМ
         /// вне таблиц эффективности
         /// </summary>
         /// <param name="run">Данные текущего запуска ВРДО и
-        /// эффективные положения СКРМ</param>
+        /// эффективные состояния СКРМ</param>
         /// <param name="hour">Час суток</param>
         private void ApplyMandatoryStates(RegulationRun run, int hour)
         {
@@ -447,7 +458,7 @@ namespace VrdoPdg.Model.Services
                 if (before == null)
                 {
                     throw new VrdoException(
-                        "СКРМ с обязательным положением отсутствует в МТ",
+                        "СКРМ с обязательным состоянием отсутствует в МТ",
                         state.Device.ToString());
                 }
 
@@ -469,7 +480,7 @@ namespace VrdoPdg.Model.Services
 
                 changed = true;
                 _protocol.Add(ProtocolTag.Device,
-                    "Установлено обязательное положение СКРМ",
+                    "Установлено обязательное состояние СКРМ",
                     state.Device + "; час " + hour + "; " + (state.IsOn
                         ? "Вкл"
                         : "Откл") + (state.FromCsv
@@ -480,7 +491,7 @@ namespace VrdoPdg.Model.Services
             if (changed && !_rastrAdapter.CalculateRegime())
             {
                 throw new VrdoException(
-                    "Режим с обязательными положениями не сошелся",
+                    "Режим с обязательными состояниями не сошелся",
                     "Час " + hour);
             }
 
@@ -500,7 +511,7 @@ namespace VrdoPdg.Model.Services
                                     cp.MainNode.Number && !s.IsOn))
                         {
                             _protocol.Add(ProtocolTag.Info,
-                                "Объект отключен заданным положением СКРМ",
+                                "Объект отключен заданным состоянием СКРМ",
                                 cp.Name + "; узел " + cp.MainNode.Number +
                                 "; час " + hour +
                                 "; напряжение не оценивается по графику");
@@ -508,7 +519,7 @@ namespace VrdoPdg.Model.Services
                         }
 
                         throw new VrdoException((
-                            "После установки обязательных положений " +
+                            "После установки обязательных состояний " +
                             "отсутствует напряжение КП"), cp.Name +
                             "; узел " + cp.MainNode.Number + "; час " +
                             hour + ". Проверка графика невозможна.");
@@ -1288,7 +1299,7 @@ namespace VrdoPdg.Model.Services
             {
                 try
                 {
-                    if (SmpVzdVoltageService.Save(run.Session,
+                    if (_smpVzdVoltageService.Save(run.Session,
                         generatorAfter.NodeNumber, hourState.Hour,
                         generatorAfter.SetVoltage))
                     {

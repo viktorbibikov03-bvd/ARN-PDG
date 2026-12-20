@@ -112,7 +112,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Новый снимок положений снимает отсутствующие задания.
+        /// Новый снимок состояний снимает отсутствующие задания.
         /// </summary>
         [Test]
         public void SaveMandatoryPositions_ReplacesSnapshot()

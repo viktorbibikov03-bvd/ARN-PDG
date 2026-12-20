@@ -20,6 +20,10 @@ namespace VrdoPdg.Tests
     [TestFixture]
     public sealed class SmpVzdPersistenceTests
     {
+        /// <summary>Сервис с инфраструктурным модулем записи CSV.</summary>
+        private readonly SmpVzdVoltageService _service =
+            new SmpVzdVoltageService(new SmpVzdCsvWriter());
+
         /// <summary>Рабочий каталог теста.</summary>
         private string _directory = string.Empty;
 
@@ -60,7 +64,7 @@ namespace VrdoPdg.Tests
             File.WriteAllText(_path, text, new UTF8Encoding(true));
             SessionData session = Session(new RegulationScenario());
 
-            bool saved = SmpVzdVoltageService.Save(session, 6000, 12, 520);
+            bool saved = _service.Save(session, 6000, 12, 520);
 
             Assert.That(saved, Is.True);
             string actual = File.ReadAllText(_path);
@@ -88,7 +92,7 @@ namespace VrdoPdg.Tests
             File.SetLastWriteTimeUtc(_path, new DateTime(2020, 1, 1));
             DateTime stamp = File.GetLastWriteTimeUtc(_path);
 
-            Assert.That(SmpVzdVoltageService.Save(session, 6000, 5, 510),
+            Assert.That(_service.Save(session, 6000, 5, 510),
                 Is.False);
 
             Assert.That(File.ReadAllBytes(_path), Is.EqualTo(original));
@@ -106,7 +110,7 @@ namespace VrdoPdg.Tests
             File.WriteAllText(_path, external);
 
             Assert.Throws<DataFileException>(() =>
-                SmpVzdVoltageService.Save(session, 6000, 5, 520));
+                _service.Save(session, 6000, 5, 520));
 
             Assert.That(File.ReadAllText(_path), Is.EqualTo(external));
             Assert.That(session.SmpVzdDocument, Is.SameAs(document));
@@ -123,7 +127,7 @@ namespace VrdoPdg.Tests
             File.SetAttributes(_path, FileAttributes.ReadOnly);
 
             Assert.Throws<DataFileException>(() =>
-                SmpVzdVoltageService.Save(session, 6000, 5, 520));
+                _service.Save(session, 6000, 5, 520));
 
             Assert.That(session.SmpVzdDocument, Is.SameAs(document));
             Assert.That(File.ReadAllBytes(_path), Is.EqualTo(original));

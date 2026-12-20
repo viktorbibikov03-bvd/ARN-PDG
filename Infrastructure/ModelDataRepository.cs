@@ -935,7 +935,7 @@ namespace VrdoPdg.Infrastructure
                 if (min < 0 || max > 2 || min != max)
                 {
                     throw new VrdoException(
-                        $"Некорректные обязательные положения в БД",
+                        $"Некорректные обязательные состояния в БД",
                         "СКРМ id= {id}: position_dev должен быть одинаковым" +
                             " во всех часах и равняться 0, 1 или 2.");
                 }
@@ -967,7 +967,7 @@ namespace VrdoPdg.Infrastructure
                 if (!Enum.IsDefined(pair.Value))
                 {
                     throw new ArgumentException(
-                        "Недопустимое положение СКРМ");
+                        "Недопустимое состояние СКРМ");
                 }
 
                 using var check = CreateCommand(connection, transaction,
@@ -977,7 +977,7 @@ namespace VrdoPdg.Infrastructure
 
                 if (Convert.ToInt32(check.ExecuteScalar()) != 1)
                 {
-                    throw new VrdoException("Не удалось сохранить положения",
+                    throw new VrdoException("Не удалось сохранить состояния",
                         "СКРМ не найдено или имеет тип генератора: " + pair.Key);
                 }
             }

@@ -50,7 +50,7 @@ namespace VrdoPdg.Model.Services
         /// <param name="actualizedMegapointPath">Путь к
         /// актуализированной МТ</param>
         /// <param name="actualizationCsvPath">Путь к CSV воздействий</param>
-        /// <param name="mandatoryStates">Снимок положений
+        /// <param name="mandatoryStates">Снимок состояний
         /// текущего расчета</param>
         /// <returns>Расчет, помещенный в архив</returns>
         public CalculationResult Add(SessionData session, DateTime startedAt,

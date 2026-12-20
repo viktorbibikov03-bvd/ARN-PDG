@@ -72,7 +72,7 @@ namespace VrdoPdg.Model.Services
         public RegimeSnapshot After { get; } = new RegimeSnapshot();
 
         /// <summary>
-        /// Снимок обязательных положений с приоритетом CSV на текущий расчет.
+        /// Снимок обязательных состояний с приоритетом CSV на текущий расчет.
         /// </summary>
         public IReadOnlyList<MandatoryDeviceState> MandatoryStates
             { get; set; } = new MandatoryDeviceState[0];

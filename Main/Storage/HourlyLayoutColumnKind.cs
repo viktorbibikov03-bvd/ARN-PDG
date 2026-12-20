@@ -1,9 +1,9 @@
-namespace VrdoPdg.View.Layout
+namespace VrdoPdg.Model.Storage
 {
     /// <summary>
     /// Вид столбца таблицы по часам: какое значение МТ выводится в столбце
     /// </summary>
-    internal enum HourlyLayoutColumnKind
+    public enum HourlyLayoutColumnKind
     {
         /// <summary>
         /// Напряжение на шинах

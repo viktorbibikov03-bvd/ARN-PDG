@@ -520,7 +520,8 @@ namespace VrdoPdg.Tests
                     : null;
                 var service = new VoltageRegulationService(scenario.Adapter,
                     scenario.Repository, scenario.Archive, scenario.Protocol,
-                    RegulationScenario.Observed, final);
+                    RegulationScenario.Observed,
+                    new SmpVzdCsvWriter(), final);
 
                 service.Run(session, progress, CancellationToken.None);
 
@@ -915,15 +916,25 @@ namespace VrdoPdg.Tests
 
             Assert.Throws<ArgumentNullException>(() => scenario.Service.Run(null!, null, CancellationToken.None));
             Assert.Throws<ArgumentNullException>(
-                () => new VoltageRegulationService(null!, repository, archive, protocol, observed));
+                () => new VoltageRegulationService(null!, repository, archive,
+                    protocol, observed, new SmpVzdCsvWriter()));
             Assert.Throws<ArgumentNullException>(
-                () => new VoltageRegulationService(adapter, null!, archive, protocol, observed));
+                () => new VoltageRegulationService(adapter, null!, archive,
+                    protocol, observed, new SmpVzdCsvWriter()));
             Assert.Throws<ArgumentNullException>(
-                () => new VoltageRegulationService(adapter, repository, null!, protocol, observed));
+                () => new VoltageRegulationService(adapter, repository, null!,
+                    protocol, observed, new SmpVzdCsvWriter()));
             Assert.Throws<ArgumentNullException>(
-                () => new VoltageRegulationService(adapter, repository, archive, null!, observed));
+                () => new VoltageRegulationService(adapter, repository,
+                    archive,
+                    null!, observed, new SmpVzdCsvWriter()));
             Assert.Throws<ArgumentNullException>(
-                () => new VoltageRegulationService(adapter, repository, archive, protocol, null!));
+                () => new VoltageRegulationService(adapter, repository,
+                    archive,
+                    protocol, null!, new SmpVzdCsvWriter()));
+            Assert.Throws<ArgumentNullException>(() =>
+                new VoltageRegulationService(adapter, repository, archive,
+                    protocol, observed, null!));
         }
 
         /// <summary>

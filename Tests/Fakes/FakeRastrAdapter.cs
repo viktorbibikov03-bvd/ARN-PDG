@@ -13,8 +13,7 @@ namespace VrdoPdg.Tests.Fakes
     /// Параметры СКРМ, как и таблицы МТ, сохраняются при смене часа, поэтому
     /// сервис должен сам отменять изменения после обработки часа.
     /// </summary>
-    internal sealed class FakeRastrAdapter : IRastrAdapter,
-        IFinalActualizationAdapter
+    internal sealed class FakeRastrAdapter : IRastrAdapter
     {
         /// <summary>
         /// Действия отмены изменений.
