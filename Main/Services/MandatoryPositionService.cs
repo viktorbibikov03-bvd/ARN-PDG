@@ -114,12 +114,6 @@ namespace VrdoPdg.Model.Services
             {
                 var match = matches[i]!;
 
-                if (rows[i].Position == MandatoryPosition.Unspecified &&
-                    match.IsNew)
-                {
-                    continue;
-                }
-
                 Device device = match.Device ?? _repository.AddDevice(
                     match.Type, match.Name, match.Number, match.SwitchedKind);
                 saved.Add(device.Id, rows[i].Position);

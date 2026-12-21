@@ -521,7 +521,6 @@ namespace VrdoPdg.Infrastructure
             using (SqliteConnection connection = OpenConnection())
             {
                 EnsurePositionColumn(connection);
-                bool hasActivePower = HasColumn(connection, "p_gen");
                 using (SqliteTransaction transaction =
                     connection.BeginTransaction())
                 {
@@ -564,13 +563,11 @@ namespace VrdoPdg.Infrastructure
                     using (SqliteCommand insert = CreateCommand(connection,
                         transaction, ("INSERT INTO Device_mode " +
                             "(id_dev,hour,is_on,q_dev,q_min,q_max," +
-                            "u_set,is_fixed,position_dev") +
-                            (hasActivePower ? ",p_gen" : "") + (") " +
+                            "u_set,is_fixed,position_dev) " +
                             "VALUES ($dev,$hour,$on,$q,$qmin,$qmax,$u,$fixed, " +
                             "COALESCE((SELECT position_dev " +
                             "FROM _mandatory_backup " +
-                            "WHERE id_dev=$dev AND hour=$hour),2)") +
-                            (hasActivePower ? ",$p" : "") + ")"))
+                            "WHERE id_dev=$dev AND hour=$hour),2))")))
                     {
                         SqliteParameter dev = insert.Parameters.Add(
                             "$dev", SqliteType.Integer);

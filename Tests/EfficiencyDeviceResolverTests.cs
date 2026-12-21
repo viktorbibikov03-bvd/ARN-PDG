@@ -44,6 +44,20 @@ namespace VrdoPdg.Tests
         /// без МТ генератор выводится номером генератора
         /// </summary>
         [Test]
+        public void Resolve_UnnamedNewGeneratorUsesNumberCaption()
+        {
+            var catalog = new MegapointCatalog(new Dictionary<int, string>(),
+                new Dictionary<int, string>(), new[]
+                { new MegapointGenerator(900, 6001, string.Empty) });
+            var resolver = new EfficiencyDeviceResolver(_devices, catalog);
+            var rows = new[] { new EfficiencyRow(1, DeviceType.Generator, 6001) };
+            var errors = new List<(int RowIndex, string Message)>();
+            var matches = resolver.Resolve(rows, errors);
+            Assert.That(errors, Is.Empty);
+            Assert.That(matches[0]!.Name, Is.EqualTo("Генератор 900"));
+        }
+
+        [Test]
         public void CreateRow_Generator_ShowsNodeNumber()
         {
             EfficiencyDeviceResolver resolver = new EfficiencyDeviceResolver(_devices, _catalog);

@@ -136,7 +136,8 @@ namespace VrdoPdg.View.Layout
                 if (item is not JsonObject system ||
                     system["blocks"] is not JsonArray blocks)
                 {
-                    continue;
+                    throw new JsonException(
+                        "Энергосистема схемы должна содержать массив blocks");
                 }
 
                 for (int index = 0; index < blocks.Count; index++)

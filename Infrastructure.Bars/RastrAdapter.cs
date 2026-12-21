@@ -17,17 +17,17 @@ namespace VrdoPdg.Infrastructure.Bars
     public sealed class RastrAdapter : IRastrAdapter
     {
         /// <summary>
-        /// Таблица «Узлы».
+        /// Таблица «Узлы»
         /// </summary>
         private const string NodeTableName = "node";
 
         /// <summary>
-        /// Таблица «Реакторы».
+        /// Таблица «Реакторы»
         /// </summary>
         private const string ReactorTableName = "Reactors";
 
         /// <summary>
-        /// Таблица «Генераторы для УР, динамики, оптимизации».
+        /// Таблица «Генераторы для УР, динамики, оптимизации»
         /// </summary>
         private const string GeneratorTableName = "Generator";
 
@@ -39,7 +39,7 @@ namespace VrdoPdg.Infrastructure.Bars
 
         /// <summary>
         /// Напряжения текущего состояния МТ; сбрасываются перед изменением
-        /// параметров, расчетом, откатом, сменой часа и открытием МТ.
+        /// параметров, расчетом, откатом, сменой часа и открытием МТ
         /// </summary>
         private readonly Dictionary<int, double?> _voltages =
             new Dictionary<int, double?>();
@@ -64,11 +64,41 @@ namespace VrdoPdg.Infrastructure.Bars
         /// </summary>
         private RastrTable? _generators;
 
+        /// <summary>
+        /// Создание объекта внешнего COM-сервера
+        /// </summary>
+        private readonly Func<IRastr> _createRastr;
+
+        /// <summary>
+        /// Освобождение объекта внешнего COM-сервера
+        /// </summary>
+        private readonly Action<IRastr> _releaseRastr;
+
+        /// <summary>
+        /// Создает адаптер установленного COM-сервера Барс
+        /// </summary>
+        public RastrAdapter() : this(CreateRastr, ReleaseComObject) { }
+
+        /// <summary>
+        /// Задает границу COM для управляемых проверок адаптера
+        /// </summary>
+        /// <param name="createRastr">Создание нового объекта</param>
+        /// <param name="releaseRastr">Освобождение принадлежащего адаптеру
+        /// объекта</param>
+        internal RastrAdapter(Func<IRastr> createRastr,
+            Action<IRastr> releaseRastr)
+        {
+            _createRastr = createRastr
+                ?? throw new ArgumentNullException(nameof(createRastr));
+            _releaseRastr = releaseRastr
+                ?? throw new ArgumentNullException(nameof(releaseRastr));
+        }
+
         /// <inheritdoc />
         public void Open(string megapointPath)
         {
             Close();
-            IRastr rastr = new Rastr();
+            IRastr rastr = _createRastr();
 
             try
             {
@@ -76,7 +106,7 @@ namespace VrdoPdg.Infrastructure.Bars
             }
             catch
             {
-                ReleaseComObject(rastr);
+                _releaseRastr(rastr);
                 throw;
             }
 
@@ -390,7 +420,11 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Активирует установленный в Windows COM-сервер.</summary>
+        /// Активирует установленный в Windows COM-сервер
+        /// </summary>
+        private static IRastr CreateRastr() => new Rastr();
+
+        /// <summary>
         /// Освобождает объект ASTRALib
         /// </summary>
         /// <param name="rastr">Объект ASTRALib</param>
@@ -510,7 +544,7 @@ namespace VrdoPdg.Infrastructure.Bars
 
             if (_rastr != null)
             {
-                ReleaseComObject(_rastr);
+                _releaseRastr(_rastr);
                 _rastr = null;
             }
         }

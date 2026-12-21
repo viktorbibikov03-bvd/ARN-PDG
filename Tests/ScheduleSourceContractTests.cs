@@ -210,13 +210,79 @@ namespace VrdoPdg.Tests
         /// <param name="scenario">Модель МТ и справочники.</param>
         /// <param name="source">Источник графиков.</param>
         /// <returns>Загруженный сеанс.</returns>
-        private SessionData Load(RegulationScenario scenario, ICkModel source)
+        [Test]
+        public void Load_DatedCacheRetainsCurrentDayAndDropsOldDay()
+        {
+            var scenario = new RegulationScenario();
+            scenario.Repository.Schedule.AddRange(Enumerable.Range(1, 24)
+                .Select(hour => new VoltageBounds(1, hour, 500, 525, _date, _date)));
+            scenario.Repository.Schedule.Add(new VoltageBounds(2, 1, 10, 30,
+                _date, null));
+            var source = new TestSource(_date, false,
+                Array.Empty<VoltageBounds>()) { FailRequest = true };
+            var session = Load(scenario, source);
+            Assert.That(session.Schedule.GetBounds(1, 24), Is.Not.Null);
+            Assert.That(session.Schedule.GetBounds(2, 1), Is.Null);
+        }
+
+        [Test]
+        public void Load_UndatedApiResponseIsRejectedForDatedSource()
+        {
+            var scenario = new RegulationScenario();
+            var source = new TestSource(_date, false, new[]
+                { new VoltageBounds(1, 1, 500, 525, _date) });
+            Assert.Throws<VrdoException>(() => Load(scenario, source));
+            Assert.That(scenario.Repository.Schedule, Is.Empty);
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void Load_FallbackKeepsConfiguredNominalWhenNodeStateUnavailable(bool noMain)
+        {
+            var scenario = new RegulationScenario();
+            var original = scenario.Repository.ControlPoints[0];
+            scenario.Repository.ControlPoints[0] = new ControlPoint(
+                original.Id, original.PowerSystemId, original.Name,
+                noMain ? Array.Empty<ControlPointNode>()
+                    : new[] { new ControlPointNode(9999, true) }, 500);
+            var session = Load(scenario, new TestSource(_date, true,
+                Array.Empty<VoltageBounds>()));
+            Assert.That(session.ControlPoints[0].NominalVoltage, Is.EqualTo(500));
+            Assert.That(session.Schedule.GetBounds(1, 24)!.LowerBound, Is.EqualTo(500));
+            Assert.That(session.Schedule.GetBounds(1, 24)!.UpperBound, Is.EqualTo(525));
+        }
+
+        [Test]
+        public void Load_FallbackUsesNominalFromMegapointBeforeConfiguredClass()
+        {
+            var scenario = new RegulationScenario();
+            var cp = scenario.Repository.ControlPoints[0];
+            scenario.Repository.ControlPoints[0] = new ControlPoint(
+                cp.Id, cp.PowerSystemId, cp.Name, cp.Nodes, 110);
+            var adapter = VrdoPdg.Tests.Fakes.DelegateProxy.For<
+                VrdoPdg.Model.Regime.IRastrAdapter>((method, args) =>
+            {
+                object? value = method.Invoke(scenario.Adapter, args);
+                return method.Name == "GetNodeState" && value is
+                    VrdoPdg.Model.Regime.NodeState state
+                    ? new VrdoPdg.Model.Regime.NodeState(state.IsOn,
+                        state.Voltage, state.SetVoltage, state.MinReactivePower, 500)
+                    : value;
+            });
+            var session = Load(scenario, new TestSource(_date, true,
+                Array.Empty<VoltageBounds>()), adapter);
+            Assert.That(session.ControlPoints[0].NominalVoltage, Is.EqualTo(500));
+            Assert.That(session.Schedule.GetBounds(1, 24)!.UpperBound, Is.EqualTo(525));
+        }
+
+        private SessionData Load(RegulationScenario scenario, ICkModel source,
+            VrdoPdg.Model.Regime.IRastrAdapter? adapter = null)
         {
             string megapoint = Path.Combine(_directory, "input.mptsmz");
             string commands = Path.Combine(_directory, "smp_smzu.csv");
             File.WriteAllText(megapoint, "test");
             File.WriteAllText(commands, string.Empty);
-            var service = new DataLoadService(scenario.Adapter,
+            var service = new DataLoadService(adapter ?? scenario.Adapter,
                 scenario.Repository, source, new SmpSmzuCsvReader(),
                 scenario.Protocol, RegulationScenario.Observed);
             return service.Load(megapoint, commands);

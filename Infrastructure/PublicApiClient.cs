@@ -109,9 +109,11 @@ namespace VrdoPdg.Infrastructure
                 Uri.EscapeDataString(_settings.ModelVersion) +
                 "/execute-script";
 
-            for (int attempt = 0; attempt < 2; attempt++)
+            bool refresh = false;
+
+            while (true)
             {
-                string token = await GetTokenAsync(attempt > 0)
+                string token = await GetTokenAsync(refresh)
                     .ConfigureAwait(false);
 
                 using var request =
@@ -125,8 +127,9 @@ namespace VrdoPdg.Infrastructure
                     await _api.SendAsync(request).ConfigureAwait(false);
 
                 if (response.StatusCode ==
-                    HttpStatusCode.Unauthorized && attempt == 0)
+                    HttpStatusCode.Unauthorized && !refresh)
                 {
+                    refresh = true;
                     continue;
                 }
 
@@ -135,8 +138,6 @@ namespace VrdoPdg.Infrastructure
                 return await response.Content.
                     ReadAsStringAsync().ConfigureAwait(false);
             }
-
-            throw new InvalidOperationException("Не выполнен запрос API.");
         }
 
         /// <summary>

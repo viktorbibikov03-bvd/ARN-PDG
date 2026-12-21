@@ -185,6 +185,23 @@ namespace VrdoPdg.Tests
         /// </summary>
         /// <param name="scenario">Тестовая модель расчета.</param>
         /// <returns>Сеанс с заданиями напряжения.</returns>
+        [TestCase("510")]
+        [TestCase("510.0")]
+        [TestCase("510,0")]
+        public void Save_LastRecordWithoutNewlineKeepsItsEnding(string initial)
+        {
+            File.WriteAllText(_path, "01;1;24;6000;0;0;" + initial + ";0;0");
+            SessionData session = Session(new RegulationScenario());
+            Assert.That(_service.Save(session, 6000, 12, 520.25), Is.True);
+            string saved = File.ReadAllText(_path);
+            Assert.That(saved.EndsWith("\n", StringComparison.Ordinal), Is.False);
+            var records = new SmpSmzuCsvReader().Read(_path).Records;
+            Assert.That(records, Has.Count.EqualTo(3));
+            Assert.That(records[0].Value1, Is.EqualTo(510));
+            Assert.That(records[1].Value1, Is.EqualTo(520.25));
+            Assert.That(records[2].Value1, Is.EqualTo(510));
+        }
+
         private SessionData Session(RegulationScenario scenario)
         {
             SessionData source = scenario.CreateSession();
