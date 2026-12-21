@@ -390,6 +390,7 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
+        /// Активирует установленный в Windows COM-сервер.</summary>
         /// Освобождает объект ASTRALib
         /// </summary>
         /// <param name="rastr">Объект ASTRALib</param>
