@@ -1,0 +1,10 @@
+{
+  "DatabasePath": "D:\\VrdoPdg\\Data\\VrdoPdg.db",
+  "HourlyLayoutPath": "D:\\VrdoPdg\\hourly-layout.json",
+  "ApplicationSettingsPath": "D:\\VrdoPdg\\appsettings.json",
+  "BarsRoot": "D:\\BarsMDP",
+  "WorkRoot": "D:\\VrdoIntegration\\Runs",
+  "VoltageToleranceKv": 0.01,
+  "SetVoltageToleranceKv": 0.000001,
+  "ReactivePowerToleranceMvar": 0.01
+}
