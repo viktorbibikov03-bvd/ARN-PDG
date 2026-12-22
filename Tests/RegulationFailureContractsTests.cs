@@ -17,15 +17,18 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// 
+    /// Проверки отказов расчета, отката воздействий и сохранения
+    /// первоначальной причины ошибки
     /// </summary>
     [TestFixture]
     public sealed class RegulationFailureContractsTests
     {
         /// <summary>
-        /// 
+        /// Проверяет отклонение режима при непримененном обязательном
+        /// состоянии или потере напряжения после него
         /// </summary>
-        /// <param name="lost"></param>
+        /// <param name="lost">Признак потери напряжения;
+        /// иначе имитируется непримененная команда состояния</param>
         [TestCase(false)]
         [TestCase(true)]
         public void RequiredState_NotAppliedOrLostVoltageIsRejected(bool lost)
@@ -53,7 +56,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет откат воздействия управляемого СКРМ без изменения
+        /// расчетных Q и напряжения КП
         /// </summary>
         [Test]
         public void ControlledDevice_UnchangedPhysicalResponseIsRolledBack()
@@ -93,7 +97,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение доменной ошибки воздействия без публикации
+        /// результата в архиве
         /// </summary>
         [Test]
         public void Action_DomainFailureIsPreservedWithoutPublishingResult()
@@ -114,12 +119,16 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет пропуск узла с фиксированным заданием напряжения
+        /// либо коммутируемого СКРМ с обязательным положением
         /// </summary>
-        /// <param name="mandatory"></param>
+        /// <param name="mandatory">Нужно ли проверять обязательное
+        /// положение коммутируемого СКРМ; иначе проверяется
+        /// фиксированное Uзад</param>
         [TestCase(false)]
         [TestCase(true)]
-        public void Run_FixedVoltageOrMandatorySwitchIsNotRegulated(bool mandatory)
+        public void Run_FixedVoltageOrMandatorySwitchIsNotRegulated(
+            bool mandatory)
         {
             var scenario = new RegulationScenario();
             scenario.Adapter.SetBaseVoltage(564, 550);
@@ -151,7 +160,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отсутствие дублирующих команд экспорта для
+        /// генератора с заданием в smp_vzd.csv
         /// </summary>
         [Test]
         public void Export_FixedGeneratorVoltageDoesNotProduceDuplicateCommand()
@@ -167,7 +177,7 @@ namespace VrdoPdg.Tests
             }
 
             var result = new CalculationResult(1, DateTime.Now, DateTime.Now,
-                session, after, Array.Empty<UnresolvedViolation>());
+                session, after, []);
             var records = new ResultExportService(new SmpSmzuCsvWriter(),
                 scenario.Protocol).CreateRecords(result);
 
@@ -183,7 +193,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет восстановление прежнего задания генератора после
+        /// отказа сохранения принятого напряжения в CSV
         /// </summary>
         [Test]
         public void Generator_PersistenceFailureRestoresAcceptedVoltage()
@@ -210,12 +221,16 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отсутствие повторной записи уже установленного
+        /// целевого напряжения или предела Q
         /// </summary>
-        /// <param name="local"></param>
+        /// <param name="local">Признак подключения управляемого СКРМ
+        /// к основному узлу регулируемого КП
+        /// </param>
         [TestCase(true)]
         [TestCase(false)]
-        public void Controlled_AlreadySelectedTargetDoesNotRepeatAction(bool local)
+        public void Controlled_AlreadySelectedTargetDoesNotRepeatAction(
+            bool local)
         {
             var scenario = new RegulationScenario();
             int node = local ? 564 : 520;
@@ -253,14 +268,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет, что ранее отсутствовавшее напряжение защищенного КП
+        /// не считается новым нарушением воздействия
         /// </summary>
         [Test]
         public void ProtectedPoint_AlreadyMissingVoltageDoesNotBecomeNewViolation()
         {
             var scenario = new RegulationScenario();
             scenario.Repository.ControlPoints.Add(new ControlPoint(2, 1,
-                "Отсутствующий узел", new[] { new ControlPointNode(9999, true) }));
+                "Отсутствующий узел", [new ControlPointNode(9999, true)]));
 
             scenario.Adapter.SetBaseVoltage(564, 530);
             var result = scenario.Run();
@@ -270,9 +286,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет пропуск повторной фиксации тех же пределов при
+        /// небольшом остаточном расхождении расчетного Q
         /// </summary>
-        /// <exception cref="AssertionException"></exception>
+        /// <exception cref="AssertionException">Неожиданное обращение к
+        /// запрещенной сценарием операции считается ошибкой теста</exception>
         [Test]
         public void Controlled_FixedLimitsWithResidualQDoNotRepeatSameSetting()
         {
@@ -305,18 +323,20 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="scenario"></param>
-        /// <param name="node"></param>
-        /// <returns></returns>
+        /// Создает сеанс с узлом, напряжение которого задано в smp_vzd.csv
+        /// для всех часов</summary>
+        /// <param name="scenario">Расчетный сценарий с подменой МТ,
+        /// справочниками и протоколом</param>
+        /// <param name="node">Номер узла в тестовой МТ или записи CSV</param>
+        /// <returns>Сеанс с фиксированными часами заданного узла
+        /// из smp_vzd.csv</returns>
         private static SessionData FixedVoltageSession(
             RegulationScenario scenario, int node)
         {
             var s = scenario.CreateSession();
-            var doc = new SmpSmzuDocument(Array.Empty<string>(),
-                new[] { new SmpSmzuRecord(1, 1, 24, node, 0, 0, 510,
-                    null, null, 1) }, "\n", Encoding.UTF8, null);
+            var doc = new SmpSmzuDocument([],
+                [ new SmpSmzuRecord(1, 1, 24, node, 0, 0, 510,
+                    null, null, 1) ], "\n", Encoding.UTF8, null);
 
             return new SessionData(s.MegapointPath, s.SmpSmzuPath,
                 s.SmpSmzuDocument, s.PowerSystems, s.ControlPoints, s.Devices,
@@ -326,23 +346,29 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает проверяемый сервис с зависимостями
+        /// текущего расчетного сценария
         /// </summary>
-        /// <param name="s"></param>
-        /// <param name="adapter"></param>
-        /// <returns></returns>
+        /// <param name="s">Сценарий с репозиторием, адаптером и
+        /// протоколом теста</param>
+        /// <param name="adapter">Подмена адаптера МТ; если разрешен null,
+        /// используется адаптер исходного сценария</param>
+        /// <returns>Сервис с зависимостями переданного сценария</returns>
         private static VoltageRegulationService Service(RegulationScenario s,
-            IRastrAdapter adapter) => new VoltageRegulationService(adapter,
+            IRastrAdapter adapter) => new(adapter,
                 s.Repository, s.Archive, s.Protocol,
                 RegulationScenario.Observed, new SmpVzdCsvWriter());
 
         /// <summary>
-        /// 
+        /// Передает вызов реальной управляемой подмене и сохраняет
+        /// исходную причину исключения
         /// </summary>
-        /// <param name="target"></param>
-        /// <param name="method"></param>
-        /// <param name="args"></param>
-        /// <returns></returns>
+        /// <param name="target">Объект-получатель вызова;
+        /// null допускается для статического метода</param>
+        /// <param name="method">Метод, который вызывается через отражение</param>
+        /// <param name="args">Аргументы вызываемого метода</param>
+        /// <returns>Значение, возвращенное управляемой подменой
+        /// метода, либо null</returns>
         private static object? Forward(
             object target, MethodInfo method, object?[]? args)
         {

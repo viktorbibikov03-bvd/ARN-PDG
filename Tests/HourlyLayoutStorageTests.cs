@@ -98,9 +98,9 @@ namespace VrdoPdg.Tests
             File.WriteAllText(path, json, encoding);
 
             var before = new ControlPoint(1, 1, "Барнаульская",
-                new[] { new ControlPointNode(564, true) });
+                [new ControlPointNode(564, true)]);
             var after = new ControlPoint(1, 1, before.Name,
-                new[] { new ControlPointNode(565, true) });
+                [new ControlPointNode(565, true)]);
             var storage = new HourlyLayoutStorage(path);
 
             ControlPoint saved = storage.UpdateMainNode(
@@ -118,7 +118,7 @@ namespace VrdoPdg.Tests
             JsonNode document = JsonNode.Parse(actual)!;
             Assert.That(saved, Is.SameAs(after));
             Assert.That(point.Groups[0].Columns.Select(item => item.Number),
-                Is.EqualTo(new[] { 565, 565, 800 }));
+                Is.EqualTo([565, 565, 800]));
 
             Assert.That(document["powerSystems"]![0]!["blocks"]![0]!
                 ["controlPoints"]![0]!["note"]!.GetValue<string>(),

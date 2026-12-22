@@ -17,8 +17,8 @@ namespace VrdoPdg.Tests
         /// <summary>
         /// Справочник СКРМ из БД: генератор хранится номером генератора (Num)
         /// </summary>
-        private static readonly IReadOnlyList<Device> _devices = new[]
-        {
+        private static readonly Device[] _devices =
+        [
             new Device(1, DeviceType.Controlled,
                 "СТК-1 ПС 500 кВ Рубцовская", 6269, null),
             new Device(2, DeviceType.Switched,
@@ -27,14 +27,14 @@ namespace VrdoPdg.Tests
                 "Саяно-Шушенская ГЭС, Г1", 291, null),
             new Device(4, DeviceType.Generator,
                 "Саяно-Шушенская ГЭС, Г9", 299, null)
-        };
+        ];
 
         /// <summary>
         /// Перечень объектов МТ: генераторы 291 и 292 подключены к узлу 6001,
         /// генератор 299 — к узлу 6009
         /// </summary>
         private static readonly MegapointCatalog _catalog =
-            new MegapointCatalog(
+            new(
                 new Dictionary<int, string>
                 {
                     { 6269, "Рубцовская 500" },
@@ -46,24 +46,22 @@ namespace VrdoPdg.Tests
                     { 8, "БСК-2 220 кВ" },
                     { 9, string.Empty }
                 },
-                new[]
-                {
+                [
                     new MegapointGenerator(291, 6001, "СШГЭС Г1"),
                     new MegapointGenerator(292, 6001, "СШГЭС Г2"),
                     new MegapointGenerator(299, 6009, "СШГЭС Г9")
-                });
+                ]);
 
         /// <summary>
-        /// Генераторы выводятся номером узла подключения по МТ,
-        /// остальные СКРМ — своим номером;
-        /// без МТ генератор выводится номером генератора
+        /// Генератор без наименования в МТ получает подпись с номером
+        /// генератора
         /// </summary>
         [Test]
         public void Resolve_UnnamedNewGeneratorUsesNumberCaption()
         {
             var catalog = new MegapointCatalog(new Dictionary<int, string>(),
-                new Dictionary<int, string>(), new[]
-                { new MegapointGenerator(900, 6001, string.Empty) });
+                new Dictionary<int, string>(), [new MegapointGenerator(
+                    900, 6001, string.Empty)]);
 
             var resolver = new EfficiencyDeviceResolver(_devices, catalog);
 
@@ -78,13 +76,18 @@ namespace VrdoPdg.Tests
             Assert.That(matches[0]!.Name, Is.EqualTo("Генератор 900"));
         }
 
+        /// <summary>
+        /// Генераторы выводятся номером узла подключения по МТ,
+        /// остальные СКРМ — своим номером;
+        /// без МТ генератор выводится номером генератора
+        /// </summary>
         [Test]
         public void CreateRow_Generator_ShowsNodeNumber()
         {
             EfficiencyDeviceResolver resolver =
-                new EfficiencyDeviceResolver(_devices, _catalog);
+                new(_devices, _catalog);
             EfficiencyDeviceResolver withoutMegapoint =
-                new EfficiencyDeviceResolver(_devices, null);
+                new(_devices, null);
 
             EfficiencyRow generator = resolver.CreateRow(3, _devices[2]);
 
@@ -110,18 +113,19 @@ namespace VrdoPdg.Tests
         public void Resolve_SeveralGeneratorsAtNode_UsesEachGeneratorOnce()
         {
             EfficiencyDeviceResolver resolver =
-                new EfficiencyDeviceResolver(_devices, _catalog);
+                new(_devices, _catalog);
             EfficiencyRow[] rows =
-            {
+            [
                 new EfficiencyRow(1, DeviceType.Generator, 6001),
                 new EfficiencyRow(2, DeviceType.Generator, 6001),
                 new EfficiencyRow(3, DeviceType.Generator, 6001)
-            };
+            ];
 
             List<(int RowIndex, string Message)> errors =
-                new List<(int RowIndex, string Message)>();
+                [];
 
-            IReadOnlyList<EfficiencyDeviceMatch?> matches = resolver.Resolve(rows, errors);
+            IReadOnlyList<EfficiencyDeviceMatch?> matches =
+                resolver.Resolve(rows, errors);
 
             Assert.That(matches[0]!.Device, Is.SameAs(_devices[2]));
             Assert.That(matches[1]!.IsNew, Is.True);
@@ -140,18 +144,18 @@ namespace VrdoPdg.Tests
         [Test]
         public void Resolve_RowFromDatabase_KeepsOwnGenerator()
         {
-            Device second = new Device(6, DeviceType.Generator,
+            Device second = new(6, DeviceType.Generator,
                 "Саяно-Шушенская ГЭС, Г2", 292, null);
             EfficiencyDeviceResolver resolver =
-                new EfficiencyDeviceResolver(
-                    _devices.Concat(new[] { second }).ToList(), _catalog);
+                new(
+                    [.. _devices, second], _catalog);
 
-            EfficiencyRow[] rows = { resolver.CreateRow(1, second),
-                resolver.CreateRow(2, _devices[2]) };
+            EfficiencyRow[] rows = [ resolver.CreateRow(1, second),
+                resolver.CreateRow(2, _devices[2]) ];
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
                 resolver.Resolve(rows,
-                    new List<(int RowIndex, string Message)>());
+                    []);
 
             Assert.That(matches[0]!.Device, Is.SameAs(second));
             Assert.That(matches[1]!.Device, Is.SameAs(_devices[2]));
@@ -165,18 +169,18 @@ namespace VrdoPdg.Tests
         [Test]
         public void Resolve_DevicesOnlyInMegapoint_CreatesNewDevices()
         {
-            EfficiencyDeviceResolver resolver = new EfficiencyDeviceResolver(_devices, _catalog);
+            EfficiencyDeviceResolver resolver = new(_devices, _catalog);
             EfficiencyRow[] rows =
-            {
+            [
                 new EfficiencyRow(1, DeviceType.Controlled, 6270),
                 new EfficiencyRow(2, DeviceType.Switched, 8),
                 new EfficiencyRow(3, DeviceType.Switched, 9),
                 resolver.CreateRow(4, _devices[1])
-            };
+            ];
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
                 resolver.Resolve(rows,
-                    new List<(int RowIndex, string Message)>());
+                    []);
 
             Assert.That(matches[0]!.IsNew, Is.True);
             Assert.That(matches[0]!.Name, Is.EqualTo("Рубцовская 220"));
@@ -196,46 +200,45 @@ namespace VrdoPdg.Tests
         [Test]
         public void Resolve_DevicesMissingInMegapoint_ReportsErrors()
         {
-            Device absent = new Device(5, DeviceType.Controlled,
+            Device absent = new(5, DeviceType.Controlled,
                 "СТК-3", 7777, null);
 
-            List<Device> devices = _devices.Concat(new[] { absent }).ToList();
+            List<Device> devices = [.. _devices, absent];
 
             EfficiencyDeviceResolver resolver =
-                new EfficiencyDeviceResolver(devices, _catalog);
+                new(devices, _catalog);
 
             EfficiencyDeviceResolver withoutMegapoint =
-                new EfficiencyDeviceResolver(devices, null);
+                new(devices, null);
 
             EfficiencyRow[] rows =
-            {
+            [
                 new EfficiencyRow(1, DeviceType.Controlled, 7777, 5),
                 new EfficiencyRow(2, DeviceType.Switched, 99),
                 new EfficiencyRow(3, DeviceType.Generator, 6270),
                 new EfficiencyRow(4, DeviceType.Generator, null)
-            };
+            ];
             List<(int RowIndex, string Message)> errors =
-                new List<(int RowIndex, string Message)>();
+                [];
 
             List<(int RowIndex, string Message)> databaseErrors =
-                new List<(int RowIndex, string Message)>();
+                [];
 
             resolver.Resolve(rows, errors);
             withoutMegapoint.Resolve(rows, databaseErrors);
 
             Assert.That(errors.Select(error => error.Message), Is.EqualTo(
-                new[]
-                {
+                [
                     "Узел 7777 не найден в МТ",
                     "Реактор 99 не найден в МТ",
                     "Генератор в узле 6270 не найден в МТ"
-                }));
+                ]));
             Assert.That(databaseErrors.Select(error => error.Message),
-                Is.EqualTo(new[]
-                {
+                Is.EqualTo(
+                [
                     "Реактор 99 не найден в БД",
                     "Генератор 6270 не найден в БД"
-                }));
+                ]));
             Assert.That(resolver.GetName(rows[0]), Is.Empty);
             Assert.That(resolver.GetName(rows[3]), Is.Empty);
         }

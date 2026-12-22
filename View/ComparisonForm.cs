@@ -25,15 +25,9 @@ namespace VrdoPdg.View
         {
             InitializeComponent();
 
-            if (first == null)
-            {
-                throw new ArgumentNullException(nameof(first));
-            }
+            ArgumentNullException.ThrowIfNull(first);
 
-            if (second == null)
-            {
-                throw new ArgumentNullException(nameof(second));
-            }
+            ArgumentNullException.ThrowIfNull(second);
 
             UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
             _subtitleLabel.Text = GetDayText(first) + "Расчёт №" +

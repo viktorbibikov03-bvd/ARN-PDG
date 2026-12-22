@@ -22,7 +22,7 @@ namespace VrdoPdg.Tests
         /// Сервис с инфраструктурным модулем записи CSV
         /// </summary>
         private readonly SmpVzdVoltageService _service =
-            new SmpVzdVoltageService(new SmpVzdCsvWriter());
+            new(new SmpVzdCsvWriter());
 
         /// <summary>
         /// Рабочий каталог теста
@@ -84,7 +84,8 @@ namespace VrdoPdg.Tests
             byte[] bytes = File.ReadAllBytes(_path);
             Assert.That(bytes.Take(3), Is.EqualTo(new byte[]
                 { 0xEF, 0xBB, 0xBF }));
-            Assert.That(session.SmpVzdDocument!.Records.Last().LineNumber,
+            Assert.That(session.SmpVzdDocument!.Records[
+                session.SmpVzdDocument!.Records.Count - 1].LineNumber,
                 Is.EqualTo(5));
             Assert.That(new SmpSmzuCsvReader().Read(_path).Records.Count,
                 Is.EqualTo(4));
@@ -198,10 +199,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Дополняет исходный сеанс прочитанным smp_vzd.csv
+        /// Сохранение задания в последней строке не добавляет перевод
+        /// строки в конец файла
         /// </summary>
-        /// <param name="scenario">Тестовая модель расчета</param>
-        /// <returns>Сеанс с заданиями напряжения</returns>
+        /// <param name="initial">Текст исходного напряжения с проверяемым
+        /// десятичным разделителем</param>
         [TestCase("510")]
         [TestCase("510.0")]
         [TestCase("510,0")]
@@ -211,7 +213,7 @@ namespace VrdoPdg.Tests
             SessionData session = Session(new RegulationScenario());
             Assert.That(_service.Save(session, 6000, 12, 520.25), Is.True);
             string saved = File.ReadAllText(_path);
-            Assert.That(saved.EndsWith("\n", StringComparison.Ordinal),
+            Assert.That(saved.EndsWith('\n'),
                 Is.False);
             var records = new SmpSmzuCsvReader().Read(_path).Records;
             Assert.That(records, Has.Count.EqualTo(3));
@@ -220,6 +222,13 @@ namespace VrdoPdg.Tests
             Assert.That(records[2].Value1, Is.EqualTo(510));
         }
 
+        /// <summary>
+        /// Дополняет исходный сеанс прочитанным smp_vzd.csv и привязкой
+        /// генератора к узлу МТ
+        /// </summary>
+        /// <param name="scenario">Тестовая модель расчета</param>
+        /// <returns>Сеанс с заданиями напряжения и привязкой генератора
+        /// к узлу МТ</returns>
         private SessionData Session(RegulationScenario scenario)
         {
             SessionData source = scenario.CreateSession();

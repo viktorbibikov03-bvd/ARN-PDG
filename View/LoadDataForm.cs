@@ -154,7 +154,7 @@ namespace VrdoPdg.View
         private void ChooseFile(FileCard card, string filter,
             string extension, string hintPath)
         {
-            using (OpenFileDialog dialog = new OpenFileDialog())
+            using (OpenFileDialog dialog = new())
             {
                 dialog.Title = "Выбор файла: " + card.Title;
                 dialog.Filter = filter;

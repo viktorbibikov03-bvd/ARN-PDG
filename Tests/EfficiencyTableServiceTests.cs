@@ -20,8 +20,8 @@ namespace VrdoPdg.Tests
         /// <summary>
         /// Справочник СКРМ
         /// </summary>
-        private static readonly IReadOnlyList<Device> _devices = new[]
-        {
+        private static readonly IReadOnlyList<Device> _devices =
+        [
             new Device(1, DeviceType.Controlled,
                 "СТК-1 ПС 500 кВ Рубцовская", 6269, null),
             new Device(2, DeviceType.Switched,
@@ -30,14 +30,14 @@ namespace VrdoPdg.Tests
                 "Р-500 №2 Рубцовская", 8, SwitchedDeviceKind.Reactor),
             new Device(4, DeviceType.Generator,
                 "ТГ-1 Барнаульская ТЭЦ-3", 18, null)
-        };
+        ];
 
         /// <summary>
         /// Сопоставление строк со СКРМ без загруженной МТ:
         /// СКРМ проверяются по БД
         /// </summary>
         private static readonly EfficiencyDeviceResolver _resolver =
-            new EfficiencyDeviceResolver(_devices, null);
+            new(_devices, null);
 
         /// <summary>
         /// Корректная таблица не содержит ошибок
@@ -45,12 +45,12 @@ namespace VrdoPdg.Tests
         [Test]
         public void Validate_CorrectTable_ReturnsNoErrors()
         {
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(1, DeviceType.Controlled, 6269),
                 new EfficiencyRow(2, DeviceType.Switched, 7),
                 new EfficiencyRow(3, DeviceType.Generator, 18)
-            };
+            ];
 
             Assert.That(
                 EfficiencyTableService.Validate(rows, _resolver), Is.Empty);
@@ -62,18 +62,18 @@ namespace VrdoPdg.Tests
         [Test]
         public void Validate_DuplicatePriority_MarksBothRows()
         {
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(1, DeviceType.Controlled, 6269),
                 new EfficiencyRow(3, DeviceType.Switched, 7),
                 new EfficiencyRow(3, DeviceType.Switched, 8)
-            };
+            ];
 
             IReadOnlyList<(int RowIndex, string Message)> errors =
                 EfficiencyTableService.Validate(rows, _resolver);
 
             Assert.That(errors.Select(error => error.RowIndex),
-                Is.EquivalentTo(new[] { 1, 2 }));
+                Is.EquivalentTo([1, 2]));
             Assert.That(errors.All(
                 error => error.Message == "Приоритет 3 повторяется"), Is.True);
         }
@@ -84,10 +84,10 @@ namespace VrdoPdg.Tests
         [Test]
         public void Validate_UnknownReactor_ReportsReactorNotFound()
         {
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(1, DeviceType.Switched, 6299)
-            };
+            ];
 
             IReadOnlyList<(int RowIndex, string Message)> errors =
                 EfficiencyTableService.Validate(rows, _resolver);
@@ -104,11 +104,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Validate_PriorityGap_ReportsTableError()
         {
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(1, DeviceType.Controlled, 6269),
                 new EfficiencyRow(3, DeviceType.Switched, 7)
-            };
+            ];
 
             IReadOnlyList<(int RowIndex, string Message)> errors =
                 EfficiencyTableService.Validate(rows, _resolver);
@@ -124,11 +124,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Validate_DuplicateDevice_ReportsDuplicate()
         {
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(1, DeviceType.Switched, 7),
                 new EfficiencyRow(2, DeviceType.Switched, 7)
-            };
+            ];
 
             IReadOnlyList<(int RowIndex, string Message)> errors =
                 EfficiencyTableService.Validate(rows, _resolver);
@@ -145,7 +145,7 @@ namespace VrdoPdg.Tests
         public void GetDefaultTable_ChangedTable_ReturnsTableByDefaultPriorities()
         {
             FakeModelDataRepository repository = CreateRepository();
-            EfficiencyTableService service = new EfficiencyTableService(
+            EfficiencyTableService service = new(
                 repository, new CalculationProtocol());
 
             IReadOnlyList<EfficiencyRow> rows =
@@ -165,7 +165,7 @@ namespace VrdoPdg.Tests
         public void GetActiveTable_ChangedTable_ReturnsActiveRowsByPriority()
         {
             FakeModelDataRepository repository = CreateRepository();
-            EfficiencyTableService service = new EfficiencyTableService(
+            EfficiencyTableService service = new(
                 repository, new CalculationProtocol());
 
             IReadOnlyList<EfficiencyRow> rows =
@@ -183,16 +183,16 @@ namespace VrdoPdg.Tests
         {
             FakeModelDataRepository repository = CreateRepository();
 
-            EfficiencyTableService service = new EfficiencyTableService(
+            EfficiencyTableService service = new(
                 repository, new CalculationProtocol());
 
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(1, DeviceType.Switched, 6299)
-            };
+            ];
 
             ControlPoint controlPoint =
-                new ControlPoint(1, 1, "Рубцовская", new ControlPointNode[0]);
+                new(1, 1, "Рубцовская", []);
 
             VrdoException exception = Assert.Throws<VrdoException>(() =>
                 service.Save(
@@ -209,12 +209,12 @@ namespace VrdoPdg.Tests
         [Test]
         public void Validate_EmptyCells_ReturnsErrors()
         {
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(null, DeviceType.Controlled, 6269),
                 new EfficiencyRow(0, DeviceType.Switched, 7),
                 new EfficiencyRow(1, DeviceType.Switched, null)
-            };
+            ];
 
             IReadOnlyList<(int RowIndex, string Message)> errors =
                 EfficiencyTableService.Validate(rows, _resolver);
@@ -237,18 +237,18 @@ namespace VrdoPdg.Tests
             FakeModelDataRepository repository = CreateRepository();
 
             repository.ControlPoints.Add(new ControlPoint(
-                1, 1, "Рубцовская", new ControlPointNode[0]));
+                1, 1, "Рубцовская", []));
 
-            CalculationProtocol protocol = new CalculationProtocol();
+            CalculationProtocol protocol = new();
 
             EfficiencyTableService service =
-                new EfficiencyTableService(repository, protocol);
+                new(repository, protocol);
 
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(2, DeviceType.Switched, 8),
                 new EfficiencyRow(1, DeviceType.Generator, 18)
-            };
+            ];
 
             service.Save(service.GetControlPoints()[0],
                 rows, service.CreateResolver(null));
@@ -263,7 +263,8 @@ namespace VrdoPdg.Tests
             Assert.That(protocol.GetEntries().Single().Message,
                 Is.EqualTo("Таблица эффективности КП «Рубцовская» сохранена"));
 
-            Assert.That(protocol.GetEntries().Single().Details, Is.EqualTo("СКРМ в таблице: 2"));
+            Assert.That(protocol.GetEntries().Single().Details,
+                Is.EqualTo("СКРМ в таблице: 2"));
         }
 
         /// <summary>
@@ -274,11 +275,11 @@ namespace VrdoPdg.Tests
         public void BuildActiveTables_UnknownDevices_AreSkipped()
         {
             EfficiencyEntry[] entries =
-            {
+            [
                 new EfficiencyEntry(1, 1, 2, 1),
                 new EfficiencyEntry(1, 99, 1, null),
                 new EfficiencyEntry(1, 3, null, 3)
-            };
+            ];
 
             IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>> tables =
                 EfficiencyTableService.BuildActiveTables(entries, _devices);
@@ -307,17 +308,17 @@ namespace VrdoPdg.Tests
             int generatorPriority)
         {
             EfficiencyEntry[] entries =
-            {
+            [
                 new EfficiencyEntry(1, 4, generatorPriority, 1),
                 new EfficiencyEntry(1, 1, controlledPriority, 3),
                 new EfficiencyEntry(1, 2, switchedPriority, 2)
-            };
+            ];
 
             IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>> tables =
                 EfficiencyTableService.BuildActiveTables(entries, _devices);
 
             Assert.That(tables[1].Select(item => item.Priority),
-                Is.EqualTo(new[] { 1, 2, 3 }));
+                Is.EqualTo([1, 2, 3]));
         }
 
         /// <summary>
@@ -327,7 +328,7 @@ namespace VrdoPdg.Tests
         public void Constructor_NullArguments_Throw()
         {
             FakeModelDataRepository repository = CreateRepository();
-            EfficiencyTableService service = new EfficiencyTableService(
+            EfficiencyTableService service = new(
                 repository, new CalculationProtocol());
 
             Assert.Throws<ArgumentNullException>(() =>
@@ -337,11 +338,11 @@ namespace VrdoPdg.Tests
             new EfficiencyTableService(repository, null!));
 
             Assert.Throws<ArgumentNullException>(() => service.Save(
-                null!, new EfficiencyRow[0], service.CreateResolver(null)));
+                null!, [], service.CreateResolver(null)));
 
             Assert.Throws<ArgumentNullException>(() => service.Save(
-                new ControlPoint(1, 1, "Рубцовская", new ControlPointNode[0]),
-                new EfficiencyRow[0], null!));
+                new ControlPoint(1, 1, "Рубцовская", []),
+                [], null!));
 
             Assert.Throws<ArgumentNullException>(() =>
                 new EfficiencyDeviceResolver(null!, null));
@@ -356,12 +357,12 @@ namespace VrdoPdg.Tests
         public void Save_DevicesFromMegapoint_AddsDevicesToDatabase()
         {
             FakeModelDataRepository repository = CreateRepository();
-            CalculationProtocol protocol = new CalculationProtocol();
+            CalculationProtocol protocol = new();
 
             EfficiencyTableService service =
-                new EfficiencyTableService(repository, protocol);
+                new(repository, protocol);
 
-            MegapointCatalog catalog = new MegapointCatalog(
+            MegapointCatalog catalog = new(
                 new Dictionary<int, string>
                 {
                     { 6269, "Рубцовская" },
@@ -371,21 +372,20 @@ namespace VrdoPdg.Tests
                 {
                     { 7, "Р-500 №1" }
                 },
-                new[]
-                {
+                [
                     new MegapointGenerator(313, 6400, "Бийская ТЭЦ, ТГ-9")
-                });
+                ]);
 
             EfficiencyDeviceResolver resolver = service.CreateResolver(catalog);
-            List<EfficiencyRow> rows = new List<EfficiencyRow>
-            {
+            List<EfficiencyRow> rows =
+            [
                 new EfficiencyRow(1, DeviceType.Switched, 7),
                 new EfficiencyRow(2, DeviceType.Controlled, 6300),
                 new EfficiencyRow(3, DeviceType.Generator, 6400)
-            };
+            ];
 
             service.Save(new ControlPoint(1, 1, "Рубцовская",
-                new ControlPointNode[0]), rows, resolver);
+                []), rows, resolver);
 
             Device generator = repository.Devices.Single(device =>
                 device.Type == DeviceType.Generator && device.Number == 313);
@@ -415,7 +415,7 @@ namespace VrdoPdg.Tests
         /// <returns>Репозиторий</returns>
         private static FakeModelDataRepository CreateRepository()
         {
-            FakeModelDataRepository repository = new FakeModelDataRepository();
+            FakeModelDataRepository repository = new();
             repository.Devices.AddRange(_devices);
             repository.EfficiencyEntries.Add(new EfficiencyEntry(1, 1, 2, 1));
             repository.EfficiencyEntries.Add(new EfficiencyEntry(1, 2, 1, 2));

@@ -373,12 +373,12 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Отступы содержимого по умолчанию
         /// </summary>
-        protected override Padding DefaultPadding => new Padding(14, 0, 14, 0);
+        protected override Padding DefaultPadding => new(14, 0, 14, 0);
 
         /// <summary>
         /// Размер кнопки по умолчанию
         /// </summary>
-        protected override Size DefaultSize => new Size(120, 40);
+        protected override Size DefaultSize => new(120, 40);
 
         /// <summary>
         /// Возвращает размер кнопки, вмещающий значок и текст, при текущей
@@ -652,14 +652,10 @@ namespace VrdoPdg.View.Controls
 
             if (fillColor.A > 0)
             {
-                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
-                    UiDrawing.GetFillBounds(Size), radius))
-                {
-                    using (SolidBrush brush = new SolidBrush(fillColor))
-                    {
-                        graphics.FillPath(brush, path);
-                    }
-                }
+                using GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                    UiDrawing.GetFillBounds(Size), radius);
+                using SolidBrush brush = new(fillColor);
+                graphics.FillPath(brush, path);
             }
 
             if (borderColor.A > 0 && _borderThickness > 0)
@@ -697,7 +693,7 @@ namespace VrdoPdg.View.Controls
         /// <returns>Оформление состояния</returns>
         private ButtonStateStyle CreateStateStyle()
         {
-            ButtonStateStyle style = new ButtonStateStyle();
+            ButtonStateStyle style = new();
             style.Changed += StateStyle_Changed;
             return style;
         }
@@ -805,14 +801,10 @@ namespace VrdoPdg.View.Controls
             }
 
             float pathRadius = Math.Max(0f, radius - (thickness / 2f));
-            using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
-                bounds, pathRadius))
-            {
-                using (Pen pen = new Pen(color, thickness))
-                {
-                    graphics.DrawPath(pen, path);
-                }
-            }
+            using GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                bounds, pathRadius);
+            using Pen pen = new(color, thickness);
+            graphics.DrawPath(pen, path);
         }
 
         /// <summary>
@@ -830,7 +822,7 @@ namespace VrdoPdg.View.Controls
             {
                 if (image != null)
                 {
-                    Rectangle imageBounds = new Rectangle((
+                    Rectangle imageBounds = new((
                         Width - image.Width) / 2, (Height - image.Height) / 2,
                         image.Width, image.Height);
                     graphics.DrawImage(image, imageBounds);
@@ -839,7 +831,7 @@ namespace VrdoPdg.View.Controls
                 return;
             }
 
-            Rectangle area = new Rectangle(Padding.Left, Padding.Top,
+            Rectangle area = new(Padding.Left, Padding.Top,
                 Math.Max(0, Width - Padding.Horizontal), Math.Max(0,
                 Height - Padding.Vertical));
 
@@ -871,7 +863,7 @@ namespace VrdoPdg.View.Controls
                 left += imageWidth;
             }
 
-            Rectangle textBounds = new Rectangle(left, area.Top, Math.Max(0,
+            Rectangle textBounds = new(left, area.Top, Math.Max(0,
                 area.Right - left), area.Height);
             TextRenderer.DrawText(graphics, text, Font, textBounds, foreColor,
                 TextFlags);

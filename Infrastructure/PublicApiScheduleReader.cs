@@ -91,22 +91,7 @@ namespace VrdoPdg.Infrastructure
             var byName = new Dictionary<string, List<JsonElement>>(
                 StringComparer.OrdinalIgnoreCase);
 
-            foreach (JsonElement point in points)
-            {
-                if (point.TryGetProperty("uid", out JsonElement identifier) &&
-                    identifier.ValueKind == JsonValueKind.String &&
-                    Guid.TryParse(identifier.GetString(), out Guid uid))
-                {
-                    AddPoint(byUid, uid, point);
-                }
-
-                if (!_settings.RequireUidMapping &&
-                    point.TryGetProperty("name", out JsonElement name) &&
-                    name.ValueKind == JsonValueKind.String)
-                {
-                    AddPoint(byName, Normalize(name.GetString()!), point);
-                }
-            }
+            IndexPoints(points, byUid, byName);
 
             var bindings = _settings.ControlPointMap.GroupBy(pair =>
                 Normalize(pair.Key), StringComparer.OrdinalIgnoreCase).
@@ -134,54 +119,8 @@ namespace VrdoPdg.Infrastructure
                         continue;
                     }
 
-                    JsonElement[] rules = Array(point.Value.GetProperty(
-                        "limitSets")).ToArray();
-                    var hourly = instants.Select(_ =>
-                        new List<(double Low, double High)>()).ToArray();
-
-                    foreach (JsonElement rule in rules)
-                    {
-                        int[] hours = GetHours(rule, instants);
-
-                        if (hours.Length == 0)
-                        {
-                            continue;
-                        }
-
-                        var bounds = Bounds(rule);
-
-                        foreach (int index in hours)
-                        {
-                            hourly[index].Add(bounds);
-                        }
-                    }
-
-                    var complete = new List<VoltageBounds>();
-
-                    for (int hour = 1; hour <= RegimeSnapshot.HourCount;
-                        hour++)
-                    {
-                        var limits = hourly[hour - 1].Distinct().ToArray();
-
-                        if (limits.Length == 0 && allowMissing)
-                        {
-                            continue;
-                        }
-
-                        if (limits.Length != 1)
-                        {
-                            throw new InvalidDataException("Час " + hour
-                                + ": " + (limits.Length == 0
-                                    ? "нет действующих границ"
-                                    : "несколько разных диапазонов"));
-                        }
-
-                        complete.Add(new VoltageBounds(cp.Id, hour,
-                            limits[0].Low, limits[0].High, receivedAt,
-                            date.Date));
-                    }
-
-                    result.AddRange(complete);
+                    result.AddRange(ReadPointBounds(point.Value, cp.Id,
+                        instants, date, receivedAt, allowMissing));
                 }
                 catch (Exception exception) when (exception is
                     InvalidDataException or KeyNotFoundException
@@ -203,6 +142,85 @@ namespace VrdoPdg.Infrastructure
             }
 
             return result;
+        }
+
+        /// <summary>Строит индексы объектов API по UID и нормализованному имени.</summary>
+        private void IndexPoints(IEnumerable<JsonElement> points,
+            Dictionary<Guid, List<JsonElement>> byUid,
+            Dictionary<string, List<JsonElement>> byName)
+        {
+            foreach (JsonElement point in points)
+            {
+                if (point.TryGetProperty("uid", out JsonElement identifier) &&
+                    identifier.ValueKind == JsonValueKind.String &&
+                    Guid.TryParse(identifier.GetString(), out Guid uid))
+                {
+                    AddPoint(byUid, uid, point);
+                }
+
+                if (!_settings.RequireUidMapping &&
+                    point.TryGetProperty("name", out JsonElement name) &&
+                    name.ValueKind == JsonValueKind.String)
+                {
+                    AddPoint(byName, Normalize(name.GetString()!), point);
+                }
+            }
+
+        }
+
+        /// <summary>Выбирает границы одного КП; неполный результат при ошибке не публикуется.</summary>
+        private IReadOnlyList<VoltageBounds> ReadPointBounds(JsonElement point,
+            int controlPointId, DateTime[] instants, DateTime date,
+            DateTime receivedAt, bool allowMissing)
+        {
+            JsonElement[] rules = Array(point.GetProperty(
+                "limitSets")).ToArray();
+            var hourly = instants.Select(_ =>
+                new List<(double Low, double High)>()).ToArray();
+
+            foreach (JsonElement rule in rules)
+            {
+                int[] hours = GetHours(rule, instants);
+
+                if (hours.Length == 0)
+                {
+                    continue;
+                }
+
+                var bounds = Bounds(rule);
+
+                foreach (int index in hours)
+                {
+                    hourly[index].Add(bounds);
+                }
+            }
+
+            var complete = new List<VoltageBounds>();
+
+            for (int hour = 1; hour <= RegimeSnapshot.HourCount;
+                hour++)
+            {
+                var limits = hourly[hour - 1].Distinct().ToArray();
+
+                if (limits.Length == 0 && allowMissing)
+                {
+                    continue;
+                }
+
+                if (limits.Length != 1)
+                {
+                    throw new InvalidDataException("Час " + hour
+                        + ": " + (limits.Length == 0
+                            ? "нет действующих границ"
+                            : "несколько разных диапазонов"));
+                }
+
+                complete.Add(new VoltageBounds(controlPointId, hour,
+                    limits[0].Low, limits[0].High, receivedAt,
+                    date.Date));
+            }
+
+            return complete;
         }
 
         /// <summary>
@@ -305,6 +323,39 @@ namespace VrdoPdg.Infrastructure
         /// <returns>Индексы точек, попавших в интервал.</returns>
         private int[] GetHours(JsonElement rule, DateTime[] instants)
         {
+            int[] hours = GetCalendarHours(rule, instants);
+
+            if (hours.Length == 0 || !string.IsNullOrWhiteSpace(
+                _settings.TimeZoneName) && !Equal(Text(rule, "timeZoneName"),
+                _settings.TimeZoneName))
+            {
+                return System.Array.Empty<int>();
+            }
+
+            JsonElement span = rule.GetProperty("timeSpan");
+
+            hours = FilterValidityPeriod(span, hours, instants);
+            if (hours.Length == 0)
+            {
+                return hours;
+            }
+
+            TimeSpan start = Clock(Text(span, "startTime"));
+            TimeSpan end = Clock(Text(span, "endTime"));
+
+            if (start >= TimeSpan.FromDays(1))
+            {
+                throw new InvalidDataException(
+                    "Начало временного интервала не может быть 24:00.");
+            }
+
+            return hours.Where(index => IsWithinTimeWindow(
+                instants[index].TimeOfDay, start, end)).ToArray();
+        }
+
+        /// <summary>Отбирает расчетные точки по году, месяцу и типу дня.</summary>
+        private int[] GetCalendarHours(JsonElement rule, DateTime[] instants)
+        {
             int year = Integer(rule, "year");
             int month = Integer(rule, "month");
 
@@ -328,15 +379,13 @@ namespace VrdoPdg.Infrastructure
             hours = hours.Where(index => allDays ||
                 Equal(day, DayType(instants[index]))).ToArray();
 
-            if (hours.Length == 0 || !string.IsNullOrWhiteSpace(
-                _settings.TimeZoneName) && !Equal(Text(rule, "timeZoneName"),
-                _settings.TimeZoneName))
-            {
-                return System.Array.Empty<int>();
-            }
+            return hours;
+        }
 
-            JsonElement span = rule.GetProperty("timeSpan");
-
+        /// <summary>Отбирает точки по открытым или закрытым датам действия графика.</summary>
+        private static int[] FilterValidityPeriod(JsonElement span,
+            int[] hours, DateTime[] instants)
+        {
             if (span.TryGetProperty("validityPeriod", out var period) &&
                 period.ValueKind == JsonValueKind.Object)
             {
@@ -352,28 +401,18 @@ namespace VrdoPdg.Infrastructure
                 hours = hours.Where(index => !(instants[index].Date
                     < startDate || instants[index].Date > endDate)).ToArray();
 
-                if (hours.Length == 0)
-                {
-                    return hours;
-                }
             }
 
-            TimeSpan start = Clock(Text(span, "startTime"));
-            TimeSpan end = Clock(Text(span, "endTime"));
+            return hours;
+        }
 
-            if (start >= TimeSpan.FromDays(1))
-            {
-                throw new InvalidDataException(
-                    "Начало временного интервала не может быть 24:00.");
-            }
-
-            return hours.Where(index =>
-            {
-                TimeSpan time = instants[index].TimeOfDay;
-                return start == end || (start < end
-                    ? time >= start && time < end
-                    : time >= start || time < end);
-            }).ToArray();
+        /// <summary>Проверяет полуоткрытый дневной или ночной интервал.</summary>
+        private static bool IsWithinTimeWindow(TimeSpan time,
+            TimeSpan start, TimeSpan end)
+        {
+            return start == end || (start < end
+                ? time >= start && time < end
+                : time >= start || time < end);
         }
 
         /// <summary>

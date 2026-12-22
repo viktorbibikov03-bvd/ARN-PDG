@@ -17,11 +17,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void GetBounds_Hours_ReturnsBoundsAndCompleteness()
         {
-            VoltageSchedule schedule = new VoltageSchedule(new[]
-            {
+            VoltageSchedule schedule = new(
+            [
                 new VoltageBounds(1, 1, 500, 525, DateTime.Today),
                 new VoltageBounds(1, 2, 505, 520, DateTime.Today)
-            });
+            ]);
 
             Assert.That(schedule.GetBounds(1, 2)!.LowerBound, Is.EqualTo(505));
             Assert.That(schedule.GetBounds(1, 3), Is.Null);
@@ -39,7 +39,7 @@ namespace VrdoPdg.Tests
         public void VoltageBounds_Voltages_AreComparedWithBounds()
         {
             VoltageBounds bounds =
-                new VoltageBounds(1, 12, 500, 525, DateTime.Today);
+                new(1, 12, 500, 525, DateTime.Today);
 
             Assert.That(bounds.IsAbove(526), Is.True);
             Assert.That(bounds.IsBelow(499), Is.True);

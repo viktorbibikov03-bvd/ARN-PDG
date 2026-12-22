@@ -20,7 +20,8 @@ namespace VrdoPdg.Tests
     public interface IRastrWithEvents : IRastr, _IRastrEvents_Event { }
 
     /// <summary>
-    /// 
+    /// Проверки выполнения макроса через подмены COM, диагностики и
+    /// восстановления исходных файлов
     /// </summary>
     [TestFixture]
     [SuppressMessage("Interoperability", "CA1416",
@@ -28,37 +29,37 @@ namespace VrdoPdg.Tests
     public sealed class RastrActualizationTests
     {
         /// <summary>
-        /// 
+        /// Изолированный временный каталог файлов текущего теста
         /// </summary>
         private string _root = string.Empty;
 
         /// <summary>
-        /// 
+        /// Путь к тестовому макросу с корневым каталогом текущей фикстуры
         /// </summary>
         private string _macro = string.Empty;
 
         /// <summary>
-        /// 
+        /// Путь к тестовому файлу команд smp_smzu.csv
         /// </summary>
         private string _csv = string.Empty;
 
         /// <summary>
-        /// 
+        /// Путь к мегаточке, которую создает подмена макроса актуализации
         /// </summary>
         private string _mt = string.Empty;
 
         /// <summary>
-        /// 
+        /// Путь к тестовому файлу заданий напряжения smp_vzd.csv
         /// </summary>
         private string _vzd = string.Empty;
 
         /// <summary>
-        /// 
+        /// Текущее значение LockEvent, сохраняемое управляемой подменой ASTRALib
         /// </summary>
         private int _lock;
 
         /// <summary>
-        /// 
+        /// Создает изолированные файлы и исходные данные для одного теста
         /// </summary>
         [SetUp]
         public void SetUp()
@@ -102,7 +103,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Освобождает ресурсы и удаляет временные файлы текущего теста
         /// </summary>
         [TearDown]
         public void TearDown()
@@ -111,7 +112,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет выбор макроса из каталога приложения, запись команд и
+        /// возврат пути итоговой МТ
         /// </summary>
         [Test]
         public void Adapter_RunUsesMacroFromApplicationDirectory()
@@ -170,7 +172,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет возврат нового результата макроса и
+        /// восстановление исходного LockEvent
         /// </summary>
         [Test]
         public void Macro_NewSavedResultIsReturnedAndLockRestored()
@@ -188,12 +191,17 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет восстановление содержимого и времени изменения
+        /// smp_smzu.csv после отказа макроса
         /// </summary>
-        /// <param name="mode"></param>
-        /// <exception cref="IOException"></exception>
-        /// <exception cref="OperationCanceledException"></exception>
-        /// <exception cref="VrdoException"></exception>
+        /// <param name="mode">Вариант проверяемого сценария</param>
+        /// <exception cref="IOException">Подмена имитирует отказ чтения,
+        /// записи или выполнения макроса для проверки сохранения причины</exception>
+        /// <exception cref="OperationCanceledException">Отмена имитируется
+        /// тестовым макросом; проверяется ее распространение
+        /// без оборачивания</exception>
+        /// <exception cref="VrdoException">Подмена имитирует доменный
+        /// отказ актуализации; тест проверяет сохранение исходной ошибки</exception>
         [TestCase("unchanged")]
         [TestCase("missing")]
         [TestCase("empty")]
@@ -254,9 +262,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение причин первоначального отказа и
+        /// неудачного восстановления CSV
         /// </summary>
-        /// <exception cref="IOException"></exception>
+        /// <exception cref="IOException">Подмена имитирует отказ чтения,
+        /// записи или выполнения макроса для проверки сохранения причины</exception>
         [Test]
         public void Macro_RestoreFailureKeepsBothCauses()
         {
@@ -272,7 +282,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет обязательность функции записи топологии до
+        /// вызова внешнего макроса
         /// </summary>
         [Test]
         public void Macro_NullWriterFailsBeforeComCall()
@@ -282,9 +293,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение исходного текста ошибки, если COM-сервер
+        /// не предоставляет интерфейс событий
         /// </summary>
-        /// <exception cref="AssertionException"></exception>
+        /// <exception cref="AssertionException">Неожиданное обращение
+        /// к запрещенной сценарием операции считается ошибкой теста</exception>
         [Test]
         public void Diagnostics_NoEventInterfacePreservesOriginalDetails()
         {
@@ -296,16 +309,21 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет ограниченную историю сообщений Барса и
+        /// восстановление режима журналирования после
+        /// освобождения диагностики
         /// </summary>
-        /// <param name="count"></param>
+        /// <param name="count">Количество генерируемых сообщений для
+        /// проверки ограничения истории</param>
         [TestCase(0)]
         [TestCase(100)]
-        public void Diagnostics_StoresLastMessagesAndRestoresLogEnable(int count)
+        public void Diagnostics_StoresLastMessagesAndRestoresLogEnable(
+            int count)
         {
             var callbacks = new Dictionary<string, Delegate>();
             int enable = 4;
-            var rastr = Events(callbacks, () => enable, value => enable = value);
+            var rastr = Events(callbacks, () =>
+                enable, value => enable = value);
             using var diagnostics = Diagnostics(rastr);
             Assert.That(enable, Is.EqualTo(1));
 
@@ -317,11 +335,10 @@ namespace VrdoPdg.Tests
                 }
 
                 Delegate log = callbacks["OnLog"];
-                object?[] values = log.Method.GetParameters().Select(
+                object?[] values = [.. log.Method.GetParameters().Select(
                     parameter => parameter.ParameterType == typeof(string)
                         ? (object)"event"
-                        : Activator.CreateInstance(parameter.ParameterType))
-                            .ToArray();
+                        : Activator.CreateInstance(parameter.ParameterType))];
 
                 log.DynamicInvoke(values);
                 string details = Failure(diagnostics, "cause").Details;
@@ -335,9 +352,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет очистку частичной подписки и сохранение
+        /// первоначальной причины отказа диагностики
         /// </summary>
-        /// <param name="operation"></param>
+        /// <param name="operation">Имя операции интерфейса событий,
+        /// отказ которой имитируется</param>
         [TestCase("add_OnLog")]
         [TestCase("add_prot")]
         [TestCase("get_LogEnable")]
@@ -353,9 +372,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет, что ошибка отписки от событий не заменяет
+        /// результат основной операции
         /// </summary>
-        /// <param name="operation"></param>
+        /// <param name="operation">Имя операции интерфейса событий, отказ
+        /// которой имитируется</param>
         [TestCase("remove_OnLog")]
         [TestCase("remove_prot")]
         [TestCase("set_LogEnable")]
@@ -374,9 +395,10 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение неверного PATH_ROOT или файла даты
+        /// до обращения к COM-серверу
         /// </summary>
-        /// <param name="mode"></param>
+        /// <param name="mode">Вариант проверяемого сценария</param>
         [TestCase("missing-root")]
         [TestCase("relative-root")]
         [TestCase("empty-date")]
@@ -405,11 +427,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает управляемую подмену ASTRALib с действиями,
+        /// заданными проверяемым сценарием
         /// </summary>
-        /// <param name="execute"></param>
-        /// <returns></returns>
-        /// <exception cref="NotSupportedException"></exception>
+        /// <param name="execute">Действие, выполняемое подменой при
+        /// вызове макроса актуализации</param>
+        /// <returns>Управляемая подмена COM-интерфейса с подготовленными
+        /// обработчиками вызовов</returns>
+        /// <exception cref="NotSupportedException">Подмена выдает исключение
+        /// при обращении к неподдерживаемой операции внешнего интерфейса</exception>
         private IRastr Rastr(Action execute) => DelegateProxy.For<IRastr>(
             (method, args) =>
             {
@@ -438,16 +464,25 @@ namespace VrdoPdg.Tests
             });
 
         /// <summary>
-        /// 
+        /// Создает подмену интерфейса событий ASTRALib с управляемыми
+        /// отказами подписки и очистки
         /// </summary>
-        /// <param name="callbacks"></param>
-        /// <param name="read"></param>
-        /// <param name="write"></param>
-        /// <param name="failing"></param>
-        /// <param name="shouldFail"></param>
-        /// <returns></returns>
-        /// <exception cref="IOException"></exception>
-        /// <exception cref="NotSupportedException"></exception>
+        /// <param name="callbacks">Подписанные обработчики событий
+        /// по именам COM-методов</param>
+        /// <param name="read">Функция чтения текущего режима
+        /// журналирования LogEnable</param>
+        /// <param name="write">Функция записи команд топологии или
+        /// изменения режима журналирования</param>
+        /// <param name="failing">Имя COM-операции, отказ которой
+        /// следует имитировать</param>
+        /// <param name="shouldFail">Дополнительное условие отказа
+        /// операции подписки либо очистки</param>
+        /// <returns>Подмена интерфейса событий с контролируемой
+        /// подпиской и режимом журналирования</returns>
+        /// <exception cref="IOException">Подмена имитирует отказ чтения,
+        /// записи или выполнения макроса для проверки сохранения причины</exception>
+        /// <exception cref="NotSupportedException">Подмена выдает исключение
+        /// при обращении к неподдерживаемой операции внешнего интерфейса</exception>
         private static IRastrWithEvents Events(
             Dictionary<string, Delegate> callbacks, Func<int> read,
             Action<int> write, string? failing = null,
@@ -463,12 +498,12 @@ namespace VrdoPdg.Tests
 
                 if (method.Name.StartsWith("add_", StringComparison.Ordinal))
                 {
-                    callbacks[method.Name.Substring(4)] = (Delegate)args![0]!;
+                    callbacks[method.Name[4..]] = (Delegate)args![0]!;
                 }
                 else if (method.Name.StartsWith(
                     "remove_", StringComparison.Ordinal))
                 {
-                    callbacks.Remove(method.Name.Substring(7));
+                    callbacks.Remove(method.Name[7..]);
                 }
                 else if (method.Name == "get_LogEnable")
                 {
@@ -488,52 +523,65 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Запускает внутренний этап актуализации с тестовыми путями
+        /// и функцией записи команд
         /// </summary>
-        /// <param name="rastr"></param>
-        /// <param name="write"></param>
-        /// <returns></returns>
+        /// <param name="rastr">Управляемая подмена объекта ASTRALib</param>
+        /// <param name="write">Функция записи команд топологии или
+        /// изменения режима журналирования</param>
+        /// <returns>Путь к актуализированной тестовой мегаточке</returns>
         private string Run(IRastr rastr, Action<string> write) =>
             (string)Invoke(BarsType("RastrFinalActualization").GetMethod(
                 "RunFile", BindingFlags.Static | BindingFlags.NonPublic)!,
                 null, rastr, _macro, _csv, _vzd, write)!;
 
         /// <summary>
-        /// 
+        /// Подключает диагностику сообщений к переданной подмене COM-сервера
         /// </summary>
-        /// <param name="rastr"></param>
-        /// <returns></returns>
+        /// <param name="rastr">Управляемая подмена объекта ASTRALib</param>
+        /// <returns>Объект диагностики, который нужно освободить
+        /// после проверки</returns>
         private static IDisposable Diagnostics(IRastr rastr) =>
             (IDisposable)BarsType("RastrActualizationDiagnostics")
                 .GetConstructors(BindingFlags.Instance | BindingFlags.NonPublic)
-                    .Single().Invoke(new object[] { rastr });
+                    .Single().Invoke([rastr]);
 
         /// <summary>
-        /// 
+        /// Формирует доменное исключение с накопленными
+        /// диагностическими сообщениями Барса
         /// </summary>
-        /// <param name="diagnostics"></param>
-        /// <param name="details"></param>
-        /// <returns></returns>
+        /// <param name="diagnostics">Подключенный объект диагностики
+        /// сообщений Барса</param>
+        /// <param name="details">Исходный текст ошибки, дополняемый
+        /// сообщениями Барса</param>
+        /// <returns>Доменное исключение с исходными сведениями и
+        /// диагностическими сообщениями Барса</returns>
         private static VrdoException Failure(IDisposable diagnostics,
             string details) => (VrdoException)Invoke(diagnostics.GetType()
                 .GetMethod("Failure", BindingFlags.Instance |
                     BindingFlags.NonPublic)!, diagnostics, details)!;
 
         /// <summary>
-        /// 
+        /// Находит внутренний тип инфраструктуры Барса для
+        /// проверки через отражение
         /// </summary>
-        /// <param name="name"></param>
-        /// <returns></returns>
+        /// <param name="name">Краткое имя внутреннего класса
+        /// в пространстве имен инфраструктуры Барса</param>
+        /// <returns>Описание внутреннего типа
+        /// инфраструктурного модуля Барса</returns>
         private static Type BarsType(string name) => typeof(RastrAdapter)
             .Assembly.GetType("VrdoPdg.Infrastructure.Bars." + name, true)!;
 
         /// <summary>
-        /// 
+        /// Вызывает метод через отражение и распространяет исходное
+        /// исключение без TargetInvocationException
         /// </summary>
-        /// <param name="method"></param>
-        /// <param name="target"></param>
-        /// <param name="args"></param>
-        /// <returns></returns>
+        /// <param name="method">Метод, который вызывается через отражение</param>
+        /// <param name="target">Объект-получатель вызова; null
+        /// допускается для статического метода</param>
+        /// <param name="args">Аргументы вызываемого метода</param>
+        /// <returns>Результат метода либо null для метода
+        /// без возвращаемого значения</returns>
         private static object? Invoke(MethodInfo method, object? target,
             params object?[] args)
         {
@@ -549,10 +597,10 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает родительский каталог и записывает содержимое тестового файла
         /// </summary>
-        /// <param name="path"></param>
-        /// <param name="value"></param>
+        /// <param name="path">Путь к тестовому файлу</param>
+        /// <param name="value">Содержимое создаваемого тестового файла</param>
         private static void Write(string path, string value = "fixture")
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);

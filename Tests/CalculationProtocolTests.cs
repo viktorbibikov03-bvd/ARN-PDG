@@ -7,7 +7,7 @@ using VrdoPdg.Model.Protocol;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Тесты протокола расчета.
+    /// Тесты протокола расчета
     /// </summary>
     [TestFixture]
     public sealed class CalculationProtocolTests
@@ -19,8 +19,8 @@ namespace VrdoPdg.Tests
         [Test]
         public void Add_NestedEntries_NumbersEntriesAndRaisesEvent()
         {
-            CalculationProtocol protocol = new CalculationProtocol();
-            List<ProtocolEntry> raised = new List<ProtocolEntry>();
+            CalculationProtocol protocol = new();
+            List<ProtocolEntry> raised = [];
             protocol.EntryAdded += (sender, e) => raised.Add(e);
             DateTime startedAt = DateTime.Now;
 
@@ -32,9 +32,9 @@ namespace VrdoPdg.Tests
                 null, hour);
 
             Assert.That(protocol.Count, Is.EqualTo(3));
-            Assert.That(raised, Is.EqualTo(new[] { group, hour, device }));
+            Assert.That(raised, Is.EqualTo([group, hour, device]));
             Assert.That(protocol.GetEntries(), Is.EqualTo(
-                new[] { group, hour, device }));
+                [group, hour, device]));
             Assert.That(device.Id, Is.EqualTo(3));
             Assert.That(device.Level, Is.EqualTo(2));
             Assert.That(device.Parent, Is.SameAs(hour));
@@ -50,7 +50,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void GetCount_Tags_CountsEntriesByTag()
         {
-            CalculationProtocol protocol = new CalculationProtocol();
+            CalculationProtocol protocol = new();
             protocol.Add(ProtocolTag.Warning, "Нет данных ПУР для КП");
             protocol.Add(ProtocolTag.Warning, "Не задан график напряжения КП");
             protocol.Add(ProtocolTag.Error, "Режим не сошелся");
@@ -67,12 +67,12 @@ namespace VrdoPdg.Tests
         public void ProtocolTags_AllTags_HaveLabels()
         {
             ProtocolTag[] tags =
-                (ProtocolTag[])Enum.GetValues(typeof(ProtocolTag));
+                Enum.GetValues<ProtocolTag>();
 
             Assert.That(ProtocolTags.All, Is.EquivalentTo(tags));
             Assert.That(
-                tags.Select(ProtocolTags.GetLabel), Is.EqualTo(new[]
-                {
+                tags.Select(ProtocolTags.GetLabel), Is.EqualTo(
+                [
                     "ВРДО",
                     "ЧАС",
                     "СКРМ",
@@ -80,7 +80,7 @@ namespace VrdoPdg.Tests
                     "WARN",
                     "INFO",
                     "ERR"
-                }));
+                ]));
         }
 
         /// <summary>
@@ -90,8 +90,8 @@ namespace VrdoPdg.Tests
         [Test]
         public void Add_AfterClear_PreservesSubscribersAndContinuesNumbering()
         {
-            CalculationProtocol protocol = new CalculationProtocol();
-            List<ProtocolEntry> received = new List<ProtocolEntry>();
+            CalculationProtocol protocol = new();
+            List<ProtocolEntry> received = [];
             protocol.EntryAdded += (_, e) => received.Add(e);
             ProtocolEntry first =
                 protocol.Add(ProtocolTag.Info, "До очистки");
@@ -102,9 +102,9 @@ namespace VrdoPdg.Tests
 
             Assert.That(protocol.Count, Is.EqualTo(1));
             Assert.That(protocol.GetCount(ProtocolTag.Info), Is.EqualTo(1));
-            Assert.That(protocol.GetEntries(), Is.EqualTo(new[] { second }));
+            Assert.That(protocol.GetEntries(), Is.EqualTo([second]));
             Assert.That(second.Id, Is.GreaterThan(first.Id));
-            Assert.That(received, Is.EqualTo(new[] { first, second }));
+            Assert.That(received, Is.EqualTo([first, second]));
         }
 
         /// <summary>
@@ -113,7 +113,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Add_WithClearedParent_CreatesRootEntry()
         {
-            CalculationProtocol protocol = new CalculationProtocol();
+            CalculationProtocol protocol = new();
             ProtocolEntry oldParent = protocol.Add(
                 ProtocolTag.Vrdo, "Старая группа");
             protocol.Clear();
@@ -123,7 +123,7 @@ namespace VrdoPdg.Tests
 
             Assert.That(entry.Parent, Is.Null);
             Assert.That(entry.Level, Is.Zero);
-            Assert.That(protocol.GetEntries(), Is.EqualTo(new[] { entry }));
+            Assert.That(protocol.GetEntries(), Is.EqualTo([entry]));
         }
     }
 }

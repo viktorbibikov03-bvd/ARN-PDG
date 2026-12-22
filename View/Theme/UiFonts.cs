@@ -28,8 +28,7 @@ namespace VrdoPdg.View.Theme
         /// </summary>
         private static readonly
             Dictionary<(string Family, float Size, FontStyle Style), Font>
-            _fonts = new
-            Dictionary<(string Family, float Size, FontStyle Style), Font>();
+            _fonts = [];
 
         /// <summary>
         /// Возвращает основной шрифт

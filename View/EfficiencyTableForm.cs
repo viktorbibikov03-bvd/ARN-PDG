@@ -53,7 +53,7 @@ namespace VrdoPdg.View
         /// Ошибки проверки по строкам таблицы
         /// </summary>
         private readonly Dictionary<EfficiencyRow, string> _errors =
-            new Dictionary<EfficiencyRow, string>();
+            [];
 
         /// <summary>
         /// Количество СКРМ в действующих таблицах эффективности по коду КП
@@ -63,12 +63,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Редактируемые строки таблицы выбранного КП
         /// </summary>
-        private List<EfficiencyRow> _rows = new List<EfficiencyRow>();
+        private List<EfficiencyRow> _rows = [];
 
         /// <summary>
         /// Сохраненные строки таблицы выбранного КП
         /// </summary>
-        private List<EfficiencyRow> _original = new List<EfficiencyRow>();
+        private List<EfficiencyRow> _original = [];
 
         /// <summary>
         /// Выбранный КП
@@ -295,8 +295,7 @@ namespace VrdoPdg.View
         {
             string filter = _searchBox.Text.Trim();
             List<ControlPoint> items = _controlPoints.Where(controlPoint =>
-                filter.Length == 0 || controlPoint.Name.IndexOf(filter,
-                StringComparison.CurrentCultureIgnoreCase) >= 0).ToList();
+                filter.Length == 0 || controlPoint.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
             _isUpdating = true;
             _controlPointList.BeginUpdate();
             _controlPointList.Items.Clear();
@@ -339,8 +338,8 @@ namespace VrdoPdg.View
 
             if (controlPoint == null)
             {
-                _original = new List<EfficiencyRow>();
-                _rows = new List<EfficiencyRow>();
+                _original = [];
+                _rows = [];
                 _controlPointLabel.Text = "Объект не выбран";
             }
             else
@@ -584,7 +583,7 @@ namespace VrdoPdg.View
             IReadOnlyList<(int RowIndex, string Message)> errors)
         {
             _errors.Clear();
-            List<string> tableErrors = new List<string>();
+            List<string> tableErrors = [];
 
             foreach ((int RowIndex, string Message) error in errors)
             {
@@ -637,7 +636,7 @@ namespace VrdoPdg.View
                     ? Palette.AccentDark
                     : Palette.Background;
 
-            using (SolidBrush brush = new SolidBrush(background))
+            using (SolidBrush brush = new(background))
             {
                 graphics.FillRectangle(brush, bounds);
             }
@@ -648,7 +647,7 @@ namespace VrdoPdg.View
                     ? Palette.Accent
                     : Palette.Border;
 
-            using (Pen pen = new Pen(lineColor))
+            using (Pen pen = new(lineColor))
             {
                 graphics.DrawLine(pen, bounds.Left, bounds.Bottom - 1,
                     bounds.Right, bounds.Bottom - 1);
@@ -673,7 +672,7 @@ namespace VrdoPdg.View
             {
                 bool isPriorityError = hasError && error!.Contains("Приоритет");
 
-                Rectangle box = new Rectangle(bounds.Left + 8,
+                Rectangle box = new(bounds.Left + 8,
                     bounds.Top + (bounds.Height - 34) / 2, 42, 34);
 
                 Color boxColor = isPriorityError
@@ -703,7 +702,7 @@ namespace VrdoPdg.View
                 int width = TextRenderer.MeasureText(text,
                     UiFonts.Semibold(10f)).Width + 22;
 
-                Rectangle badge = new Rectangle(bounds.Left + 6,
+                Rectangle badge = new(bounds.Left + 6,
                     bounds.Top + (bounds.Height - 30) / 2, Math.Min(width,
                     bounds.Width - 12), 30);
 
@@ -714,7 +713,7 @@ namespace VrdoPdg.View
             else if (columnIndex == _numberColumn.Index)
             {
                 bool isNumberError = hasError && error!.Contains("не найден");
-                Rectangle textBounds = new Rectangle(bounds.Left + 10,
+                Rectangle textBounds = new(bounds.Left + 10,
                     bounds.Top, bounds.Width - 10, bounds.Height);
                 TextRenderer.DrawText(graphics, row.DeviceNumber?.ToString()
                     ?? "—", UiFonts.Monospace(11f), textBounds, isNumberError
@@ -727,7 +726,7 @@ namespace VrdoPdg.View
             {
                 string name = GetDeviceName(row);
 
-                Rectangle nameBounds = new Rectangle(bounds.Left + 8,
+                Rectangle nameBounds = new(bounds.Left + 8,
                     bounds.Top + (hasError ? 6 : 0), bounds.Width - 12,
                     hasError
                         ? bounds.Height / 2 - 2
@@ -744,7 +743,7 @@ namespace VrdoPdg.View
 
                 if (hasError)
                 {
-                    Rectangle errorBounds = new Rectangle(bounds.Left + 8,
+                    Rectangle errorBounds = new(bounds.Left + 8,
                         bounds.Top + bounds.Height / 2 + 2, bounds.Width - 12,
                         bounds.Height / 2 - 6);
 
@@ -839,13 +838,13 @@ namespace VrdoPdg.View
             ControlPoint controlPoint =
                 (ControlPoint)_controlPointList.Items[e.Index];
             bool isSelected = ReferenceEquals(controlPoint, _controlPoint);
-            using (SolidBrush brush = new SolidBrush(
+            using (SolidBrush brush = new(
                 _controlPointList.BackColor))
             {
                 e.Graphics.FillRectangle(brush, e.Bounds);
             }
 
-            Rectangle card = new Rectangle(e.Bounds.Left, e.Bounds.Top + 3,
+            Rectangle card = new(e.Bounds.Left, e.Bounds.Top + 3,
                 e.Bounds.Width - 2, e.Bounds.Height - 6);
 
             if (isSelected)
@@ -860,7 +859,7 @@ namespace VrdoPdg.View
             _counts.TryGetValue(controlPoint.Id, out count);
             string countText = count.ToString();
 
-            Rectangle badge = new Rectangle(card.Right - 38,
+            Rectangle badge = new(card.Right - 38,
                 card.Top + (card.Height - 26) / 2, 26, 26);
 
             Color badgeColor = isSelected
@@ -882,7 +881,7 @@ namespace VrdoPdg.View
             Size nodeSize = TextRenderer.MeasureText(
                 nodeText, UiFonts.Monospace(9.5f));
 
-            Rectangle nodeBounds = new Rectangle(
+            Rectangle nodeBounds = new(
                 badge.Left - nodeSize.Width - 10, card.Top,
                 nodeSize.Width + 4, card.Height);
 
@@ -890,7 +889,7 @@ namespace VrdoPdg.View
                 UiFonts.Monospace(9.5f), nodeBounds, Palette.TextMuted,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
 
-            Rectangle nameBounds = new Rectangle(card.Left + 12, card.Top,
+            Rectangle nameBounds = new(card.Left + 12, card.Top,
                 nodeBounds.Left - card.Left - 16, card.Height);
 
             TextRenderer.DrawText(e.Graphics, controlPoint.Name,

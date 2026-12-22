@@ -20,11 +20,11 @@ namespace VrdoPdg.Tests
         public void GetVoltageSchedule_DefaultBounds_ReturnsAllHours()
         {
             ControlPoint[] controlPoints =
-            {
-                new ControlPoint(1, 1, "Барнаульская", new ControlPointNode[0]),
-                new ControlPoint(2, 1, "Рубцовская", new ControlPointNode[0])
-            };
-            CkModel model = new CkModel();
+            [
+                new ControlPoint(1, 1, "Барнаульская", []),
+                new ControlPoint(2, 1, "Рубцовская", [])
+            ];
+            CkModel model = new();
 
             IReadOnlyList<VoltageBounds> schedule =
                 model.GetVoltageSchedule(controlPoints, DateTime.Today);
@@ -60,12 +60,12 @@ namespace VrdoPdg.Tests
         public void GetVoltageSchedule_ControlPointBounds_ReturnsOwnBounds()
         {
             ControlPoint[] controlPoints =
-            {
-                new ControlPoint(1, 1, "Барнаульская", new ControlPointNode[0]),
-                new ControlPoint(2, 1, " бцбк ", new ControlPointNode[0])
-            };
-            CkModel model = new CkModel(500, 525,
-                new[] { (" БЦБК ", 220d, 252d) });
+            [
+                new ControlPoint(1, 1, "Барнаульская", []),
+                new ControlPoint(2, 1, " бцбк ", [])
+            ];
+            CkModel model = new(500, 525,
+                [(" БЦБК ", 220d, 252d)]);
 
             IReadOnlyList<VoltageBounds> schedule =
                 model.GetVoltageSchedule(controlPoints, DateTime.Today);
@@ -90,9 +90,9 @@ namespace VrdoPdg.Tests
         public void Constructor_InvalidControlPointBounds_Throw()
         {
             Assert.Throws<ArgumentException>(() => new CkModel(500, 525,
-                new[] { (" ", 220d, 252d) }));
+                [(" ", 220d, 252d)]));
             Assert.Throws<ArgumentException>(() => new CkModel(500, 525,
-                new[] { ("БЦБК", 252d, 220d) }));
+                [("БЦБК", 252d, 220d)]));
             Assert.Throws<ArgumentNullException>(() =>
                 new CkModel(500, 525, null!));
         }

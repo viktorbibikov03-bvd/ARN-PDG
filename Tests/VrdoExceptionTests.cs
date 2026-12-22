@@ -18,12 +18,12 @@ namespace VrdoPdg.Tests
         public void Constructor_Arguments_SetsProperties()
         {
             InvalidOperationException inner =
-                new InvalidOperationException("БД занята");
+                new("БД занята");
 
             VrdoException exception =
-                new VrdoException("Ошибка базы данных", null, inner);
-            VrdoException simple = new VrdoException("Ошибка", "подробности");
-            VrdoException empty = new VrdoException("Ошибка", null);
+                new("Ошибка базы данных", null, inner);
+            VrdoException simple = new("Ошибка", "подробности");
+            VrdoException empty = new("Ошибка", null);
 
             Assert.That(exception.Message, Is.EqualTo("Ошибка базы данных"));
             Assert.That(exception.Details, Is.Empty);

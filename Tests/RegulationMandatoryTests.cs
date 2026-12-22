@@ -13,16 +13,20 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// 
+    /// Проверки обязательных положений СКРМ, крупных устройств и
+    /// итоговой актуализации
     /// </summary>
     [TestFixture]
     public sealed class RegulationMandatoryTests
     {
         /// <summary>
-        /// 
+        /// Проверяет применение положения СКРМ во всех часах и сохранение
+        /// результата в архиве
         /// </summary>
-        /// <param name="id"></param>
-        /// <param name="position"></param>
+        /// <param name="id">Идентификатор устройства в
+        /// тестовом справочнике.</param>
+        /// <param name="position">Проверяемое обязательное положение
+        /// устройства</param>
         [TestCase(1, MandatoryPosition.On)]
         [TestCase(1, MandatoryPosition.Off)]
         [TestCase(5, MandatoryPosition.On)]
@@ -42,7 +46,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет остановку расчета без публикации результата при
+        /// отсутствии обязательного СКРМ в МТ
         /// </summary>
         [Test]
         public void Run_MissingMandatoryDeviceDoesNotPublishResult()
@@ -55,9 +60,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ публикации при несходимости исходного режима
+        /// или режима обязательных состояний
         /// </summary>
-        /// <param name="initial"></param>
+        /// <param name="initial">Признак отказа исходного режима;
+        /// иначе имитируется несходимость после обязательного переключения</param>
         [TestCase(true)]
         [TestCase(false)]
         public void Run_RequiredStateDivergenceDoesNotPublishResult(
@@ -81,7 +88,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет допустимое отсутствие напряжения в узле, отключенном
+        /// обязательным положением СКРМ
         /// </summary>
         [Test]
         public void Run_RequiredDisconnectionAllowsMissingVoltageAtSameNode()
@@ -106,10 +114,13 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет ограниченный шаг Q крупного СКРМ и задание
+        /// середины графика в собственном узле КП
         /// </summary>
-        /// <param name="voltage"></param>
-        /// <param name="local"></param>
+        /// <param name="voltage">Проверяемое расчетное напряжение
+        /// или задание напряжения, кВ</param>
+        /// <param name="local">Признак подключения управляемого СКРМ
+        /// к основному узлу регулируемого КП</param>
         [TestCase(530d, false)]
         [TestCase(490d, false)]
         [TestCase(530d, true)]
@@ -137,18 +148,23 @@ namespace VrdoPdg.Tests
                 var records = new ResultExportService(new SmpSmzuCsvWriter(),
                     scenario.Protocol).CreateRecords(result);
                 Assert.That(records.Any(record => record.TypeCode == 1
-                    && record.Address1 == 564 && record.Value1 == 512.5), Is.True);
+                    && record.Address1 == 564 && record.Value1 == 512.5),
+                    Is.True);
             }
             else
             {
-                Assert.That(Math.Abs(mode.ReactivePower!.Value), Is.EqualTo(50));
+                Assert.That(Math.Abs(mode.ReactivePower!.Value),
+                    Is.EqualTo(50));
             }
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение причины отказа макроса и распространение
+        /// отмены итоговой актуализации
         /// </summary>
-        /// <exception cref="OperationCanceledException"></exception>
+        /// <exception cref="OperationCanceledException">Отмена имитируется
+        /// тестовым макросом; проверяется ее
+        /// распространение без оборачивания</exception>
         [Test]
         public void Final_ActualizationErrorsPreserveCauseAndCancellation()
         {
@@ -172,9 +188,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение итогового режима с NaN или
+        /// бесконечным напряжением
         /// </summary>
-        /// <param name="voltage"></param>
+        /// <param name="voltage">Проверяемое расчетное напряжение или
+        /// задание напряжения, кВ</param>
         [TestCase(double.NaN)]
         [TestCase(double.PositiveInfinity)]
         public void Final_NonFiniteVoltageIsRejected(double voltage)

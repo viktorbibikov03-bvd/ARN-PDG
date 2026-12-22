@@ -23,10 +23,10 @@ namespace VrdoPdg.Tests
             DataFileError error, string message)
         {
             InvalidOperationException inner =
-                new InvalidOperationException("занят");
+                new("занят");
 
             DataFileException exception =
-                new DataFileException(error, "smp_smzu.csv", "строка 2", inner);
+                new(error, "smp_smzu.csv", "строка 2", inner);
 
             Assert.That(exception.Message, Is.EqualTo(message));
             Assert.That(exception.Error, Is.EqualTo(error));
@@ -42,11 +42,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Constructor_NoDetails_UsesFilePath()
         {
-            DataFileException withPath = new DataFileException(
+            DataFileException withPath = new(
                 DataFileError.NotFound, "smzu.mptsmz", null);
-            DataFileException withoutPath = new DataFileException(
+            DataFileException withoutPath = new(
                 DataFileError.NotFound, null!, null);
-            DataFileException inner = new DataFileException(
+            DataFileException inner = new(
                 DataFileError.NotFound, null!, null,
                 new InvalidOperationException());
 

@@ -75,7 +75,7 @@ namespace VrdoPdg.View
         /// Public API
         /// </summary>
         public List<ControlPointBoundsSetting> ControlPointBounds { get; set;
-            } = new List<ControlPointBoundsSetting>();
+            } = [];
 
         /// <summary>
         /// Загружает настройки из файла; при отсутствии или ошибке чтения

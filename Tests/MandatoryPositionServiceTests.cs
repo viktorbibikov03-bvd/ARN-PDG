@@ -21,7 +21,8 @@ namespace VrdoPdg.Tests
     public sealed class MandatoryPositionServiceTests
     {
         /// <summary>
-        /// 
+        /// Проверяет обязательность репозитория при создании сервиса
+        /// положений СКРМ
         /// </summary>
         [Test]
         public void Constructor_RequiresRepository()
@@ -31,7 +32,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сортировку редактируемых положений и исключение
+        /// генераторов из списка
         /// </summary>
         [Test]
         public void GetRows_SortsAndOmitsGenerators()
@@ -58,17 +60,20 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет редактирование строки положения и преобразование
+        /// ее данных в строку эффективности
         /// </summary>
         [Test]
         public void Row_PropertiesRemainEditableAndMapToEfficiencyRow()
         {
             var row = new MandatoryPositionRow(
-                DeviceType.Controlled, 520, MandatoryPosition.On, 1);
-            row.Type = DeviceType.Switched;
-            row.Number = 9;
-            row.Position = MandatoryPosition.Off;
-            row.DeviceId = 5;
+                DeviceType.Controlled, 520, MandatoryPosition.On, 1)
+            {
+                Type = DeviceType.Switched,
+                Number = 9,
+                Position = MandatoryPosition.Off,
+                DeviceId = 5
+            };
             var mapped = row.ToEfficiencyRow();
 
             Assert.That(mapped.DeviceType, Is.EqualTo(DeviceType.Switched));
@@ -78,10 +83,12 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет запрет неподдерживаемого типа СКРМ и неизвестного
+        /// значения обязательного положения
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="position"></param>
+        /// <param name="type">Проверяемый тип СКРМ</param>
+        /// <param name="position">Проверяемое обязательное положение
+        /// устройства</param>
         [TestCase(DeviceType.Generator, MandatoryPosition.On)]
         [TestCase((DeviceType)99, MandatoryPosition.On)]
         [TestCase(DeviceType.Controlled, (MandatoryPosition)99)]
@@ -91,17 +98,19 @@ namespace VrdoPdg.Tests
             var scenario = new RegulationScenario();
             var service = Service(scenario);
 
-            Assert.Throws<VrdoException>(() => service.Save(new[]
-            {
+            Assert.Throws<VrdoException>(() => service.Save(
+            [
                 new MandatoryPositionRow(type, 520, position)
-            }, service.CreateResolver(null)));
+            ], service.CreateResolver(null)));
             Assert.That(scenario.Repository.MandatoryPositions, Is.Empty);
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение некорректного или не найденного
+        /// номера устройства
         /// </summary>
-        /// <param name="number"></param>
+        /// <param name="number">Номер узла, реактора или генератора
+        /// в тестовой строке</param>
         [TestCase(null)]
         [TestCase(0)]
         [TestCase(-1)]
@@ -110,17 +119,18 @@ namespace VrdoPdg.Tests
         {
             var scenario = new RegulationScenario();
             var service = Service(scenario);
-            var error = Assert.Throws<VrdoException>(() => service.Save(new[]
-            {
+            var error = Assert.Throws<VrdoException>(() => service.Save(
+            [
                 new MandatoryPositionRow(DeviceType.Controlled,
                     number, MandatoryPosition.On)
-            }, service.CreateResolver(null)))!;
+            ], service.CreateResolver(null)))!;
 
             Assert.That(error.Details, Does.Contain("Строка 1"));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение выбранных положений и удаление правил
+        /// со значением «не задано»
         /// </summary>
         [Test]
         public void Save_PersistsRowsAndClearsUnspecified()
@@ -129,15 +139,15 @@ namespace VrdoPdg.Tests
             scenario.Repository.MandatoryPositions[17] = MandatoryPosition.On;
             var service = Service(scenario);
 
-            service.Save(new[]
-            {
+            service.Save(
+            [
                 new MandatoryPositionRow(DeviceType.Controlled, 520,
                     MandatoryPosition.On, 1),
                 new MandatoryPositionRow(DeviceType.Switched, 9,
                     MandatoryPosition.Off, 5),
                 new MandatoryPositionRow(DeviceType.Switched, 125,
                     MandatoryPosition.Unspecified, 17)
-            }, service.CreateResolver(null));
+            ], service.CreateResolver(null));
 
             Assert.That(scenario.Repository.MandatoryPositions,
                 Has.Count.EqualTo(2));
@@ -150,7 +160,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сопоставление нового устройства с каталогом
+        /// загруженной МТ перед сохранением положения
         /// </summary>
         [Test]
         public void Save_NewDeviceIsResolvedFromMegapoint()
@@ -160,12 +171,12 @@ namespace VrdoPdg.Tests
             var catalog = new MegapointCatalog(new Dictionary<int, string>
                 { [777] = "Новое устройство" },
                 new Dictionary<int, string>(),
-                Array.Empty<MegapointGenerator>());
+                []);
 
             var service = Service(scenario);
 
-            service.Save(new[] { new MandatoryPositionRow(
-                DeviceType.Controlled, 777, MandatoryPosition.On) },
+            service.Save([ new MandatoryPositionRow(
+                DeviceType.Controlled, 777, MandatoryPosition.On) ],
                 service.CreateResolver(catalog));
 
             var device =
@@ -176,11 +187,14 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет приоритет команд CSV только в заданном интервале
+        /// и возврат к положению БД в остальных часах
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="number"></param>
-        /// <param name="code"></param>
+        /// <param name="type">Проверяемый тип СКРМ</param>
+        /// <param name="number">Номер узла, реактора или генератора
+        /// в тестовой строке</param>
+        /// <param name="code">Код CSV-команды состояния для в
+        /// ыбранного типа СКРМ</param>
         [TestCase(DeviceType.Controlled, 520, 0)]
         [TestCase(DeviceType.Switched, 9, 20)]
         public void EffectiveStates_CsvOverridesOnlyItsHours(DeviceType type,
@@ -209,10 +223,12 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет запрет противоречивых или недопустимых
+        /// команд состояния одного СКРМ
         /// </summary>
-        /// <param name="first"></param>
-        /// <param name="second"></param>
+        /// <param name="first">Первое значение команды состояния CSV</param>
+        /// <param name="second">Значение второй команды состояния
+        /// того же устройства</param>
         [TestCase(0d, 1d)]
         [TestCase(2d, 2d)]
         [TestCase(null, null)]
@@ -226,14 +242,17 @@ namespace VrdoPdg.Tests
                 new SmpSmzuRecord(0, 1, 24, 520, 0, 0, value, null, null, i + 1));
 
             Assert.Throws<VrdoException>(() => Service(scenario)
-                .GetEffectiveStates(Session(scenario, commands.ToArray())));
+                .GetEffectiveStates(Session(scenario, [.. commands])));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет допустимость повторных одинаковых команд C
+        /// SV без ложного конфликта
         /// </summary>
-        /// <param name="position"></param>
-        /// <param name="isOn"></param>
+        /// <param name="position">Проверяемое обязательное
+        /// положение устройства.</param>
+        /// <param name="isOn">Ожидаемый признак включенного
+        /// состояния устройства</param>
         [TestCase(MandatoryPosition.On, true)]
         [TestCase(MandatoryPosition.Off, false)]
         public void EffectiveStates_IdenticalCommandsAreAllowed(
@@ -253,7 +272,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет запрет обязательных положений БД для
+        /// устройств типа «Генераторы»
         /// </summary>
         [Test]
         public void EffectiveStates_RejectsGeneratorPosition()
@@ -265,9 +285,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение доменной ошибки БД либо исходной
+        /// причины неожиданного отказа репозитория
         /// </summary>
-        /// <param name="domainError"></param>
+        /// <param name="domainError">Признак доменного отказа;
+        /// иначе имитируется неожиданная ошибка репозитория</param>
         [TestCase(false)]
         [TestCase(true)]
         public void EffectiveStates_RepositoryErrorsKeepCause(bool domainError)
@@ -296,7 +318,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет приоритет включения из CSV над
+        /// обязательным отключением из БД
         /// </summary>
         [Test]
         public void EffectiveStates_CsvCanTurnOnDeviceAgainstDatabaseOff()
@@ -315,26 +338,31 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает проверяемый сервис с зависимостями текущего
+        /// расчетного сценария
         /// </summary>
-        /// <param name="s"></param>
-        /// <returns></returns>
+        /// <param name="s">Сценарий с репозиторием, адаптером
+        /// и протоколом теста</param>
+        /// <returns>Сервис с зависимостями переданного сценария</returns>
         private static MandatoryPositionService Service(RegulationScenario s)
-            => new MandatoryPositionService(s.Repository, s.Protocol);
+            => new(s.Repository, s.Protocol);
 
         /// <summary>
-        /// 
+        /// Создает сеанс с заданными командами CSV и исходным режимом
+        /// тестового сценария
         /// </summary>
-        /// <param name="scenario"></param>
-        /// <param name="commands"></param>
-        /// <returns></returns>
+        /// <param name="scenario">Расчетный сценарий с подменой МТ,
+        /// справочниками и протоколом</param>
+        /// <param name="commands">Команды CSV, которые должны иметь
+        /// приоритет над положениями БД</param>
+        /// <returns>Сеанс с заданными командами CSV</returns>
         private static SessionData Session(RegulationScenario scenario,
             params SmpSmzuRecord[] commands)
         {
             SessionData s = scenario.CreateSession();
 
             return new SessionData(s.MegapointPath, s.SmpSmzuPath,
-                new SmpSmzuDocument(Array.Empty<string>(), commands, "\r\n",
+                new SmpSmzuDocument([], commands, "\r\n",
                     new UTF8Encoding(false), null), s.PowerSystems,
                 s.ControlPoints, s.Devices, s.Schedule, s.InitialRegime,
                 new Dictionary<int, int>(), s.FixedDeviceHours, s.LoadedAt);

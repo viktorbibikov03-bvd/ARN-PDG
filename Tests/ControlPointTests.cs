@@ -16,13 +16,12 @@ namespace VrdoPdg.Tests
         [Test]
         public void Constructor_Nodes_SetsMainNodeAndPowerSystem()
         {
-            ControlPoint controlPoint = new ControlPoint(1, 2, null!,
-                new[]
-                {
+            ControlPoint controlPoint = new(1, 2, null!,
+                [
                     new ControlPointNode(564, true),
                     new ControlPointNode(563, false)
-                });
-            PowerSystem powerSystem = new PowerSystem(2, null!);
+                ]);
+            PowerSystem powerSystem = new(2, null!);
 
             Assert.That(controlPoint.Name, Is.Empty);
             Assert.That(controlPoint.PowerSystemId, Is.EqualTo(2));

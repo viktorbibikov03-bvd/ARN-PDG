@@ -17,7 +17,8 @@ namespace VrdoPdg.Tests
     public sealed class RastrTableBoundaryTests
     {
         /// <summary>
-        /// 
+        /// Проверяет работу без таблиц реакторов/генераторов,
+        /// отсутствие напряжения отключенного узла и откат пустой ячейки
         /// </summary>
         [Test]
         public void Adapter_OptionalTablesAndDisconnectedNodeAreSupported()
@@ -53,12 +54,14 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет преобразование пустого ключа в ноль и сохранение
+        /// первой строки при повторных ключах
         /// </summary>
-        /// <param name="kind"></param>
+        /// <param name="kind">Вариант проверяемого значения или устройства</param>
         [TestCase("null")]
         [TestCase("dbnull")]
-        public void Table_NullKeysUseZeroAndDuplicateKeysKeepFirstRow(string kind)
+        public void Table_NullKeysUseZeroAndDuplicateKeysKeepFirstRow(
+            string kind)
         {
             object? key = kind == "null"
                 ? null
@@ -72,9 +75,10 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет нормализацию null, DBNull и отсутствующего
+        /// строкового представления ячейки
         /// </summary>
-        /// <param name="kind"></param>
+        /// <param name="kind">Вариант проверяемого значения или устройства</param>
         [TestCase("null")]
         [TestCase("dbnull")]
         [TestCase("null-text")]
@@ -96,10 +100,12 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Открывает управляемую таблицу через подмену ASTRALib и строит
+        /// индекс строк по ключу
         /// </summary>
-        /// <param name="table"></param>
-        /// <returns></returns>
+        /// <param name="table">Подмена таблицы, которую должен вернуть
+        /// объект ASTRALib</param>
+        /// <returns>Таблица с индексом строк по ключевому столбцу</returns>
         private static RastrTable Open(ITable table)
         {
             var tables = DelegateProxy.For<Tables>((_, _) => table);
@@ -109,11 +115,12 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает управляемую COM-таблицу с доступом к
+        /// изменяемым ячейкам теста
         /// </summary>
-        /// <param name="cells"></param>
-        /// <param name="count"></param>
-        /// <returns></returns>
+        /// <param name="cells">Изменяемые значения ячеек по именам столбцов</param>
+        /// <param name="count">Число строк управляемой подмены таблицы</param>
+        /// <returns>Подмена COM-таблицы с заданными ячейками</returns>
         private static ITable Table(Dictionary<string, object?> cells,
             int count = 1)
         {
@@ -136,7 +143,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Значение COM-ячейки, возвращающее null при преобразовании в строку
         /// </summary>
         private sealed class NullText
         {

@@ -18,10 +18,10 @@ namespace VrdoPdg.Tests
         /// Записи, добавляемые в тестах
         /// </summary>
         private static readonly SmpSmzuRecord[] _records =
-        {
+        [
             new SmpSmzuRecord(20, 7, 24, 185, 0, 0, 1, 0, 0, 0),
             new SmpSmzuRecord(1, 4, 19, 263, 0, 0, 235.7, 0, 0, 0)
-        };
+        ];
 
         /// <summary>
         /// Запись формируется по формату инструкции с кодом из двух цифр
@@ -50,14 +50,14 @@ namespace VrdoPdg.Tests
             IReadOnlyList<string> lines = new SmpSmzuCsvWriter().ComposeLines(
                 source, _records);
 
-            Assert.That(lines, Is.EqualTo(new[]
-            {
+            Assert.That(lines, Is.EqualTo(
+            [
                 "20;1;24;5;0;0;1;0;0",
                 "04;7;20;381;295;1;0;0;0",
                 string.Empty,
                 "20;7;24;185;0;0;1;0;0",
                 "01;4;19;263;0;0;235.7;0;0"
-            }));
+            ]));
         }
 
         /// <summary>
@@ -76,14 +76,14 @@ namespace VrdoPdg.Tests
             IReadOnlyList<string> lines =
                 new SmpSmzuCsvWriter('.').ComposeLines(source, _records);
 
-            Assert.That(lines, Is.EqualTo(new[]
-            {
+            Assert.That(lines, Is.EqualTo(
+            [
                 "20;1;24;5;0;0;1;0;0",
                 string.Empty,
                 "20;1;3;6;0;0;0;0;0",
                 "20;7;24;185;0;0;1;0;0",
                 "01;4;19;263;0;0;235.7;0;0"
-            }));
+            ]));
         }
 
         /// <summary>
@@ -96,7 +96,7 @@ namespace VrdoPdg.Tests
                 "20;1;24;5;0;0;1;0;0", string.Empty);
 
             IReadOnlyList<string> lines = new SmpSmzuCsvWriter().ComposeLines(
-                source, new SmpSmzuRecord[0]);
+                source, []);
 
             Assert.That(lines, Is.EqualTo(source.Lines));
         }
@@ -108,14 +108,14 @@ namespace VrdoPdg.Tests
         [Test]
         public void ComposeLines_SourceUsesComma_AddedRecordsUseConfiguredDot()
         {
-            SmpSmzuDocument source = new SmpSmzuDocument(
-                new[] { "01;1;24;263;0;0;218,5;0;0" }, new SmpSmzuRecord[0],
+            SmpSmzuDocument source = new(
+                ["01;1;24;263;0;0;218,5;0;0"], [],
                 "\r\n", new UTF8Encoding(false), ',');
 
-            SmpSmzuCsvWriter writer = new SmpSmzuCsvWriter('.');
+            SmpSmzuCsvWriter writer = new('.');
 
             IReadOnlyList<string> lines = writer.ComposeLines(
-                source, new[] { _records[1] });
+                source, [_records[1]]);
 
             Assert.That(
                 lines[lines.Count - 1],
@@ -132,12 +132,12 @@ namespace VrdoPdg.Tests
                 new SmpSmzuCsvWriter('.').ComposeLines(
                     CreateDocument(), _records);
 
-            Assert.That(lines, Is.EqualTo(new[]
-            {
+            Assert.That(lines, Is.EqualTo(
+            [
                 string.Empty,
                 "20;7;24;185;0;0;1;0;0",
                 "01;4;19;263;0;0;235.7;0;0"
-            }));
+            ]));
         }
 
         /// <summary>
@@ -157,7 +157,7 @@ namespace VrdoPdg.Tests
         public void FormatRecord_EmptyValues_WritesEmptyFields()
         {
             SmpSmzuRecord record =
-                new SmpSmzuRecord(16, 7, 16, 613, 0, 0, null, 50, null, 0);
+                new(16, 7, 16, 613, 0, 0, null, 50, null, 0);
 
             Assert.That(SmpSmzuCsvWriter.FormatRecord(record, ','),
                 Is.EqualTo("16;7;16;613;0;0;;50;"));
@@ -183,7 +183,7 @@ namespace VrdoPdg.Tests
                 new SmpSmzuCsvWriter().Write(path, source, _records);
                 Environment.CurrentDirectory = directory;
                 new SmpSmzuCsvWriter().Write("local.csv", source,
-                    new SmpSmzuRecord[0]);
+                    []);
 
                 Assert.That(
                     File.ReadAllText(path),
@@ -208,9 +208,10 @@ namespace VrdoPdg.Tests
         /// <returns>Содержимое файла</returns>
         private static SmpSmzuDocument CreateDocument(params string[] lines)
         {
-            return new SmpSmzuDocument(lines, new SmpSmzuRecord[0],
+            return new SmpSmzuDocument(lines, [],
                 "\r\n", new UTF8Encoding(false), null);
         }
+
         /// <summary>
         /// Запись CSV не создает отсутствующий каталог автоматически
         /// </summary>

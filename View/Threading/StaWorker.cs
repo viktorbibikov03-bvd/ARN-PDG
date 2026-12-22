@@ -17,7 +17,7 @@ namespace VrdoPdg.View.Threading
         /// Очередь операций рабочего потока
         /// </summary>
         private readonly BlockingCollection<Action> _queue =
-            new BlockingCollection<Action>();
+            [];
 
         /// <summary>
         /// Рабочий поток
@@ -46,7 +46,7 @@ namespace VrdoPdg.View.Threading
         /// <returns>Задача с результатом функции</returns>
         public Task<T> Run<T>(Func<T> function)
         {
-            TaskCompletionSource<T> completion = new TaskCompletionSource<T>(
+            TaskCompletionSource<T> completion = new(
                 TaskCreationOptions.RunContinuationsAsynchronously);
             _queue.Add(() =>
             {

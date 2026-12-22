@@ -13,39 +13,32 @@ namespace VrdoPdg.View
     /// Согласованное сохранение основного узла в БД и схеме таблиц JSON.
     /// Каталоги, резервные копии и диагностические файлы не создаются
     /// </summary>
-    internal sealed class ControlPointNodeService
+    /// <remarks>
+    /// Создает сервис сохранения узла КП
+    /// </remarks>
+    /// <param name="repository">Репозиторий с поддержкой смены узла</param>
+    /// <param name="layoutStorage">Хранилище схемы таблиц</param>
+    /// <param name="protocol">Протокол текущего сеанса</param>
+    internal sealed class ControlPointNodeService(IModelDataRepository repository,
+        IHourlyLayoutStorage layoutStorage, CalculationProtocol protocol)
     {
         /// <summary>
         /// Репозиторий справочников системы
         /// </summary>
-        private readonly IModelDataRepository _repository;
+        private readonly IModelDataRepository _repository = repository
+                ?? throw new ArgumentNullException(nameof(repository));
 
         /// <summary>
         /// Хранилище схемы таблиц
         /// </summary>
-        private readonly IHourlyLayoutStorage _layoutStorage;
+        private readonly IHourlyLayoutStorage _layoutStorage = layoutStorage
+                ?? throw new ArgumentNullException(nameof(layoutStorage));
 
         /// <summary>
         /// Протокол сообщений интерфейса
         /// </summary>
-        private readonly CalculationProtocol _protocol;
-
-        /// <summary>
-        /// Создает сервис сохранения узла КП
-        /// </summary>
-        /// <param name="repository">Репозиторий с поддержкой смены узла</param>
-        /// <param name="layoutStorage">Хранилище схемы таблиц</param>
-        /// <param name="protocol">Протокол текущего сеанса</param>
-        public ControlPointNodeService(IModelDataRepository repository,
-            IHourlyLayoutStorage layoutStorage, CalculationProtocol protocol)
-        {
-            _repository = repository
-                ?? throw new ArgumentNullException(nameof(repository));
-            _layoutStorage = layoutStorage
-                ?? throw new ArgumentNullException(nameof(layoutStorage));
-            _protocol = protocol
+        private readonly CalculationProtocol _protocol = protocol
                 ?? throw new ArgumentNullException(nameof(protocol));
-        }
 
         /// <summary>
         /// Сохраняет новый узел. При сбое JSON отменяется транзакция БД,

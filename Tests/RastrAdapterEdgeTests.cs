@@ -11,7 +11,8 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// 
+    /// Проверки таблиц и отказов адаптера ASTRALib через управляемые
+    /// подмены COM-интерфейсов
     /// </summary>
     [TestFixture]
     [SuppressMessage("Interoperability", "CA1416",
@@ -19,7 +20,8 @@ namespace VrdoPdg.Tests
     public sealed class RastrAdapterEdgeTests
     {
         /// <summary>
-        /// 
+        /// Проверяет каталог и состояния узлов, реакторов и генераторов,
+        /// включая отсутствующие и отключенные элементы
         /// </summary>
         [Test]
         public void CatalogAndStates_ReadAllThreeTables()
@@ -60,7 +62,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет диагностические результаты при закрытом адаптере,
+        /// отсутствующей таблице или неизвестном номере элемента
         /// </summary>
         [Test]
         public void MissingTablesAndRowsGiveExplicitResults()
@@ -87,7 +90,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет откат уже записанных пределов Q при отказе записи
+        /// задания напряжения
         /// </summary>
         [Test]
         public void ControlledVoltage_PartialWriteIsUndoneOnFailure()
@@ -108,7 +112,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ чтения сохраненного часа и значения по
+        /// умолчанию для null/DBNull в ячейках
         /// </summary>
         [Test]
         public void ReadFailuresReturnFalseAndNullableCellsUseDefaults()
@@ -129,9 +134,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет обработку отсутствующей COM-таблицы с сохранением
+        /// диагностической причины
         /// </summary>
-        /// <exception cref="COMException"></exception>
+        /// <exception cref="COMException">Подмена имитирует отсутствие
+        /// COM-таблицы, столбца либо отказ записи ячейки</exception>
         [Test]
         public void MissingComTableIsReportedWithoutLosingOriginalFailure()
         {
@@ -149,15 +156,22 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает адаптер над управляемыми таблицами узлов, реакторов и
+        /// генераторов с заданными отказами
         /// </summary>
-        /// <param name="nodes"></param>
-        /// <param name="reactors"></param>
-        /// <param name="generators"></param>
-        /// <param name="failWrite"></param>
-        /// <param name="failRead"></param>
-        /// <returns></returns>
-        /// <exception cref="NotSupportedException"></exception>
+        /// <param name="nodes">Возвращаемые изменяемые ячейки
+        /// таблицы узлов</param>
+        /// <param name="reactors">Возвращаемые изменяемые ячейки
+        /// таблицы реакторов</param>
+        /// <param name="generators">Возвращаемые изменяемые ячейки
+        /// таблицы генераторов</param>
+        /// <param name="failWrite">Условие имитации отказа записи
+        /// по имени столбца</param>
+        /// <param name="failRead">Нужно ли имитировать неуспешный код
+        /// чтения сохраненного часа</param>
+        /// <returns>Адаптер над подготовленными управляемыми таблицами</returns>
+        /// <exception cref="NotSupportedException">Подмена выдает исключение
+        /// при обращении к неподдерживаемой операции внешнего интерфейса</exception>
         private static RastrAdapter Adapter(
             out Dictionary<string, object?> nodes,
             out Dictionary<string, object?> reactors,
@@ -206,12 +220,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
-        /// </summary>
-        /// <param name="cells"></param>
-        /// <param name="fail"></param>
-        /// <returns></returns>
-        /// <exception cref="COMException"></exception>
+        /// Создает управляемую COM-таблицу с доступом к
+        /// изменяемым ячейкам теста</summary>
+        /// <param name="cells">Изменяемые значения ячеек по
+        /// именам столбцов</param>
+        /// <param name="fail">Условие имитации отказа записи
+        /// по имени столбца</param>
+        /// <returns>Подмена COM-таблицы с заданными ячейками</returns>
+        /// <exception cref="COMException">Подмена имитирует отсутствие
+        /// COM-таблицы, столбца либо отказ записи ячейки</exception>
         private static ITable Table(Dictionary<string, object?> cells,
             Func<string, bool>? fail)
         {
@@ -219,7 +236,7 @@ namespace VrdoPdg.Tests
             {
                 string name = (string)args![0]!;
 
-                if (!cells.ContainsKey(name))
+                if (!cells.TryGetValue(name, out object? _))
                 {
                     throw new COMException("Нет столбца");
                 }
@@ -240,6 +257,7 @@ namespace VrdoPdg.Tests
                     return cells[name];
                 });
             });
+
             return DelegateProxy.For<ITable>((method, _) =>
                 method.Name == "get_Cols" ? (object)columns : 1);
         }

@@ -14,45 +14,57 @@ namespace VrdoPdg.View.Layout
     /// энергосистемы, блоки КП, разделы и столбцы в том порядке, в котором
     /// они расположены на листах «U-500» файла «Анализ.xlsx»
     /// </summary>
-    internal sealed class HourlyLayout
+    /// <remarks>
+    /// Создает схему таблиц
+    /// </remarks>
+    /// <param name="lowerVoltageBound">Нижняя граница напряжения
+    /// на шинах, кВ</param>
+    /// <param name="upperVoltageBound">Верхняя граница напряжения
+    /// на шинах, кВ</param>
+    /// <param name="powerSystems">Энергосистемы</param>
+    internal sealed class HourlyLayout(double lowerVoltageBound,
+        double upperVoltageBound,
+        IReadOnlyList<HourlyLayoutPowerSystem> powerSystems)
     {
-        /// <summary>
-        /// Создает схему таблиц
-        /// </summary>
-        /// <param name="lowerVoltageBound">Нижняя граница напряжения
-        /// на шинах, кВ</param>
-        /// <param name="upperVoltageBound">Верхняя граница напряжения
-        /// на шинах, кВ</param>
-        /// <param name="powerSystems">Энергосистемы</param>
-        public HourlyLayout(double lowerVoltageBound,
-            double upperVoltageBound,
-            IReadOnlyList<HourlyLayoutPowerSystem> powerSystems)
+
+        /// <summary>Общие неизменяемые настройки разбора схемы.</summary>
+        private static readonly JsonSerializerOptions SerializerOptions =
+            CreateSerializerOptions();
+
+        private static JsonSerializerOptions CreateSerializerOptions()
         {
-            LowerVoltageBound = lowerVoltageBound;
-            UpperVoltageBound = upperVoltageBound;
-            PowerSystems = powerSystems;
+            JsonSerializerOptions options = new()
+            {
+                PropertyNameCaseInsensitive = true,
+                ReadCommentHandling = JsonCommentHandling.Skip,
+                AllowTrailingCommas = true,
+                RespectNullableAnnotations = true,
+                RespectRequiredConstructorParameters = true
+            };
+            options.Converters.Add(new JsonStringEnumConverter());
+            return options;
         }
 
         /// <summary>
         /// Пустая схема: таблицы не содержат объектов
         /// </summary>
         public static HourlyLayout Empty { get; } = new HourlyLayout(500, 525,
-            new HourlyLayoutPowerSystem[0]);
+            []);
 
         /// <summary>
         /// Нижняя граница напряжения на шинах КП, не заданных в БД, кВ
         /// </summary>
-        public double LowerVoltageBound { get; }
+        public double LowerVoltageBound { get; } = lowerVoltageBound;
 
         /// <summary>
         /// Верхняя граница напряжения на шинах КП, не заданных в БД, кВ
         /// </summary>
-        public double UpperVoltageBound { get; }
+        public double UpperVoltageBound { get; } = upperVoltageBound;
 
         /// <summary>
         /// Энергосистемы
         /// </summary>
-        public IReadOnlyList<HourlyLayoutPowerSystem> PowerSystems { get; }
+        public IReadOnlyList<HourlyLayoutPowerSystem> PowerSystems { get; } = powerSystems;
 
         /// <summary>
         /// Разбирает и проверяет схему таблиц в тексте JSON
@@ -63,15 +75,6 @@ namespace VrdoPdg.View.Layout
         /// корректной схемы таблиц</exception>
         public static HourlyLayout Parse(string json)
         {
-            JsonSerializerOptions options = new JsonSerializerOptions
-            {
-                PropertyNameCaseInsensitive = true,
-                ReadCommentHandling = JsonCommentHandling.Skip,
-                AllowTrailingCommas = true,
-                RespectNullableAnnotations = true,
-                RespectRequiredConstructorParameters = true
-            };
-            options.Converters.Add(new JsonStringEnumConverter());
             HourlyLayout? layout;
 
             try
@@ -87,7 +90,7 @@ namespace VrdoPdg.View.Layout
                         AllowTrailingCommas = true
                     });
                 ReadBlocks(document);
-                layout = document?.Deserialize<HourlyLayout>(options);
+                layout = document?.Deserialize<HourlyLayout>(SerializerOptions);
             }
             catch (Exception exception) when (exception is IOException ||
                 exception is UnauthorizedAccessException ||
@@ -189,11 +192,11 @@ namespace VrdoPdg.View.Layout
         public ObservedObjects GetObservedObjects()
         {
             List<HourlyLayoutColumn> columns =
-                PowerSystems.SelectMany(powerSystem =>
+                [.. PowerSystems.SelectMany(powerSystem =>
                 powerSystem.Blocks).SelectMany(block =>
                 block).SelectMany(controlPoint =>
                 controlPoint.Groups).SelectMany(group =>
-                group.Columns).ToList();
+                group.Columns)];
 
             return new ObservedObjects(columns.Where(column =>
                 !column.IsReactor).Select(column => column.Number),

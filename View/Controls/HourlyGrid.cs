@@ -70,25 +70,24 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Диапазоны столбцов КП
         /// </summary>
-        private readonly List<GroupRange> _ranges = new List<GroupRange>();
+        private readonly List<GroupRange> _ranges = [];
 
         /// <summary>
         /// Смещения столбцов значений от правой границы столбца «Час»
         /// </summary>
-        private readonly List<int> _offsets = new List<int>();
+        private readonly List<int> _offsets = [];
 
         /// <summary>
         /// Подсказки КП и объектов по индексам столбцов, независимо от
         /// событий виртуальной таблицы
         /// </summary>
         private readonly Dictionary<int, (string Point, string Object)>
-            _toolTipTexts = new Dictionary<int,
-                (string Point, string Object)>();
+            _toolTipTexts = [];
 
         /// <summary>
         /// Подсказка с явным показом для заголовков и ячеек таблицы
         /// </summary>
-        private readonly ToolTip _cellToolTip = new ToolTip
+        private readonly ToolTip _cellToolTip = new()
         {
             ShowAlways = true
         };
@@ -96,7 +95,7 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Задержка показа после наведения на объект
         /// </summary>
-        private readonly Timer _toolTipTimer = new Timer();
+        private readonly Timer _toolTipTimer = new();
 
         /// <summary>
         /// Текст текущей подсказки; пустая строка означает отсутствие цели
@@ -169,7 +168,7 @@ namespace VrdoPdg.View.Controls
                 string description =
                     model.GetControlPointDescription(controlPoint);
                 int first = Columns.Count;
-                List<SectionRange> sections = new List<SectionRange>();
+                List<SectionRange> sections = [];
 
                 foreach (HourlyLayoutGroup group in controlPoint.Groups)
                 {
@@ -178,7 +177,7 @@ namespace VrdoPdg.View.Controls
                     foreach (HourlyLayoutColumn source in group.Columns)
                     {
                         HourlyColumn column =
-                            new HourlyColumn(controlPoint, group, source);
+                            new(controlPoint, group, source);
                         AddColumn(
                             column, columnWidth, column.NumberText, false);
                         _toolTipTexts.Add(
@@ -261,7 +260,7 @@ namespace VrdoPdg.View.Controls
             }
 
             int frozenWidth = Columns[0].Width;
-            Rectangle area = new Rectangle(frozenWidth, 0,
+            Rectangle area = new(frozenWidth, 0,
                 Math.Max(0, ClientSize.Width - frozenWidth), BandHeight * 2);
             Graphics graphics = e.Graphics;
             graphics.SetClip(area);
@@ -277,7 +276,7 @@ namespace VrdoPdg.View.Controls
                 }
 
                 Rectangle title =
-                    new Rectangle(left, 0, right - left, BandHeight);
+                    new(left, 0, right - left, BandHeight);
                 FillBand(graphics, title);
                 Rectangle visibleTitle = Rectangle.Intersect(title, area);
                 TextRenderer.DrawText(graphics, range.ControlPoint.Name,
@@ -289,20 +288,18 @@ namespace VrdoPdg.View.Controls
                 foreach (SectionRange section in range.Sections)
                 {
                     int sectionLeft = GetColumnLeft(section.First);
-                    Rectangle bounds = new Rectangle(sectionLeft, BandHeight,
+                    Rectangle bounds = new(sectionLeft, BandHeight,
                         GetColumnRight(section.Last) - sectionLeft,
                         BandHeight);
                     DrawSection(graphics, bounds, area, section.Caption,
                         GetSectionColor(section.Caption));
                 }
 
-                using (Pen pen = new Pen(Palette.Border))
-                {
-                    graphics.DrawLine(
-                        pen, left, BandHeight - 1, right, BandHeight - 1);
-                    graphics.DrawLine(
-                        pen, left, 0, left, ColumnHeadersHeight);
-                }
+                using Pen pen = new(Palette.Border);
+                graphics.DrawLine(
+                    pen, left, BandHeight - 1, right, BandHeight - 1);
+                graphics.DrawLine(
+                    pen, left, 0, left, ColumnHeadersHeight);
             }
 
             graphics.ResetClip();
@@ -494,10 +491,8 @@ namespace VrdoPdg.View.Controls
         /// <param name="bounds">Область</param>
         private static void FillBand(Graphics graphics, Rectangle bounds)
         {
-            using (SolidBrush brush = new SolidBrush(Palette.SurfaceRaised))
-            {
-                graphics.FillRectangle(brush, bounds);
-            }
+            using SolidBrush brush = new(Palette.SurfaceRaised);
+            graphics.FillRectangle(brush, bounds);
         }
 
         /// <summary>
@@ -563,8 +558,8 @@ namespace VrdoPdg.View.Controls
             string headerText, bool isFrozen)
         {
             DataGridViewTextBoxColumn gridColumn =
-                new DataGridViewTextBoxColumn
-            {
+                new()
+                {
                 HeaderText = headerText,
                 Width = width,
                 MinimumWidth = width,
@@ -639,7 +634,7 @@ namespace VrdoPdg.View.Controls
             }
             else
             {
-                Rectangle numberBand = new Rectangle(bounds.X,
+                Rectangle numberBand = new(bounds.X,
                     bounds.Bottom - BandHeight, bounds.Width, BandHeight);
                 TextRenderer.DrawText(graphics, column.NumberText,
                     UiFonts.Monospace(9f), numberBand, Palette.TextSecondary,
@@ -663,7 +658,7 @@ namespace VrdoPdg.View.Controls
             HourlyColumn column, int columnIndex, int hour)
         {
             HourlyTableModel model = _model!;
-            using (SolidBrush brush = new SolidBrush(hour % 2 == 0
+            using (SolidBrush brush = new(hour % 2 == 0
                 ? _alternateBack
                 : Palette.Background))
             {
@@ -692,19 +687,17 @@ namespace VrdoPdg.View.Controls
                     int height = index == count - 1
                         ? bounds.Bottom - top
                         : partHeight;
-                    Rectangle part = new Rectangle(
+                    Rectangle part = new(
                         bounds.Left, top, bounds.Width, height);
                     CellText value = GetCellText(
                         column, index, hour, count > 1 ? index : -1);
 
                     if (value.BackColor.HasValue)
                     {
-                        using (SolidBrush brush =
-                            new SolidBrush(value.BackColor.Value))
-                        {
-                            graphics.FillRectangle(
-                                brush, Rectangle.Inflate(part, -1, -1));
-                        }
+                        using SolidBrush brush =
+                            new(value.BackColor.Value);
+                        graphics.FillRectangle(
+                            brush, Rectangle.Inflate(part, -1, -1));
                     }
 
                     bool isDifferent = index > 0 && firstText != value.Text;
@@ -736,21 +729,19 @@ namespace VrdoPdg.View.Controls
         private void DrawCellLines(Graphics graphics, Rectangle bounds,
             HourlyColumn column, int columnIndex)
         {
-            using (Pen pen = new Pen(Palette.Border))
-            {
-                graphics.DrawLine(pen, bounds.Left, bounds.Bottom - 1,
-                    bounds.Right, bounds.Bottom - 1);
+            using Pen pen = new(Palette.Border);
+            graphics.DrawLine(pen, bounds.Left, bounds.Bottom - 1,
+                bounds.Right, bounds.Bottom - 1);
 
-                if (column.IsHour)
-                {
-                    graphics.DrawLine(pen, bounds.Right - 1, bounds.Top,
-                        bounds.Right - 1, bounds.Bottom);
-                }
-                else if (IsGroupStart(columnIndex))
-                {
-                    graphics.DrawLine(pen, bounds.Left, bounds.Top,
-                        bounds.Left, bounds.Bottom);
-                }
+            if (column.IsHour)
+            {
+                graphics.DrawLine(pen, bounds.Right - 1, bounds.Top,
+                    bounds.Right - 1, bounds.Bottom);
+            }
+            else if (IsGroupStart(columnIndex))
+            {
+                graphics.DrawLine(pen, bounds.Left, bounds.Top,
+                    bounds.Left, bounds.Bottom);
             }
         }
 
@@ -963,13 +954,13 @@ namespace VrdoPdg.View.Controls
             /// Значение объекта, не найденного в МТ
             /// </summary>
             public static CellText Missing =>
-                new CellText("—", Palette.TextMuted, null);
+                new("—", Palette.TextMuted, null);
 
             /// <summary>
             /// Значение отключенного узла или реактора
             /// </summary>
             public static CellText Off =>
-                new CellText("Откл", Palette.TextMuted, null);
+                new("Откл", Palette.TextMuted, null);
 
             /// <summary>
             /// Текст

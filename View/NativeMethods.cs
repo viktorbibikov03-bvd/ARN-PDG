@@ -7,7 +7,7 @@ namespace VrdoPdg.View
     /// Функции Windows API, используемые интерфейсом: оформление окон
     /// средствами DWM и перетаскивание окна без рамки
     /// </summary>
-    internal static class NativeMethods
+    internal static partial class NativeMethods
     {
         /// <summary>
         /// Сообщение WM_NCHITTEST: определение области окна под указателем
@@ -40,17 +40,17 @@ namespace VrdoPdg.View
         /// <param name="value">Значение</param>
         /// <param name="size">Размер значения</param>
         /// <returns>Код результата HRESULT</returns>
-        [DllImport("dwmapi.dll")]
-        public static extern int DwmSetWindowAttribute(
+        [LibraryImport("dwmapi.dll")]
+        public static partial int DwmSetWindowAttribute(
             IntPtr hwnd, int attribute, ref int value, int size);
 
         /// <summary>
         /// Освобождает захват мыши
         /// </summary>
         /// <returns><c>true</c>, если захват освобожден</returns>
-        [DllImport("user32.dll")]
+        [LibraryImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
-        public static extern bool ReleaseCapture();
+        public static partial bool ReleaseCapture();
 
         /// <summary>
         /// Отправляет сообщение окну
@@ -60,8 +60,8 @@ namespace VrdoPdg.View
         /// <param name="wParam">Первый параметр сообщения</param>
         /// <param name="lParam">Второй параметр сообщения</param>
         /// <returns>Результат обработки сообщения</returns>
-        [DllImport("user32.dll")]
-        public static extern IntPtr SendMessage(
+        [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
+        public static partial IntPtr SendMessage(
             IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);
     }
 }

@@ -46,84 +46,13 @@ namespace VrdoPdg.Infrastructure
                         "Повторно загрузите исходные данные.");
                 }
 
-                var byLine = source.Records.ToDictionary(
-                    record => record.LineNumber);
-                var parts = new List<string>();
-                var records = new List<SmpSmzuRecord>();
-                bool changed = false;
-
-                for (int index = 0; index < original.Length; index += 2)
+                var update = BuildVoltageUpdate(original, source, nodeNumber,
+                    hour, voltage);
+                if (update.Text != null)
                 {
-                    string newline = index + 1 < original.Length
-                        ? original[index + 1]
-                        : string.Empty;
-
-                    if (!byLine.TryGetValue(
-                        index / 2 + 1, out SmpSmzuRecord? record))
-                    {
-                        parts.Add(original[index]);
-                        parts.Add(newline);
-                        continue;
-                    }
-
-                    bool matches = record.Type ==
-                        SmpSmzuRecordType.NodeVoltage &&
-                        record.Address1 == nodeNumber &&
-                        record.StartHour <= hour && hour <= record.EndHour &&
-                        record.Value1 != voltage;
-
-                    if (!matches)
-                    {
-                        int lineNumber = parts.Count / 2 + 1;
-                        records.Add(lineNumber == record.LineNumber
-                            ? record
-                            : new SmpSmzuRecord(record.TypeCode,
-                                record.StartHour, record.EndHour,
-                                record.Address1, record.Address2,
-                                record.Address3, record.Value1, record.Value2,
-                                record.Value3, lineNumber));
-
-                        parts.Add(original[index]);
-                        parts.Add(newline);
-                        continue;
-                    }
-
-                    changed = true;
-                    string[] fields = original[index].Split(';');
-                    string divider = newline.Length == 0
-                        ? source.NewLine
-                        : newline;
-
-                    if (record.StartHour < hour)
-                    {
-                        AddRecord(parts, records, fields, record,
-                            record.StartHour, hour - 1, record.Value1,
-                            divider, source.DecimalSeparator);
-                    }
-
-                    AddRecord(parts, records, fields, record, hour, hour,
-                        voltage, hour < record.EndHour ? divider : newline,
-                        source.DecimalSeparator);
-
-                    if (hour < record.EndHour)
-                    {
-                        AddRecord(parts, records, fields, record, hour + 1,
-                            record.EndHour, record.Value1, newline,
-                            source.DecimalSeparator);
-                    }
+                    SaveFile(path, update.Text, source);
                 }
-
-                if (!changed)
-                {
-                    return source;
-                }
-
-                var document = new SmpSmzuDocument(GetLines(parts), records,
-                    source.NewLine, source.Encoding,
-                    source.DecimalSeparator);
-                SaveFile(path, string.Concat(parts), source);
-
-                return document;
+                return update.Document;
             }
             catch (Exception exception)when (exception is IOException ||
                 exception is UnauthorizedAccessException)
@@ -131,6 +60,106 @@ namespace VrdoPdg.Infrastructure
                 throw new DataFileException(DataFileError.AccessDenied, path,
                     "Не удалось сохранить задание генератора в smp_vzd.csv: "
                     + exception.Message, exception);
+            }
+        }
+
+        /// <summary>Преобразует записи в памяти; null Text означает отсутствие изменения.</summary>
+        private static (SmpSmzuDocument Document, string? Text) BuildVoltageUpdate(
+            string[] original, SmpSmzuDocument source, int nodeNumber,
+            int hour, double voltage)
+        {
+            var byLine = source.Records.ToDictionary(
+                record => record.LineNumber);
+            var parts = new List<string>();
+            var records = new List<SmpSmzuRecord>();
+            bool changed = false;
+
+            for (int index = 0; index < original.Length; index += 2)
+            {
+                string newline = index + 1 < original.Length
+                    ? original[index + 1]
+                    : string.Empty;
+
+                if (!byLine.TryGetValue(
+                    index / 2 + 1, out SmpSmzuRecord? record))
+                {
+                    parts.Add(original[index]);
+                    parts.Add(newline);
+                    continue;
+                }
+
+                bool matches = NeedsVoltageChange(record, nodeNumber, hour, voltage);
+
+                if (!matches)
+                {
+                    int lineNumber = parts.Count / 2 + 1;
+                    records.Add(lineNumber == record.LineNumber
+                        ? record
+                        : new SmpSmzuRecord(record.TypeCode,
+                            record.StartHour, record.EndHour,
+                            record.Address1, record.Address2,
+                            record.Address3, record.Value1, record.Value2,
+                            record.Value3, lineNumber));
+
+                    parts.Add(original[index]);
+                    parts.Add(newline);
+                    continue;
+                }
+
+                changed = true;
+                AppendVoltageChange(parts, records, original[index], newline,
+                    source, record, hour, voltage);
+            }
+
+            if (!changed)
+            {
+                return (source, null);
+            }
+
+            var document = new SmpSmzuDocument(GetLines(parts), records,
+                source.NewLine, source.Encoding,
+                source.DecimalSeparator);
+            return (document, string.Concat(parts));
+        }
+
+        /// <summary>Выбирает только отличающееся задание нужного узла и часа.</summary>
+        private static bool NeedsVoltageChange(SmpSmzuRecord record,
+            int nodeNumber, int hour, double voltage)
+        {
+            return record.Type ==
+                SmpSmzuRecordType.NodeVoltage &&
+                record.Address1 == nodeNumber &&
+                record.StartHour <= hour && hour <= record.EndHour &&
+                record.Value1 != voltage;
+        }
+
+        /// <summary>Разбивает интервал на неизмененные части и одно принятое задание.</summary>
+        private static void AppendVoltageChange(List<string> parts,
+            List<SmpSmzuRecord> records, string line, string newline,
+            SmpSmzuDocument source, SmpSmzuRecord record, int hour,
+            double voltage)
+        {
+            string[] fields = line.Split(';');
+            string divider = newline.Length == 0
+                ? source.NewLine
+                : newline;
+
+            if (record.StartHour < hour)
+            {
+                AddRecord(parts, records, fields, record,
+                    record.StartHour, hour - 1, record.Value1,
+                    divider, source.DecimalSeparator);
+            }
+
+            AddRecord(parts, records, fields, record, hour, hour,
+                voltage, hour < record.EndHour ? divider : newline,
+                source.DecimalSeparator);
+
+            if (hour < record.EndHour)
+            {
+                AddRecord(parts, records, fields, record, hour + 1,
+                    record.EndHour, record.Value1, newline,
+                    source.DecimalSeparator);
             }
         }
 

@@ -28,7 +28,7 @@ namespace VrdoPdg.View
         /// <summary>
         /// Номера выбранных расчетов в порядке выбора
         /// </summary>
-        private readonly List<int> _selection = new List<int>();
+        private readonly List<int> _selection = [];
 
         /// <summary>
         /// Схема таблиц по часам для сравнения расчетов
@@ -39,7 +39,7 @@ namespace VrdoPdg.View
         /// Расчеты архива в порядке строк списка
         /// </summary>
         private IReadOnlyList<CalculationResult> _results =
-            new CalculationResult[0];
+            Array.Empty<CalculationResult>();
 
         /// <summary>
         /// Создает форму «Архив расчетов»
@@ -159,7 +159,7 @@ namespace VrdoPdg.View
 
             e.PaintBackground(e.CellBounds, false);
             int index = _selection.IndexOf(_results[e.RowIndex].Number);
-            Rectangle box = new Rectangle(e.CellBounds.Left + 22,
+            Rectangle box = new(e.CellBounds.Left + 22,
                 e.CellBounds.Top + (e.CellBounds.Height - 20) / 2, 20, 20);
 
             if (index >= 0)
@@ -204,11 +204,9 @@ namespace VrdoPdg.View
             List<CalculationResult> selected = _results.Where(result =>
                 _selection.Contains(result.Number)).OrderBy(result =>
                 result.Number).ToList();
-            using (ComparisonForm form = new ComparisonForm(selected[0],
-                selected[1], _layout))
-            {
-                form.ShowDialog(this);
-            }
+            using ComparisonForm form = new(selected[0],
+                selected[1], _layout);
+            form.ShowDialog(this);
         }
 
         /// <summary>

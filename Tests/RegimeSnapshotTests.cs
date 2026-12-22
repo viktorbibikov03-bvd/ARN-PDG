@@ -17,7 +17,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void CopyHour_Source_CopiesOnlyGivenHour()
         {
-            RegimeSnapshot source = new RegimeSnapshot();
+            RegimeSnapshot source = new();
 
             for (int hour = 1; hour <= 2; hour++)
             {
@@ -30,7 +30,7 @@ namespace VrdoPdg.Tests
                     9, hour, true));
             }
 
-            RegimeSnapshot target = new RegimeSnapshot();
+            RegimeSnapshot target = new();
             target.CopyHour(source, 2);
 
             Assert.That(target.GetVoltage(564, 2), Is.EqualTo(512));

@@ -46,8 +46,8 @@ namespace VrdoPdg.Tests
                 scenario.Adapter.SetBaseVoltage(otherNode, 500.5);
 
                 scenario.Repository.ControlPoints.Add(new ControlPoint(2, 1,
-                    "Другой КП", new[] { new ControlPointNode(otherNode,
-                    true) }));
+                    "Другой КП", [ new ControlPointNode(otherNode,
+                    true) ]));
 
                 scenario.Adapter.SwitchedDevices[
                     RegulationScenario.ReactorNumber] =
@@ -82,8 +82,8 @@ namespace VrdoPdg.Tests
         {
             var repository = new FakeModelDataRepository();
             repository.ControlPoints.Add(new ControlPoint(1, 1, "КП",
-                new[] { new ControlPointNode(10, true),
-                    new ControlPointNode(11, false) }));
+                [ new ControlPointNode(10, true),
+                    new ControlPointNode(11, false) ]));
             bool savedLayout = false;
 
             ControlPoint point = repository.SaveMainNode(1, 12,
@@ -96,7 +96,7 @@ namespace VrdoPdg.Tests
 
             Assert.That(savedLayout, Is.True);
             Assert.That(point.Nodes.Select(node => node.Number),
-                Is.EqualTo(new[] { 11, 12 }));
+                Is.EqualTo([11, 12]));
             Assert.That(repository.ControlPoints[0], Is.SameAs(point));
         }
 
@@ -137,7 +137,7 @@ namespace VrdoPdg.Tests
                 });
 
             Assert.That(repository.GetMandatoryPositions().Keys,
-                Is.EqualTo(new[] { 2 }));
+                Is.EqualTo([2]));
             Assert.That(repository.GetMandatoryPositions()[2],
                 Is.EqualTo(MandatoryPosition.On));
         }

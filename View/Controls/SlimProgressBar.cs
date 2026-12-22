@@ -123,7 +123,7 @@ namespace VrdoPdg.View.Controls
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
             float height = Math.Min(Height,
                 LogicalToDeviceUnits(DefaultBarHeight));
-            RectangleF track = new RectangleF(-0.5f,
+            RectangleF track = new(-0.5f,
                 ((Height - height) / 2f) - 0.5f, Width, height);
             FillBar(graphics, _trackColor, track);
 
@@ -147,14 +147,10 @@ namespace VrdoPdg.View.Controls
         private static void FillBar(
             Graphics graphics, Color color, RectangleF bounds)
         {
-            using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
-                bounds, bounds.Height / 2f))
-            {
-                using (SolidBrush brush = new SolidBrush(color))
-                {
-                    graphics.FillPath(brush, path);
-                }
-            }
+            using GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                bounds, bounds.Height / 2f);
+            using SolidBrush brush = new(color);
+            graphics.FillPath(brush, path);
         }
     }
 }

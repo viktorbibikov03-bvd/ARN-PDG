@@ -21,7 +21,8 @@ namespace VrdoPdg.Tests
     public sealed class LayoutValidationTests
     {
         /// <summary>
-        /// 
+        /// Минимальная корректная схема JSON без энергосистем
+        /// и контрольных пунктов
         /// </summary>
         private const string EmptyJson = """
             {
@@ -32,9 +33,11 @@ namespace VrdoPdg.Tests
             """;
 
         /// <summary>
-        /// 
+        /// Проверяет преобразование ошибки корневого элемента JSON
+        /// в диагностическое исключение схемы
         /// </summary>
-        /// <param name="json"></param>
+        /// <param name="json">JSON-представление значения,
+        /// подставляемого в ответ API</param>
         [TestCase("null")]
         [TestCase("{broken")]
         [TestCase("[]")]
@@ -52,9 +55,10 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение неверной структуры блока контрольных
+        /// пунктов в JSON
         /// </summary>
-        /// <param name="block"></param>
+        /// <param name="block">JSON-представление проверяемого блока схемы</param>
         [TestCase("[]")]
         [TestCase("{}")]
         [TestCase("{\"controlPoints\":null}")]
@@ -67,9 +71,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение неполных или некорректных собственных
+        /// границ напряжения КП
         /// </summary>
-        /// <param name="bounds"></param>
+        /// <param name="bounds">JSON-представление собственных
+        /// границ напряжения КП</param>
         [TestCase("\"lowerVoltageBound\":495,")]
         [TestCase("\"upperVoltageBound\":525,")]
         [TestCase("\"lowerVoltageBound\":525,\"upperVoltageBound\":495,")]
@@ -83,25 +89,25 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет заголовки таблицы и имя КП при отсутствии исходных
+        /// расчетных данных
         /// </summary>
         [Test]
         public void Model_EmptySourcesUsePointNameAndLayoutHeaders()
         {
-            var group = new HourlyLayoutGroup("U сш", new[]
-                { new HourlyLayoutColumn(VrdoPdg.Model.Storage
-                    .HourlyLayoutColumnKind.BusVoltage, 564) });
+            var group = new HourlyLayoutGroup("U сш",
+                [ new HourlyLayoutColumn(VrdoPdg.Model.Storage
+                    .HourlyLayoutColumnKind.BusVoltage, 564) ]);
 
-            var point = new HourlyLayoutControlPoint("КП", new[] { group });
+            var point = new HourlyLayoutControlPoint("КП", [group]);
 
             var system = new HourlyLayoutPowerSystem("ОЭС Сибири",
-                new IReadOnlyList<HourlyLayoutControlPoint>[]
-                { new[] { point } });
+                [[point]]);
 
-            var layout = new HourlyLayout(500, 525, new[] { system });
+            var layout = new HourlyLayout(500, 525, [system]);
 
             var model = new HourlyTableModel(layout,
-                Array.Empty<(RegimeSnapshot, SessionData)>());
+                []);
 
             Assert.That(model.PowerSystems[0].Name, Is.EqualTo("ОЭС Сибири"));
             Assert.That(group.Caption, Is.EqualTo("U сш"));
@@ -114,19 +120,21 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет обязательность схемы и источников данных при
+        /// создании модели таблицы
         /// </summary>
         [Test]
         public void Model_RequiresLayoutAndSources()
         {
             Assert.Throws<ArgumentNullException>(() => new HourlyTableModel(
-                null!, Array.Empty<(RegimeSnapshot, SessionData)>()));
+                null!, []));
             Assert.Throws<ArgumentNullException>(() => new HourlyTableModel(
                 HourlyLayout.Empty, null!));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет различение узла и реактора с одинаковым номером в
+        /// подписях объектов
         /// </summary>
         [Test]
         public void Model_ObjectNameDistinguishesNodeAndReactorWithSameNumber()
@@ -136,7 +144,7 @@ namespace VrdoPdg.Tests
             var catalog = new MegapointCatalog(
                 new Dictionary<int, string> { [9] = "Узел 9" },
                 new Dictionary<int, string> { [9] = "Реактор 9" },
-                Array.Empty<MegapointGenerator>());
+                []);
 
             var session = new SessionData(s.MegapointPath, s.SmpSmzuPath,
                 s.SmpSmzuDocument, s.PowerSystems, s.ControlPoints, s.Devices,
@@ -156,7 +164,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет обязательность зависимостей и корректность узла до
+        /// изменения БД или JSON
         /// </summary>
         [Test]
         public void NodeService_ValidatesDependenciesAndNodeBeforeWriting()
@@ -165,6 +174,7 @@ namespace VrdoPdg.Tests
             string path = Path.Combine(Path.GetTempPath(),
                 "vrdo_node_" + Guid.NewGuid().ToString("N") + ".json");
             File.WriteAllText(path, EmptyJson);
+
             try
             {
                 var storage = new HourlyLayoutStorage(path);
@@ -190,11 +200,11 @@ namespace VrdoPdg.Tests
                 var catalog = new MegapointCatalog(
                     new Dictionary<int, string> { [565] = "Новый узел" },
                     new Dictionary<int, string>(),
-                    Array.Empty<MegapointGenerator>());
+                    []);
 
-                var result = service.Save(1, 565, catalog);
-                Assert.That(result.Point.MainNode!.Number, Is.EqualTo(565));
-                Assert.That(result.Layout.GetObservedObjects().NodeNumbers,
+                var (Point, Layout) = service.Save(1, 565, catalog);
+                Assert.That(Point.MainNode!.Number, Is.EqualTo(565));
+                Assert.That(Layout.GetObservedObjects().NodeNumbers,
                     Does.Contain(565));
             }
             finally

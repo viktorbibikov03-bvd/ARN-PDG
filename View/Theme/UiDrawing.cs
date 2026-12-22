@@ -18,13 +18,13 @@ namespace VrdoPdg.View.Theme
         public static GraphicsPath CreateRoundedRectangle(
             Rectangle bounds, int radius)
         {
-            GraphicsPath path = new GraphicsPath();
+            GraphicsPath path = new();
 
             int diameter = Math.Max(1, Math.Min(radius * 2,
                 Math.Min(bounds.Width, bounds.Height)));
 
             Rectangle arc =
-                new Rectangle(bounds.Location, new Size(diameter, diameter));
+                new(bounds.Location, new Size(diameter, diameter));
 
             path.AddArc(arc, 180, 90);
             arc.X = bounds.Right - diameter;
@@ -49,7 +49,7 @@ namespace VrdoPdg.View.Theme
         public static GraphicsPath CreateRoundedRectangle(RectangleF bounds,
             float radius)
         {
-            GraphicsPath path = new GraphicsPath();
+            GraphicsPath path = new();
             float diameter = Math.Min(radius * 2,
                 Math.Min(bounds.Width, bounds.Height));
 
@@ -60,7 +60,7 @@ namespace VrdoPdg.View.Theme
             }
 
             RectangleF arc =
-                new RectangleF(bounds.Location, new SizeF(diameter, diameter));
+                new(bounds.Location, new SizeF(diameter, diameter));
             path.AddArc(arc, 180, 90);
             arc.X = bounds.Right - diameter;
             path.AddArc(arc, 270, 90);
@@ -136,10 +136,8 @@ namespace VrdoPdg.View.Theme
 
             using (GraphicsPath path = CreateRoundedRectangle(bounds, radius))
             {
-                using (SolidBrush brush = new SolidBrush(color))
-                {
-                    graphics.FillPath(brush, path);
-                }
+                using SolidBrush brush = new(color);
+                graphics.FillPath(brush, path);
             }
 
             graphics.SmoothingMode = mode;
@@ -160,10 +158,8 @@ namespace VrdoPdg.View.Theme
 
             using (GraphicsPath path = CreateRoundedRectangle(bounds, radius))
             {
-                using (Pen pen = new Pen(color))
-                {
-                    graphics.DrawPath(pen, path);
-                }
+                using Pen pen = new(color);
+                graphics.DrawPath(pen, path);
             }
 
             graphics.SmoothingMode = mode;
@@ -183,7 +179,7 @@ namespace VrdoPdg.View.Theme
             SmoothingMode mode = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;
 
-            using (Pen pen = new Pen(color, 1.6f))
+            using (Pen pen = new(color, 1.6f))
             {
                 Point[] points = isExpanded
                     ? new[]

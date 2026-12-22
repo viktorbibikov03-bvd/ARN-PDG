@@ -94,15 +94,15 @@ namespace VrdoPdg.Tests.Fakes
         /// узел управляемого СКРМ, узел, отсутствующий в МТ, и реактор
         /// </summary>
         public static ObservedObjects Observed { get; } =
-            new ObservedObjects(new[]
-            {
+            new ObservedObjects(
+            [
                 MainNode,
                 ControlledNode,
                 MissingNode
-            }, new[]
-            {
+            ],
+            [
                 ReactorNumber
-            });
+            ]);
 
         /// <summary>
         /// Создает исходные данные
@@ -127,11 +127,11 @@ namespace VrdoPdg.Tests.Fakes
 
             Repository.PowerSystems.Add(new PowerSystem(1, "ОЭС Сибири"));
             Repository.ControlPoints.Add(new ControlPoint(ControlPointId, 1,
-                "Барнаульская", new[]
-                {
+                "Барнаульская",
+                [
                     new ControlPointNode(ExtraNode, false),
                     new ControlPointNode(MainNode, true)
-                }));
+                ]));
 
             Repository.Devices.Add(new Device(ControlledId,
                 DeviceType.Controlled, "ПС 220 кВ Светлая СШ 220 кВ",
@@ -194,14 +194,14 @@ namespace VrdoPdg.Tests.Fakes
         /// Часы, в которых состояние СКРМ задано в файле smp_smzu.csv
         /// </summary>
         public HashSet<(int DeviceId, int Hour)> FixedDeviceHours { get; } =
-            new HashSet<(int DeviceId, int Hour)>();
+            [];
 
         /// <summary>
         /// Коды объектов, для которых не задан график напряжения;
         /// для остальных объектов границы 500–525 кВ
         /// </summary>
         public HashSet<int> ControlPointsWithoutSchedule { get; } =
-            new HashSet<int>();
+            [];
 
         /// <summary>
         /// Устанавливает базовое напряжение основного узла КП в часе
@@ -221,8 +221,8 @@ namespace VrdoPdg.Tests.Fakes
         public SessionData CreateSession()
         {
             HashSet<(int DeviceId, int Hour)> fixedDeviceHours =
-                new HashSet<(int DeviceId, int Hour)>(FixedDeviceHours);
-            RegimeSnapshot initial = new RegimeSnapshot();
+                [.. FixedDeviceHours];
+            RegimeSnapshot initial = new();
 
             for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
             {
@@ -231,7 +231,7 @@ namespace VrdoPdg.Tests.Fakes
                     Repository.Devices, fixedDeviceHours, Observed, initial);
             }
 
-            List<VoltageBounds> bounds = new List<VoltageBounds>();
+            List<VoltageBounds> bounds = [];
 
             foreach (ControlPoint controlPoint in Repository.ControlPoints)
             {
@@ -245,8 +245,8 @@ namespace VrdoPdg.Tests.Fakes
                 }
             }
 
-            SmpSmzuDocument document = new SmpSmzuDocument(
-                new[] { "20;1;24;185;0;0;1;0;0" }, new SmpSmzuRecord[0],
+            SmpSmzuDocument document = new(
+                ["20;1;24;185;0;0;1;0;0"], [],
                 "\r\n", new UTF8Encoding(false), null);
 
             return new SessionData(

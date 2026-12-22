@@ -15,15 +15,17 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// 
+    /// Проверки итогового режима и резервных границ при неполных или
+    /// недоступных данных
     /// </summary>
     [TestFixture]
     public sealed class FinalAndFallbackEdgeTests
     {
         /// <summary>
-        /// 
+        /// Проверяет обработку КП без основного узла, графика или
+        /// наблюдаемого напряжения
         /// </summary>
-        /// <param name="mode"></param>
+        /// <param name="mode">Вариант проверяемого сценария</param>
         [TestCase("no-main")]
         [TestCase("no-bounds")]
         [TestCase("initially-missing")]
@@ -35,7 +37,7 @@ namespace VrdoPdg.Tests
             if (mode == "no-main")
             {
                 scenario.Repository.ControlPoints[0] = new ControlPoint(
-                    1, 1, "КП", new[] { new ControlPointNode(564, false) });
+                    1, 1, "КП", [new ControlPointNode(564, false)]);
             }
 
             if (mode == "no-bounds")
@@ -81,19 +83,24 @@ namespace VrdoPdg.Tests
 
             Assert.That(archived.ActualizedMegapointPath,
                 Is.EqualTo("actual.mptsmz"));
-            Assert.That(archived.ActualizationCsvPath, Is.EqualTo("smp_smzu.csv"));
+            Assert.That(archived.ActualizationCsvPath,
+                Is.EqualTo("smp_smzu.csv"));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение актуализированной МТ, не сохранившей
+        /// требуемое положение СКРМ
         /// </summary>
-        /// <param name="requiredOn"></param>
-        /// <param name="fromCsv"></param>
+        /// <param name="requiredOn">Требуемое состояние: true — включено,
+        /// false — отключено</param>
+        /// <param name="fromCsv">Признак задания обязательного
+        /// состояния командой CSV</param>
         [TestCase(false, false)]
         [TestCase(false, true)]
         [TestCase(true, false)]
         [TestCase(true, true)]
-        public void Final_RejectsChangedMandatoryState(bool requiredOn, bool fromCsv)
+        public void Final_RejectsChangedMandatoryState(
+            bool requiredOn, bool fromCsv)
         {
             var scenario = new RegulationScenario();
             var session = scenario.CreateSession();
@@ -112,8 +119,8 @@ namespace VrdoPdg.Tests
 
             var error = Assert.Throws<VrdoException>(() => service.Complete(
                 session, session.InitialRegime, null, CancellationToken.None,
-                new[] { new MandatoryDeviceState(
-                    device, 1, requiredOn, fromCsv) }))!;
+                [ new MandatoryDeviceState(
+                    device, 1, requiredOn, fromCsv) ]))!;
 
             Assert.That(error.Message,
                 Does.Contain("нарушено обязательное состояние"));
@@ -124,7 +131,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение актуализации при исчезновении СКРМ с
+        /// обязательным состоянием
         /// </summary>
         [Test]
         public void Final_RejectsMissingMandatoryDevice()
@@ -145,13 +153,14 @@ namespace VrdoPdg.Tests
 
             Assert.Throws<VrdoException>(() => service.Complete(session,
                 session.InitialRegime, null, CancellationToken.None,
-                new[] { new MandatoryDeviceState(device, 1, true, false) }));
+                [new MandatoryDeviceState(device, 1, true, false)]));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет, что состояние другого устройства не считается
+        /// причиной отключения основного узла КП
         /// </summary>
-        /// <param name="kind"></param>
+        /// <param name="kind">Вариант проверяемого значения или устройства</param>
         [TestCase("switched")]
         [TestCase("remote-controlled")]
         [TestCase("local-on")]
@@ -182,7 +191,7 @@ namespace VrdoPdg.Tests
 
             var result = service.Complete(session, session.InitialRegime,
                 null, CancellationToken.None,
-                new[] { new MandatoryDeviceState(device, 1, on, false) });
+                [new MandatoryDeviceState(device, 1, on, false)]);
 
             Assert.That(result.Violations, Is.Empty);
             Assert.That(result.Regime.GetVoltage(564, 1), Is.Null);
@@ -192,9 +201,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение пропусков графика и предупреждение при
+        /// неизвестном классе напряжения
         /// </summary>
-        /// <param name="nominal"></param>
+        /// <param name="nominal">Номинальное напряжение КП либо null,
+        /// если класс неизвестен</param>
         [TestCase(null)]
         [TestCase(110d)]
         public void Fallback_UnknownClassLeavesMissingHoursVisible(
@@ -203,11 +214,11 @@ namespace VrdoPdg.Tests
             var protocol = new CalculationProtocol();
 
             var point = new ControlPoint(1, 1, "КП",
-                new[] { new ControlPointNode(564, true) }, nominal);
+                [new ControlPointNode(564, true)], nominal);
 
             var result = new VoltageScheduleFallback(protocol).Merge(
-                new[] { point }, new DateTime(2026, 12, 17),
-                Array.Empty<VoltageBounds>(), Array.Empty<VoltageBounds>());
+                [point], new DateTime(2026, 12, 17),
+                [], []);
 
             Assert.That(result, Is.Empty);
             Assert.That(protocol.GetEntries().Any(entry => entry.Message ==
@@ -215,10 +226,13 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет, что ошибка чтения БД или неподдерживаемый класс
+        /// напряжения не маскируются резервным графиком
         /// </summary>
-        /// <param name="db"></param>
-        /// <exception cref="NotSupportedException"></exception>
+        /// <param name="db">Признак отказа чтения БД; иначе проверяется
+        /// неподдерживаемый класс напряжения</param>
+        /// <exception cref="NotSupportedException">Подмена выдает исключение
+        /// при обращении к неподдерживаемой операции внешнего интерфейса</exception>
         [TestCase(false)]
         [TestCase(true)]
         public void Load_FallbackFailureDoesNotSilentlyCreateNominalGraph(
@@ -246,17 +260,18 @@ namespace VrdoPdg.Tests
                 RegulationScenario.Observed);
 
             var point = new ControlPoint(1, 1, "КП",
-                new[] { new ControlPointNode(564, true) }, 110);
+                [new ControlPointNode(564, true)], 110);
 
-            var method = typeof(DataLoadService).GetMethod("ReadFallbackSchedule",
+            var method = typeof(DataLoadService).GetMethod(
+                "ReadFallbackSchedule",
                 System.Reflection.BindingFlags.Instance |
                 System.Reflection.BindingFlags.NonPublic)!;
 
             var error =
                 Assert.Throws<System.Reflection.TargetInvocationException>(
                     () => method.Invoke(loader,
-                        new object?[] { new[] { point }, new DateTime(
-                            2026, 12, 17), null, null }))!;
+                        [ new[] { point }, new DateTime(
+                            2026, 12, 17), null, null ]))!;
 
             Assert.That(error.InnerException, Is.TypeOf<VrdoException>());
 

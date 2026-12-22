@@ -20,7 +20,9 @@ namespace VrdoPdg.Tests
     [TestFixture]
     public sealed class LayoutWrapperRemovalTests
     {
-        /// <summary>Прежний формат с двумя отдельными блоками.</summary>
+        /// <summary>
+        /// Прежний формат с двумя отдельными блоками
+        /// </summary>
         private const string LayoutJson = """
             {
               "lowerVoltageBound": 500,
@@ -98,9 +100,9 @@ namespace VrdoPdg.Tests
             Assert.That(layout.PowerSystems[0].Blocks[1][0].LowerVoltageBound,
                 Is.EqualTo(220));
             Assert.That(layout.GetObservedObjects().NodeNumbers,
-                Is.EqualTo(new[] { 564, 7000 }));
+                Is.EqualTo([564, 7000]));
             Assert.That(layout.GetObservedObjects().ReactorNumbers,
-                Is.EqualTo(new[] { 9 }));
+                Is.EqualTo([9]));
         }
 
         /// <summary>
@@ -149,7 +151,7 @@ namespace VrdoPdg.Tests
                     scenario.Repository, new HourlyLayoutStorage(path),
                     scenario.Protocol);
 
-                var saved = service.Save(1, 565, null);
+                var (Point, Layout) = service.Save(1, 565, null);
                 JsonNode root = JsonNode.Parse(File.ReadAllText(path))!;
                 JsonArray blocks =
                     root["powerSystems"]![0]!["blocks"]!.AsArray();
@@ -162,7 +164,7 @@ namespace VrdoPdg.Tests
                 Assert.That(blocks[0]!["controlPoints"],
                     Is.TypeOf<JsonArray>());
 
-                Assert.That(saved.Layout.PowerSystems[0].Blocks[0][0]
+                Assert.That(Layout.PowerSystems[0].Blocks[0][0]
                     .Groups[0].Columns[0].Number, Is.EqualTo(565));
 
                 var loaded = HourlyLayout.Parse(
@@ -189,11 +191,11 @@ namespace VrdoPdg.Tests
 
             var firstResult = new CalculationResult(1, DateTime.Now,
                 DateTime.Now, first, first.InitialRegime,
-                Array.Empty<UnresolvedViolation>());
+                []);
 
             var secondResult = new CalculationResult(2, DateTime.Now,
                 DateTime.Now, second, second.InitialRegime,
-                Array.Empty<UnresolvedViolation>());
+                []);
 
             HourlyLayout layout = HourlyLayout.Parse(LayoutJson);
             var point = layout.PowerSystems[0].Blocks[0][0];
@@ -241,10 +243,10 @@ namespace VrdoPdg.Tests
             var catalog = new MegapointCatalog(new Dictionary<int, string>
             {
                 [564] = name
-            }, new Dictionary<int, string>(), new MegapointGenerator[0]);
+            }, new Dictionary<int, string>(), []);
 
             return new SessionData(source.MegapointPath, source.SmpSmzuPath,
-                source.SmpSmzuDocument, source.PowerSystems, new[] { point },
+                source.SmpSmzuDocument, source.PowerSystems, [point],
                 source.Devices, new VoltageSchedule(bounds),
                 source.InitialRegime, new Dictionary<int, int>(),
                 source.FixedDeviceHours, source.LoadedAt, catalog);

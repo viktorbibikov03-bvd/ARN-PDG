@@ -33,7 +33,7 @@ namespace VrdoPdg.View
         /// «1 час 2 минуты 0 секунд»</returns>
         public static string Duration(TimeSpan duration)
         {
-            List<string> parts = new List<string>();
+            List<string> parts = [];
             int hours = duration.Days * 24 + duration.Hours;
 
             if (hours > 0)

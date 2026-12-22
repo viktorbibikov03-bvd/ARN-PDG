@@ -38,7 +38,7 @@ namespace VrdoPdg.View
             Application.SetCompatibleTextRenderingDefault(false);
             AppSettings settings = AppSettings.Load(Path.Combine(
                 AppContext.BaseDirectory, AppSettings.FileName));
-            ModelDataRepository repository = new ModelDataRepository(
+            ModelDataRepository repository = new(
                 settings.GetDatabasePath());
 
             try
@@ -66,47 +66,45 @@ namespace VrdoPdg.View
             ObservedObjects observedObjects =
                 hourlyLayout.GetObservedObjects();
 
-            using (StaWorker worker = new StaWorker())
+            using StaWorker worker = new();
+            RastrAdapter rastrAdapter = new();
+
+            try
             {
-                RastrAdapter rastrAdapter = new RastrAdapter();
+                CalculationProtocol protocol = new();
 
-                try
-                {
-                    CalculationProtocol protocol = new CalculationProtocol();
+                CalculationArchiveService archive =
+                    new();
 
-                    CalculationArchiveService archive =
-                        new CalculationArchiveService();
+                SmpSmzuCsvWriter csvWriter =
+                    new(settings.GetCsvDecimalSeparator());
 
-                    SmpSmzuCsvWriter csvWriter =
-                        new SmpSmzuCsvWriter(settings.GetCsvDecimalSeparator());
+                FinalActualizationService finalActualization =
+                    new(rastrAdapter, csvWriter,
+                        protocol, observedObjects);
 
-                    FinalActualizationService finalActualization =
-                        new FinalActualizationService(rastrAdapter, csvWriter,
-                            protocol, observedObjects);
+                ICkModel ckModel = CreateCkModel(settings, protocol);
+                using IDisposable? apiScope = ckModel as IDisposable;
 
-                    ICkModel ckModel = CreateCkModel(settings, protocol);
-                    using IDisposable? apiScope = ckModel as IDisposable;
+                AppServices services = new(settings, worker,
+                    protocol, archive, new DataLoadService(rastrAdapter,
+                        repository, ckModel, new SmpSmzuCsvReader(),
+                        protocol, observedObjects),
+                    new VoltageRegulationService(rastrAdapter, repository,
+                    archive, protocol, observedObjects,
+                        new SmpVzdCsvWriter(), finalActualization),
+                    new ResultExportService(csvWriter, protocol),
+                    new EfficiencyTableService(repository, protocol),
+                    hourlyLayout, new MandatoryPositionService(repository,
+                        protocol), new ControlPointNodeService(repository,
+                        layoutStorage, protocol),
+                    observedObjects);
 
-                    AppServices services = new AppServices(settings, worker,
-                        protocol, archive, new DataLoadService(rastrAdapter,
-                            repository, ckModel, new SmpSmzuCsvReader(),
-                            protocol, observedObjects),
-                        new VoltageRegulationService(rastrAdapter, repository,
-                        archive, protocol, observedObjects,
-                            new SmpVzdCsvWriter(), finalActualization),
-                        new ResultExportService(csvWriter, protocol),
-                        new EfficiencyTableService(repository, protocol),
-                        hourlyLayout, new MandatoryPositionService(repository,
-                            protocol), new ControlPointNodeService(repository,
-                            layoutStorage, protocol),
-                        observedObjects);
-
-                    Application.Run(new MainForm(services));
-                }
-                finally
-                {
-                    worker.Run(rastrAdapter.Dispose).Wait(_shutdownTimeout);
-                }
+                Application.Run(new MainForm(services));
+            }
+            finally
+            {
+                worker.Run(rastrAdapter.Dispose).Wait(_shutdownTimeout);
             }
         }
 
@@ -131,9 +129,8 @@ namespace VrdoPdg.View
 
             List<(string ControlPointName, double LowerBound,
                 double UpperBound)> controlPointBounds =
-                    new List<(string ControlPointName, double LowerBound,
-                        double UpperBound)>();
-            List<string> errors = new List<string>();
+                    [];
+            List<string> errors = [];
 
             foreach (ControlPointBoundsSetting setting in
                 settings.ControlPointBounds)
@@ -175,7 +172,7 @@ namespace VrdoPdg.View
         /// <param name="path">Путь схемы для сообщения об ошибке</param>
         /// <returns>Схема таблиц</returns>
         private static HourlyLayout LoadHourlyLayout(
-            IHourlyLayoutStorage storage, string path)
+            HourlyLayoutStorage storage, string path)
         {
             try
             {

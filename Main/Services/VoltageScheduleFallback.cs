@@ -61,88 +61,11 @@ namespace VrdoPdg.Model.Services
 
             foreach (ControlPoint cp in controlPoints)
             {
-                double? nominal = cp.NominalVoltage;
-                double? low = nominal.HasValue &&
-                    Math.Abs(nominal.Value - 500) < 0.01
-                        ? 500
-                        : nominal.HasValue &&
-                    Math.Abs(nominal.Value - 220) < 0.01
-                        ? 220
-                        : null;
-                double high = low == 220
-                    ? 252
-                    : 525;
-                var fromCache = new List<VoltageBounds>();
-                var fromDefault = new List<int>();
-                var missing = new List<int>();
-
-                for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
-                {
-                    VoltageBounds? bounds = api.GetBounds(cp.Id, hour);
-
-                    if (bounds != null)
-                    {
-                        apiHours++;
-                    }
-                    else
-                    {
-                        bounds = cache.GetBounds(cp.Id, hour);
-
-                        if (bounds != null)
-                        {
-                            fromCache.Add(bounds);
-                            cacheHours++;
-                        }
-                        else if (low.HasValue)
-                        {
-                            bounds = new VoltageBounds(cp.Id, hour,
-                                low.Value, high, DateTime.Now, date.Date);
-                            fromDefault.Add(hour);
-                            defaultHours++;
-                        }
-                    }
-
-                    if (bounds == null)
-                    {
-                        missing.Add(hour);
-                    }
-                    else
-                    {
-                        result.Add(bounds);
-                    }
-                }
-
-                if (fromCache.Count > 0)
-                {
-                    _protocol.AddGrouped(ref cacheGroup, ProtocolTag.Info,
-                        "Последние границы из БД", cp.Name,
-                        "часы: " + string.Join(", ",
-                        fromCache.Select(item => item.Hour)) +
-                        "; даты графиков: " + string.Join(", ",
-                        fromCache.Select(item => item.ScheduleDate?.
-                            ToString("dd.MM.yyyy") ?? "без даты").Distinct()) +
-                            "; получены: " + fromCache.Max(item =>
-                                item.ReceivedAt).
-                                    ToString("dd.MM.yyyy HH:mm:ss"), parent);
-                }
-
-                if (fromDefault.Count > 0)
-                {
-                    _protocol.AddGrouped(ref defaultGroup, ProtocolTag.Info,
-                        "Границы по классу напряжений", cp.Name,
-                        "Uном: " + nominal + "; " + low + "–" + high +
-                        " кВ; часы: " + string.Join(", ", fromDefault), parent);
-                }
-
-                if (missing.Count > 0)
-                {
-                    _protocol.AddGrouped(ref missingGroup,
-                        ProtocolTag.Warning,
-                        "Не определены границы напряжения КП", cp.Name,
-                        "нет данных API/БД; Uном: " +
-                        (nominal?.ToString() ?? "неизвестно") +
-                        "; часы: " + string.Join(", ", missing), parent);
-                }
+                var counts = MergePoint(cp, date, api, cache, result, parent,
+                    ref cacheGroup, ref defaultGroup, ref missingGroup);
+                apiHours += counts.Api;
+                cacheHours += counts.Cache;
+                defaultHours += counts.Default;
             }
 
             _protocol.Add(ProtocolTag.Info,
@@ -151,6 +74,106 @@ namespace VrdoPdg.Model.Services
                 "; по классу: " + defaultHours, parent);
 
             return result;
+        }
+
+        /// <summary>Заполняет часы одного КП и сохраняет происхождение границ в протоколе.</summary>
+        private (int Api, int Cache, int Default) MergePoint(ControlPoint cp,
+            DateTime date, VoltageSchedule api, VoltageSchedule cache,
+            List<VoltageBounds> result, ProtocolEntry? parent,
+            ref ProtocolEntry? cacheGroup, ref ProtocolEntry? defaultGroup,
+            ref ProtocolEntry? missingGroup)
+        {
+            int apiHours = 0;
+            int cacheHours = 0;
+            int defaultHours = 0;
+            double? nominal = cp.NominalVoltage;
+            double? low = GetDefaultLowerBound(nominal);
+            double high = low == 220
+                ? 252
+                : 525;
+            var fromCache = new List<VoltageBounds>();
+            var fromDefault = new List<int>();
+            var missing = new List<int>();
+
+            for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
+            {
+                VoltageBounds? bounds = api.GetBounds(cp.Id, hour);
+
+                if (bounds != null)
+                {
+                    apiHours++;
+                }
+                else
+                {
+                    bounds = cache.GetBounds(cp.Id, hour);
+
+                    if (bounds != null)
+                    {
+                        fromCache.Add(bounds);
+                        cacheHours++;
+                    }
+                    else if (low.HasValue)
+                    {
+                        bounds = new VoltageBounds(cp.Id, hour,
+                            low.Value, high, DateTime.Now, date.Date);
+                        fromDefault.Add(hour);
+                        defaultHours++;
+                    }
+                }
+
+                if (bounds == null)
+                {
+                    missing.Add(hour);
+                }
+                else
+                {
+                    result.Add(bounds);
+                }
+            }
+
+            if (fromCache.Count > 0)
+            {
+                _protocol.AddGrouped(ref cacheGroup, ProtocolTag.Info,
+                    "Последние границы из БД", cp.Name,
+                    "часы: " + string.Join(", ",
+                    fromCache.Select(item => item.Hour)) +
+                    "; даты графиков: " + string.Join(", ",
+                    fromCache.Select(item => item.ScheduleDate?.
+                        ToString("dd.MM.yyyy") ?? "без даты").Distinct()) +
+                        "; получены: " + fromCache.Max(item =>
+                            item.ReceivedAt).
+                                ToString("dd.MM.yyyy HH:mm:ss"), parent);
+            }
+
+            if (fromDefault.Count > 0)
+            {
+                _protocol.AddGrouped(ref defaultGroup, ProtocolTag.Info,
+                    "Границы по классу напряжений", cp.Name,
+                    "Uном: " + nominal + "; " + low + "–" + high +
+                    " кВ; часы: " + string.Join(", ", fromDefault), parent);
+            }
+
+            if (missing.Count > 0)
+            {
+                _protocol.AddGrouped(ref missingGroup,
+                    ProtocolTag.Warning,
+                    "Не определены границы напряжения КП", cp.Name,
+                    "нет данных API/БД; Uном: " +
+                    (nominal?.ToString() ?? "неизвестно") +
+                    "; часы: " + string.Join(", ", missing), parent);
+            }            return (apiHours, cacheHours, defaultHours);
+        }
+
+        /// <summary>Возвращает нижнюю границу только поддерживаемого класса Uном.</summary>
+        private static double? GetDefaultLowerBound(double? nominal)
+        {
+            return nominal.HasValue &&
+                Math.Abs(nominal.Value - 500) < 0.01
+                    ? 500
+                    : nominal.HasValue &&
+                Math.Abs(nominal.Value - 220) < 0.01
+                    ? 220
+                    : null;
         }
 
         /// <summary>

@@ -46,42 +46,42 @@ namespace VrdoPdg.View.Controls
         /// Записи, полученные от сервисов и еще не выведенные на панель
         /// </summary>
         private readonly ConcurrentQueue<ProtocolEntry> _pending =
-            new ConcurrentQueue<ProtocolEntry>();
+            new();
 
         /// <summary>
         /// Узлы дерева по записям протокола
         /// </summary>
         private readonly Dictionary<ProtocolEntry, TreeNode> _nodes =
-            new Dictionary<ProtocolEntry, TreeNode>();
+            [];
 
         /// <summary>
         /// Количество вложенных записей групп
         /// </summary>
         private readonly Dictionary<ProtocolEntry, int> _descendantCounts =
-            new Dictionary<ProtocolEntry, int>();
+            [];
 
         /// <summary>
         /// Номера обработанных записей
         /// </summary>
-        private readonly HashSet<int> _processed = new HashSet<int>();
+        private readonly HashSet<int> _processed = [];
 
         /// <summary>
         /// Развернутые группы
         /// </summary>
         private readonly HashSet<ProtocolEntry> _expanded =
-            new HashSet<ProtocolEntry>();
+            [];
 
         /// <summary>
         /// Отображаемые метки
         /// </summary>
         private readonly HashSet<ProtocolTag> _enabledTags =
-            new HashSet<ProtocolTag>(ProtocolTags.All);
+            [.. ProtocolTags.All];
 
         /// <summary>
         /// Переключатели меток на панели фильтров
         /// </summary>
         private readonly Dictionary<ProtocolTag, RoundedButton> _tagButtons =
-            new Dictionary<ProtocolTag, RoundedButton>();
+            [];
 
         /// <summary>
         /// Таймер вывода новых записей
@@ -227,7 +227,7 @@ namespace VrdoPdg.View.Controls
         /// Создает горизонтальную линию-разделитель
         /// </summary>
         /// <returns>Разделитель</returns>
-        private static Control CreateLine()
+        private static Panel CreateLine()
         {
             return new Panel
             {
@@ -255,14 +255,14 @@ namespace VrdoPdg.View.Controls
         /// <returns>Панель заголовка протокола расчета</returns>
         private Panel CreateHeader(out RoundedButton expandButton)
         {
-            Panel header = new Panel
+            Panel header = new()
             {
                 Dock = DockStyle.Top,
                 Height = 60,
                 BackColor = Palette.SurfaceSunken,
                 Padding = new Padding(16, 0, 12, 0)
             };
-            Label title = new Label
+            Label title = new()
             {
                 Dock = DockStyle.Left,
                 AutoSize = false,
@@ -280,7 +280,7 @@ namespace VrdoPdg.View.Controls
             };
             UiStyle.ApplyFlat(expandButton, null);
             expandButton.Click += ExpandButton_Click;
-            RoundedButton clearButton = new RoundedButton
+            RoundedButton clearButton = new()
             {
                 Dock = DockStyle.Left,
                 Width = 140,
@@ -288,7 +288,7 @@ namespace VrdoPdg.View.Controls
             };
             UiStyle.ApplyFlat(clearButton, null);
             clearButton.Click += ClearButton_Click;
-            Panel actions = new Panel
+            Panel actions = new()
             {
                 Dock = DockStyle.Right,
                 Width = 360
@@ -306,9 +306,9 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         /// <param name="allButton">Кнопка «Все»</param>
         /// <returns>Панель фильтров</returns>
-        private Panel CreateFilterPanel(out RoundedButton allButton)
+        private FlowLayoutPanel CreateFilterPanel(out RoundedButton allButton)
         {
-            FlowLayoutPanel panel = new FlowLayoutPanel
+            FlowLayoutPanel panel = new()
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
@@ -334,7 +334,7 @@ namespace VrdoPdg.View.Controls
 
             foreach (ProtocolTag tag in ProtocolTags.All)
             {
-                RoundedButton button = new RoundedButton
+                RoundedButton button = new()
                 {
                     AutoSize = true,
                     Size = new Size(170, 50),
@@ -357,7 +357,7 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         /// <param name="button">Переключатель</param>
         /// <param name="tag">Метка</param>
-        private void StyleTagButton(RoundedButton button, ProtocolTag tag)
+        private static void StyleTagButton(RoundedButton button, ProtocolTag tag)
         {
             Color color = ProtocolTagStyle.GetForeColor(tag);
             button.BorderRadius = 8;
@@ -735,7 +735,7 @@ namespace VrdoPdg.View.Controls
             }
 
             Graphics graphics = e.Graphics;
-            Rectangle row = new Rectangle(
+            Rectangle row = new(
                 0, e.Bounds.Top, _tree.ClientSize.Width, e.Bounds.Height);
             bool isSelected = (e.State & TreeNodeStates.Selected) != 0;
             Color background = isSelected
@@ -744,7 +744,7 @@ namespace VrdoPdg.View.Controls
                     ? Color.FromArgb(22, 22, 22)
                     : Palette.SurfaceSunken;
 
-            using (SolidBrush brush = new SolidBrush(background))
+            using (SolidBrush brush = new(background))
             {
                 graphics.FillRectangle(brush, row);
             }
@@ -778,7 +778,7 @@ namespace VrdoPdg.View.Controls
             Size labelSize = TextRenderer.MeasureText(graphics, label,
                 badgeFont, Size.Empty, flags);
 
-            Rectangle badge = new Rectangle(x, centerY - 11,
+            Rectangle badge = new(x, centerY - 11,
                 Math.Max(labelSize.Width + 16, 48), 22);
 
             UiDrawing.FillRoundedRectangle(graphics,
@@ -831,7 +831,7 @@ namespace VrdoPdg.View.Controls
 
             int messageWidth = Math.Min(messageSize.Width, available);
             Rectangle messageBounds =
-                new Rectangle(x, row.Top, messageWidth, row.Height);
+                new(x, row.Top, messageWidth, row.Height);
             TextRenderer.DrawText(graphics, entry.Message, messageFont,
                 messageBounds, messageColor, flags |
                 TextFormatFlags.EndEllipsis);

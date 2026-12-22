@@ -6,28 +6,23 @@ namespace VrdoPdg.View.Layout
     /// Раздел КП в таблице по часам: «U сш», «СКРМ» или «U ген» со своими
     /// столбцами
     /// </summary>
-    internal sealed class HourlyLayoutGroup
+    /// <remarks>
+    /// Создает раздел
+    /// </remarks>
+    /// <param name="caption">Подпись раздела</param>
+    /// <param name="columns">Столбцы раздела</param>
+    internal sealed class HourlyLayoutGroup(string caption,
+        IReadOnlyList<HourlyLayoutColumn> columns)
     {
-        /// <summary>
-        /// Создает раздел
-        /// </summary>
-        /// <param name="caption">Подпись раздела</param>
-        /// <param name="columns">Столбцы раздела</param>
-        public HourlyLayoutGroup(string caption,
-            IReadOnlyList<HourlyLayoutColumn> columns)
-        {
-            Caption = caption;
-            Columns = columns;
-        }
 
         /// <summary>
         /// Подпись раздела
         /// </summary>
-        public string Caption { get; }
+        public string Caption { get; } = caption;
 
         /// <summary>
         /// Столбцы раздела
         /// </summary>
-        public IReadOnlyList<HourlyLayoutColumn> Columns { get; }
+        public IReadOnlyList<HourlyLayoutColumn> Columns { get; } = columns;
     }
 }

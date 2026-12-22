@@ -16,11 +16,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Constructor_Numbers_RemovesDuplicatesAndSorts()
         {
-            ObservedObjects observed = new ObservedObjects(
-                new[] { 6490, 564, 6490 }, new[] { 39, 9, 39 });
+            ObservedObjects observed = new(
+                [6490, 564, 6490], [39, 9, 39]);
 
-            Assert.That(observed.NodeNumbers, Is.EqualTo(new[] { 564, 6490 }));
-            Assert.That(observed.ReactorNumbers, Is.EqualTo(new[] { 9, 39 }));
+            Assert.That(observed.NodeNumbers, Is.EqualTo([564, 6490]));
+            Assert.That(observed.ReactorNumbers, Is.EqualTo([9, 39]));
         }
 
         /// <summary>
@@ -30,9 +30,9 @@ namespace VrdoPdg.Tests
         public void Constructor_NullNumbers_Throws()
         {
             Assert.Throws<ArgumentNullException>(() =>
-                new ObservedObjects(null!, new int[0]));
+                new ObservedObjects(null!, []));
             Assert.Throws<ArgumentNullException>(() =>
-                new ObservedObjects(new int[0], null!));
+                new ObservedObjects([], null!));
         }
     }
 }

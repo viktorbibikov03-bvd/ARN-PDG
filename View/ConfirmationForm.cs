@@ -65,11 +65,9 @@ namespace VrdoPdg.View
             string message, string confirmText, string cancelText,
             bool isDangerous)
         {
-            using (ConfirmationForm form = new ConfirmationForm(title,
-                message, confirmText, cancelText, isDangerous))
-            {
-                return form.ShowDialog(owner) == DialogResult.OK;
-            }
+            using ConfirmationForm form = new(title,
+                message, confirmText, cancelText, isDangerous);
+            return form.ShowDialog(owner) == DialogResult.OK;
         }
 
         /// <summary>

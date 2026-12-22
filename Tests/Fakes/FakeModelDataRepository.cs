@@ -15,54 +15,54 @@ namespace VrdoPdg.Tests.Fakes
         /// Энергосистемы
         /// </summary>
         public List<PowerSystem> PowerSystems { get; } =
-            new List<PowerSystem>();
+            [];
 
         /// <summary>
         /// КП
         /// </summary>
         public List<ControlPoint> ControlPoints { get; } =
-            new List<ControlPoint>();
+            [];
 
         /// <summary>
         /// СКРМ
         /// </summary>
-        public List<Device> Devices { get; } = new List<Device>();
+        public List<Device> Devices { get; } = [];
 
         /// <summary>
         /// Строки таблиц эффективности
         /// </summary>
         public List<EfficiencyEntry> EfficiencyEntries { get; } =
-            new List<EfficiencyEntry>();
+            [];
 
         /// <summary>
         /// Границы графиков напряжений
         /// </summary>
         public List<VoltageBounds> Schedule { get; } =
-            new List<VoltageBounds>();
+            [];
 
         /// <summary>
         /// Сохраненные напряжения в узлах
         /// </summary>
         public List<NodeVoltage> SavedVoltages { get; } =
-            new List<NodeVoltage>();
+            [];
 
         /// <summary>
         /// Сохраненные режимы СКРМ
         /// </summary>
         public List<DeviceMode> SavedModes { get; } =
-            new List<DeviceMode>();
+            [];
 
         /// <summary>
         /// Имена методов, которые завершаются ошибкой обращения к БД
         /// </summary>
         public HashSet<string> FailingMethods { get; } =
-            new HashSet<string>();
+            [];
 
         /// <summary>
         /// Обязательные состояния устройств тестовой модели
         /// </summary>
         public Dictionary<int, MandatoryPosition> MandatoryPositions
-            { get; } = new Dictionary<int, MandatoryPosition>();
+            { get; } = [];
 
         /// <inheritdoc/>
         public IReadOnlyDictionary<int, MandatoryPosition>
@@ -107,27 +107,27 @@ namespace VrdoPdg.Tests.Fakes
         /// <inheritdoc/>
         public IReadOnlyList<PowerSystem> GetPowerSystems()
         {
-            return PowerSystems.ToList();
+            return [.. PowerSystems];
         }
 
         /// <inheritdoc/>
         public IReadOnlyList<ControlPoint> GetControlPoints()
         {
             CheckFailure(nameof(GetControlPoints));
-            return ControlPoints.ToList();
+            return [.. ControlPoints];
         }
 
         /// <inheritdoc/>
         public IReadOnlyList<Device> GetDevices()
         {
-            return Devices.ToList();
+            return [.. Devices];
         }
 
         /// <inheritdoc/>
         public IReadOnlyList<EfficiencyEntry> GetEfficiencyEntries()
         {
             CheckFailure(nameof(GetEfficiencyEntries));
-            return EfficiencyEntries.ToList();
+            return [.. EfficiencyEntries];
         }
 
         /// <inheritdoc/>
@@ -137,7 +137,7 @@ namespace VrdoPdg.Tests.Fakes
             int id = Devices.Count == 0
                 ? 1
                 : Devices.Max(device => device.Id) + 1;
-            Device device = new Device(id, type, name, number, switchedKind);
+            Device device = new(id, type, name, number, switchedKind);
             Devices.Add(device);
 
             return device;
@@ -147,9 +147,7 @@ namespace VrdoPdg.Tests.Fakes
         public void SaveEfficiencyTable(int controlPointId,
             IReadOnlyList<(int DeviceId, int Priority)> priorities)
         {
-            List<EfficiencyEntry> others = EfficiencyEntries
-                .Where(entry => entry.ControlPointId != controlPointId)
-                    .ToList();
+            List<EfficiencyEntry> others = [.. EfficiencyEntries.Where(entry => entry.ControlPointId != controlPointId)];
 
             Dictionary<int, int?> defaults = EfficiencyEntries
                 .Where(entry => entry.ControlPointId == controlPointId)
@@ -159,13 +157,12 @@ namespace VrdoPdg.Tests.Fakes
             EfficiencyEntries.Clear();
             EfficiencyEntries.AddRange(others);
 
-            foreach (var priority in priorities)
+            foreach (var (DeviceId, Priority) in priorities)
             {
-                int? defaultPriority;
-                defaults.TryGetValue(priority.DeviceId, out defaultPriority);
+                defaults.TryGetValue(DeviceId, out int? defaultPriority);
                 EfficiencyEntries.Add(
-                    new EfficiencyEntry(controlPointId, priority.DeviceId,
-                        priority.Priority, defaultPriority));
+                    new EfficiencyEntry(controlPointId, DeviceId,
+                        Priority, defaultPriority));
             }
 
             foreach (KeyValuePair<int, int?> pair in defaults.Where(
@@ -181,7 +178,7 @@ namespace VrdoPdg.Tests.Fakes
         public IReadOnlyList<VoltageBounds> GetVoltageSchedule()
         {
             CheckFailure(nameof(GetVoltageSchedule));
-            return Schedule.ToList();
+            return [.. Schedule];
         }
 
         /// <inheritdoc/>

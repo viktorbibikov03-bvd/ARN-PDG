@@ -21,9 +21,11 @@ namespace VrdoPdg.Tests
     public sealed class PublicApiClientTests
     {
         /// <summary>
-        /// 
+        /// Проверяет содержимое Lua-запроса, заголовок Bearer и
+        /// повторное использование действующего токена
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Задача выполнения тестового сценария и проверок
+        /// его результата</returns>
         [Test]
         public async Task Request_SendsLuaAndReusesBearerToken()
         {
@@ -32,6 +34,7 @@ namespace VrdoPdg.Tests
             using var client = Client(_ =>
             {
                 tokens++;
+
                 return Json(
                     "{\"access_token\":\"test-token\",\"expires_in\":600}");
             }, request =>
@@ -64,9 +67,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ авторизации без запроса модели при
+        /// непригодном ответе выдачи токена
         /// </summary>
-        /// <param name="response"></param>
+        /// <param name="response">Подготавливаемое тело
+        /// HTTP-ответа авторизации</param>
         [TestCase("{}")]
         [TestCase("{\"access_token\":null}")]
         [TestCase("{\"access_token\":1}")]
@@ -85,10 +90,13 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ разбора токена без обращения к API
+        /// модели при некорректном JSON
         /// </summary>
-        /// <param name="response"></param>
-        /// <exception cref="AssertionException"></exception>
+        /// <param name="response">Подготавливаемое тело HTTP-ответа
+        /// авторизации</param>
+        /// <exception cref="AssertionException">Неожиданное обращение
+        /// к запрещенной сценарием операции считается ошибкой теста</exception>
         [TestCase("garbage")]
         [TestCase("[]")]
         public void Token_MalformedJsonFailsWithoutApi(string response)
@@ -100,11 +108,13 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет обновление или повторное использование токена
+        /// в зависимости от срока действия
         /// </summary>
-        /// <param name="expiry"></param>
-        /// <param name="count"></param>
-        /// <returns></returns>
+        /// <param name="expiry">JSON-значение срока действия токена</param>
+        /// <param name="count">Ожидаемое количество запросов нового токена</param>
+        /// <returns>Задача выполнения тестового сценария и
+        /// проверок его результата</returns>
         [TestCase("", 1)]
         [TestCase(",\"expires_in\":\"invalid\"", 1)]
         [TestCase(",\"expires_in\":\"NaN\"", 1)]
@@ -126,10 +136,13 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет единственный повтор запроса с обновлением
+        /// токена после HTTP 401
         /// </summary>
-        /// <param name="alwaysUnauthorized"></param>
-        /// <returns></returns>
+        /// <param name="alwaysUnauthorized">Нужно ли возвращать HTTP 401
+        /// после единственного обновления токена</param>
+        /// <returns>Задача выполнения тестового сценария и проверок
+        /// его результата</returns>
         [TestCase(false)]
         [TestCase(true)]
         public async Task Unauthorized_RefreshesOnce(bool alwaysUnauthorized)
@@ -165,12 +178,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет диагностирование HTTP-статуса без включения
+        /// тела ответа в сообщение ошибки
         /// </summary>
-        /// <param name="auth"></param>
+        /// <param name="auth">Нужно ли имитировать HTTP-ошибку при
+        /// авторизации; иначе ошибка возвращается запросом модели</param>
         [TestCase(true)]
         [TestCase(false)]
-        public void HttpError_PreservesStatusAndDoesNotExposeResponse(bool auth)
+        public void HttpError_PreservesStatusAndDoesNotExposeResponse(
+            bool auth)
         {
             using var client = Client(_ => auth
                 ? new HttpResponseMessage(HttpStatusCode.Forbidden)
@@ -191,9 +207,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет совместное использование одного токена параллельными
+        /// запросами клиента
         /// </summary>
-        /// <returns></returns>
+        /// <returns>Задача выполнения тестового сценария и
+        /// проверок его результата</returns>
         [Test]
         public async Task ConcurrentRequests_UseOneCachedToken()
         {
@@ -211,8 +229,8 @@ namespace VrdoPdg.Tests
                     return release.Task;
                 })), new HttpClient(new Handler(_ => Json("{}"))));
 
-            Task<string>[] requests = Enumerable.Range(0, 20)
-                .Select(_ => client.GetVoltageLimitsAsync()).ToArray();
+            Task<string>[] requests = [.. Enumerable.Range(0, 20)
+                .Select(_ => client.GetVoltageLimitsAsync())];
 
             await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
 
@@ -227,7 +245,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет освобождение HTTP-транспортов авторизации и API
+        /// вместе с клиентом
         /// </summary>
         [Test]
         public void Dispose_OwnsBothTransports()
@@ -242,9 +261,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет чтение суток ПДГ из файла и отклонение текста,
+        /// не соответствующего формату даты
         /// </summary>
-        /// <param name="valid"></param>
+        /// <param name="valid">Признак корректного содержимого
+        /// файла даты ПДГ</param>
         [TestCase(false)]
         [TestCase(true)]
         public void Model_ReadsDateFromFileAndRejectsBadDates(bool valid)
@@ -269,8 +290,11 @@ namespace VrdoPdg.Tests
                         Is.EqualTo(new DateTime(2026, 12, 17)));
                 }
                 else
+                {
                     Assert.Throws<InvalidDataException>(() =>
                         model.GetScheduleDate());
+                }
+
                 Assert.That(model.UseFallbackBounds, Is.True);
                 Assert.That(model.SourceName, Does.Contain("actual"));
             }
@@ -281,7 +305,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет запрос графиков через переданный транспорт и
+        /// обновление фактической версии модели
         /// </summary>
         [Test]
         public void Model_UsesInjectedTransportForScheduleRequest()
@@ -293,13 +318,14 @@ namespace VrdoPdg.Tests
             using var model = new PublicApiCkModel(new PublicApiSettings(),
                 new CalculationProtocol(), transport);
 
-            Assert.That(model.GetVoltageSchedule(Array.Empty<ControlPoint>(),
+            Assert.That(model.GetVoltageSchedule([],
                 new DateTime(2026, 12, 17)), Is.Empty);
             Assert.That(model.SourceName, Does.EndWith("версия 7"));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет явную дату из настроек и отказ обращения при
+        /// неверной конфигурации подключения
         /// </summary>
         [Test]
         public void Model_ExplicitDateAndInvalidConnectionAreValidated()
@@ -314,11 +340,12 @@ namespace VrdoPdg.Tests
                 Is.EqualTo(new DateTime(2026, 12, 17)));
             settings.TimeoutSeconds = 0;
             Assert.Throws<ArgumentException>(() => model.GetVoltageSchedule(
-                Array.Empty<ControlPoint>(), new DateTime(2026, 12, 17)));
+                [], new DateTime(2026, 12, 17)));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отображение настроенной версии модели до
+        /// первого успешного ответа API
         /// </summary>
         [Test]
         public void Model_BeforeFirstRequestUsesConfiguredVersion()
@@ -333,7 +360,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет диагностирование пустого файла даты ПДГ
         /// </summary>
         [Test]
         public void Model_EmptyDateFileReportsInvalidDate()
@@ -356,11 +383,14 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает клиент Public API с отдельными подменами HTTP-транспортов
+        /// авторизации и запросов модели
         /// </summary>
-        /// <param name="auth"></param>
-        /// <param name="api"></param>
-        /// <returns></returns>
+        /// <param name="auth">Признак отказа авторизации;
+        /// иначе проверяется отказ запроса модели</param>
+        /// <param name="api">Обработчик HTTP-запросов к модели API</param>
+        /// <returns>Клиент, который использует заданные обработчики
+        /// без реального сетевого доступа</returns>
         private static PublicApiClient Client(
             Func<HttpRequestMessage, HttpResponseMessage> auth,
             Func<HttpRequestMessage, HttpResponseMessage> api)
@@ -371,62 +401,73 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Формирует успешный HTTP-ответ с заданным содержимым JSON
         /// </summary>
-        /// <param name="content"></param>
-        /// <returns></returns>
+        /// <param name="content">Содержимое JSON-тела успешного HTTP-ответа</param>
+        /// <returns>HTTP-ответ со статусом OK и подготовленным JSON-телом</returns>
         private static HttpResponseMessage Json(string content) =>
-            new HttpResponseMessage(HttpStatusCode.OK)
+            new(HttpStatusCode.OK)
             {
                 Content = new StringContent(content)
             };
 
         /// <summary>
-        /// 
+        /// Создает HTTP-обработчик с заданной синхронной либо асинхронной
+        /// функцией ответа
         /// </summary>
         private sealed class Handler : HttpMessageHandler
         {
             /// <summary>
-            /// 
+            /// Обработчик HTTP-запроса, возвращающий
+            /// подготовленный тестом ответ
             /// </summary>
             private readonly Func<HttpRequestMessage,
                 Task<HttpResponseMessage>> _send;
 
             /// <summary>
-            /// 
+            /// Признак освобождения HTTP-обработчика при закрытии клиента API
             /// </summary>
             public bool Disposed { get; private set; }
 
             /// <summary>
-            /// 
+            /// Создает HTTP-обработчик с заданной синхронной либо
+            /// асинхронной функцией ответа
             /// </summary>
-            /// <param name="send"></param>
+            /// <param name="send">Обработчик запроса, возвращающий
+            /// подготовленный HTTP-ответ</param>
             public Handler(Func<HttpRequestMessage, HttpResponseMessage> send)
             {
                 _send = request => Task.FromResult(send(request));
             }
 
             /// <summary>
-            /// 
+            /// Создает HTTP-обработчик с заданной синхронной либо
+            /// асинхронной функцией ответа
             /// </summary>
-            /// <param name="send"></param>
+            /// <param name="send">Обработчик запроса, возвращающий
+            /// подготовленный HTTP-ответ</param>
             public Handler(Func<HttpRequestMessage,
                 Task<HttpResponseMessage>> send) { _send = send; }
 
             /// <summary>
-            /// 
+            /// Передает HTTP-запрос тестовому обработчику и
+            /// возвращает подготовленный ответ
             /// </summary>
-            /// <param name="request"></param>
-            /// <param name="token"></param>
-            /// <returns></returns>
+            /// <param name="request">HTTP-запрос, передаваемый
+            /// тестовому обработчику</param>
+            /// <param name="token">Токен отмены HTTP-операции</param>
+            /// <returns>Задача, содержащая подготовленный
+            /// обработчиком HTTP-ответ</returns>
             protected override Task<HttpResponseMessage> SendAsync(
                 HttpRequestMessage request, CancellationToken token) =>
                     _send(request);
 
             /// <summary>
-            /// 
+            /// Отмечает освобождение HTTP-обработчика и вызывает
+            /// очистку базового класса
             /// </summary>
-            /// <param name="disposing"></param>
+            /// <param name="disposing">Признак явного освобождения
+            /// управляемых ресурсов</param>
             protected override void Dispose(bool disposing)
             {
                 Disposed = true;

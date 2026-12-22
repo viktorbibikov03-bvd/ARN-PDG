@@ -18,7 +18,7 @@ namespace VrdoPdg.Tests
         public void DescribeVoltage_Voltages_DescribesPosition()
         {
             VoltageBounds bounds =
-                new VoltageBounds(1, 12, 500, 525, DateTime.Today);
+                new(1, 12, 500, 525, DateTime.Today);
 
             Assert.That(
                 RegulationRun.DescribeVoltage(531.2, bounds),

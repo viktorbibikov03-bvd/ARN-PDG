@@ -16,7 +16,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Clone_Row_ReturnsIndependentEqualCopy()
         {
-            EfficiencyRow row = new EfficiencyRow(1, DeviceType.Switched, 9);
+            EfficiencyRow row = new(1, DeviceType.Switched, 9);
 
             EfficiencyRow copy = row.Clone();
             copy.Priority = 2;
@@ -32,7 +32,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void IsSameAs_DifferentRows_ReturnsFalse()
         {
-            EfficiencyRow row = new EfficiencyRow(1, DeviceType.Switched, 9);
+            EfficiencyRow row = new(1, DeviceType.Switched, 9);
 
             Assert.That(row.IsSameAs(null), Is.False);
             Assert.That(row.IsSameAs(new EfficiencyRow(

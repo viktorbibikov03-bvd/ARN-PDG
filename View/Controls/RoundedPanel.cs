@@ -208,14 +208,10 @@ namespace VrdoPdg.View.Controls
 
             if (_fillColor.A > 0)
             {
-                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
-                    UiDrawing.GetFillBounds(Size), radius))
-                {
-                    using (SolidBrush brush = new SolidBrush(_fillColor))
-                    {
-                        graphics.FillPath(brush, path);
-                    }
-                }
+                using GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                    UiDrawing.GetFillBounds(Size), radius);
+                using SolidBrush brush = new(_fillColor);
+                graphics.FillPath(brush, path);
             }
 
             Color borderColor = GetCurrentBorderColor();
@@ -226,15 +222,11 @@ namespace VrdoPdg.View.Controls
                     _borderThickness, 0f);
                 float pathRadius = Math.Max(0f,
                     radius - (_borderThickness / 2f));
-                using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
-                    bounds, pathRadius))
-                {
-                    using (Pen pen = new Pen(borderColor, _borderThickness))
-                    {
-                        pen.DashStyle = _borderDashStyle;
-                        graphics.DrawPath(pen, path);
-                    }
-                }
+                using GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                    bounds, pathRadius);
+                using Pen pen = new(borderColor, _borderThickness);
+                pen.DashStyle = _borderDashStyle;
+                graphics.DrawPath(pen, path);
             }
 
             graphics.SmoothingMode = smoothingMode;

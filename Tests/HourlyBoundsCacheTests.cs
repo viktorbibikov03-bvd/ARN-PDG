@@ -18,9 +18,9 @@ namespace VrdoPdg.Tests
         {
             var session = new RegulationScenario().CreateSession();
             var layout = new HourlyLayout(500, 525,
-                new HourlyLayoutPowerSystem[0]);
+                []);
             var point = new HourlyLayoutControlPoint("Ульке",
-                new HourlyLayoutGroup[0], 470, 490);
+                [], 470, 490);
             var model = HourlyTableModel.CreatePreview(layout, session,
                 session.InitialRegime);
             var first = model.GetBounds(0, point, 99999, 1);
@@ -42,9 +42,9 @@ namespace VrdoPdg.Tests
         {
             var session = new RegulationScenario().CreateSession();
             var layout = new HourlyLayout(470, 490,
-                new HourlyLayoutPowerSystem[0]);
+                []);
             var point = new HourlyLayoutControlPoint("КП",
-                new HourlyLayoutGroup[0], 470, 490);
+                [], 470, 490);
             var model = HourlyTableModel.CreatePreview(layout, session,
                 session.InitialRegime);
 

@@ -73,11 +73,10 @@ namespace VrdoPdg.Tests
             Assert.That(branch.Address3, Is.EqualTo(1));
             Assert.That(branch.LineNumber, Is.EqualTo(2));
             Assert.That(document.Lines, Is.EqualTo(
-                new[]
-                {
+                [
                     "16;7;16;613;0;0;;50;",
                     "04;7;20;381;295;1;0;0;0"
-                }));
+                ]));
         }
 
         /// <summary>
@@ -146,12 +145,14 @@ namespace VrdoPdg.Tests
         public void Parse_Utf8WithBom_KeepsBomEncoding()
         {
             byte[] preamble = new UTF8Encoding(true).GetPreamble();
-            byte[] content = Encoding.UTF8.GetBytes("20;1;24;185;0;0;1;0;0\r\n");
+            byte[] content = Encoding.UTF8.GetBytes(
+                "20;1;24;185;0;0;1;0;0\r\n");
             byte[] bytes = new byte[preamble.Length + content.Length];
             preamble.CopyTo(bytes, 0);
             content.CopyTo(bytes, preamble.Length);
 
-            SmpSmzuDocument document = new SmpSmzuCsvReader().Parse(bytes, "smp_smzu.csv");
+            SmpSmzuDocument document = new SmpSmzuCsvReader().Parse(
+                bytes, "smp_smzu.csv");
 
             Assert.That(document.Encoding.GetPreamble(), Is.EqualTo(preamble));
             Assert.That(document.Records, Has.Count.EqualTo(1));
@@ -172,7 +173,7 @@ namespace VrdoPdg.Tests
             {
                 string path = Path.Combine(directory, "smp_smzu.csv");
                 File.WriteAllText(path, "20;1;24;185;0;0;1;0;0\r\n");
-                SmpSmzuCsvReader reader = new SmpSmzuCsvReader();
+                SmpSmzuCsvReader reader = new();
 
                 Assert.That(reader.Read(path).Records, Has.Count.EqualTo(1));
                 Assert.That(

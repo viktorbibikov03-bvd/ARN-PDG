@@ -12,29 +12,31 @@ using VrdoPdg.View.Layout;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// 
+    /// Проверки изменения схемы JSON при смене
+    /// основного узла контрольного пункта
     /// </summary>
     [TestFixture]
     public sealed class LayoutStorageEdgeTests
     {
         /// <summary>
-        /// 
+        /// Изолированный временный каталог файлов текущего теста
         /// </summary>
         private string _root = string.Empty;
 
         /// <summary>
-        /// 
+        /// Полный путь к файлу, изменяемому только в пределах текущего теста
         /// </summary>
         private string _path = string.Empty;
 
         /// <summary>
-        /// 
+        /// Соответствие идентификаторов и названий энергосистем тестовой схемы
         /// </summary>
         private static readonly Dictionary<int, string> Systems =
-            new Dictionary<int, string> { [1] = "ОЭС Сибири" };
+            new()
+            { [1] = "ОЭС Сибири" };
 
         /// <summary>
-        /// 
+        /// Создает изолированные файлы и исходные данные для одного теста
         /// </summary>
         [SetUp]
         public void SetUp()
@@ -46,7 +48,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Освобождает ресурсы и удаляет временные файлы текущего теста
         /// </summary>
         [TearDown]
         public void TearDown()
@@ -55,9 +57,10 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет поиск существующего КП, создание недостающих разделов
+        /// и удаление дублирующих столбцов
         /// </summary>
-        /// <param name="mode"></param>
+        /// <param name="mode">Вариант проверяемого сценария</param>
         [TestCase("empty")]
         [TestCase("system")]
         [TestCase("alias")]
@@ -157,7 +160,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет добавление первого основного узла с сохранением
+        /// остальных столбцов и отсутствия BOM
         /// </summary>
         [Test]
         public void Save_PointWithoutPreviousMainNodeKeepsOtherColumns()
@@ -194,7 +198,7 @@ namespace VrdoPdg.Tests
                 """, new System.Text.UTF8Encoding(false));
 
             var before =
-                new ControlPoint(1, 1, "КП", Array.Empty<ControlPointNode>());
+                new ControlPoint(1, 1, "КП", []);
             var after = Point("КП", 565);
             var storage = new HourlyLayoutStorage(_path);
             storage.UpdateMainNode(Systems, save =>
@@ -213,9 +217,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ изменения схемы при неоднозначном КП или
+        /// неизвестной энергосистеме
         /// </summary>
-        /// <param name="ambiguous"></param>
+        /// <param name="ambiguous">Признак неоднозначного КП;
+        /// иначе проверяется отсутствие энергосистемы</param>
         [TestCase(true)]
         [TestCase(false)]
         public void Save_RejectsAmbiguousPointOrMissingPowerSystem(
@@ -243,7 +249,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение причины ввода-вывода при чтении
+        /// отсутствующего файла схемы
         /// </summary>
         [Test]
         public void Read_MissingFileRetainsIOException()
@@ -255,13 +262,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает контрольный пункт с заданным именем и основным узлом
+        /// для проверки схемы JSON
         /// </summary>
-        /// <param name="name"></param>
-        /// <param name="node"></param>
-        /// <returns></returns>
+        /// <param name="name">Название создаваемого контрольного пункта</param>
+        /// <param name="node">Номер узла в тестовой МТ или записи CSV</param>
+        /// <returns>Задача выполнения тестового сценария и
+        /// проверок его результата</returns>
         private static ControlPoint Point(string name, int node) =>
-            new ControlPoint(1, 1, name,
-                new[] { new ControlPointNode(node, true) });
+            new(1, 1, name,
+                [new ControlPointNode(node, true)]);
     }
 }

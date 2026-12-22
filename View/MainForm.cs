@@ -73,7 +73,7 @@ namespace VrdoPdg.View
         /// Монотонные часы расчета; доступ из UI и рабочего потока защищен
         /// блокировкой этого закрытого объекта
         /// </summary>
-        private readonly Stopwatch _calculationClock = new Stopwatch();
+        private readonly Stopwatch _calculationClock = new();
 
         /// <summary>
         /// Открытая форма «Напряжение по часам»
@@ -494,7 +494,7 @@ namespace VrdoPdg.View
             string? smpSmzuPath;
             string? smpVzdPath;
             using (LoadDataForm form =
-                new LoadDataForm(_session?.MegapointPath,
+                new(_session?.MegapointPath,
                 _session?.SmpSmzuPath, _services.Settings.ResultsDirectory,
                 _services.Settings.FilesRegimDirectory,
                 _services.Settings.SmzuDateFile))
@@ -573,14 +573,14 @@ namespace VrdoPdg.View
             }
 
             CancellationTokenSource cancellation =
-                new CancellationTokenSource();
+                new();
             CancellationToken token = cancellation.Token;
             _cancellation = cancellation;
             _isCalculating = true;
             SetRunButtonState(true);
             ShowProgress(true);
             UpdateCommands();
-            Progress<int> progress = new Progress<int>(UpdateProgress);
+            Progress<int> progress = new(UpdateProgress);
             lock (_calculationClock)
             {
                 _calculationClock.Restart();
@@ -670,42 +670,40 @@ namespace VrdoPdg.View
             }
 
             string defaultPath = ResultExportService.GetDefaultPath(result);
-            using (SaveFileDialog dialog = new SaveFileDialog())
+            using SaveFileDialog dialog = new();
+            dialog.Title = "Сохранение результатов расчёта №" +
+                result.Number;
+            dialog.Filter = "Топология сети (*.csv)|*.csv";
+            dialog.DefaultExt = "csv";
+            dialog.AddExtension = true;
+            dialog.OverwritePrompt = true;
+            string? directory = Path.GetDirectoryName(defaultPath);
+
+            if (!string.IsNullOrEmpty(directory)
+                && Directory.Exists(directory))
             {
-                dialog.Title = "Сохранение результатов расчёта №" +
-                    result.Number;
-                dialog.Filter = "Топология сети (*.csv)|*.csv";
-                dialog.DefaultExt = "csv";
-                dialog.AddExtension = true;
-                dialog.OverwritePrompt = true;
-                string? directory = Path.GetDirectoryName(defaultPath);
+                dialog.InitialDirectory = directory;
+            }
 
-                if (!string.IsNullOrEmpty(directory)
-                    && Directory.Exists(directory))
+            dialog.FileName = Path.GetFileName(defaultPath);
+
+            while (dialog.ShowDialog(this) == DialogResult.OK)
+            {
+                try
                 {
-                    dialog.InitialDirectory = directory;
+                    int count = _services.ResultExport.Export(result,
+                        dialog.FileName);
+                    MessageBox.Show(this, "Результаты расчёта №" +
+                        result.Number + " сохранены." +
+                        Environment.NewLine + dialog.FileName +
+                        Environment.NewLine + "Добавлено записей: " +
+                        count, MessageCaption, MessageBoxButtons.OK,
+                        MessageBoxIcon.Information);
+                    return;
                 }
-
-                dialog.FileName = Path.GetFileName(defaultPath);
-
-                while (dialog.ShowDialog(this) == DialogResult.OK)
+                catch (DataFileException exception)
                 {
-                    try
-                    {
-                        int count = _services.ResultExport.Export(result,
-                            dialog.FileName);
-                        MessageBox.Show(this, "Результаты расчёта №" +
-                            result.Number + " сохранены." +
-                            Environment.NewLine + dialog.FileName +
-                            Environment.NewLine + "Добавлено записей: " +
-                            count, MessageCaption, MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
-                        return;
-                    }
-                    catch (DataFileException exception)
-                    {
-                        ShowError(exception.Message, exception.Details);
-                    }
+                    ShowError(exception.Message, exception.Details);
                 }
             }
         }

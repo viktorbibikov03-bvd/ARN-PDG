@@ -16,11 +16,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Constructor_Types_SetsNamesAndKind()
         {
-            Device controlled = new Device(1, DeviceType.Controlled,
+            Device controlled = new(1, DeviceType.Controlled,
                 null!, 520, SwitchedDeviceKind.Reactor);
-            Device capacitor = new Device(17, DeviceType.Switched,
+            Device capacitor = new(17, DeviceType.Switched,
                 "БСК-1", 125, SwitchedDeviceKind.CapacitorBank);
-            Device generator = new Device(41, DeviceType.Generator,
+            Device generator = new(41, DeviceType.Generator,
                 "ТГ-5", 13, null);
 
             Assert.That(controlled.Name, Is.Empty);
@@ -52,19 +52,19 @@ namespace VrdoPdg.Tests
         [Test]
         public void TryParse_Names_ParsesKnownNames()
         {
-            DeviceType type;
-            SwitchedDeviceKind kind;
 
-            Assert.That(Device.TryParseType("Генераторы", out type), Is.True);
+            Assert.That(Device.TryParseType("Генераторы", out DeviceType type),
+                Is.True);
             Assert.That(type, Is.EqualTo(DeviceType.Generator));
             Assert.That(Device.TryParseType("Синхронные компенсаторы",
-                out type), Is.False);
-            Assert.That(Device.TryParseType(null, out type), Is.False);
-            Assert.That(Device.TryParseKind("БСК", out kind), Is.True);
+                out _), Is.False);
+            Assert.That(Device.TryParseType(null, out _), Is.False);
+            Assert.That(Device.TryParseKind("БСК", out SwitchedDeviceKind kind),
+                Is.True);
             Assert.That(kind, Is.EqualTo(SwitchedDeviceKind.CapacitorBank));
             Assert.That(Device.TryParseKind("Реактор", out kind), Is.True);
             Assert.That(kind, Is.EqualTo(SwitchedDeviceKind.Reactor));
-            Assert.That(Device.TryParseKind("СТК", out kind), Is.False);
+            Assert.That(Device.TryParseKind("СТК", out _), Is.False);
         }
 
         /// <summary>

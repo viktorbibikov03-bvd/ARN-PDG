@@ -17,18 +17,19 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// 
+    /// Проверки загрузки smp_vzd.csv, ограничения заданий напряжения и
+    /// обработки ошибок файла
     /// </summary>
     [TestFixture]
     public sealed class DataLoadVoltageFileTests
     {
         /// <summary>
-        /// 
+        /// Изолированный временный каталог файлов текущего теста
         /// </summary>
         private string _root = string.Empty;
 
         /// <summary>
-        /// 
+        /// Создает изолированные файлы и исходные данные для одного теста
         /// </summary>
         [SetUp]
         public void SetUp()
@@ -39,16 +40,19 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Освобождает ресурсы и удаляет временные файлы текущего теста
         /// </summary>
         [TearDown]
         public void TearDown() { Directory.Delete(_root, true); }
 
         /// <summary>
-        /// 
+        /// Проверяет ограничение избыточного задания до 525 кВ с
+        /// сохранением формата остальных данных CSV
         /// </summary>
-        /// <param name="voltage"></param>
-        /// <param name="expected"></param>
+        /// <param name="voltage">Проверяемое расчетное напряжение или
+        /// задание напряжения, кВ</param>
+        /// <param name="expected">Ожидаемое задание напряжения после
+        /// ограничения, кВ</param>
         [TestCase(524d, 524d)]
         [TestCase(525d, 525d)]
         [TestCase(530.5, 525d)]
@@ -79,13 +83,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отклонение записи с неверным типом, адресом,
+        /// дополнительными значениями или напряжением
         /// </summary>
-        /// <param name="type"></param>
-        /// <param name="node"></param>
-        /// <param name="second"></param>
-        /// <param name="third"></param>
-        /// <param name="voltage"></param>
+        /// <param name="type">Код проверяемой записи CSV</param>
+        /// <param name="node">Номер узла в тестовой МТ или записи CSV</param>
+        /// <param name="second">Второе дополнительное значение записи CSV</param>
+        /// <param name="third">Третье дополнительное значение записи CSV</param>
+        /// <param name="voltage">Проверяемое расчетное напряжение или
+        /// задание напряжения, кВ</param>
         [TestCase(20, 6000, 0, 0, 510d)]
         [TestCase(1, 0, 0, 0, 510d)]
         [TestCase(1, 6000, 1, 0, 510d)]
@@ -103,7 +109,7 @@ namespace VrdoPdg.Tests
             var record = new SmpSmzuRecord(type, 1, 24, node, second, third,
                 voltage, null, null, 1);
             var reader = DelegateProxy.For<ISmpSmzuCsvReader>((_, _) =>
-                new SmpSmzuDocument(new[] { "sentinel" }, new[] { record },
+                new SmpSmzuDocument(["sentinel"], [record],
                     "\n", new UTF8Encoding(false), null));
 
             Assert.Throws<DataFileException>(() => Loader(
@@ -112,7 +118,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет оборачивание неожиданного отказа чтения CSV с
+        /// сохранением исходного исключения
         /// </summary>
         [Test]
         public void Load_UnexpectedVoltageReaderFailurePreservesCause()
@@ -128,9 +135,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет использование первой строки файла даты как имени
+        /// подкаталога исходных данных
         /// </summary>
-        /// <param name="date"></param>
+        /// <param name="date">Содержимое первой строки файла даты,
+        /// используемое как имя подкаталога</param>
         [TestCase("2026_12_14")]
         [TestCase(" 171226 ")]
         public void SourcePath_UsesFirstLineAsDirectory(string date)
@@ -144,9 +153,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет запрет пустого или небезопасного имени
+        /// подкаталога в файле даты
         /// </summary>
-        /// <param name="date"></param>
+        /// <param name="date">Содержимое первой строки файла даты,
+        /// используемое как имя подкаталога</param>
         [TestCase("")]
         [TestCase(".")]
         [TestCase("..")]
@@ -161,7 +172,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ загрузки, если файл исчез между чтением и
+        /// сохранением ограниченных заданий
         /// </summary>
         [Test]
         public void Load_VoltageFileDisappearsBeforeCappingDoesNotPublishSession()
@@ -191,22 +203,27 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает сервис загрузки с тестовой МТ, репозиторием и заданным
+        /// модулем чтения CSV
         /// </summary>
-        /// <param name="scenario"></param>
-        /// <param name="reader"></param>
-        /// <returns></returns>
+        /// <param name="scenario">Расчетный сценарий с подменой МТ,
+        /// справочниками и протоколом</param>
+        /// <param name="reader">Модуль чтения CSV, отказ которого
+        /// контролируется тестом</param>
+        /// <returns>Сервис загрузки с заданным модулем чтения и
+        /// подмененными внешними зависимостями</returns>
         private static DataLoadService Loader(RegulationScenario scenario,
-            ISmpSmzuCsvReader reader) => new DataLoadService(scenario.Adapter,
+            ISmpSmzuCsvReader reader) => new(scenario.Adapter,
                 scenario.Repository, new CkModel(), reader, scenario.Protocol,
                 RegulationScenario.Observed);
 
         /// <summary>
-        /// 
+        /// Создает файл в каталоге фикстуры и возвращает
+        /// его полный путь
         /// </summary>
-        /// <param name="name"></param>
-        /// <param name="text"></param>
-        /// <returns></returns>
+        /// <param name="name">Имя создаваемого тестового файла</param>
+        /// <param name="text">Содержимое создаваемого файла</param>
+        /// <returns>Полный путь к созданному тестовому файлу</returns>
         private string FilePath(string name, string text)
         {
             string path = Path.Combine(_root, name);

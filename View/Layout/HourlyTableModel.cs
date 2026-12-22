@@ -21,8 +21,7 @@ namespace VrdoPdg.View.Layout
         /// </summary>
         private readonly Dictionary<
             (double Lower, double Upper, int Hour), VoltageBounds>
-            _fallbackBounds = new Dictionary<
-            (double Lower, double Upper, int Hour), VoltageBounds>();
+            _fallbackBounds = [];
 
         /// <summary>
         /// Коды КП по номеру источника и номеру узла. Индексы сеансов
@@ -30,7 +29,7 @@ namespace VrdoPdg.View.Layout
         /// </summary>
         private readonly Dictionary<(int Source, int Node), int>
             _controlPointByNode =
-                new Dictionary<(int Source, int Node), int>();
+                [];
 
         /// <summary>
         /// Создает данные таблиц
@@ -86,12 +85,12 @@ namespace VrdoPdg.View.Layout
         /// ни в одном сеансе</returns>
         public string? GetObjectName(HourlyLayoutColumn column)
         {
-            string[] names = Sources.Select(source =>
+            string[] names = [.. Sources.Select(source =>
                 column.Kind == HourlyLayoutColumnKind.Reactor
                     ? source.Session.Catalog.GetReactorName(column.Number)
                     : source.Session.Catalog.GetNodeName(column.Number))
                         .Where(name => !string.IsNullOrWhiteSpace(name))
-                            .Select(name => name!).Distinct().ToArray();
+                            .Select(name => name!).Distinct()];
 
             return names.Length == 0
                 ? null
@@ -108,15 +107,15 @@ namespace VrdoPdg.View.Layout
         public string GetControlPointDescription(
             HourlyLayoutControlPoint controlPoint)
         {
-            int[] nodes = controlPoint.Groups.SelectMany(group =>
+            int[] nodes = [.. controlPoint.Groups.SelectMany(group =>
                 group.Columns).Where(column => column.Kind ==
                 HourlyLayoutColumnKind.BusVoltage).Select(column =>
-                column.Number).Distinct().DefaultIfEmpty(0).ToArray();
+                column.Number).Distinct().DefaultIfEmpty(0)];
 
-            string[] descriptions = Enumerable.Range(0, Sources.Count)
+            string[] descriptions = [.. Enumerable.Range(0, Sources.Count)
                 .Select(index => string.Join(Environment.NewLine,
                     nodes.Select(node => DescribeControlPoint(index,
-                        controlPoint, node)).Distinct())).ToArray();
+                        controlPoint, node)).Distinct()))];
 
             if (descriptions.Length == 0)
             {
@@ -209,7 +208,7 @@ namespace VrdoPdg.View.Layout
         public static HourlyTableModel CreatePreview(HourlyLayout layout,
             SessionData session, RegimeSnapshot regime)
         {
-            return new HourlyTableModel(layout, new[] { (regime, session) });
+            return new HourlyTableModel(layout, [(regime, session)]);
         }
 
         /// <summary>

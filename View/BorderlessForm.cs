@@ -110,14 +110,10 @@ namespace VrdoPdg.View
             RectangleF bounds = UiDrawing.GetStrokeBounds(ClientSize, 1f, 0f);
             float radius = Math.Max(0f, LogicalToDeviceUnits(
                 DefaultCornerRadius) - 0.5f);
-            using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
-                bounds, radius))
-            {
-                using (Pen pen = new Pen(Palette.Border))
-                {
-                    graphics.DrawPath(pen, path);
-                }
-            }
+            using GraphicsPath path = UiDrawing.CreateRoundedRectangle(
+                bounds, radius);
+            using Pen pen = new(Palette.Border);
+            graphics.DrawPath(pen, path);
         }
 
         /// <summary>
@@ -148,7 +144,7 @@ namespace VrdoPdg.View
             }
 
             Region? previous = Region;
-            Rectangle bounds = new Rectangle(0, 0, Width, Height);
+            Rectangle bounds = new(0, 0, Width, Height);
             using (GraphicsPath path = UiDrawing.CreateRoundedRectangle(
                 bounds, LogicalToDeviceUnits(DefaultCornerRadius)))
             {

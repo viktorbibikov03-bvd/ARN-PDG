@@ -66,7 +66,7 @@ namespace VrdoPdg.Tests
         public void CheckDatabase_MissingFile_ThrowsAndDoesNotCreateFile()
         {
             ModelDataRepository repository =
-                new ModelDataRepository(_databasePath);
+                new(_databasePath);
 
             VrdoException exception =
                 Assert.Throws<VrdoException>(repository.CheckDatabase)!;
@@ -83,9 +83,9 @@ namespace VrdoPdg.Tests
         [Test]
         public void CheckDatabase_EmptyFile_ThrowsWithMissingTables()
         {
-            File.WriteAllBytes(_databasePath, new byte[0]);
+            File.WriteAllBytes(_databasePath, []);
             ModelDataRepository repository =
-                new ModelDataRepository(_databasePath);
+                new(_databasePath);
 
             VrdoException exception =
                 Assert.Throws<VrdoException>(repository.CheckDatabase)!;
@@ -170,20 +170,20 @@ namespace VrdoPdg.Tests
                     "эффективности с двумя СКРМ");
             }
 
-            List<EfficiencyEntry> entries = table!.OrderBy(
-                entry => entry.Priority).ToList();
+            List<EfficiencyEntry> entries = [.. table!.OrderBy(
+                entry => entry.Priority)];
 
-            List<(int DeviceId, int Priority)> priorities = entries
-                .Select((entry, index) => (entry.DeviceId, index + 1)).ToList();
+            List<(int DeviceId, int Priority)> priorities = [.. entries
+                .Select((entry, index) => (entry.DeviceId, index + 1))];
 
             priorities[0] = (entries[0].DeviceId, 2);
             priorities[1] = (entries[1].DeviceId, 1);
 
             repository.SaveEfficiencyTable(table.Key, priorities);
 
-            List<EfficiencyEntry> saved = repository.GetEfficiencyEntries()
+            List<EfficiencyEntry> saved = [.. repository.GetEfficiencyEntries()
                 .Where(entry => entry.ControlPointId == table.Key &&
-                    entry.Priority.HasValue).ToList();
+                    entry.Priority.HasValue)];
 
             Assert.That(saved, Has.Count.EqualTo(entries.Count));
 
@@ -209,18 +209,18 @@ namespace VrdoPdg.Tests
         public void SaveVoltageSchedule_RepeatedSave_ReplacesBounds()
         {
             ModelDataRepository repository = OpenWorkingCopy();
-            int controlPointId = repository.GetControlPoints().First().Id;
-            DateTime receivedAt = new DateTime(2026, 10, 13, 9, 30, 0);
+            int controlPointId = repository.GetControlPoints()[0].Id;
+            DateTime receivedAt = new(2026, 10, 13, 9, 30, 0);
 
-            repository.SaveVoltageSchedule(new[]
-            {
+            repository.SaveVoltageSchedule(
+            [
                 new VoltageBounds(controlPointId, 1, 500, 525, receivedAt)
-            });
+            ]);
 
-            repository.SaveVoltageSchedule(new[]
-            {
+            repository.SaveVoltageSchedule(
+            [
                 new VoltageBounds(controlPointId, 1, 505, 520, receivedAt)
-            });
+            ]);
 
             VoltageBounds bounds = repository.GetVoltageSchedule()
                 .Single(item => item.ControlPointId == controlPointId &&
@@ -248,16 +248,16 @@ namespace VrdoPdg.Tests
         public void SaveMethods_NullArguments_Throw()
         {
             ModelDataRepository repository =
-                new ModelDataRepository(_databasePath);
+                new(_databasePath);
 
             Assert.Throws<ArgumentNullException>(() =>
                 repository.SaveEfficiencyTable(1, null!));
             Assert.Throws<ArgumentNullException>(() =>
                 repository.SaveVoltageSchedule(null!));
             Assert.Throws<ArgumentNullException>(() =>
-                repository.SaveRegime(null!, new DeviceMode[0]));
+                repository.SaveRegime(null!, []));
             Assert.Throws<ArgumentNullException>(() =>
-                repository.SaveRegime(new NodeVoltage[0], null!));
+                repository.SaveRegime([], null!));
         }
 
         /// <summary>
@@ -347,11 +347,11 @@ namespace VrdoPdg.Tests
                 "(id_cp, id_dev, priority, priority_pur) " +
                 "VALUES (9001, 1, 1, 1), (9001, 2, 2, NULL), (9001, 3, 3, 2)");
 
-            repository.SaveEfficiencyTable(9001, new[] { (3, 1), (4, 2) });
+            repository.SaveEfficiencyTable(9001, [(3, 1), (4, 2)]);
 
-            List<EfficiencyEntry> saved = repository.GetEfficiencyEntries()
+            List<EfficiencyEntry> saved = [.. repository.GetEfficiencyEntries()
                 .Where(entry => entry.ControlPointId == 9001).OrderBy(
-                    entry => entry.DeviceId).ToList();
+                    entry => entry.DeviceId)];
 
             Assert.That(saved, Has.Count.EqualTo(3));
             Assert.That(saved[0].DeviceId, Is.EqualTo(1));
@@ -373,7 +373,7 @@ namespace VrdoPdg.Tests
         public void GetVoltageSchedule_OtherDateFormats_AreParsed()
         {
             ModelDataRepository repository = OpenWorkingCopy();
-            int controlPointId = repository.GetControlPoints().First().Id;
+            int controlPointId = repository.GetControlPoints()[0].Id;
 
             Execute("INSERT INTO Voltage_schedule " +
                 "(id_cp, hour, u_low, u_high, received_at) " +
@@ -381,9 +381,8 @@ namespace VrdoPdg.Tests
                 "'2026-10-13T09:30:00'), (" + controlPointId +
                 ", 2, 500, 525, 'вчера')");
 
-            List<VoltageBounds> schedule = repository.GetVoltageSchedule()
-                .Where(item => item.ControlPointId == controlPointId)
-                    .ToList();
+            List<VoltageBounds> schedule = [.. repository.GetVoltageSchedule()
+                .Where(item => item.ControlPointId == controlPointId)];
 
             Assert.That(schedule[0].ReceivedAt,
                 Is.EqualTo(new DateTime(2026, 10, 13, 9, 30, 0)));
@@ -420,16 +419,12 @@ namespace VrdoPdg.Tests
         /// <param name="sql">Текст запроса</param>
         private void Execute(string sql)
         {
-            using (SqliteConnection connection =
-                new SqliteConnection("Data Source=" + _databasePath))
-            {
-                connection.Open();
-                using (SqliteCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
-                    command.ExecuteNonQuery();
-                }
-            }
+            using SqliteConnection connection =
+                new("Data Source=" + _databasePath);
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = sql;
+            command.ExecuteNonQuery();
         }
 
         /// <summary>
@@ -439,18 +434,14 @@ namespace VrdoPdg.Tests
         /// <returns>Результат запроса</returns>
         private long Scalar(string sql)
         {
-            using (SqliteConnection connection =
-                new SqliteConnection("Data Source=" + _databasePath))
-            {
-                connection.Open();
-                using (SqliteCommand command = connection.CreateCommand())
-                {
-                    command.CommandText = sql;
+            using SqliteConnection connection =
+                new("Data Source=" + _databasePath);
+            connection.Open();
+            using SqliteCommand command = connection.CreateCommand();
+            command.CommandText = sql;
 
-                    return Convert.ToInt64(
-                        command.ExecuteScalar(), CultureInfo.InvariantCulture);
-                }
-            }
+            return Convert.ToInt64(
+                command.ExecuteScalar(), CultureInfo.InvariantCulture);
         }
     }
 }

@@ -448,83 +448,98 @@ namespace VrdoPdg.Model.Services
         private void ApplyMandatoryStates(RegulationRun run, int hour)
         {
             bool changed = false;
-
             foreach (MandatoryDeviceState state in run.MandatoryStates.Where(
                 s => s.Hour == hour))
             {
-                DeviceMode? before = RegimeReader.ReadMode(_rastrAdapter,
-                    state.Device, hour, run.Session.FixedDeviceHours);
-
-                if (before == null)
-                {
-                    throw new VrdoException(
-                        "СКРМ с обязательным состоянием отсутствует в МТ",
-                        state.Device.ToString());
-                }
-
-                if (before.IsOn == state.IsOn)
-                {
-                    continue;
-                }
-
-                if (state.Device.Type == DeviceType.Switched)
-                {
-                    _rastrAdapter.SetSwitchedDeviceState(state.Device.Number,
-                        state.IsOn);
-                }
-                else
-                {
-                    _rastrAdapter.SetControlledDeviceState(
-                        state.Device.Number, state.IsOn);
-                }
-
-                changed = true;
-                _protocol.Add(ProtocolTag.Device,
-                    "Установлено обязательное состояние СКРМ",
-                    state.Device + "; час " + hour + "; " + (state.IsOn
-                        ? "Вкл"
-                        : "Откл") + (state.FromCsv
-                            ? "; источник: smp_smzu.csv"
-                            : "; источник: БД"));
+                changed |= ApplyMandatoryState(run, state, hour);
             }
 
-            if (changed && !_rastrAdapter.CalculateRegime())
+            if (!changed)
+            {
+                return;
+            }
+
+            if (!_rastrAdapter.CalculateRegime())
             {
                 throw new VrdoException(
                     "Режим с обязательными состояниями не сошелся",
                     "Час " + hour);
             }
 
-            if (changed)
+            foreach (ControlPoint cp in run.ControlPoints)
             {
-                foreach (var cp in run.ControlPoints)
-                {
-                    if (cp.MainNode != null &&
-                        run.Session.InitialRegime.GetVoltage(
-                            cp.MainNode.Number, hour).HasValue &&
-                        !_rastrAdapter.GetNodeVoltage(
-                            cp.MainNode.Number).HasValue)
-                    {
-                        if (run.MandatoryStates.Any(s =>
-                                s.Hour == hour && s.Device.Type == DeviceType.
-                                    Controlled && s.Device.Number ==
-                                    cp.MainNode.Number && !s.IsOn))
-                        {
-                            _protocol.Add(ProtocolTag.Info,
-                                "Объект отключен заданным состоянием СКРМ",
-                                cp.Name + "; узел " + cp.MainNode.Number +
-                                "; час " + hour +
-                                "; напряжение не оценивается по графику");
-                            continue;
-                        }
+                CheckVoltageAfterMandatoryState(run, cp, hour);
+            }
+        }
 
-                        throw new VrdoException((
-                            "После установки обязательных состояний " +
-                            "отсутствует напряжение КП"), cp.Name +
-                            "; узел " + cp.MainNode.Number + "; час " +
-                            hour + ". Проверка графика невозможна.");
-                    }
+        /// <summary>Применяет одно обязательное состояние и сообщает, была ли запись в МТ.</summary>
+        private bool ApplyMandatoryState(RegulationRun run,
+            MandatoryDeviceState state, int hour)
+        {
+            DeviceMode? before = RegimeReader.ReadMode(_rastrAdapter,
+                state.Device, hour, run.Session.FixedDeviceHours);
+
+            if (before == null)
+            {
+                throw new VrdoException(
+                    "СКРМ с обязательным состоянием отсутствует в МТ",
+                    state.Device.ToString());
+            }
+
+            if (before.IsOn == state.IsOn)
+            {
+                return false;
+            }
+
+            if (state.Device.Type == DeviceType.Switched)
+            {
+                _rastrAdapter.SetSwitchedDeviceState(state.Device.Number,
+                    state.IsOn);
+            }
+            else
+            {
+                _rastrAdapter.SetControlledDeviceState(
+                    state.Device.Number, state.IsOn);
+            }
+
+            _protocol.Add(ProtocolTag.Device,
+                "Установлено обязательное состояние СКРМ",
+                state.Device + "; час " + hour + "; " + (state.IsOn
+                    ? "Вкл"
+                    : "Откл") + (state.FromCsv
+                        ? "; источник: smp_smzu.csv"
+                        : "; источник: БД"));
+            return true;
+        }
+
+        /// <summary>Проверяет напряжение КП после общего расчета обязательных состояний.</summary>
+        private void CheckVoltageAfterMandatoryState(RegulationRun run,
+            ControlPoint cp, int hour)
+        {
+            if (cp.MainNode != null &&
+                run.Session.InitialRegime.GetVoltage(
+                    cp.MainNode.Number, hour).HasValue &&
+                !_rastrAdapter.GetNodeVoltage(
+                    cp.MainNode.Number).HasValue)
+            {
+                if (run.MandatoryStates.Any(s =>
+                        s.Hour == hour && s.Device.Type == DeviceType.
+                            Controlled && s.Device.Number ==
+                            cp.MainNode.Number && !s.IsOn))
+                {
+                    _protocol.Add(ProtocolTag.Info,
+                        "Объект отключен заданным состоянием СКРМ",
+                        cp.Name + "; узел " + cp.MainNode.Number +
+                        "; час " + hour +
+                        "; напряжение не оценивается по графику");
+                    return;
                 }
+
+                throw new VrdoException((
+                    "После установки обязательных состояний " +
+                    "отсутствует напряжение КП"), cp.Name +
+                    "; узел " + cp.MainNode.Number + "; час " +
+                    hour + ". Проверка графика невозможна.");
             }
         }
 
@@ -791,62 +806,85 @@ namespace VrdoPdg.Model.Services
             if (Math.Abs(originalMin) > LargeControlledDeviceThreshold ||
                 Math.Abs(originalMax) > LargeControlledDeviceThreshold)
             {
-                if (device.Number == controlPoint.MainNode!.Number)
-                {
-                    VoltageBounds bounds = run.Session.Schedule.GetBounds(
-                        controlPoint.Id, hourState.Hour)!;
-
-                    double setVoltage =
-                        (bounds.LowerBound + bounds.UpperBound) / 2;
-
-                    if (Math.Abs(state.SetVoltage - setVoltage) <=
-                            VoltageBounds.Tolerance &&
-                        Math.Abs(state.MinReactivePower - originalMin) <=
-                            ReactivePowerTolerance &&
-                        Math.Abs(state.MaxReactivePower - originalMax) <=
-                            ReactivePowerTolerance)
-                    {
-                        return null;
-                    }
-
-                    return new DeviceChange(device, direction,
-                        device.TypeName + " · Uзад: " +
-                        ValueFormat.Voltage(state.SetVoltage) + " → " +
-                        ValueFormat.Voltage(setVoltage) +
-                        " кВ; диапазон Q: " + ValueFormat.Power(originalMin) +
-                        "…" + ValueFormat.Power(originalMax) + " Мвар",
-                        () => _rastrAdapter.SetControlledDeviceVoltage(
-                            device.Number, setVoltage, originalMin,
-                            originalMax), null);
-                }
-
-                double stepTarget = direction == RegulationDirection.Decrease
-                    ? Math.Max(originalMin,
-                        state.ReactivePower - LargeControlledDeviceStep)
-                    : Math.Min(originalMax,
-                        state.ReactivePower + LargeControlledDeviceStep);
-
-                stepTarget = Math.Clamp(stepTarget, originalMin, originalMax);
-
-                if (Math.Abs(stepTarget - state.ReactivePower) <=
-                        ReactivePowerTolerance ||
-                    (Math.Abs(state.MinReactivePower - stepTarget) <=
-                        ReactivePowerTolerance &&
-                    Math.Abs(state.MaxReactivePower - stepTarget) <=
-                        ReactivePowerTolerance))
-                {
-                    return null;
-                }
-
-                return new DeviceChange(device, direction,
-                    device.TypeName + " · Q: " +
-                    ValueFormat.Power(state.ReactivePower) + " → " +
-                    ValueFormat.Power(stepTarget) +
-                    " Мвар (шаг не более 50 Мвар)",
-                    () => _rastrAdapter.SetControlledDeviceReactivePower(
-                        device.Number, stepTarget), null);
+                return device.Number == controlPoint.MainNode!.Number
+                    ? CreateControlledVoltageChange(run, hourState, controlPoint,
+                        device, direction, state, originalMin, originalMax)
+                    : CreateControlledStepChange(device, direction, state,
+                        originalMin, originalMax);
             }
 
+            return CreateControlledLimitChange(device, direction, state);
+        }
+
+        /// <summary>Для крупного СКРМ в собственном КП задает середину графика напряжения.</summary>
+        private DeviceChange? CreateControlledVoltageChange(RegulationRun run,
+            HourState hourState, ControlPoint controlPoint, Device device,
+            RegulationDirection direction, ControlledDeviceState state,
+            double originalMin, double originalMax)
+        {
+            VoltageBounds bounds = run.Session.Schedule.GetBounds(
+                controlPoint.Id, hourState.Hour)!;
+
+            double setVoltage =
+                (bounds.LowerBound + bounds.UpperBound) / 2;
+
+            if (Math.Abs(state.SetVoltage - setVoltage) <=
+                    VoltageBounds.Tolerance &&
+                Math.Abs(state.MinReactivePower - originalMin) <=
+                    ReactivePowerTolerance &&
+                Math.Abs(state.MaxReactivePower - originalMax) <=
+                    ReactivePowerTolerance)
+            {
+                return null;
+            }
+
+            return new DeviceChange(device, direction,
+                device.TypeName + " · Uзад: " +
+                ValueFormat.Voltage(state.SetVoltage) + " → " +
+                ValueFormat.Voltage(setVoltage) +
+                " кВ; диапазон Q: " + ValueFormat.Power(originalMin) +
+                "…" + ValueFormat.Power(originalMax) + " Мвар",
+                () => _rastrAdapter.SetControlledDeviceVoltage(
+                    device.Number, setVoltage, originalMin,
+                    originalMax), null);
+        }
+
+        /// <summary>Для крупного СКРМ другого КП ограничивает изменение Q одним шагом.</summary>
+        private DeviceChange? CreateControlledStepChange(Device device,
+            RegulationDirection direction, ControlledDeviceState state,
+            double originalMin, double originalMax)
+        {
+            double stepTarget = direction == RegulationDirection.Decrease
+                ? Math.Max(originalMin,
+                    state.ReactivePower - LargeControlledDeviceStep)
+                : Math.Min(originalMax,
+                    state.ReactivePower + LargeControlledDeviceStep);
+
+            stepTarget = Math.Clamp(stepTarget, originalMin, originalMax);
+
+            if (Math.Abs(stepTarget - state.ReactivePower) <=
+                    ReactivePowerTolerance ||
+                (Math.Abs(state.MinReactivePower - stepTarget) <=
+                    ReactivePowerTolerance &&
+                Math.Abs(state.MaxReactivePower - stepTarget) <=
+                    ReactivePowerTolerance))
+            {
+                return null;
+            }
+
+            return new DeviceChange(device, direction,
+                device.TypeName + " · Q: " +
+                ValueFormat.Power(state.ReactivePower) + " → " +
+                ValueFormat.Power(stepTarget) +
+                " Мвар (шаг не более 50 Мвар)",
+                () => _rastrAdapter.SetControlledDeviceReactivePower(
+                    device.Number, stepTarget), null);
+        }
+
+        /// <summary>Для обычного СКРМ выбирает доступный предел реактивной мощности.</summary>
+        private DeviceChange? CreateControlledLimitChange(Device device,
+            RegulationDirection direction, ControlledDeviceState state)
+        {
             double target;
             string limitName;
 
@@ -1194,37 +1232,10 @@ namespace VrdoPdg.Model.Services
                 return false;
             }
 
-            if (controlledBefore != null && voltageBefore.HasValue)
+            if (RejectUnchangedControlled(hourState, controlPoint, device,
+                controlledBefore, voltageBefore, mainNodeNumber, hourEntry))
             {
-                ControlledDeviceState? controlledAfter =
-                    _rastrAdapter.GetControlledDevice(device.Number);
-
-                double? voltageAfter =
-                    _rastrAdapter.GetNodeVoltage(mainNodeNumber);
-
-                if (controlledAfter != null && voltageAfter.HasValue &&
-                    Math.Abs(controlledAfter.ReactivePower -
-                        controlledBefore.ReactivePower) <=
-                            ReactivePowerTolerance
-                    && Math.Abs(voltageAfter.Value - voltageBefore.Value) <=
-                            VoltageBounds.Tolerance)
-                {
-                    RestoreChange(hourState.Hour);
-
-                    string details = device.ToString() + "; Q: " +
-                        ValueFormat.Power(controlledBefore.ReactivePower) +
-                        " → " + ValueFormat.Power(
-                            controlledAfter.ReactivePower) + " Мвар; U: " +
-                        ValueFormat.Voltage(voltageBefore.Value) + " → " +
-                        ValueFormat.Voltage(voltageAfter.Value) + " кВ";
-
-                    _protocol.Add(ProtocolTag.Warning,
-                        ("Управляемое СКРМ не изменило напряжение объекта, " +
-                        "изменение отменено"), details, hourEntry);
-
-                    hourState.MarkExhausted(controlPoint.Id, device.Id);
-                    return false;
-                }
+                return false;
             }
 
             GeneratorState? generatorAfter = null;
@@ -1279,6 +1290,47 @@ namespace VrdoPdg.Model.Services
             }
 
             return true;
+        }
+
+        /// <summary>Откатывает воздействие управляемого СКРМ, не изменившее ни Q, ни U.</summary>
+        private bool RejectUnchangedControlled(HourState hourState, ControlPoint controlPoint, Device device,
+            ControlledDeviceState? controlledBefore, double? voltageBefore,
+            int mainNodeNumber, ProtocolEntry hourEntry)
+        {
+            if (controlledBefore != null && voltageBefore.HasValue)
+            {
+                ControlledDeviceState? controlledAfter =
+                    _rastrAdapter.GetControlledDevice(device.Number);
+
+                double? voltageAfter =
+                    _rastrAdapter.GetNodeVoltage(mainNodeNumber);
+
+                if (controlledAfter != null && voltageAfter.HasValue &&
+                    Math.Abs(controlledAfter.ReactivePower -
+                        controlledBefore.ReactivePower) <=
+                            ReactivePowerTolerance
+                    && Math.Abs(voltageAfter.Value - voltageBefore.Value) <=
+                            VoltageBounds.Tolerance)
+                {
+                    RestoreChange(hourState.Hour);
+
+                    string details = device.ToString() + "; Q: " +
+                        ValueFormat.Power(controlledBefore.ReactivePower) +
+                        " → " + ValueFormat.Power(
+                            controlledAfter.ReactivePower) + " Мвар; U: " +
+                        ValueFormat.Voltage(voltageBefore.Value) + " → " +
+                        ValueFormat.Voltage(voltageAfter.Value) + " кВ";
+
+                    _protocol.Add(ProtocolTag.Warning,
+                        ("Управляемое СКРМ не изменило напряжение объекта, " +
+                        "изменение отменено"), details, hourEntry);
+
+                    hourState.MarkExhausted(controlPoint.Id, device.Id);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

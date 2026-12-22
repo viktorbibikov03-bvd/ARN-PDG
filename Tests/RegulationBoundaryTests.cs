@@ -23,12 +23,15 @@ namespace VrdoPdg.Tests
     public sealed class RegulationBoundaryTests
     {
         /// <summary>
-        /// 
+        /// Проверяет использование текущих пределов Q при отсутствии
+        /// исходного режима СКРМ или его пределов
         /// </summary>
-        /// <param name="modeExists"></param>
+        /// <param name="modeExists">Нужно ли создавать исходную запись
+        /// режима с пустыми пределами Q; иначе запись отсутствует</param>
         [TestCase(false)]
         [TestCase(true)]
-        public void Run_ControlledDeviceUsesCurrentLimitsWhenInitialLimitsMissing(bool modeExists)
+        public void Run_ControlledDeviceUsesCurrentLimitsWhenInitialLimitsMissing(
+            bool modeExists)
         {
             var scenario = new RegulationScenario();
             scenario.Adapter.SetBaseVoltage(564, 530);
@@ -62,9 +65,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ публикации при исчезновении обязательного СКРМ
+        /// или непримененной команде отключения
         /// </summary>
-        /// <param name="missing"></param>
+        /// <param name="missing">Нужно ли имитировать исчезновение
+        /// СКРМ после команды; иначе устройство остается включенным</param>
         [TestCase(false)]
         [TestCase(true)]
         public void Run_RejectsMandatoryDeviceMissingOrStillOnAfterOffCommand(
@@ -91,8 +96,8 @@ namespace VrdoPdg.Tests
                 return Forward(scenario.Adapter, method, args);
             });
 
-            var error = Assert.Throws<VrdoException>(() => Service(scenario, adapter)
-                .Run(session, null, CancellationToken.None))!;
+            var error = Assert.Throws<VrdoException>(() => Service(
+                scenario, adapter).Run(session, null, CancellationToken.None))!;
 
             Assert.That(commandSent, Is.True);
             Assert.That(error.Message, Does.Contain(
@@ -102,7 +107,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет, что обязательное отключение управляемого СКРМ
+        /// исключает его из регулирования напряжения
         /// </summary>
         [Test]
         public void Run_ControlledDeviceRequiredOffIsNotUsedForRegulation()
@@ -120,7 +126,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет допустимость ранее отсутствовавшего напряжения
+        /// другого КП после обязательного переключения
         /// </summary>
         [Test]
         public void Run_MandatoryChangeCanKeepAlreadyUnobservablePoint()
@@ -128,7 +135,7 @@ namespace VrdoPdg.Tests
             var scenario = new RegulationScenario();
             scenario.Repository.ControlPoints.Add(new ControlPoint(2, 1,
                 "Узел без напряжения",
-                new[] { new ControlPointNode(9999, true) }));
+                [new ControlPointNode(9999, true)]));
             scenario.Repository.MandatoryPositions[5] = MandatoryPosition.On;
             var result = scenario.Run();
 
@@ -137,7 +144,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет завершение расчета с итоговой актуализацией при
+        /// отсутствии получателя прогресса
         /// </summary>
         [Test]
         public void Run_FinalActualizationWorksWithoutProgressSubscriber()
@@ -159,10 +167,13 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет команды включения/отключения обязательных управляемых
+        /// и коммутируемых СКРМ
         /// </summary>
-        /// <param name="switched"></param>
-        /// <param name="on"></param>
+        /// <param name="switched">Признак коммутируемого устройства;
+        /// иначе проверяется управляемое СКРМ</param>
+        /// <param name="on">Команда состояния: true — включение,
+        /// false — отключение</param>
         [TestCase(false, false)]
         [TestCase(false, true)]
         [TestCase(true, false)]
@@ -174,9 +185,8 @@ namespace VrdoPdg.Tests
             var session = scenario.CreateSession();
             var device = session.Devices.Single(d => d.Id == (switched ? 5 : 1));
             var result = new CalculationResult(1, DateTime.Now, DateTime.Now,
-                session, session.InitialRegime, Array.Empty<UnresolvedViolation>(),
-                mandatoryStates: new[]
-                    { new MandatoryDeviceState(device, 3, on, false) });
+                session, session.InitialRegime, [],
+                mandatoryStates: [new MandatoryDeviceState(device, 3, on, false)]);
             var records = new ResultExportService(new SmpSmzuCsvWriter(),
                 scenario.Protocol).CreateRecords(result);
             var command = records.Single(
@@ -189,15 +199,16 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет передачу пустого пути модулю записи и сохранение
+        /// документа сеанса при отказе сохранения
         /// </summary>
         [Test]
         public void SaveVoltage_DocumentWithoutPathPassesEmptyPathToWriter()
         {
             var source = new RegulationScenario().CreateSession();
-            var document = new SmpSmzuDocument(Array.Empty<string>(),
-                new[] { new SmpSmzuRecord(1, 1, 24, 6000, 0, 0, 510,
-                    null, null, 1) }, "\n", Encoding.UTF8, null);
+            var document = new SmpSmzuDocument([],
+                [ new SmpSmzuRecord(1, 1, 24, 6000, 0, 0, 510,
+                    null, null, 1) ], "\n", Encoding.UTF8, null);
             var session = Copy(source, source.InitialRegime, document);
             var cause =
                 new DataFileException(DataFileError.NotFound, "", "Нет пути");
@@ -218,7 +229,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет применение включения из CSV, несмотря на обязательное
+        /// отключение БД
         /// </summary>
         [Test]
         public void Run_AppliesCsvStateEvenWhenDatabaseRequiresOff()
@@ -227,8 +239,8 @@ namespace VrdoPdg.Tests
             scenario.Repository.MandatoryPositions[5] = MandatoryPosition.Off;
             var source = scenario.CreateSession();
             var commands = new SmpSmzuDocument(
-                new[] { "20;1;24;9;0;0;1;0;0" },
-                new[] { new SmpSmzuRecord(20, 1, 24, 9, 0, 0, 1, null, null, 1) },
+                ["20;1;24;9;0;0;1;0;0"],
+                [new SmpSmzuRecord(20, 1, 24, 9, 0, 0, 1, null, null, 1)],
                 "\n", Encoding.UTF8, null);
             var session = new SessionData(source.MegapointPath,
                 source.SmpSmzuPath, commands, source.PowerSystems,
@@ -247,7 +259,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение итогового режима генератора после одного
+        /// временно отсутствующего чтения его состояния
         /// </summary>
         [Test]
         public void Run_TransientMissingGeneratorReadDoesNotEraseFinalMode()
@@ -255,7 +268,8 @@ namespace VrdoPdg.Tests
             var scenario = new RegulationScenario();
             scenario.Adapter.SetBaseVoltage(564, 525.01);
             scenario.Repository.EfficiencyEntries.Clear();
-            scenario.Repository.EfficiencyEntries.Add(new EfficiencyEntry(1, 41, 1, 1));
+            scenario.Repository.EfficiencyEntries.Add(
+                new EfficiencyEntry(1, 41, 1, 1));
             bool voltageChanged = false;
             int missingReads = 0;
             var adapter = DelegateProxy.For<IRastrAdapter>((method, args) =>
@@ -286,15 +300,20 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает сеанс с переданным исходным снимком и необязательным
+        /// документом заданий напряжения
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="initial"></param>
-        /// <param name="voltageDocument"></param>
-        /// <returns></returns>
+        /// <param name="source">Исходный сеанс, справочники и
+        /// остальные настройки которого сохраняются</param>
+        /// <param name="initial">Снимок режима, который станет исходным
+        /// в новом сеансе</param>
+        /// <param name="voltageDocument">Необязательный документ
+        /// заданий напряжения для создаваемого сеанса</param>
+        /// <returns>Новый сеанс с переданным исходным снимком и общими
+        /// справочниками исходного сеанса</returns>
         private static SessionData Copy(SessionData source,
             RegimeSnapshot initial, SmpSmzuDocument? voltageDocument = null)
-                => new SessionData(source.MegapointPath, source.SmpSmzuPath,
+                => new(source.MegapointPath, source.SmpSmzuPath,
                     source.SmpSmzuDocument, source.PowerSystems,
                     source.ControlPoints, source.Devices, source.Schedule,
                     initial, new Dictionary<int, int>(),
@@ -302,24 +321,31 @@ namespace VrdoPdg.Tests
                     smpVzdDocument: voltageDocument);
 
         /// <summary>
-        /// 
+        /// Создает проверяемый сервис с зависимостями текущего
+        /// расчетного сценария
         /// </summary>
-        /// <param name="source"></param>
-        /// <param name="adapter"></param>
-        /// <returns></returns>
-        private static VoltageRegulationService Service(RegulationScenario source,
-            IRastrAdapter adapter) => new VoltageRegulationService(adapter,
+        /// <param name="source">Расчетный сценарий с репозиторием,
+        /// архивом и протоколом</param>
+        /// <param name="adapter">Подмена адаптера МТ; если разрешен null,
+        /// используется адаптер исходного сценария</param>
+        /// <returns>Сервис с зависимостями переданного сценария</returns>
+        private static VoltageRegulationService Service(
+            RegulationScenario source, IRastrAdapter adapter) => new(adapter,
                 source.Repository, source.Archive, source.Protocol,
                 RegulationScenario.Observed, new SmpVzdCsvWriter());
 
         /// <summary>
-        /// 
+        /// Передает вызов реальной управляемой подмене и сохраняет
+        /// исходную причину исключения
         /// </summary>
-        /// <param name="target"></param>
-        /// <param name="method"></param>
-        /// <param name="args"></param>
-        /// <returns></returns>
-        private static object? Forward(object target, MethodInfo method, object?[]? args)
+        /// <param name="target">Объект-получатель вызова;
+        /// null допускается для статического метода</param>
+        /// <param name="method">Метод, который вызывается через отражение</param>
+        /// <param name="args">Аргументы вызываемого метода</param>
+        /// <returns>Значение, возвращенное управляемой
+        /// подменой метода, либо null</returns>
+        private static object? Forward(
+            object target, MethodInfo method, object?[]? args)
         {
             try
             {

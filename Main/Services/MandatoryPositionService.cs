@@ -170,41 +170,48 @@ namespace VrdoPdg.Model.Services
 
                 for (int hour = 1; hour <= 24; hour++)
                 {
-                    var commands = session.SmpSmzuDocument.Records.Where(r =>
-                        r.TypeCode == (device.Type == DeviceType.Switched
-                            ? 20
-                            : 0) && r.Address1 == device.Number &&
-                            r.StartHour <= hour && r.EndHour >= hour).ToList();
-
-                    if (commands.Any(r => r.Value1 != 0 && r.Value1 != 1) ||
-                        commands.Select(r => r.Value1).Distinct().Count() > 1)
-                    {
-                        throw new VrdoException((
-                            "Противоречивые команды состояния smp_smzu.csv"),
-                            device + "; час " + hour);
-                    }
-
-                    bool fromCsv = commands.Count > 0;
-                    bool effective = fromCsv
-                        ? commands[0].Value1 == 1
-                        : required;
-
-                    if (fromCsv && effective != required)
-                    {
-                        _protocol.Add(ProtocolTag.Warning,
-                            "Обязательное состояние уступает smp_smzu.csv",
-                            device + "; час " + hour + "; применено " +
-                            (effective
-                                ? "Вкл"
-                                : "Откл"));
-                    }
-
-                    result.Add(new MandatoryDeviceState(device, hour,
-                        effective, fromCsv));
+                    result.Add(ReadEffectiveState(session, device, hour, required));
                 }
             }
 
             return result;
+        }
+
+        /// <summary>Разрешает команды CSV одного часа с приоритетом над положением БД.</summary>
+        private MandatoryDeviceState ReadEffectiveState(SessionData session,
+            Device device, int hour, bool required)
+        {
+            var commands = session.SmpSmzuDocument.Records.Where(r =>
+                r.TypeCode == (device.Type == DeviceType.Switched
+                    ? 20
+                    : 0) && r.Address1 == device.Number &&
+                    r.StartHour <= hour && r.EndHour >= hour).ToList();
+
+            if (commands.Any(r => r.Value1 != 0 && r.Value1 != 1) ||
+                commands.Select(r => r.Value1).Distinct().Count() > 1)
+            {
+                throw new VrdoException((
+                    "Противоречивые команды состояния smp_smzu.csv"),
+                    device + "; час " + hour);
+            }
+
+            bool fromCsv = commands.Count > 0;
+            bool effective = fromCsv
+                ? commands[0].Value1 == 1
+                : required;
+
+            if (fromCsv && effective != required)
+            {
+                _protocol.Add(ProtocolTag.Warning,
+                    "Обязательное состояние уступает smp_smzu.csv",
+                    device + "; час " + hour + "; применено " +
+                    (effective
+                        ? "Вкл"
+                        : "Откл"));
+            }
+
+            return new MandatoryDeviceState(device, hour,
+                effective, fromCsv);
         }
     }
 }

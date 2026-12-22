@@ -135,7 +135,7 @@ namespace VrdoPdg.View.Theme
         /// </summary>
         private static readonly
             Dictionary<(char Glyph, int Color, int Size), Image> _images =
-                new Dictionary<(char Glyph, int Color, int Size), Image>();
+                [];
 
         /// <summary>
         /// Признак наличия шрифта значков
@@ -164,25 +164,19 @@ namespace VrdoPdg.View.Theme
                 return image;
             }
 
-            Bitmap bitmap = new Bitmap(size, size);
+            Bitmap bitmap = new(size, size);
             using (Graphics graphics = Graphics.FromImage(bitmap))
             {
-                using (Font font = new Font(IconFamily, size * 0.62f,
-                    FontStyle.Regular, GraphicsUnit.Pixel))
-                {
-                    using (SolidBrush brush = new SolidBrush(color))
-                    {
-                        using (StringFormat format = new StringFormat())
-                        {
-                            graphics.TextRenderingHint =
-                                TextRenderingHint.AntiAliasGridFit;
-                            format.Alignment = StringAlignment.Center;
-                            format.LineAlignment = StringAlignment.Center;
-                            graphics.DrawString(glyph.ToString(), font, brush,
-                                new RectangleF(0, 0, size, size), format);
-                        }
-                    }
-                }
+                using Font font = new(IconFamily, size * 0.62f,
+                    FontStyle.Regular, GraphicsUnit.Pixel);
+                using SolidBrush brush = new(color);
+                using StringFormat format = new();
+                graphics.TextRenderingHint =
+                    TextRenderingHint.AntiAliasGridFit;
+                format.Alignment = StringAlignment.Center;
+                format.LineAlignment = StringAlignment.Center;
+                graphics.DrawString(glyph.ToString(), font, brush,
+                    new RectangleF(0, 0, size, size), format);
             }
 
             _images[(glyph, color.ToArgb(), size)] = bitmap;
@@ -195,15 +189,13 @@ namespace VrdoPdg.View.Theme
         /// <returns><c>true</c>, если шрифт установлен</returns>
         private static bool IsFontInstalled()
         {
-            using (InstalledFontCollection fonts =
-                new InstalledFontCollection())
+            using InstalledFontCollection fonts =
+                new();
+            foreach (FontFamily family in fonts.Families)
             {
-                foreach (FontFamily family in fonts.Families)
+                if (family.Name == IconFamily)
                 {
-                    if (family.Name == IconFamily)
-                    {
-                        return true;
-                    }
+                    return true;
                 }
             }
 

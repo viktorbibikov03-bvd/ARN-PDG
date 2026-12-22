@@ -27,23 +27,22 @@ namespace VrdoPdg.Tests
         [Test]
         public void CreateRecords_ChangedDevices_CreatesRecordsByDeviceType()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(4, 535);
             scenario.FixedDeviceHours.Add((RegulationScenario.ReactorId, 4));
             CalculationResult result = scenario.Run();
-            ResultExportService service = new ResultExportService(
+            ResultExportService service = new(
                 new SmpSmzuCsvWriter(), new CalculationProtocol());
 
-            List<string> lines = service.CreateRecords(result)
-                .Select(record => SmpSmzuCsvWriter.FormatRecord(record, ','))
-                    .ToList();
+            List<string> lines = [.. service.CreateRecords(result).Select(
+                record => SmpSmzuCsvWriter.FormatRecord(record, ','))];
 
-            Assert.That(lines, Is.EqualTo(new[]
-            {
+            Assert.That(lines, Is.EqualTo(
+            [
                 "03;4;4;520;0;0;-100;-100;0",
                 "20;4;4;125;0;0;0;0;0",
                 "01;4;4;6000;0;0;233,9;0;0"
-            }));
+            ]));
         }
 
         /// <summary>
@@ -52,7 +51,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void CreateRecords_SameChangeInConsecutiveHours_MergesHours()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
 
             for (int hour = 7; hour <= 24; hour++)
             {
@@ -60,18 +59,17 @@ namespace VrdoPdg.Tests
             }
 
             CalculationResult result = scenario.Run();
-            ResultExportService service = new ResultExportService(
+            ResultExportService service = new(
                 new SmpSmzuCsvWriter('.'), new CalculationProtocol());
 
-            List<string> lines = service.CreateRecords(result)
-                .Select(record => SmpSmzuCsvWriter.FormatRecord(record, '.'))
-                    .ToList();
+            List<string> lines = [.. service.CreateRecords(result).Select(
+                record => SmpSmzuCsvWriter.FormatRecord(record, '.'))];
 
-            Assert.That(lines, Is.EqualTo(new[]
-            {
+            Assert.That(lines, Is.EqualTo(
+            [
                 "03;7;24;520;0;0;-100;-100;0",
                 "20;7;24;9;0;0;1;0;0"
-            }));
+            ]));
         }
 
         /// <summary>
@@ -80,9 +78,9 @@ namespace VrdoPdg.Tests
         [Test]
         public void CreateRecords_NoChanges_ReturnsEmptyList()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             CalculationResult result = scenario.Run();
-            ResultExportService service = new ResultExportService(
+            ResultExportService service = new(
                 new SmpSmzuCsvWriter(), new CalculationProtocol());
 
             Assert.That(service.CreateRecords(result), Is.Empty);
@@ -95,10 +93,10 @@ namespace VrdoPdg.Tests
         [Test]
         public void Export_ChangedDevices_WritesSourceLinesAndRecords()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             CalculationResult result = scenario.Run();
-            ResultExportService service = new ResultExportService(
+            ResultExportService service = new(
                 new SmpSmzuCsvWriter(), scenario.Protocol);
             string path = Path.Combine(Path.GetTempPath(), "vrdo_" +
                 Path.GetRandomFileName(), "smp_smzu.csv");
@@ -110,15 +108,16 @@ namespace VrdoPdg.Tests
 
                 string[] lines = File.ReadAllLines(path);
                 Assert.That(count, Is.EqualTo(2));
-                Assert.That(lines, Is.EqualTo(new[]
-                {
+                Assert.That(lines, Is.EqualTo(
+                [
                     "20;1;24;185;0;0;1;0;0",
                     string.Empty,
                     "03;1;1;520;0;0;-100;-100;0",
                     "20;1;1;9;0;0;1;0;0"
-                }));
+                ]));
                 Assert.That(
-                    scenario.Protocol.GetEntries().Last().Message,
+                    scenario.Protocol.GetEntries()[scenario.Protocol
+                    .GetEntries().Count - 1].Message,
                     Is.EqualTo("Результаты расчета №1 сохранены"));
             }
             finally
@@ -148,9 +147,9 @@ namespace VrdoPdg.Tests
         [Test]
         public void Export_DirectoryPath_ThrowsAccessDeniedAndAddsProtocolEntry()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             CalculationResult result = scenario.Run();
-            ResultExportService service = new ResultExportService(
+            ResultExportService service = new(
                 new SmpSmzuCsvWriter(), scenario.Protocol);
             string path = Path.Combine(Path.GetTempPath(), "vrdo_" +
                 Path.GetRandomFileName());
@@ -164,7 +163,8 @@ namespace VrdoPdg.Tests
 
                 Assert.That(exception.Error,
                     Is.EqualTo(DataFileError.AccessDenied));
-                Assert.That(scenario.Protocol.GetEntries().Last().Tag,
+                Assert.That(scenario.Protocol.GetEntries()[
+                    scenario.Protocol.GetEntries().Count - 1].Tag,
                     Is.EqualTo(ProtocolTag.Error));
             }
             finally
@@ -181,12 +181,12 @@ namespace VrdoPdg.Tests
         [Test]
         public void CreateRecords_MissingData_SkipsDevicesAndHours()
         {
-            Device controlled = new Device(
+            Device controlled = new(
                 1, DeviceType.Controlled, "СТК-1", 520, null);
-            Device generator = new Device(
+            Device generator = new(
                 41, DeviceType.Generator, "ТГ-5", 13, null);
-            RegimeSnapshot before = new RegimeSnapshot();
-            RegimeSnapshot after = new RegimeSnapshot();
+            RegimeSnapshot before = new();
+            RegimeSnapshot after = new();
             before.SetMode(new DeviceMode(
                 1, 1, true, 0, -100, 100, null, false));
             after.SetMode(new DeviceMode(
@@ -203,8 +203,8 @@ namespace VrdoPdg.Tests
                 41, 1, true, 0, -50, 50, 235.7, false));
 
             CalculationResult result =
-                CreateResult(new[] { controlled, generator }, before, after);
-            ResultExportService service = new ResultExportService(
+                CreateResult([controlled, generator], before, after);
+            ResultExportService service = new(
                 new SmpSmzuCsvWriter(), new CalculationProtocol());
 
             Assert.That(service.CreateRecords(result), Is.Empty);
@@ -216,7 +216,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Methods_NullArguments_Throw()
         {
-            ResultExportService service = new ResultExportService(
+            ResultExportService service = new(
                 new SmpSmzuCsvWriter(), new CalculationProtocol());
 
             Assert.Throws<ArgumentNullException>(() =>
@@ -242,19 +242,19 @@ namespace VrdoPdg.Tests
             RegimeSnapshot before,
             RegimeSnapshot after)
         {
-            SmpSmzuDocument document = new SmpSmzuDocument(
-                new string[0], new SmpSmzuRecord[0], "\r\n",
+            SmpSmzuDocument document = new(
+                [], [], "\r\n",
                 new UTF8Encoding(false), null);
 
-            SessionData session = new SessionData("smzu_mega_act.mptsmz",
-                "smp_smzu.csv", document, new PowerSystem[0],
-                new ControlPoint[0], devices, new VoltageSchedule(
-                    new VoltageBounds[0]), before, new Dictionary<int, int>(),
-                new (int DeviceId, int Hour)[0], DateTime.Now);
+            SessionData session = new("smzu_mega_act.mptsmz",
+                "smp_smzu.csv", document, [],
+                [], devices, new VoltageSchedule(
+                    []), before, new Dictionary<int, int>(),
+                [], DateTime.Now);
 
             return new CalculationResult(
                 1, DateTime.Now, DateTime.Now, session, after,
-                new UnresolvedViolation[0]);
+                []);
         }
     }
 }

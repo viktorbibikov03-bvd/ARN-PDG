@@ -19,7 +19,8 @@ namespace VrdoPdg.Tests
     public sealed class RastrLifecycleTests
     {
         /// <summary>
-        /// 
+        /// Проверяет обязательность функций создания и освобождения
+        /// COM-объекта адаптера
         /// </summary>
         [Test]
         public void Constructor_RequiresBothBoundaryOperations()
@@ -31,7 +32,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет порядок освобождения прежнего объекта и открытия
+        /// следующей МТ, включая повторный Dispose
         /// </summary>
         [Test]
         public void Open_ReleasesPreviousObjectBeforeCreatingNext()
@@ -43,7 +45,10 @@ namespace VrdoPdg.Tests
             using var adapter = new RastrAdapter(() =>
             {
                 calls.Add("create");
-                return created++ == 0 ? first : second;
+
+                return created++ == 0
+                    ? first
+                    : second;
             }, value => calls.Add(value == first
                 ? "release:first"
                 : "release:second"));
@@ -52,15 +57,16 @@ namespace VrdoPdg.Tests
             adapter.Dispose();
             adapter.Dispose();
 
-            Assert.That(calls, Is.EqualTo(new[]
-            {
+            Assert.That(calls, Is.EqualTo(
+            [
                 "create", "load:first", "release:first", "create",
                 "load:second", "release:second"
-            }));
+            ]));
         }
 
         /// <summary>
-        /// 
+        /// Проверяет освобождение созданного COM-объекта после отказа
+        /// Load и сохранение причины отказа
         /// </summary>
         [Test]
         public void Open_LoadFailureReleasesNewObjectAndKeepsCause()
@@ -78,11 +84,13 @@ namespace VrdoPdg.Tests
                 Is.SameAs(cause));
             adapter.Dispose();
             Assert.That(released, Is.EqualTo(1));
-            Assert.Throws<InvalidOperationException>(() => adapter.CalculateRegime());
+            Assert.Throws<InvalidOperationException>(() =>
+                adapter.CalculateRegime());
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отсутствие освобождения объекта, если его
+        /// создание завершилось ошибкой
         /// </summary>
         [Test]
         public void Open_CreationFailureDoesNotReleaseUncreatedObject()
@@ -133,11 +141,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Создает управляемую подмену ASTRALib с действиями, заданными
+        /// проверяемым сценарием
         /// </summary>
-        /// <param name="name"></param>
-        /// <param name="calls"></param>
-        /// <returns></returns>
+        /// <param name="name">Метка экземпляра COM-подмены в
+        /// журнале жизненного цикла</param>
+        /// <param name="calls">Журнал порядка создания, загрузки и
+        /// освобождения объектов</param>
+        /// <returns>Управляемая подмена COM-интерфейса с подготовленными
+        /// обработчиками вызовов</returns>
         private static IRastr Rastr(string name, List<string> calls)
         {
             var tables = DelegateProxy.For<Tables>((_, _) => null);

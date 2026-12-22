@@ -234,10 +234,8 @@ namespace VrdoPdg.Infrastructure
             int endHour;
             int address1;
 
-            if (!TryParseInteger(fields[0], out typeCode) ||
-                !TryParseInteger(fields[1], out startHour) ||
-                !TryParseInteger(fields[2], out endHour) ||
-                !TryParseInteger(fields[3], out address1))
+            if (!TryParseHeader(fields, out typeCode, out startHour,
+                out endHour, out address1))
             {
                 error = ("тип записи, часы и номер элемента должны быть " +
                     "целыми числами");
@@ -279,6 +277,17 @@ namespace VrdoPdg.Infrastructure
 
             return new SmpSmzuRecord(typeCode, startHour, endHour, address1,
                 address2, address3, value1, value2, value3, lineNumber);
+        }
+
+        /// <summary>Читает обязательные целочисленные поля записи слева направо.</summary>
+        private static bool TryParseHeader(string[] fields, out int typeCode,
+            out int startHour, out int endHour, out int address1)
+        {
+            startHour = endHour = address1 = 0;
+            return TryParseInteger(fields[0], out typeCode) &&
+                TryParseInteger(fields[1], out startHour) &&
+                TryParseInteger(fields[2], out endHour) &&
+                TryParseInteger(fields[3], out address1);
         }
 
         /// <summary>

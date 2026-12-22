@@ -269,7 +269,7 @@ namespace VrdoPdg.View.Controls
                 return;
             }
 
-            Rectangle bounds = new Rectangle(LogicalToDeviceUnits(
+            Rectangle bounds = new(LogicalToDeviceUnits(
                 HorizontalPadding), (Height - _image.Height) / 2,
                 _image.Width, _image.Height);
             e.Graphics.DrawImage(_image, bounds);

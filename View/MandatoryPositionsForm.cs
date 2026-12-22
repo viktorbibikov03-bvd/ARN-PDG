@@ -71,17 +71,17 @@ namespace VrdoPdg.View
         /// <summary>
         /// Таблица редактируемых обязательных состояний СКРМ
         /// </summary>
-        private readonly DataGridView _grid = new DataGridView();
+        private readonly DataGridView _grid = new();
 
         /// <summary>
         /// Поле фильтрации строк по номеру и наименованию
         /// </summary>
-        private readonly SearchBox _search = new SearchBox();
+        private readonly SearchBox _search = new();
 
         /// <summary>
         /// Строка состояния редактора и сообщений о неверном вводе
         /// </summary>
-        private readonly Label _status = new Label();
+        private readonly Label _status = new();
 
         /// <summary>
         /// Признак программного обновления ячеек без обработки событий ввода
@@ -262,7 +262,7 @@ namespace VrdoPdg.View
         /// закрытия
         /// </summary>
         /// <returns>Панель шапки с фиксированной логической высотой</returns>
-        private Control CreateHeader()
+        private Panel CreateHeader()
         {
             var header = new Panel
             {
@@ -338,7 +338,7 @@ namespace VrdoPdg.View
         /// Создает строку поиска и кнопку добавления СКРМ
         /// </summary>
         /// <returns>Панель поиска и добавления строк</returns>
-        private Control CreateToolbar()
+        private Panel CreateToolbar()
         {
             var toolbar = new Panel
             {
@@ -389,7 +389,7 @@ namespace VrdoPdg.View
         /// Создает нижнюю панель отмены и сохранения правок
         /// </summary>
         /// <returns>Панель команд завершения редактирования</returns>
-        private Control CreateFooter()
+        private Panel CreateFooter()
         {
             var footer = new Panel
             {
@@ -425,8 +425,8 @@ namespace VrdoPdg.View
         /// <param name="height">Высота в логических пикселях при DPI 96</param>
         /// <returns>Кнопка с фиксированными шириной и высотой</returns>
         private static RoundedButton CreateButton(
-            string text, int width, int height) => new RoundedButton
-        {
+            string text, int width, int height) => new()
+            {
             Text = text,
             AutoSize = false,
             Dock = DockStyle.Right,
@@ -441,7 +441,7 @@ namespace VrdoPdg.View
         /// <param name="dock"> Край окна, к которому
         /// прикрепляется разделитель</param>
         /// <returns>Панель-разделитель высотой один логический пиксель</returns>
-        private static Control CreateSeparator(DockStyle dock) => new Panel
+        private static Panel CreateSeparator(DockStyle dock) => new()
         {
             Dock = dock,
             Height = 1,

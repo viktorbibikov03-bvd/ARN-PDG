@@ -6,42 +6,34 @@ namespace VrdoPdg.Tests.Fakes
     /// Коммутируемое СКРМ тестовой модели режима: включение изменяет
     /// напряжение на заданную величину
     /// </summary>
-    internal sealed class FakeSwitchedDevice
+    /// <remarks>
+    /// Создает коммутируемое СКРМ
+    /// </remarks>
+    /// <param name="isOn">Исходное состояние</param>
+    /// <param name="switchOnEffect">Изменение напряжения при
+    /// включении, кВ</param>
+    /// <param name="nodes">Узлы, напряжение в которых зависит от СКРМ</param>
+    internal sealed class FakeSwitchedDevice(bool isOn, double switchOnEffect, params int[] nodes)
     {
         /// <summary>
         /// Узлы, напряжение в которых зависит от СКРМ
         /// </summary>
-        private readonly HashSet<int> _nodes;
-
-        /// <summary>
-        /// Создает коммутируемое СКРМ
-        /// </summary>
-        /// <param name="isOn">Исходное состояние</param>
-        /// <param name="switchOnEffect">Изменение напряжения при
-        /// включении, кВ</param>
-        /// <param name="nodes">Узлы, напряжение в которых зависит от СКРМ</param>
-        public FakeSwitchedDevice(bool isOn, double switchOnEffect, params int[] nodes)
-        {
-            IsOn = isOn;
-            InitialIsOn = isOn;
-            SwitchOnEffect = switchOnEffect;
-            _nodes = new HashSet<int>(nodes);
-        }
+        private readonly HashSet<int> _nodes = [.. nodes];
 
         /// <summary>
         /// Признак состояния «Включено»
         /// </summary>
-        public bool IsOn { get; set; }
+        public bool IsOn { get; set; } = isOn;
 
         /// <summary>
         /// Исходное состояние
         /// </summary>
-        public bool InitialIsOn { get; }
+        public bool InitialIsOn { get; } = isOn;
 
         /// <summary>
         /// Изменение напряжения при включении, кВ
         /// </summary>
-        public double SwitchOnEffect { get; }
+        public double SwitchOnEffect { get; } = switchOnEffect;
 
         /// <summary>
         /// Номинальная мощность, Мвар

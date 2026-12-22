@@ -8,34 +8,25 @@ namespace VrdoPdg.Tests.Fakes
     /// ограниченной пределами реактивной мощности, а вклад в напряжение
     /// пропорционален изменению загрузки
     /// </summary>
-    internal sealed class FakeControlledDevice
+    /// <remarks>
+    /// Создает управляемое СКРМ
+    /// </remarks>
+    /// <param name="reactivePower">Исходная загрузка, Мвар</param>
+    /// <param name="minReactivePower">Qmin, Мвар</param>
+    /// <param name="maxReactivePower">Qmax, Мвар</param>
+    /// <param name="voltagePerMvar">Изменение напряжения на 1 Мвар, кВ</param>
+    /// <param name="nodes">Узлы, напряжение в которых зависит от СКРМ</param>
+    internal sealed class FakeControlledDevice(
+        double reactivePower,
+        double minReactivePower,
+        double maxReactivePower,
+        double voltagePerMvar,
+        params int[] nodes)
     {
         /// <summary>
         /// Узлы, напряжение в которых зависит от СКРМ
         /// </summary>
-        private readonly HashSet<int> _nodes;
-
-        /// <summary>
-        /// Создает управляемое СКРМ
-        /// </summary>
-        /// <param name="reactivePower">Исходная загрузка, Мвар</param>
-        /// <param name="minReactivePower">Qmin, Мвар</param>
-        /// <param name="maxReactivePower">Qmax, Мвар</param>
-        /// <param name="voltagePerMvar">Изменение напряжения на 1 Мвар, кВ</param>
-        /// <param name="nodes">Узлы, напряжение в которых зависит от СКРМ</param>
-        public FakeControlledDevice(
-            double reactivePower,
-            double minReactivePower,
-            double maxReactivePower,
-            double voltagePerMvar,
-            params int[] nodes)
-        {
-            InitialReactivePower = reactivePower;
-            MinReactivePower = minReactivePower;
-            MaxReactivePower = maxReactivePower;
-            VoltagePerMvar = voltagePerMvar;
-            _nodes = new HashSet<int>(nodes);
-        }
+        private readonly HashSet<int> _nodes = [.. nodes];
 
         /// <summary>
         /// Признак состояния «Включено»
@@ -45,17 +36,17 @@ namespace VrdoPdg.Tests.Fakes
         /// <summary>
         /// Исходная загрузка, Мвар
         /// </summary>
-        public double InitialReactivePower { get; }
+        public double InitialReactivePower { get; } = reactivePower;
 
         /// <summary>
         /// Qmin, Мвар
         /// </summary>
-        public double MinReactivePower { get; set; }
+        public double MinReactivePower { get; set; } = minReactivePower;
 
         /// <summary>
         /// Qmax, Мвар
         /// </summary>
-        public double MaxReactivePower { get; set; }
+        public double MaxReactivePower { get; set; } = maxReactivePower;
 
         /// <summary>
         /// Заданное напряжение, кВ
@@ -70,7 +61,7 @@ namespace VrdoPdg.Tests.Fakes
         /// <summary>
         /// Изменение напряжения на 1 Мвар, кВ
         /// </summary>
-        public double VoltagePerMvar { get; }
+        public double VoltagePerMvar { get; } = voltagePerMvar;
 
         /// <summary>
         /// Текущая загрузка, Мвар

@@ -162,7 +162,15 @@ namespace VrdoPdg.Infrastructure
             IReadOnlyDictionary<int, string> systems)
         {
             var powerSystems = document["powerSystems"]!.AsArray();
+            JsonObject target = FindLayoutPoint(powerSystems, before)
+                ?? CreateLayoutPoint(powerSystems, after, systems);
+            UpdateVoltageColumns(target, before, after.MainNode!.Number);
+        }
 
+        /// <summary>Ищет КП по имени, затем по старому основному узлу; неоднозначность запрещена.</summary>
+        private static JsonObject? FindLayoutPoint(JsonArray powerSystems,
+            ControlPoint before)
+        {
             var points = powerSystems.OfType<JsonObject>()
                 .SelectMany(system => system["blocks"]!.AsArray())
                     .OfType<JsonObject>().SelectMany(
@@ -187,45 +195,49 @@ namespace VrdoPdg.Infrastructure
                     before.Name);
             }
 
+            return matches.Count == 0 ? null : matches[0];
+        }
+
+        /// <summary>Добавляет отсутствующий КП в существующую либо новую энергосистему.</summary>
+        private static JsonObject CreateLayoutPoint(JsonArray powerSystems,
+            ControlPoint after, IReadOnlyDictionary<int, string> systems)
+        {
             JsonObject target;
-
-            if (matches.Count == 0)
+            if (!systems.TryGetValue(after.PowerSystemId, out var name))
             {
-                if (!systems.TryGetValue(after.PowerSystemId, out var name))
-                {
-                    throw new VrdoException(
-                        "Энергосистема КП не найдена", after.Name);
-                }
+                throw new VrdoException(
+                    "Энергосистема КП не найдена", after.Name);
+            }
 
-                var system = powerSystems.OfType<JsonObject>()
-                    .FirstOrDefault(item => string.Equals(
-                        item["name"]!.GetValue<string>(), name,
-                        StringComparison.OrdinalIgnoreCase));
+            var system = powerSystems.OfType<JsonObject>()
+                .FirstOrDefault(item => string.Equals(
+                    item["name"]!.GetValue<string>(), name,
+                    StringComparison.OrdinalIgnoreCase));
 
-                if (system == null)
+            if (system == null)
+            {
+                system = new JsonObject
                 {
-                    system = new JsonObject
-                    {
-                        ["name"] = name, ["blocks"] = new JsonArray()
-                    };
-                    powerSystems.Add(system);
-                }
-
-                target = new JsonObject
-                {
-                    ["name"] = after.Name, ["groups"] = new JsonArray()
+                    ["name"] = name, ["blocks"] = new JsonArray()
                 };
-                system["blocks"]!.AsArray().Add(new JsonObject
-                {
-                    ["controlPoints"] = new JsonArray(target)
-                });
-            }
-            else
-            {
-                target = matches[0];
+                powerSystems.Add(system);
             }
 
-            int number = after.MainNode!.Number;
+            target = new JsonObject
+            {
+                ["name"] = after.Name, ["groups"] = new JsonArray()
+            };
+            system["blocks"]!.AsArray().Add(new JsonObject
+            {
+                ["controlPoints"] = new JsonArray(target)
+            });
+            return target;
+        }
+
+        /// <summary>Меняет столбцы старого узла без дублирования столбцов нового узла.</summary>
+        private static void UpdateVoltageColumns(JsonObject target,
+            ControlPoint before, int number)
+        {
             var columns = Columns(target).ToList();
 
             foreach (var item in columns.Where(item =>

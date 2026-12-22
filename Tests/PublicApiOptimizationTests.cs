@@ -26,8 +26,8 @@ namespace VrdoPdg.Tests
         /// КП с именем, отличающимся от имени API
         /// </summary>
         private static readonly ControlPoint _point =
-            new ControlPoint(1, 1, "КП теста",
-                new[] { new ControlPointNode(564, true) }, 500);
+            new(1, 1, "КП теста",
+                [new ControlPointNode(564, true)], 500);
 
         /// <summary>
         /// Переход суток использует календарь следующего дня
@@ -133,13 +133,13 @@ namespace VrdoPdg.Tests
         [Test]
         public void Read_PartialGraphPreservesFallbackPriority()
         {
-            DateTime day = new DateTime(2026, 12, 6);
+            DateTime day = new(2026, 12, 6);
             var api = Read(Settings(), day, true,
                 Point(new[] { Rule(505, end: "06:00:00") }));
             var saved = new[] { new VoltageBounds(1, 6, 498, 520,
                 day.AddDays(-1), day.AddDays(-1)) };
             var bounds = new VoltageScheduleFallback(
-                new CalculationProtocol()).Merge(new[] { _point }, day,
+                new CalculationProtocol()).Merge([_point], day,
                 api, saved);
 
             Assert.That(bounds.Count, Is.EqualTo(24));
@@ -160,13 +160,13 @@ namespace VrdoPdg.Tests
         [TestCase(false)]
         public void Read_MissingUidUsesConfiguredFallback(bool requireUid)
         {
-            DateTime day = new DateTime(2026, 12, 6);
+            DateTime day = new(2026, 12, 6);
             var settings = new PublicApiSettings
             {
                 RequireUidMapping = requireUid
             };
             var point = new ControlPoint(1, 1, "Барнаульская",
-                new[] { new ControlPointNode(564, true) }, 500);
+                [new ControlPointNode(564, true)], 500);
             var response = new
             {
                 name = point.Name,
@@ -180,11 +180,11 @@ namespace VrdoPdg.Tests
             });
             var protocol = new CalculationProtocol();
             var api = new PublicApiScheduleReader(settings, protocol).Read(
-                json, new[] { point }, day, allowMissing: true);
+                json, [point], day, allowMissing: true);
             var saved = new[] { new VoltageBounds(point.Id, 1, 498, 520,
                 day.AddDays(-1), day.AddDays(-1)) };
             var bounds = new VoltageScheduleFallback(protocol).Merge(
-                new[] { point }, day, api, saved);
+                [point], day, api, saved);
 
             Assert.That(bounds.Count, Is.EqualTo(24));
 
@@ -266,7 +266,7 @@ namespace VrdoPdg.Tests
                 value = new[] { new { vcp = points } } });
 
             return new PublicApiScheduleReader(settings,
-                new CalculationProtocol()).Read(json, new[] { _point }, day,
+                new CalculationProtocol()).Read(json, [_point], day,
                 allowMissing);
         }
     }

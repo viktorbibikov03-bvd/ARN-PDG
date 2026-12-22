@@ -39,7 +39,7 @@ namespace VrdoPdg.Tests
             int firstDeviceId, double initialVoltage,
             double expectedVoltage)
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, initialVoltage);
             SessionData session = scenario.CreateSession();
             scenario.Repository.EfficiencyEntries.Clear();
@@ -57,7 +57,7 @@ namespace VrdoPdg.Tests
             Assert.That(scenario.Protocol.GetEntries().Where(entry =>
                 entry.Tag == ProtocolTag.Device).Select(entry =>
                     entry.Message),
-                Is.EqualTo(new[] { firstDevice.ToString() }));
+                Is.EqualTo([firstDevice.ToString()]));
             Assert.That(result.After.GetMode(
                 RegulationScenario.ControlledId, 1)!.ReactivePower,
                 Is.EqualTo(0).Within(Tolerance));
@@ -74,7 +74,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_VoltageAboveUpperBound_UnloadsControlledDeviceToQmin()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 530);
 
             CalculationResult result = scenario.Run();
@@ -100,7 +100,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_ControlledReserveNotEnough_SwitchesReactorOn()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
 
             CalculationResult result = scenario.Run();
@@ -123,7 +123,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_ReactorFixedInSmpSmzu_SkipsReactorAndUsesNextDevices()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             scenario.FixedDeviceHours.Add((RegulationScenario.ReactorId, 1));
 
@@ -150,7 +150,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_OnlyGeneratorAvailable_DecreasesSetVoltageByStep()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 526.5);
             scenario.Adapter.ControlledDevices[
                 RegulationScenario.ControlledNode].IsOn = false;
@@ -184,7 +184,7 @@ namespace VrdoPdg.Tests
             const int secondId = 42;
             const int secondNumber = 14;
             const int secondNode = 6001;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 526.4);
 
             scenario.Adapter.ControlledDevices[
@@ -244,7 +244,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_ObservedObjects_ReadAfterRegulation()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 533);
 
             CalculationResult result = scenario.Run();
@@ -274,7 +274,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_VoltageBelowLowerBound_LoadsControlledDeviceAndSwitchesReactorOff()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.Adapter.SwitchedDevices[RegulationScenario.ReactorNumber] =
                 new FakeSwitchedDevice(true, -6, RegulationScenario.MainNode);
             scenario.SetVoltage(2, 490);
@@ -290,7 +290,8 @@ namespace VrdoPdg.Tests
             Assert.That(result.After.GetMode(
                 RegulationScenario.ReactorId, 2)!.IsOn, Is.False);
             Assert.That(result.After.GetVoltage(
-                RegulationScenario.MainNode, 2), Is.EqualTo(501).Within(Tolerance));
+                RegulationScenario.MainNode, 2),
+                Is.EqualTo(501).Within(Tolerance));
         }
 
         /// <summary>
@@ -299,7 +300,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_VoltageBelowLowerBound_SwitchesCapacitorBankOn()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.Adapter.SwitchedDevices[
                 RegulationScenario.CapacitorNumber] =
                 new FakeSwitchedDevice(false, 4, RegulationScenario.MainNode);
@@ -321,7 +322,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_RegimeDiverges_UndoesChangeAndUsesNextDevice()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             FakeSwitchedDevice reactor = scenario.Adapter.SwitchedDevices[
                 RegulationScenario.ReactorNumber];
@@ -347,7 +348,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_ReservesExhausted_RegistersUnresolvedViolation()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(5, 560);
 
             CalculationResult result = scenario.Run();
@@ -372,7 +373,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_ChangesOfHour_DoNotAffectNextHour()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             scenario.SetVoltage(3, 535);
 
@@ -387,7 +388,8 @@ namespace VrdoPdg.Tests
             Assert.That(result.After.GetMode(
                 RegulationScenario.ReactorId, 2)!.IsOn, Is.False);
             Assert.That(result.After.GetVoltage(
-                RegulationScenario.MainNode, 2), Is.EqualTo(515).Within(Tolerance));
+                RegulationScenario.MainNode, 2),
+                Is.EqualTo(515).Within(Tolerance));
             Assert.That(result.After.GetMode(
                 RegulationScenario.ReactorId, 3)!.IsOn, Is.True);
         }
@@ -399,7 +401,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_VoltageWithinBounds_MakesNoChanges()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
 
             CalculationResult result = scenario.Run();
 
@@ -425,7 +427,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_TwoCalculations_ReopenMegapointAndNumberResults()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             SessionData session = scenario.CreateSession();
 
             CalculationResult first = scenario.Service.Run(
@@ -436,7 +438,8 @@ namespace VrdoPdg.Tests
             Assert.That(scenario.Adapter.OpenCount, Is.EqualTo(2));
             Assert.That(first.Number, Is.EqualTo(1));
             Assert.That(second.Number, Is.EqualTo(2));
-            Assert.That(scenario.Archive.GetResults().Last(), Is.SameAs(second));
+            Assert.That(scenario.Archive.GetResults()[scenario.Archive
+                .GetResults().Count - 1], Is.SameAs(second));
         }
 
         /// <summary>
@@ -445,11 +448,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_Cancelled_ThrowsAndDoesNotArchive()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             SessionData session = scenario.CreateSession();
             using (CancellationTokenSource cancellation =
-                new CancellationTokenSource())
+                new())
             {
                 cancellation.Cancel();
 
@@ -459,7 +462,8 @@ namespace VrdoPdg.Tests
             }
 
             Assert.That(scenario.Archive.GetResults(), Is.Empty);
-            Assert.That(scenario.Protocol.GetEntries().Last().Message,
+            Assert.That(scenario.Protocol.GetEntries()[scenario.Protocol
+                .GetEntries().Count - 1].Message,
                 Is.EqualTo("Расчет остановлен"));
         }
 
@@ -470,7 +474,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_GeneratorWithoutEffect_UndoesSetVoltageChange()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 545);
             scenario.Adapter.Generators[RegulationScenario.GeneratorNumber] =
                 new FakeGenerator(RegulationScenario.GeneratorNode,
@@ -497,7 +501,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_VoltageAboveUpperBound_WritesProtocolHierarchy()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
 
             scenario.Run();
@@ -528,16 +532,16 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_IncompleteControlPoints_SkipsOrRegistersThem()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.Repository.ControlPoints.Add(new ControlPoint(
-                2, 1, "Рубцовская", new[] { new ControlPointNode(
-                    RegulationScenario.ExtraNode, true) }));
+                2, 1, "Рубцовская", [ new ControlPointNode(
+                    RegulationScenario.ExtraNode, true) ]));
             scenario.Repository.ControlPoints.Add(new ControlPoint(
-                3, 1, "Алтай", new[] { new ControlPointNode(
-                    RegulationScenario.ExtraNode, false) }));
+                3, 1, "Алтай", [ new ControlPointNode(
+                    RegulationScenario.ExtraNode, false) ]));
             scenario.Repository.ControlPoints.Add(new ControlPoint(
-                4, 1, "Власиха", new[] { new ControlPointNode(
-                    RegulationScenario.ExtraNode, true) }));
+                4, 1, "Власиха", [ new ControlPointNode(
+                    RegulationScenario.ExtraNode, true) ]));
 
             scenario.ControlPointsWithoutSchedule.Add(4);
             scenario.Adapter.BaseVoltages[
@@ -545,17 +549,16 @@ namespace VrdoPdg.Tests
 
             CalculationResult result = scenario.Run();
 
-            string[] skipped = scenario.Protocol.GetEntries()
+            string[] skipped = [.. scenario.Protocol.GetEntries()
                 .Where(entry => entry.Parent?.Message == "Объекты вне расчета")
-                    .Select(entry => entry.Message + ": " + entry.Details)
-                        .ToArray();
+                    .Select(entry => entry.Message + ": " + entry.Details)];
             Assert.That(
                 skipped,
-                Is.EqualTo(new[]
-                {
+                Is.EqualTo(
+                [
                     "Алтай: не задан узел, в котором контролируется напряжение",
                     "Власиха: не задан график напряжения"
-                }));
+                ]));
 
             UnresolvedViolation violation = result.UnresolvedViolations.Single();
 
@@ -572,12 +575,12 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_HourDiverges_KeepsInitialRegimeAndReportsProgress()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             scenario.SetVoltage(3, 535);
             SessionData session = scenario.CreateSession();
             scenario.Adapter.DivergentHours.Add(3);
-            ProgressRecorder progress = new ProgressRecorder();
+            ProgressRecorder progress = new();
 
             CalculationResult result = scenario.Service.Run(
                 session, progress, CancellationToken.None);
@@ -674,7 +677,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_DatabaseOrBarsFails_ThrowsSystemErrors()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             SessionData session = scenario.CreateSession();
 
             scenario.Repository.FailingMethods.Add("GetEfficiencyEntries");
@@ -718,7 +721,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_UnavailableDevices_AreSkipped()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 560);
             AddDevice(scenario, new Device(70, DeviceType.Controlled,
                 "СТК-2", 7001, null), 5);
@@ -762,7 +765,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_VoltageBelowLowerBound_IncreasesGeneratorSetVoltage()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 499.6);
             scenario.SetVoltage(2, 499.6);
             scenario.Adapter.ControlledDevices[
@@ -793,7 +796,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_MainNodeLost_StopsRegulation()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             FakeSwitchedDevice reactor = scenario.Adapter.SwitchedDevices[
                 RegulationScenario.ReactorNumber];
@@ -819,7 +822,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_RestoredRegimeDiverges_StopsWithoutResult()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             scenario.Adapter.DivergenceCondition = () => true;
 
@@ -847,7 +850,7 @@ namespace VrdoPdg.Tests
         public void Run_ChangeViolatesOtherControlPoint_DefersChangeAndUsesNextDevice()
         {
             const int otherNode = 570;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             scenario.Adapter.SetBaseVoltage(otherNode, 502);
             scenario.Adapter.SwitchedDevices[
@@ -856,7 +859,7 @@ namespace VrdoPdg.Tests
 
             scenario.Repository.ControlPoints.Add(new ControlPoint(
                 2, 1, "Рубцовская",
-                new[] { new ControlPointNode(otherNode, true) }));
+                [new ControlPointNode(otherNode, true)]));
 
             CalculationResult result = scenario.Run();
 
@@ -891,7 +894,7 @@ namespace VrdoPdg.Tests
         public void Run_ChangeDisconnectsOtherControlPoint_UndoesChange()
         {
             const int otherNode = 570;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             scenario.Adapter.SetBaseVoltage(otherNode, 510);
             scenario.Adapter.SwitchedDevices[
@@ -907,7 +910,7 @@ namespace VrdoPdg.Tests
 
             scenario.Repository.ControlPoints.Add(
                 new ControlPoint(2, 1, "Рубцовская",
-                new[] { new ControlPointNode(otherNode, true) }));
+                [new ControlPointNode(otherNode, true)]));
 
             SessionData session = scenario.CreateSession();
 
@@ -944,7 +947,7 @@ namespace VrdoPdg.Tests
         public void Run_SecondStage_AcceptsChangeReducingLargestDeviation()
         {
             const int otherNode = 570;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 544);
             scenario.Adapter.SetBaseVoltage(otherNode, 502);
 
@@ -953,7 +956,7 @@ namespace VrdoPdg.Tests
                     false, -6, RegulationScenario.MainNode, otherNode);
 
             scenario.Repository.ControlPoints.Add(new ControlPoint(2, 1,
-                "Рубцовская", new[] { new ControlPointNode(otherNode, true) }));
+                "Рубцовская", [new ControlPointNode(otherNode, true)]));
 
             CalculationResult result = scenario.Run();
 
@@ -994,7 +997,7 @@ namespace VrdoPdg.Tests
         public void Run_SecondStage_RejectsChangeIncreasingLargestDeviation()
         {
             const int otherNode = 570;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 532);
             scenario.Adapter.SetBaseVoltage(otherNode, 500.5);
             scenario.Adapter.SwitchedDevices[
@@ -1009,7 +1012,7 @@ namespace VrdoPdg.Tests
                 RegulationScenario.GeneratorNumber].IsOn = false;
 
             scenario.Repository.ControlPoints.Add(new ControlPoint(2, 1,
-                "Рубцовская", new[] { new ControlPointNode(otherNode, true) }));
+                "Рубцовская", [new ControlPointNode(otherNode, true)]));
 
             CalculationResult result = scenario.Run();
 
@@ -1039,14 +1042,14 @@ namespace VrdoPdg.Tests
         public void Run_OtherControlPointAlreadyViolated_AcceptsChange()
         {
             const int otherNode = 570;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             scenario.Adapter.SetBaseVoltage(otherNode, 499);
             scenario.Adapter.SwitchedDevices[
                 RegulationScenario.ReactorNumber] = new FakeSwitchedDevice(
                     false, -6, RegulationScenario.MainNode, otherNode);
             scenario.Repository.ControlPoints.Add(new ControlPoint(2, 1,
-                "Рубцовская", new[] { new ControlPointNode(otherNode, true) }));
+                "Рубцовская", [new ControlPointNode(otherNode, true)]));
 
             CalculationResult result = scenario.Run();
 
@@ -1066,27 +1069,27 @@ namespace VrdoPdg.Tests
         public void Run_SeveralViolations_ProcessesLargestDeviationFirst()
         {
             const int otherNode = 570;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 527);
             scenario.SetVoltage(2, 540);
             scenario.Adapter.SetBaseVoltage(otherNode, 530);
             scenario.Repository.ControlPoints.Add(
                 new ControlPoint(2, 1, "Рубцовская",
-                new[] { new ControlPointNode(otherNode, true) }));
+                [new ControlPointNode(otherNode, true)]));
 
             scenario.Run();
 
-            string[] order = scenario.Protocol.GetEntries()
+            string[] order = [.. scenario.Protocol.GetEntries()
                 .Where(entry => entry.Tag == ProtocolTag.Hour)
                     .Select(entry => entry.Parent!.Message.Split(' ')[0] +
-                    " " + entry.Message).ToArray();
-            Assert.That(order.Take(4), Is.EqualTo(new[]
-            {
+                    " " + entry.Message)];
+            Assert.That(order.Take(4), Is.EqualTo(
+            [
                 "Рубцовская Час 1",
                 "Барнаульская Час 1",
                 "Барнаульская Час 2",
                 "Рубцовская Час 2"
-            }));
+            ]));
         }
 
         /// <summary>
@@ -1100,7 +1103,7 @@ namespace VrdoPdg.Tests
         {
             const int reactorId = 50;
             const int reactorNumber = 30;
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.SetVoltage(1, 535);
             SessionData session = scenario.CreateSession();
             scenario.Adapter.SwitchedDevices[reactorNumber] =
@@ -1124,7 +1127,7 @@ namespace VrdoPdg.Tests
                 " добавленные в БД после загрузки данных" &&
                 entry.Details == "Р-3 (реактор 30)"), Is.True);
 
-            ResultExportService export = new ResultExportService(
+            ResultExportService export = new(
                 new SmpSmzuCsvWriter(), scenario.Protocol);
             Assert.That(
                 export.CreateRecords(result).Select(record =>
@@ -1138,7 +1141,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Run_NullArguments_Throw()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             FakeRastrAdapter adapter = scenario.Adapter;
             FakeModelDataRepository repository = scenario.Repository;
             CalculationArchiveService archive = scenario.Archive;
@@ -1190,12 +1193,12 @@ namespace VrdoPdg.Tests
             /// <summary>
             /// Сообщенные значения хода расчета, %
             /// </summary>
-            public List<int> Values { get; } = new List<int>();
+            public List<int> Values { get; } = [];
 
             /// <summary>
             /// Потоки фактического вызова получателя прогресса
             /// </summary>
-            public List<int> ThreadIds { get; } = new List<int>();
+            public List<int> ThreadIds { get; } = [];
 
             /// <inheritdoc/>
             public void Report(int value)

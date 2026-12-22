@@ -18,9 +18,10 @@ namespace VrdoPdg.Tests
     public sealed class AdditionalBranchContractsTests
     {
         /// <summary>
-        /// 
+        /// Проверяет отклонение null для каждой обязательной зависимости
+        /// сервиса итоговой актуализации
         /// </summary>
-        /// <param name="missing"></param>
+        /// <param name="missing">Имя отсутствующей зависимости сервиса</param>
         [TestCase("adapter")]
         [TestCase("writer")]
         [TestCase("protocol")]
@@ -45,14 +46,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет нормализацию отсутствующих названий узлов, реакторов и
+        /// генераторов в пустые строки
         /// </summary>
         [Test]
         public void Catalog_NullNamesBecomeEmptyInsteadOfBreakingLabels()
         {
             var catalog = new MegapointCatalog(new Dictionary<int, string>
                 { [564] = null! }, new Dictionary<int, string> { [9] = null! },
-                new[] { new MegapointGenerator(13, 564, null!) });
+                [new MegapointGenerator(13, 564, null!)]);
 
             Assert.That(catalog.GetNodeName(564), Is.Empty);
             Assert.That(catalog.GetReactorName(9), Is.Empty);
@@ -60,7 +62,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет копирование всех видов данных выбранного часа без
+        /// переноса остальных часов
         /// </summary>
         [Test]
         public void Snapshot_CopyHourDoesNotCopyOtherHours()
@@ -74,7 +77,8 @@ namespace VrdoPdg.Tests
                     510, false));
                 source.SetObservedNode(new ObservedNodeState(564, hour,
                     true, 510, 510, -100));
-                source.SetObservedReactor(new ObservedReactorState(9, hour, true));
+                source.SetObservedReactor(new ObservedReactorState(
+                    9, hour, true));
             }
             var copy = new RegimeSnapshot();
             copy.CopyHour(source, 1);
@@ -89,9 +93,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет порядок событий протокола и работу группировки при о
+        /// тсутствии подписчика
         /// </summary>
-        /// <param name="subscribe"></param>
+        /// <param name="subscribe">Нужно ли подключать обработчик события
+        /// добавления записей протокола</param>
         [TestCase(false)]
         [TestCase(true)]
         public void Protocol_GroupEventsAreOptionalAndOrdered(bool subscribe)
@@ -119,7 +125,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет использование границ БД без даты графика и указание их
+        /// происхождения в протоколе
         /// </summary>
         [Test]
         public void Fallback_UndatedCacheRemainsUsableAndIsIdentifiedInProtocol()
@@ -127,13 +134,13 @@ namespace VrdoPdg.Tests
             var protocol = new CalculationProtocol();
 
             var point = new ControlPoint(1, 1, "КП",
-                new[] { new ControlPointNode(564, true) }, 500);
+                [new ControlPointNode(564, true)], 500);
 
             var saved = new VoltageBounds(1, 1, 498, 520, DateTime.Now);
 
             var result = new VoltageScheduleFallback(protocol).Merge(
-                new[] { point }, new DateTime(2026, 12, 17),
-                Array.Empty<VoltageBounds>(), new[] { saved });
+                [point], new DateTime(2026, 12, 17),
+                [], [saved]);
 
             Assert.That(result.Single(item => item.Hour == 1), Is.SameAs(saved));
 
@@ -141,6 +148,13 @@ namespace VrdoPdg.Tests
                 entry.Details?.Contains("без даты") == true), Is.True);
         }
 
+        /// <summary>
+        /// Некорректные данные кэша не попадают в график: вместо них
+        /// используются допустимые границы для всех 24 часов
+        /// </summary>
+        /// <param name="hour">Час сохраненной записи кэша</param>
+        /// <param name="low">Нижняя граница напряжения в кэше</param>
+        /// <param name="high">Верхняя граница напряжения в кэше</param>
         [TestCase(0, 500d, 525d)]
         [TestCase(25, 500d, 525d)]
         [TestCase(1, double.NaN, 525d)]
@@ -150,14 +164,14 @@ namespace VrdoPdg.Tests
             double low, double high)
         {
             var point = new ControlPoint(1, 1, "КП",
-                new[] { new ControlPointNode(564, true) }, 500);
+                [new ControlPointNode(564, true)], 500);
 
             var result = new VoltageScheduleFallback(new CalculationProtocol())
-                .Merge(new[] { point }, new DateTime(2026, 12, 17),
-                    Array.Empty<VoltageBounds>(), new[]
-                    {
+                .Merge([point], new DateTime(2026, 12, 17),
+                    [],
+                    [
                         new VoltageBounds(1, hour, low, high, DateTime.Now)
-                    });
+                    ]);
 
             Assert.That(result, Has.Count.EqualTo(24));
             Assert.That(result.All(value => value.LowerBound == 500

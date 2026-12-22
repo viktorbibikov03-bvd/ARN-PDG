@@ -97,15 +97,15 @@ namespace VrdoPdg.Tests
         [Test]
         public void Description_ReactorBeforeBus_UsesBusName()
         {
-            var point = new HourlyLayoutControlPoint("Иркутская", new[]
-            {
-                new HourlyLayoutGroup("СКРМ", new[]
-                {
+            var point = new HourlyLayoutControlPoint("Иркутская",
+            [
+                new HourlyLayoutGroup("СКРМ",
+                [
                     new HourlyLayoutColumn(HourlyLayoutColumnKind.Reactor,
                         RegulationScenario.ReactorNumber)
-                }),
+                ]),
                 Point().Groups[0]
-            });
+            ]);
 
             Assert.That(Model(Source("ПС Иркутская", 495))
                 .GetControlPointDescription(point),
@@ -119,7 +119,7 @@ namespace VrdoPdg.Tests
         private static HourlyLayout Layout()
         {
             return new HourlyLayout(470, 490,
-                new HourlyLayoutPowerSystem[0]);
+                []);
         }
 
         /// <summary>
@@ -128,14 +128,14 @@ namespace VrdoPdg.Tests
         /// <returns>КП схемы</returns>
         private static HourlyLayoutControlPoint Point()
         {
-            return new HourlyLayoutControlPoint("Иркутская", new[]
-            {
-                new HourlyLayoutGroup("U сш", new[]
-                {
+            return new HourlyLayoutControlPoint("Иркутская",
+            [
+                new HourlyLayoutGroup("U сш",
+                [
                     new HourlyLayoutColumn(HourlyLayoutColumnKind.BusVoltage,
                         RegulationScenario.MainNode)
-                })
-            });
+                ])
+            ]);
         }
 
         /// <summary>
@@ -169,7 +169,7 @@ namespace VrdoPdg.Tests
             var catalog = new MegapointCatalog(new Dictionary<int, string>
             {
                 [RegulationScenario.MainNode] = name
-            }, new Dictionary<int, string>(), new MegapointGenerator[0]);
+            }, new Dictionary<int, string>(), []);
 
             var session = new SessionData(original.MegapointPath,
                 original.SmpSmzuPath, original.SmpSmzuDocument,

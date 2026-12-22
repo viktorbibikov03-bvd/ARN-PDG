@@ -51,7 +51,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Load_ValidFiles_CreatesSessionAndSavesRegime()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             string megapointPath =
                 CreateFile("smzu_mega_act.mptsmz", string.Empty);
             string smpSmzuPath =
@@ -114,8 +114,8 @@ namespace VrdoPdg.Tests
             Assert.That(scenario.Repository.SavedModes.Count(
                 mode => mode.IsFixed), Is.EqualTo(18));
 
-            Assert.That(
-                scenario.Protocol.GetEntries().Last().Message,
+            Assert.That(scenario.Protocol.GetEntries()[
+                scenario.Protocol.GetEntries().Count - 1].Message,
                 Is.EqualTo("Загрузка исходных данных завершена"));
         }
 
@@ -125,15 +125,18 @@ namespace VrdoPdg.Tests
         [Test]
         public void Load_WrongExtension_ThrowsUnknownFormat()
         {
-            RegulationScenario scenario = new RegulationScenario();
-            string megapointPath = CreateFile("smzu_mega_act.txt", string.Empty);
+            RegulationScenario scenario = new();
+            string megapointPath = CreateFile(
+                "smzu_mega_act.txt", string.Empty);
             string smpSmzuPath = CreateFile("smp_smzu.csv", string.Empty);
 
-            DataFileException exception = Assert.Throws<DataFileException>(
-                () => CreateService(scenario).Load(megapointPath, smpSmzuPath))!;
+            DataFileException exception = Assert.Throws<DataFileException>(()
+                => CreateService(scenario).Load(megapointPath, smpSmzuPath))!;
 
-            Assert.That(exception.Error, Is.EqualTo(DataFileError.UnknownFormat));
-            Assert.That(scenario.Protocol.GetEntries().Last().Tag,
+            Assert.That(exception.Error,
+                Is.EqualTo(DataFileError.UnknownFormat));
+            Assert.That(scenario.Protocol.GetEntries()[
+                scenario.Protocol.GetEntries().Count - 1].Tag,
                 Is.EqualTo(ProtocolTag.Error));
         }
 
@@ -144,7 +147,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Load_MissingFile_ThrowsNotFound()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             string megapointPath =
                 CreateFile("smzu_mega_act.mptsmz", string.Empty);
 
@@ -163,7 +166,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Load_CkUnavailable_UsesSavedBoundsAndWarns()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             for (int hour = 1; hour <= 24; hour++)
             {
                 scenario.Repository.Schedule.Add(new VoltageBounds(
@@ -176,7 +179,7 @@ namespace VrdoPdg.Tests
             string smpSmzuPath =
                 CreateFile("smp_smzu.csv", string.Empty);
 
-            DataLoadService service = new DataLoadService(
+            DataLoadService service = new(
                 scenario.Adapter,
                 scenario.Repository,
                 new UnavailableCkModel(),
@@ -205,11 +208,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Load_IncompleteData_AddsWarnings()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
 
             scenario.Repository.ControlPoints.Add(
                 new ControlPoint(2, 1, "Рубцовская",
-                new[] { new ControlPointNode(7777, false) }));
+                [new ControlPointNode(7777, false)]));
 
             scenario.Repository.Devices.Add(new Device(
                 70, DeviceType.Controlled, "СТК-2", 7001, null));
@@ -230,7 +233,7 @@ namespace VrdoPdg.Tests
                 "smp_smzu.csv",
                 "20;1;24;7002;0;0;1;0;0\r\n20;1;24;555;0;0;1;0;0\r\n");
 
-            DataLoadService service = new DataLoadService(
+            DataLoadService service = new(
                 scenario.Adapter,
                 scenario.Repository,
                 new UnavailableCkModel(),
@@ -284,7 +287,7 @@ namespace VrdoPdg.Tests
         [Test]
         public void Load_NoControlPoints_Warns()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.Repository.ControlPoints.Clear();
 
             string megapointPath =
@@ -312,7 +315,7 @@ namespace VrdoPdg.Tests
         [TestCase("SaveRegime")]
         public void Load_DatabaseFails_ThrowsDatabaseError(string method)
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             scenario.Repository.FailingMethods.Add(method);
 
             string megapointPath =
@@ -326,7 +329,8 @@ namespace VrdoPdg.Tests
             Assert.That(exception.Message, Is.EqualTo(
                 DataLoadService.DatabaseErrorMessage));
             Assert.That(exception.Details, Is.EqualTo("database is locked"));
-            Assert.That(scenario.Protocol.GetEntries().Last().Tag,
+            Assert.That(scenario.Protocol.GetEntries()[scenario.Protocol
+                .GetEntries().Count - 1].Tag,
                 Is.EqualTo(ProtocolTag.Error));
         }
 
@@ -337,14 +341,14 @@ namespace VrdoPdg.Tests
         [Test]
         public void Load_ReadersFail_ThrowsSystemErrors()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
 
             string megapointPath =
                 CreateFile("smzu_mega_act.mptsmz", string.Empty);
             string smpSmzuPath =
                 CreateFile("smp_smzu.csv", string.Empty);
 
-            DataLoadService failingReader = new DataLoadService(
+            DataLoadService failingReader = new(
                 scenario.Adapter,
                 scenario.Repository,
                 new CkModel(),
@@ -377,11 +381,11 @@ namespace VrdoPdg.Tests
         [Test]
         public void Constructor_NullArguments_Throw()
         {
-            RegulationScenario scenario = new RegulationScenario();
+            RegulationScenario scenario = new();
             FakeRastrAdapter adapter = scenario.Adapter;
             FakeModelDataRepository repository = scenario.Repository;
-            CkModel ckModel = new CkModel();
-            SmpSmzuCsvReader reader = new SmpSmzuCsvReader();
+            CkModel ckModel = new();
+            SmpSmzuCsvReader reader = new();
             CalculationProtocol protocol = scenario.Protocol;
             ObservedObjects observed = RegulationScenario.Observed;
 
@@ -409,7 +413,8 @@ namespace VrdoPdg.Tests
         /// </summary>
         /// <param name="scenario">Тестовые исходные данные</param>
         /// <returns>Сервис загрузки данных</returns>
-        private static DataLoadService CreateService(RegulationScenario scenario)
+        private static DataLoadService CreateService(
+            RegulationScenario scenario)
         {
             return new DataLoadService(
                 scenario.Adapter,
@@ -432,6 +437,7 @@ namespace VrdoPdg.Tests
             File.WriteAllText(path, content);
             return path;
         }
+
         /// <summary>
         /// Проверяет содержание и родителя сгруппированного предупреждения
         /// </summary>

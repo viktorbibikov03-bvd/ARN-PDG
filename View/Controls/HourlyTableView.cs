@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using VrdoPdg.View.Layout;
 using VrdoPdg.View.Theme;
@@ -44,7 +45,7 @@ namespace VrdoPdg.View.Controls
         /// Кнопки энергосистем
         /// </summary>
         private readonly List<RoundedButton> _powerSystemButtons =
-            new List<RoundedButton>();
+            [];
 
         /// <summary>
         /// Данные таблиц
@@ -62,7 +63,7 @@ namespace VrdoPdg.View.Controls
         public HourlyTableView()
         {
             BackColor = Palette.Background;
-            TableLayoutPanel toolbar = new TableLayoutPanel
+            TableLayoutPanel toolbar = new()
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
@@ -162,7 +163,7 @@ namespace VrdoPdg.View.Controls
         private RoundedButton CreateLegendItem(
             string text, Color foreColor, Color fillColor)
         {
-            RoundedButton item = new RoundedButton
+            RoundedButton item = new()
             {
                 Text = text,
                 Margin = new Padding(0, LogicalToDeviceUnits(4),
@@ -196,7 +197,7 @@ namespace VrdoPdg.View.Controls
 
             for (int index = 0; index < powerSystems.Count; index++)
             {
-                RoundedButton button = new RoundedButton
+                RoundedButton button = new()
                 {
                     Text = powerSystems[index].Name,
                     Tag = index,
@@ -269,7 +270,7 @@ namespace VrdoPdg.View.Controls
             {
                 _blocksPanel.Controls.Add(new Panel { Dock = DockStyle.Top,
                     Height = BlockSpacing, BackColor = Palette.Background });
-                HourlyGrid grid = new HourlyGrid
+                HourlyGrid grid = new()
                 {
                     Dock = DockStyle.Top
                 };
@@ -289,12 +290,7 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         private void ClearBlocks()
         {
-            List<Control> controls = new List<Control>();
-
-            foreach (Control control in _blocksPanel.Controls)
-            {
-                controls.Add(control);
-            }
+            List<Control> controls = [.. _blocksPanel.Controls.Cast<Control>()];
 
             _blocksPanel.Controls.Clear();
 

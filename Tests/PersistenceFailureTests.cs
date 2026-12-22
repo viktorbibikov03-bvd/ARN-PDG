@@ -21,12 +21,12 @@ namespace VrdoPdg.Tests
     public sealed class PersistenceFailureTests
     {
         /// <summary>
-        /// 
+        /// Изолированный временный каталог файлов текущего теста
         /// </summary>
         private string _root = string.Empty;
 
         /// <summary>
-        /// 
+        /// Создает изолированные файлы и исходные данные для одного теста
         /// </summary>
         [SetUp]
         public void SetUp()
@@ -37,7 +37,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Освобождает ресурсы и удаляет временные файлы текущего теста
         /// </summary>
         [TearDown]
         public void TearDown()
@@ -47,7 +47,7 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Validate разрешает существующий writer, следующий StreamReader
-        /// с FileShare.Read отклоняет его. Это семантика разделения Windows.
+        /// с FileShare.Read отклоняет его. Это семантика разделения Windows
         /// </summary>
         [Test]
         [Platform("Win")]
@@ -67,9 +67,11 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет удаление временного файла при отказе атомарной
+        /// замены исходного CSV
         /// </summary>
-        /// <param name="csv"></param>
+        /// <param name="csv">Признак проверки SmpVzdCsvWriter;
+        /// иначе проверяется сохранение через DataLoadService</param>
         [TestCase(true)]
         [TestCase(false)]
         public void AtomicSave_FailedReplacementRemovesTemporaryFile(bool csv)
@@ -77,8 +79,8 @@ namespace VrdoPdg.Tests
             string directory = Path.Combine(_root, "destination.csv");
             Directory.CreateDirectory(directory);
 
-            var source = new SmpSmzuDocument(Array.Empty<string>(),
-                Array.Empty<SmpSmzuRecord>(), "\n", new UTF8Encoding(false), null);
+            var source = new SmpSmzuDocument([],
+                [], "\n", new UTF8Encoding(false), null);
 
             var method = csv
                 ? typeof(SmpVzdCsvWriter).GetMethod("SaveFile",
@@ -87,8 +89,8 @@ namespace VrdoPdg.Tests
                     BindingFlags.Static | BindingFlags.NonPublic)!;
 
             object[] args = csv
-                ? new object[] { directory, "new", source }
-                : new object[] { directory, "new", source.Encoding };
+                ? [directory, "new", source]
+                : [directory, "new", source.Encoding];
 
             var error = Assert.Throws<TargetInvocationException>(() =>
                 method.Invoke(null, args))!;
@@ -101,11 +103,13 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет отказ записи при недопустимых аргументах
+        /// задания напряжения или отсутствии пути
         /// </summary>
-        /// <param name="node"></param>
-        /// <param name="hour"></param>
-        /// <param name="voltage"></param>
+        /// <param name="node">Номер узла в тестовой МТ или записи CSV</param>
+        /// <param name="hour">Час действия задания напряжения</param>
+        /// <param name="voltage">Проверяемое расчетное напряжение или
+        /// задание напряжения, кВ</param>
         [TestCase(0, 1, 510d)]
         [TestCase(6000, 0, 510d)]
         [TestCase(6000, 25, 510d)]
@@ -114,8 +118,8 @@ namespace VrdoPdg.Tests
         public void Csv_InvalidWriteArgumentsAreRejected(
             int node, int hour, double voltage)
         {
-            var document = new SmpSmzuDocument(Array.Empty<string>(),
-                Array.Empty<SmpSmzuRecord>(), "\n", Encoding.UTF8, null);
+            var document = new SmpSmzuDocument([],
+                [], "\n", Encoding.UTF8, null);
             var writer = new SmpVzdCsvWriter();
 
             Assert.Throws<DataFileException>(() => writer.WriteVoltage(
@@ -126,7 +130,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет запрет дробного приоритета в команде CSV
         /// </summary>
         [Test]
         public void Csv_FractionalPriorityIsRejected()
@@ -139,7 +143,8 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// 
+        /// Проверяет сохранение первоначальной ошибки и ошибки отката
+        /// JSON после потери файлового дескриптора
         /// </summary>
         [Test]
         public void Layout_LostFileHandleReportsOriginalAndRestoreFailure()
@@ -175,9 +180,9 @@ namespace VrdoPdg.Tests
 
             var storage = new HourlyLayoutStorage(path);
             var before = new ControlPoint(1, 1, "КП",
-                new[] { new ControlPointNode(564, true) });
+                [new ControlPointNode(564, true)]);
             var after = new ControlPoint(1, 1, "КП",
-                new[] { new ControlPointNode(565, true) });
+                [new ControlPointNode(565, true)]);
             var cause = new IOException("commit failed");
             var error = Assert.Throws<VrdoException>(() =>
                 storage.UpdateMainNode(new Dictionary<int, string>

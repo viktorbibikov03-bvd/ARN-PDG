@@ -175,7 +175,21 @@ namespace VrdoPdg.Model.Services
                 }
             }
 
-            foreach (var group in result.MandatoryStates.Where(s =>
+            AddMandatoryRecords(records, result.MandatoryStates);
+
+            return records.GroupBy(record => new
+            {
+                record.TypeCode,
+                record.StartHour, record.EndHour, record.Address1,
+                record.Value1, record.Value2
+            }).Select(group => group.First()).ToList();
+        }
+
+        /// <summary>Добавляет команды обязательных положений БД, не дублируя команды CSV.</summary>
+        private static void AddMandatoryRecords(List<SmpSmzuRecord> records,
+            IReadOnlyList<MandatoryDeviceState> states)
+        {
+            foreach (var group in states.Where(s =>
                 !s.FromCsv).GroupBy(s => s.Device.Id))
             {
                 var device = group.First().Device;
@@ -196,13 +210,6 @@ namespace VrdoPdg.Model.Services
                     : SmpSmzuRecordType.NodeState,
                         device.Number, positions, zeros);
             }
-
-            return records.GroupBy(record => new
-            {
-                record.TypeCode,
-                record.StartHour, record.EndHour, record.Address1,
-                record.Value1, record.Value2
-            }).Select(group => group.First()).ToList();
         }
 
         /// <summary>
