@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-
 using NUnit.Framework;
-
 using VrdoPdg.Infrastructure;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
@@ -14,23 +12,27 @@ using VrdoPdg.Model.Services;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Проверки выбора графиков после индексации UID и разбора календаря.
+    /// Проверки выбора графиков после индексации UID и разбора календаря
     /// </summary>
     [TestFixture]
     public sealed class PublicApiOptimizationTests
     {
-        /// <summary>UID тестового объекта API.</summary>
-        private const string Uid =
-            "00000000-0000-0000-0000-000000000001";
-
-        /// <summary>КП с именем, отличающимся от имени API.</summary>
-        private static readonly ControlPoint _point = new ControlPoint(
-            1, 1, "КП теста", new[] { new ControlPointNode(564, true) }, 500);
+        /// <summary>
+        /// UID тестового объекта API
+        /// </summary>
+        private const string Uid = "00000000-0000-0000-0000-000000000001";
 
         /// <summary>
-        /// Переход суток использует календарь следующего дня.
+        /// КП с именем, отличающимся от имени API
         /// </summary>
-        /// <param name="text">Дата суток ПДГ.</param>
+        private static readonly ControlPoint _point =
+            new ControlPoint(1, 1, "КП теста",
+                new[] { new ControlPointNode(564, true) }, 500);
+
+        /// <summary>
+        /// Переход суток использует календарь следующего дня
+        /// </summary>
+        /// <param name="text">Дата суток ПДГ</param>
         [TestCase("2026-12-04")]
         [TestCase("2026-12-31")]
         public void Read_Point24UsesNextCalendarDate(string text)
@@ -54,7 +56,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Полуоткрытые ночной и дневной интервалы не пересекаются.
+        /// Полуоткрытые ночной и дневной интервалы не пересекаются
         /// </summary>
         [Test]
         public void Read_OvernightIntervalKeepsExactBoundaries()
@@ -72,7 +74,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Неоднозначный UID не выбирается по первому совпадению.
+        /// Неоднозначный UID не выбирается по первому совпадению
         /// </summary>
         [Test]
         public void Read_DuplicateUidRejectsAmbiguousPoint()
@@ -83,7 +85,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Противоречащие диапазоны не образуют частичный график.
+        /// Противоречащие диапазоны не образуют частичный график
         /// </summary>
         [Test]
         public void Read_ConflictingLimitsRejectsPoint()
@@ -94,7 +96,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Неприменимый старый набор не требует остальных полей.
+        /// Неприменимый старый набор не требует остальных полей
         /// </summary>
         [Test]
         public void Read_InactiveRuleDoesNotInvalidateCurrentGraph()
@@ -111,7 +113,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Индекс имен сохраняет нормализацию пробелов и буквы ё.
+        /// Индекс имен сохраняет нормализацию пробелов и буквы ё
         /// </summary>
         [Test]
         public void Read_NameMappingNormalizesWhitespace()
@@ -126,7 +128,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Пропуски API дополняются БД, затем классом напряжения.
+        /// Пропуски API дополняются БД, затем классом напряжения
         /// </summary>
         [Test]
         public void Read_PartialGraphPreservesFallbackPriority()
@@ -151,9 +153,9 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Отсутствие UID в настройках включает резерв БД и класса узла.
-        /// Поиск по имени разрешается только явным отключением режима UID.
+        /// Поиск по имени разрешается только явным отключением режима UID
         /// </summary>
-        /// <param name="requireUid">Требовать UID в настройках.</param>
+        /// <param name="requireUid">Требовать UID в настройках</param>
         [TestCase(true)]
         [TestCase(false)]
         public void Read_MissingUidUsesConfiguredFallback(bool requireUid)
@@ -185,6 +187,7 @@ namespace VrdoPdg.Tests
                 new[] { point }, day, api, saved);
 
             Assert.That(bounds.Count, Is.EqualTo(24));
+
             if (requireUid)
             {
                 Assert.That(api, Is.Empty);
@@ -203,8 +206,10 @@ namespace VrdoPdg.Tests
             }
         }
 
-        /// <summary>Создает привязку КП к UID тестового объекта.</summary>
-        /// <returns>Настройки выбора графиков.</returns>
+        /// <summary>
+        /// Создает привязку КП к UID тестового объекта
+        /// </summary>
+        /// <returns>Настройки выбора графиков</returns>
         private static PublicApiSettings Settings()
         {
             var settings = new PublicApiSettings();
@@ -213,15 +218,15 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Создает правило без преобразования календарных дат.
+        /// Создает правило без преобразования календарных дат
         /// </summary>
-        /// <param name="low">Нижняя граница.</param>
-        /// <param name="year">Год графика.</param>
-        /// <param name="month">Месяц графика.</param>
-        /// <param name="day">Тип дня.</param>
-        /// <param name="start">Начало интервала.</param>
-        /// <param name="end">Конец интервала.</param>
-        /// <returns>Набор ограничений API.</returns>
+        /// <param name="low">Нижняя граница</param>
+        /// <param name="year">Год графика</param>
+        /// <param name="month">Месяц графика</param>
+        /// <param name="day">Тип дня</param>
+        /// <param name="start">Начало интервала</param>
+        /// <param name="end">Конец интервала</param>
+        /// <returns>Набор ограничений API</returns>
         private static Dictionary<string, object?> Rule(double low,
             int year = 2026, int month = 12, string day = "Все дни",
             string start = "00:00:00", string end = "24:00:00")
@@ -234,27 +239,32 @@ namespace VrdoPdg.Tests
             };
         }
 
-        /// <summary>Создает объект ответа API.</summary>
-        /// <param name="rules">Наборы ограничений.</param>
-        /// <param name="name">Имя объекта API.</param>
-        /// <returns>Объект VoltageControlPoint.</returns>
+        /// <summary>
+        /// Создает объект ответа API
+        /// </summary>
+        /// <param name="rules">Наборы ограничений</param>
+        /// <param name="name">Имя объекта API</param>
+        /// <returns>Объект VoltageControlPoint</returns>
         private static object Point(object rules, string name = "Другой КП")
         {
             return new { uid = Uid, name, limitSets = rules };
         }
 
-        /// <summary>Разбирает ответ без сетевого обращения.</summary>
-        /// <param name="settings">Настройки графиков.</param>
-        /// <param name="day">Дата ПДГ.</param>
-        /// <param name="allowMissing">Разрешение пропусков.</param>
-        /// <param name="points">Объекты API.</param>
-        /// <returns>Полученные почасовые границы.</returns>
+        /// <summary>
+        /// Разбирает ответ без сетевого обращения
+        /// </summary>
+        /// <param name="settings">Настройки графиков</param>
+        /// <param name="day">Дата ПДГ</param>
+        /// <param name="allowMissing">Разрешение пропусков</param>
+        /// <param name="points">Объекты API</param>
+        /// <returns>Полученные почасовые границы</returns>
         private static IReadOnlyList<VoltageBounds> Read(
             PublicApiSettings settings, DateTime day, bool allowMissing,
             params object[] points)
         {
             string json = JsonSerializer.Serialize(new { modelVersion = 9019,
                 value = new[] { new { vcp = points } } });
+
             return new PublicApiScheduleReader(settings,
                 new CalculationProtocol()).Read(json, new[] { _point }, day,
                 allowMissing);

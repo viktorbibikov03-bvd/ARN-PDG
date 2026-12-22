@@ -1,59 +1,65 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Storage;
 
 namespace VrdoPdg.Tests.Fakes
 {
     /// <summary>
-    /// Репозиторий БД в оперативной памяти для модульных тестов.
+    /// Репозиторий БД в оперативной памяти для модульных тестов
     /// </summary>
     internal sealed class FakeModelDataRepository : IModelDataRepository
     {
         /// <summary>
-        /// Энергосистемы.
+        /// Энергосистемы
         /// </summary>
-        public List<PowerSystem> PowerSystems { get; } = new List<PowerSystem>();
+        public List<PowerSystem> PowerSystems { get; } =
+            new List<PowerSystem>();
 
         /// <summary>
-        /// КП.
+        /// КП
         /// </summary>
-        public List<ControlPoint> ControlPoints { get; } = new List<ControlPoint>();
+        public List<ControlPoint> ControlPoints { get; } =
+            new List<ControlPoint>();
 
         /// <summary>
-        /// СКРМ.
+        /// СКРМ
         /// </summary>
         public List<Device> Devices { get; } = new List<Device>();
 
         /// <summary>
-        /// Строки таблиц эффективности.
+        /// Строки таблиц эффективности
         /// </summary>
-        public List<EfficiencyEntry> EfficiencyEntries { get; } = new List<EfficiencyEntry>();
+        public List<EfficiencyEntry> EfficiencyEntries { get; } =
+            new List<EfficiencyEntry>();
 
         /// <summary>
-        /// Границы графиков напряжений.
+        /// Границы графиков напряжений
         /// </summary>
-        public List<VoltageBounds> Schedule { get; } = new List<VoltageBounds>();
+        public List<VoltageBounds> Schedule { get; } =
+            new List<VoltageBounds>();
 
         /// <summary>
-        /// Сохраненные напряжения в узлах.
+        /// Сохраненные напряжения в узлах
         /// </summary>
-        public List<NodeVoltage> SavedVoltages { get; } = new List<NodeVoltage>();
+        public List<NodeVoltage> SavedVoltages { get; } =
+            new List<NodeVoltage>();
 
         /// <summary>
-        /// Сохраненные режимы СКРМ.
+        /// Сохраненные режимы СКРМ
         /// </summary>
-        public List<DeviceMode> SavedModes { get; } = new List<DeviceMode>();
+        public List<DeviceMode> SavedModes { get; } =
+            new List<DeviceMode>();
 
         /// <summary>
-        /// Имена методов, которые завершаются ошибкой обращения к БД.
+        /// Имена методов, которые завершаются ошибкой обращения к БД
         /// </summary>
-        public HashSet<string> FailingMethods { get; } = new HashSet<string>();
+        public HashSet<string> FailingMethods { get; } =
+            new HashSet<string>();
 
         /// <summary>
-        /// Обязательные состояния устройств тестовой модели.
+        /// Обязательные состояния устройств тестовой модели
         /// </summary>
         public Dictionary<int, MandatoryPosition> MandatoryPositions
             { get; } = new Dictionary<int, MandatoryPosition>();
@@ -72,6 +78,7 @@ namespace VrdoPdg.Tests.Fakes
         {
             CheckFailure(nameof(SaveMandatoryPositions));
             MandatoryPositions.Clear();
+
             foreach (var pair in positions.Where(item =>
                 item.Value != MandatoryPosition.Unspecified))
             {
@@ -93,6 +100,7 @@ namespace VrdoPdg.Tests.Fakes
                 before.Name, nodes, before.NominalVoltage);
             saveLayout(before, after);
             ControlPoints[ControlPoints.IndexOf(before)] = after;
+
             return after;
         }
 
@@ -123,13 +131,15 @@ namespace VrdoPdg.Tests.Fakes
         }
 
         /// <inheritdoc/>
-        public Device AddDevice(DeviceType type, string name, int number, SwitchedDeviceKind? switchedKind)
+        public Device AddDevice(DeviceType type, string name, int number,
+            SwitchedDeviceKind? switchedKind)
         {
             int id = Devices.Count == 0
                 ? 1
                 : Devices.Max(device => device.Id) + 1;
             Device device = new Device(id, type, name, number, switchedKind);
             Devices.Add(device);
+
             return device;
         }
 
@@ -139,24 +149,31 @@ namespace VrdoPdg.Tests.Fakes
         {
             List<EfficiencyEntry> others = EfficiencyEntries
                 .Where(entry => entry.ControlPointId != controlPointId)
-                .ToList();
+                    .ToList();
+
             Dictionary<int, int?> defaults = EfficiencyEntries
                 .Where(entry => entry.ControlPointId == controlPointId)
-                .ToDictionary(entry => entry.DeviceId, entry => entry.DefaultPriority);
+                    .ToDictionary(entry => entry.DeviceId, entry =>
+                        entry.DefaultPriority);
+
             EfficiencyEntries.Clear();
             EfficiencyEntries.AddRange(others);
+
             foreach (var priority in priorities)
             {
                 int? defaultPriority;
                 defaults.TryGetValue(priority.DeviceId, out defaultPriority);
                 EfficiencyEntries.Add(
-                    new EfficiencyEntry(controlPointId, priority.DeviceId, priority.Priority, defaultPriority));
+                    new EfficiencyEntry(controlPointId, priority.DeviceId,
+                        priority.Priority, defaultPriority));
             }
 
-            foreach (KeyValuePair<int, int?> pair in defaults.Where(pair => pair.Value.HasValue
-                && priorities.All(priority => priority.DeviceId != pair.Key)))
+            foreach (KeyValuePair<int, int?> pair in defaults.Where(
+                pair => pair.Value.HasValue && priorities.All(
+                    priority => priority.DeviceId != pair.Key)))
             {
-                EfficiencyEntries.Add(new EfficiencyEntry(controlPointId, pair.Key, null, pair.Value));
+                EfficiencyEntries.Add(new EfficiencyEntry(
+                    controlPointId, pair.Key, null, pair.Value));
             }
         }
 
@@ -176,7 +193,8 @@ namespace VrdoPdg.Tests.Fakes
         }
 
         /// <inheritdoc/>
-        public void SaveRegime(IReadOnlyList<NodeVoltage> voltages, IReadOnlyList<DeviceMode> modes)
+        public void SaveRegime(IReadOnlyList<NodeVoltage> voltages,
+            IReadOnlyList<DeviceMode> modes)
         {
             CheckFailure(nameof(SaveRegime));
             SavedVoltages.Clear();
@@ -186,9 +204,10 @@ namespace VrdoPdg.Tests.Fakes
         }
 
         /// <summary>
-        /// Завершает метод ошибкой обращения к БД, если метод задан в перечне <see cref="FailingMethods"/>.
+        /// Завершает метод ошибкой обращения к БД, если метод задан в
+        /// перечне <see cref="FailingMethods"/>
         /// </summary>
-        /// <param name="method">Имя метода.</param>
+        /// <param name="method">Имя метода</param>
         private void CheckFailure(string method)
         {
             if (FailingMethods.Contains(method))

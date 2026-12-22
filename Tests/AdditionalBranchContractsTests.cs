@@ -11,10 +11,16 @@ using VrdoPdg.Tests.Fakes;
 
 namespace VrdoPdg.Tests
 {
-    /// <summary>Пограничные контракты данных, событий и зависимостей.</summary>
+    /// <summary>
+    /// Пограничные контракты данных, событий и зависимостей
+    /// </summary>
     [TestFixture]
     public sealed class AdditionalBranchContractsTests
     {
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="missing"></param>
         [TestCase("adapter")]
         [TestCase("writer")]
         [TestCase("protocol")]
@@ -24,27 +30,43 @@ namespace VrdoPdg.Tests
             var scenario = new RegulationScenario();
             Assert.Throws<ArgumentNullException>(() =>
                 new FinalActualizationService(
-                    missing == "adapter" ? null! : scenario.Adapter,
-                    missing == "writer" ? null! : new SmpSmzuCsvWriter(),
-                    missing == "protocol" ? null! : scenario.Protocol,
-                    missing == "observed" ? null! : RegulationScenario.Observed));
+                    missing == "adapter"
+                        ? null!
+                        : scenario.Adapter,
+                    missing == "writer"
+                        ? null!
+                        : new SmpSmzuCsvWriter(),
+                    missing == "protocol"
+                        ? null!
+                        : scenario.Protocol,
+                    missing == "observed"
+                        ? null!
+                        : RegulationScenario.Observed));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Catalog_NullNamesBecomeEmptyInsteadOfBreakingLabels()
         {
             var catalog = new MegapointCatalog(new Dictionary<int, string>
                 { [564] = null! }, new Dictionary<int, string> { [9] = null! },
                 new[] { new MegapointGenerator(13, 564, null!) });
+
             Assert.That(catalog.GetNodeName(564), Is.Empty);
             Assert.That(catalog.GetReactorName(9), Is.Empty);
             Assert.That(catalog.GetGenerator(13)!.Name, Is.Empty);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Snapshot_CopyHourDoesNotCopyOtherHours()
         {
             var source = new RegimeSnapshot();
+
             foreach (int hour in new[] { 1, 2 })
             {
                 source.SetVoltage(new NodeVoltage(564, hour, 510 + hour));
@@ -66,16 +88,22 @@ namespace VrdoPdg.Tests
             Assert.That(copy.GetObservedReactor(9, 2), Is.Null);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="subscribe"></param>
         [TestCase(false)]
         [TestCase(true)]
         public void Protocol_GroupEventsAreOptionalAndOrdered(bool subscribe)
         {
             var protocol = new CalculationProtocol();
             var events = new List<ProtocolEntry>();
+
             if (subscribe)
             {
                 protocol.EntryAdded += (_, entry) => events.Add(entry);
             }
+
             ProtocolEntry? group = null;
             protocol.AddGrouped(ref group, ProtocolTag.Info, "Группа",
                 "Первый", "details");
@@ -83,23 +111,32 @@ namespace VrdoPdg.Tests
                 "Второй", "details");
             Assert.That(protocol.GetEntries(), Has.Count.EqualTo(3));
             Assert.That(events, Has.Count.EqualTo(subscribe ? 3 : 0));
+
             if (subscribe)
             {
                 Assert.That(events[1].Parent, Is.SameAs(events[0]));
             }
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Fallback_UndatedCacheRemainsUsableAndIsIdentifiedInProtocol()
         {
             var protocol = new CalculationProtocol();
+
             var point = new ControlPoint(1, 1, "КП",
                 new[] { new ControlPointNode(564, true) }, 500);
+
             var saved = new VoltageBounds(1, 1, 498, 520, DateTime.Now);
+
             var result = new VoltageScheduleFallback(protocol).Merge(
                 new[] { point }, new DateTime(2026, 12, 17),
                 Array.Empty<VoltageBounds>(), new[] { saved });
+
             Assert.That(result.Single(item => item.Hour == 1), Is.SameAs(saved));
+
             Assert.That(protocol.GetEntries().Any(entry =>
                 entry.Details?.Contains("без даты") == true), Is.True);
         }
@@ -114,12 +151,14 @@ namespace VrdoPdg.Tests
         {
             var point = new ControlPoint(1, 1, "КП",
                 new[] { new ControlPointNode(564, true) }, 500);
+
             var result = new VoltageScheduleFallback(new CalculationProtocol())
                 .Merge(new[] { point }, new DateTime(2026, 12, 17),
                     Array.Empty<VoltageBounds>(), new[]
                     {
                         new VoltageBounds(1, hour, low, high, DateTime.Now)
                     });
+
             Assert.That(result, Has.Count.EqualTo(24));
             Assert.That(result.All(value => value.LowerBound == 500
                 && value.UpperBound == 525), Is.True);

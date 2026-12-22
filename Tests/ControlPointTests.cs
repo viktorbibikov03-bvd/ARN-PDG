@@ -1,27 +1,27 @@
 using NUnit.Framework;
-
 using VrdoPdg.Model.Entities;
 
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Тесты КП и энергосистемы.
+    /// Тесты КП и энергосистемы
     /// </summary>
     [TestFixture]
     public sealed class ControlPointTests
     {
         /// <summary>
-        /// Узлы КП упорядочиваются по номеру, основной узел определяется признаком узла,
-        /// пустые наименования заменяются пустой строкой.
+        /// Узлы КП упорядочиваются по номеру, основной узел определяется
+        /// признаком узла, пустые наименования заменяются пустой строкой
         /// </summary>
         [Test]
         public void Constructor_Nodes_SetsMainNodeAndPowerSystem()
         {
-            ControlPoint controlPoint = new ControlPoint(
-                1,
-                2,
-                null!,
-                new[] { new ControlPointNode(564, true), new ControlPointNode(563, false) });
+            ControlPoint controlPoint = new ControlPoint(1, 2, null!,
+                new[]
+                {
+                    new ControlPointNode(564, true),
+                    new ControlPointNode(563, false)
+                });
             PowerSystem powerSystem = new PowerSystem(2, null!);
 
             Assert.That(controlPoint.Name, Is.Empty);

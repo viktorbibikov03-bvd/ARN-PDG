@@ -2,9 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-
 using NUnit.Framework;
-
 using VrdoPdg.Infrastructure;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
@@ -15,19 +13,23 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Проверки единого контракта источников графиков и резервных границ.
+    /// Проверки единого контракта источников графиков и резервных границ
     /// </summary>
     [TestFixture]
     public sealed class ScheduleSourceContractTests
     {
-        /// <summary>Дата суток ПДГ.</summary>
+        /// <summary>
+        /// Дата суток ПДГ
+        /// </summary>
         private static readonly DateTime _date = new DateTime(2026, 12, 5);
 
-        /// <summary>Каталог исходных файлов текущего теста.</summary>
+        /// <summary>
+        /// Каталог исходных файлов текущего теста
+        /// </summary>
         private string _directory = string.Empty;
 
         /// <summary>
-        /// Создает отдельный каталог для проверки загрузки.
+        /// Создает отдельный каталог для проверки загрузки
         /// </summary>
         [SetUp]
         public void SetUp()
@@ -37,7 +39,9 @@ namespace VrdoPdg.Tests
             Directory.CreateDirectory(_directory);
         }
 
-        /// <summary>Удаляет только файлы текущего теста.</summary>
+        /// <summary>
+        /// Удаляет только файлы текущего теста
+        /// </summary>
         [TearDown]
         public void TearDown()
         {
@@ -45,7 +49,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Локальные постоянные границы не требуют даты ПДГ.
+        /// Локальные постоянные границы не требуют даты ПДГ
         /// </summary>
         [Test]
         public void LocalSource_HasNoDateAndKeepsConstantBounds()
@@ -61,7 +65,9 @@ namespace VrdoPdg.Tests
                 Is.EqualTo(495));
         }
 
-        /// <summary>Public API сохраняет чтение даты из tDATE.txt.</summary>
+        /// <summary>
+        /// Public API сохраняет чтение даты из tDATE.txt
+        /// </summary>
         [Test]
         public void PublicApiSource_ReadsForecastDateAndEnablesFallback()
         {
@@ -78,7 +84,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Ошибка даты API не заменяется сегодняшней датой.
+        /// Ошибка даты API не заменяется сегодняшней датой
         /// </summary>
         [Test]
         public void PublicApiSource_InvalidForecastDate_Throws()
@@ -97,7 +103,7 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Приоритет API, БД и класса напряжения сохраняется по каждому часу.
-        /// В БД записываются только фактически полученные границы API.
+        /// В БД записываются только фактически полученные границы API
         /// </summary>
         [Test]
         public void Load_Fallback_PreservesPriorityAndSavesOnlyApiBounds()
@@ -130,7 +136,7 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Ответ API других суток отбрасывается, последние границы БД
-        /// сохраняют приоритет перед номинальными значениями.
+        /// сохраняют приоритет перед номинальными значениями
         /// </summary>
         [Test]
         public void Load_WrongApiDate_UsesCacheWithoutSavingWrongResponse()
@@ -153,9 +159,9 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Без разрешения резервов датированный источник исключает графики
-        /// БД других суток; постоянный источник продолжает их использовать.
+        /// БД других суток; постоянный источник продолжает их использовать
         /// </summary>
-        /// <param name="dated">Источнику требуется дата прогноза.</param>
+        /// <param name="dated">Источнику требуется дата прогноза</param>
         [TestCase(true)]
         [TestCase(false)]
         public void Load_SourceUnavailable_PreservesDateFiltering(bool dated)
@@ -185,7 +191,7 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Ошибка обязательной даты прерывает загрузку до запроса графиков
-        /// и сохранения считанного режима.
+        /// и сохранения считанного режима
         /// </summary>
         [Test]
         public void Load_DateFailure_DoesNotRequestScheduleOrSaveRegime()
@@ -205,26 +211,31 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Загружает тестовые файлы через настоящий сервис.
+        /// Загружает тестовые файлы через настоящий сервис
         /// </summary>
-        /// <param name="scenario">Модель МТ и справочники.</param>
-        /// <param name="source">Источник графиков.</param>
-        /// <returns>Загруженный сеанс.</returns>
+        /// <param name="scenario">Модель МТ и справочники</param>
+        /// <param name="source">Источник графиков</param>
+        /// <returns>Загруженный сеанс</returns>
         [Test]
         public void Load_DatedCacheRetainsCurrentDayAndDropsOldDay()
         {
             var scenario = new RegulationScenario();
             scenario.Repository.Schedule.AddRange(Enumerable.Range(1, 24)
-                .Select(hour => new VoltageBounds(1, hour, 500, 525, _date, _date)));
+                .Select(hour => new VoltageBounds(
+                    1, hour, 500, 525, _date, _date)));
             scenario.Repository.Schedule.Add(new VoltageBounds(2, 1, 10, 30,
                 _date, null));
             var source = new TestSource(_date, false,
                 Array.Empty<VoltageBounds>()) { FailRequest = true };
             var session = Load(scenario, source);
+
             Assert.That(session.Schedule.GetBounds(1, 24), Is.Not.Null);
             Assert.That(session.Schedule.GetBounds(2, 1), Is.Null);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Load_UndatedApiResponseIsRejectedForDatedSource()
         {
@@ -235,23 +246,36 @@ namespace VrdoPdg.Tests
             Assert.That(scenario.Repository.Schedule, Is.Empty);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="noMain"></param>
         [TestCase(true)]
         [TestCase(false)]
-        public void Load_FallbackKeepsConfiguredNominalWhenNodeStateUnavailable(bool noMain)
+        public void Load_FallbackKeepsConfiguredNominalWhenNodeStateUnavailable(
+            bool noMain)
         {
             var scenario = new RegulationScenario();
             var original = scenario.Repository.ControlPoints[0];
             scenario.Repository.ControlPoints[0] = new ControlPoint(
                 original.Id, original.PowerSystemId, original.Name,
-                noMain ? Array.Empty<ControlPointNode>()
+                noMain
+                    ? Array.Empty<ControlPointNode>()
                     : new[] { new ControlPointNode(9999, true) }, 500);
             var session = Load(scenario, new TestSource(_date, true,
                 Array.Empty<VoltageBounds>()));
-            Assert.That(session.ControlPoints[0].NominalVoltage, Is.EqualTo(500));
-            Assert.That(session.Schedule.GetBounds(1, 24)!.LowerBound, Is.EqualTo(500));
-            Assert.That(session.Schedule.GetBounds(1, 24)!.UpperBound, Is.EqualTo(525));
+
+            Assert.That(session.ControlPoints[0].NominalVoltage,
+                Is.EqualTo(500));
+            Assert.That(session.Schedule.GetBounds(1, 24)!.LowerBound,
+                Is.EqualTo(500));
+            Assert.That(session.Schedule.GetBounds(1, 24)!.UpperBound,
+                Is.EqualTo(525));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Load_FallbackUsesNominalFromMegapointBeforeConfiguredClass()
         {
@@ -263,18 +287,29 @@ namespace VrdoPdg.Tests
                 VrdoPdg.Model.Regime.IRastrAdapter>((method, args) =>
             {
                 object? value = method.Invoke(scenario.Adapter, args);
+
                 return method.Name == "GetNodeState" && value is
                     VrdoPdg.Model.Regime.NodeState state
                     ? new VrdoPdg.Model.Regime.NodeState(state.IsOn,
-                        state.Voltage, state.SetVoltage, state.MinReactivePower, 500)
+                        state.Voltage, state.SetVoltage,
+                        state.MinReactivePower, 500)
                     : value;
             });
             var session = Load(scenario, new TestSource(_date, true,
                 Array.Empty<VoltageBounds>()), adapter);
-            Assert.That(session.ControlPoints[0].NominalVoltage, Is.EqualTo(500));
-            Assert.That(session.Schedule.GetBounds(1, 24)!.UpperBound, Is.EqualTo(525));
+            Assert.That(session.ControlPoints[0].NominalVoltage,
+                Is.EqualTo(500));
+            Assert.That(session.Schedule.GetBounds(1, 24)!.UpperBound,
+                Is.EqualTo(525));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="scenario"></param>
+        /// <param name="source"></param>
+        /// <param name="adapter"></param>
+        /// <returns></returns>
         private SessionData Load(RegulationScenario scenario, ICkModel source,
             VrdoPdg.Model.Regime.IRastrAdapter? adapter = null)
         {
@@ -285,6 +320,7 @@ namespace VrdoPdg.Tests
             var service = new DataLoadService(adapter ?? scenario.Adapter,
                 scenario.Repository, source, new SmpSmzuCsvReader(),
                 scenario.Protocol, RegulationScenario.Observed);
+
             return service.Load(megapoint, commands);
         }
 
@@ -303,24 +339,31 @@ namespace VrdoPdg.Tests
                 "КП 220 кВ", new[] { new ControlPointNode(7000, true) },
                 220));
             scenario.Adapter.SetBaseVoltage(7000, 230);
+
             return scenario;
         }
 
         /// <summary>
-        /// Управляемый источник для проверки политики загрузки.
+        /// Управляемый источник для проверки политики загрузки
         /// </summary>
         private sealed class TestSource : ICkModel
         {
-            /// <summary>Дата либо признак постоянных границ.</summary>
+            /// <summary>
+            /// Дата либо признак постоянных границ
+            /// </summary>
             private readonly DateTime? _date;
 
-            /// <summary>Ответ источника.</summary>
+            /// <summary>
+            /// Ответ источника
+            /// </summary>
             private readonly IReadOnlyList<VoltageBounds> _bounds;
 
-            /// <summary>Создает источник с выбранной политикой.</summary>
-            /// <param name="date">Дата графиков либо null.</param>
-            /// <param name="fallback">Разрешены резервные границы.</param>
-            /// <param name="bounds">Ответ источника.</param>
+            /// <summary>
+            /// Создает источник с выбранной политикой
+            /// </summary>
+            /// <param name="date">Дата графиков либо null</param>
+            /// <param name="fallback">Разрешены резервные границы</param>
+            /// <param name="bounds">Ответ источника</param>
             internal TestSource(DateTime? date, bool fallback,
                 IReadOnlyList<VoltageBounds> bounds)
             {
@@ -350,7 +393,8 @@ namespace VrdoPdg.Tests
             /// <inheritdoc />
             public DateTime? GetScheduleDate()
             {
-                return FailDate ? throw new InvalidDataException("Дата")
+                return FailDate
+                    ? throw new InvalidDataException("Дата")
                     : _date;
             }
 
@@ -360,7 +404,9 @@ namespace VrdoPdg.Tests
             {
                 RequestCount++;
                 RequestedDate = date;
-                return FailRequest ? throw new IOException("Нет связи")
+
+                return FailRequest
+                    ? throw new IOException("Нет связи")
                     : _bounds;
             }
         }

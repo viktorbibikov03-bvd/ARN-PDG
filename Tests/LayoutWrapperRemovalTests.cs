@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json.Nodes;
-
 using NUnit.Framework;
-
 using VrdoPdg.Infrastructure;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
@@ -78,7 +76,7 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Прежний формат сохраняет границы блоков, виды столбцов и границы
-        /// напряжения. Регистр имен свойств остается нечувствительным.
+        /// напряжения. Регистр имен свойств остается нечувствительным
         /// </summary>
         /// <param name="upperCase">Имена свойств записаны
         /// в верхнем регистре</param>
@@ -86,9 +84,11 @@ namespace VrdoPdg.Tests
         [TestCase(true)]
         public void Parse_LegacyJson_KeepsBlocksAndBounds(bool upperCase)
         {
-            string json = upperCase ? LayoutJson.Replace("powerSystems",
-                "POWERSYSTEMS").Replace("blocks", "BLOCKS")
-                .Replace("controlPoints", "CONTROLPOINTS") : LayoutJson;
+            string json = upperCase
+                ? LayoutJson.Replace("powerSystems", "POWERSYSTEMS")
+                    .Replace("blocks", "BLOCKS")
+                        .Replace("controlPoints", "CONTROLPOINTS")
+                : LayoutJson;
 
             HourlyLayout layout = HourlyLayout.Parse(json);
 
@@ -105,17 +105,17 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Отсутствующий либо пустой вместо массива controlPoints
-        /// не превращается в корректный блок при преобразовании.
+        /// не превращается в корректный блок при преобразовании
         /// </summary>
-        /// <param name="remove">Удалить свойство,
-        /// иначе присвоить null</param>
+        /// <param name="remove">Удалить свойство, иначе присвоить null</param>
         [TestCase(false)]
         [TestCase(true)]
         public void Parse_MissingControlPoints_RejectsBlock(bool remove)
         {
             JsonNode root = JsonNode.Parse(LayoutJson)!;
-            JsonObject block = root["powerSystems"]![0]!["blocks"]![0]!
-                .AsObject();
+            JsonObject block =
+                root["powerSystems"]![0]!["blocks"]![0]!.AsObject();
+
             if (remove)
             {
                 block.Remove("controlPoints");
@@ -131,7 +131,7 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Сохранение узла использует прежний JSON, сохраняет блоки и
-        /// посторонние свойства без добавления служебных классов.
+        /// посторонние свойства без добавления служебных классов
         /// </summary>
         [Test]
         public void SaveMainNode_KeepsLegacyJsonStructureAndExtraProperties()
@@ -140,6 +140,7 @@ namespace VrdoPdg.Tests
                 "vrdo_layout_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             string path = Path.Combine(directory, "hourly-layout.json");
+
             try
             {
                 File.WriteAllText(path, LayoutJson);
@@ -150,18 +151,23 @@ namespace VrdoPdg.Tests
 
                 var saved = service.Save(1, 565, null);
                 JsonNode root = JsonNode.Parse(File.ReadAllText(path))!;
-                JsonArray blocks = root["powerSystems"]![0]!["blocks"]!
-                    .AsArray();
+                JsonArray blocks =
+                    root["powerSystems"]![0]!["blocks"]!.AsArray();
 
                 Assert.That(blocks.Count, Is.EqualTo(2));
+
                 Assert.That(blocks[0]!["note"]!.GetValue<string>(),
                     Is.EqualTo("сохранить"));
+
                 Assert.That(blocks[0]!["controlPoints"],
                     Is.TypeOf<JsonArray>());
+
                 Assert.That(saved.Layout.PowerSystems[0].Blocks[0][0]
                     .Groups[0].Columns[0].Number, Is.EqualTo(565));
+
                 var loaded = HourlyLayout.Parse(
                     new HourlyLayoutStorage(path).Read());
+
                 Assert.That(loaded.PowerSystems[0].Blocks[1][0].Name,
                     Is.EqualTo("КП 220 кВ"));
             }
@@ -173,19 +179,22 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Совпадающие номера узлов двух сеансов разрешаются через разные
-        /// идентификаторы КП, графики и каталоги.
+        /// идентификаторы КП, графики и каталоги
         /// </summary>
         [Test]
         public void Comparison_SameNodeDifferentPointIds_KeepsSourceIndexes()
         {
             SessionData first = CreateSession(1, 495, "ПС первого расчета");
             SessionData second = CreateSession(42, 510, "ПС второго расчета");
+
             var firstResult = new CalculationResult(1, DateTime.Now,
                 DateTime.Now, first, first.InitialRegime,
                 Array.Empty<UnresolvedViolation>());
+
             var secondResult = new CalculationResult(2, DateTime.Now,
                 DateTime.Now, second, second.InitialRegime,
                 Array.Empty<UnresolvedViolation>());
+
             HourlyLayout layout = HourlyLayout.Parse(LayoutJson);
             var point = layout.PowerSystems[0].Blocks[0][0];
 
@@ -211,25 +220,29 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Создает независимый сеанс с заданным КП и каталогом.
+        /// Создает независимый сеанс с заданным КП и каталогом
         /// </summary>
-        /// <param name="pointId">Идентификатор КП для того же узла.</param>
-        /// <param name="lower">Нижняя граница графика.</param>
-        /// <param name="name">Наименование узла в каталоге МТ.</param>
-        /// <returns>Данные отдельного сеанса.</returns>
+        /// <param name="pointId">Идентификатор КП для того же узла</param>
+        /// <param name="lower">Нижняя граница графика</param>
+        /// <param name="name">Наименование узла в каталоге МТ</param>
+        /// <returns>Данные отдельного сеанса</returns>
         private static SessionData CreateSession(int pointId, double lower,
             string name)
         {
             SessionData source = new RegulationScenario().CreateSession();
+
             var point = new ControlPoint(pointId, 1, "КП",
                 source.ControlPoints[0].Nodes, 500);
+
             var bounds = Enumerable.Range(1, 24).Select(hour =>
                 new VoltageBounds(pointId, hour, lower, lower + 20,
                     DateTime.Now));
+
             var catalog = new MegapointCatalog(new Dictionary<int, string>
             {
                 [564] = name
             }, new Dictionary<int, string>(), new MegapointGenerator[0]);
+
             return new SessionData(source.MegapointPath, source.SmpSmzuPath,
                 source.SmpSmzuDocument, source.PowerSystems, new[] { point },
                 source.Devices, new VoltageSchedule(bounds),

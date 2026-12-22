@@ -1,13 +1,12 @@
 using System;
 using System.Collections.Generic;
-
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Schedules;
 
 namespace VrdoPdg.Tests.Fakes
 {
     /// <summary>
-    /// Модуль взаимодействия с ОИК «СК-11», имитирующий недоступность ОИК.
+    /// Модуль взаимодействия с ОИК «СК-11», имитирующий недоступность ОИК
     /// </summary>
     internal sealed class UnavailableCkModel : ICkModel
     {
@@ -24,7 +23,8 @@ namespace VrdoPdg.Tests.Fakes
         }
 
         /// <inheritdoc/>
-        public IReadOnlyList<VoltageBounds> GetVoltageSchedule(IReadOnlyList<ControlPoint> controlPoints, DateTime date)
+        public IReadOnlyList<VoltageBounds> GetVoltageSchedule(
+            IReadOnlyList<ControlPoint> controlPoints, DateTime date)
         {
             throw new InvalidOperationException("ОИК «СК-11» недоступен");
         }

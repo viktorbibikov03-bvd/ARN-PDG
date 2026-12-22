@@ -2,16 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using System.Diagnostics.CodeAnalysis;
-
 using ASTRALib;
 using NUnit.Framework;
-
 using VrdoPdg.Infrastructure.Bars;
 
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Проверки числа чтений COM и сброса кэша без запуска сервера Барс.
+    /// Проверки числа чтений COM и сброса кэша без запуска сервера Барс
     /// </summary>
     [TestFixture]
     [SuppressMessage("Interoperability", "CA1416",
@@ -19,22 +17,26 @@ namespace VrdoPdg.Tests
     public sealed class RastrVoltageCacheTests
     {
         /// <summary>
-        /// Проверяемый адаптер с подмененным источником таблиц.
+        /// Проверяемый адаптер с подмененным источником таблиц
         /// </summary>
         private RastrAdapter _adapter = null!;
 
-        /// <summary>Значения столбцов тестовой таблицы узлов.</summary>
+        /// <summary>
+        /// Значения столбцов тестовой таблицы узлов
+        /// </summary>
         private Dictionary<string, object> _values = null!;
 
         /// <summary>
-        /// Количество чтений расчетного напряжения через COM.
+        /// Количество чтений расчетного напряжения через COM
         /// </summary>
         private int _reads;
 
         /// <summary>Признак ошибки расчета УР.</summary>
         private bool _failCalculation;
 
-        /// <summary>Подключает тестовые COM-интерфейсы.</summary>
+        /// <summary>
+        /// Подключает тестовые COM-интерфейсы
+        /// </summary>
         [SetUp]
         public void SetUp()
         {
@@ -48,6 +50,7 @@ namespace VrdoPdg.Tests
             Cols columns = TableProxy.Create<Cols>((method, args) =>
             {
                 string name = (string)args![0]!;
+
                 return TableProxy.Create<ICol>((columnMethod, values) =>
                 {
                     if (columnMethod.Name == "set_Z")
@@ -73,23 +76,34 @@ namespace VrdoPdg.Tests
                 switch (method.Name)
                 {
                     case "get_Tables":
+                    {
                         return tables;
+                    }
                     case "rgm":
+                    {
                         if (_failCalculation)
                         {
                             throw new InvalidOperationException("Сбой УР");
                         }
 
                         return RastrRetCode.AST_OK;
+                    }
                     case "ReadPnt":
+                    {
                         return RastrRetCode.AST_OK;
+                    }
                     case "RgmMpt":
+                    {
                         args![2] = RastrRetCode.AST_OK;
                         return null;
+                    }
                     default:
+                    {
                         throw new NotSupportedException(method.Name);
+                    }
                 }
             });
+
             _adapter = new RastrAdapter();
             typeof(RastrAdapter).GetField("_rastr", BindingFlags.Instance
                 | BindingFlags.NonPublic)!.SetValue(_adapter, rastr);
@@ -98,7 +112,9 @@ namespace VrdoPdg.Tests
                 _adapter, null);
         }
 
-        /// <summary>Освобождает тестовый адаптер.</summary>
+        /// <summary>
+        /// Освобождает тестовый адаптер
+        /// </summary>
         [TearDown]
         public void TearDown()
         {
@@ -106,7 +122,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Повторные проверки одного состояния не читают COM.
+        /// Повторные проверки одного состояния не читают COM
         /// </summary>
         [Test]
         public void GetVoltage_UnchangedStateReadsColumnOnce()
@@ -120,9 +136,9 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Изменения состояния требуют нового чтения напряжения.
+        /// Изменения состояния требуют нового чтения напряжения
         /// </summary>
-        /// <param name="operation">Способ изменения состояния.</param>
+        /// <param name="operation">Способ изменения состояния</param>
         [TestCase("calculation")]
         [TestCase("hour")]
         [TestCase("saved")]
@@ -140,22 +156,49 @@ namespace VrdoPdg.Tests
 
             Assert.That(_adapter.GetNodeVoltage(564), Is.EqualTo(510));
             _values["vras"] = 520d;
+
             switch (operation)
             {
-                case "calculation": _adapter.CalculateRegime(); break;
-                case "hour": _adapter.SelectHour(2); break;
-                case "saved": _adapter.ReadSavedHour(2); break;
+                case "calculation":
+                {
+                    _adapter.CalculateRegime();
+                    break;
+                }
+                case "hour":
+                {
+                    _adapter.SelectHour(2);
+                    break;
+                }
+                case "saved":
+                {
+                    _adapter.ReadSavedHour(2);
+                    break;
+                }
                 case "power":
+                {
                     _adapter.SetControlledDeviceReactivePower(564, -50);
                     break;
+                }
                 case "voltage":
+                {
                     _adapter.SetControlledDeviceVoltage(564, 520, -100, 0);
                     break;
+                }
                 case "state":
+                {
                     _adapter.SetControlledDeviceState(564, true);
                     break;
-                case "undo": _adapter.UndoLastChange(); break;
-                case "undoAll": _adapter.UndoAllChanges(); break;
+                }
+                case "undo":
+                {
+                    _adapter.UndoLastChange();
+                    break;
+                }
+                case "undoAll":
+                {
+                    _adapter.UndoAllChanges();
+                    break;
+                }
             }
 
             Assert.That(_adapter.GetNodeVoltage(564), Is.EqualTo(520));
@@ -181,7 +224,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Отсутствующее напряжение обновляется после расчета.
+        /// Отсутствующее напряжение обновляется после расчета
         /// </summary>
         [Test]
         public void GetVoltage_DisabledNodeIsRefreshedAfterCalculation()
@@ -197,16 +240,22 @@ namespace VrdoPdg.Tests
             Assert.That(_reads, Is.EqualTo(1));
         }
 
-        /// <summary>Перенаправляет вызовы COM на тестовые данные.</summary>
+        /// <summary>
+        /// Перенаправляет вызовы COM на тестовые данные
+        /// </summary>
         public class TableProxy : DispatchProxy
         {
-            /// <summary>Обработчик вызова интерфейса.</summary>
+            /// <summary>
+            /// Обработчик вызова интерфейса
+            /// </summary>
             private Func<MethodInfo, object?[]?, object?> _handler = null!;
 
-            /// <summary>Создает подмену интерфейса.</summary>
-            /// <typeparam name="T">Тип COM-интерфейса.</typeparam>
-            /// <param name="handler">Обработчик вызовов.</param>
-            /// <returns>Подмена интерфейса.</returns>
+            /// <summary>
+            /// Создает подмену интерфейса
+            /// </summary>
+            /// <typeparam name="T">Тип COM-интерфейса</typeparam>
+            /// <param name="handler">Обработчик вызовов</param>
+            /// <returns>Подмена интерфейса</returns>
             public static T Create<T>(
                 Func<MethodInfo, object?[]?, object?> handler) where T : class
             {
@@ -215,12 +264,14 @@ namespace VrdoPdg.Tests
                 return proxy;
             }
 
-            /// <summary>Передает вызов обработчику.</summary>
-            /// <param name="method">Метод интерфейса.</param>
-            /// <param name="args">Параметры вызова.</param>
-            /// <returns>Результат обработчика.</returns>
-            protected override object? Invoke(MethodInfo? method,
-                object?[]? args)
+            /// <summary>
+            /// Передает вызов обработчику
+            /// </summary>
+            /// <param name="method">Метод интерфейса</param>
+            /// <param name="args">Параметры вызова</param>
+            /// <returns>Результат обработчика</returns>
+            protected override object? Invoke(
+                MethodInfo? method, object?[]? args)
             {
                 return _handler(method!, args);
             }

@@ -14,10 +14,16 @@ using VrdoPdg.Model.Protocol;
 
 namespace VrdoPdg.Tests
 {
-    /// <summary>HTTP-контракт, срок жизни токена и ограничение повторов.</summary>
+    /// <summary>
+    /// HTTP-контракт, срок жизни токена и ограничение повторов
+    /// </summary>
     [TestFixture]
     public sealed class PublicApiClientTests
     {
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
         [Test]
         public async Task Request_SendsLuaAndReusesBearerToken()
         {
@@ -26,7 +32,8 @@ namespace VrdoPdg.Tests
             using var client = Client(_ =>
             {
                 tokens++;
-                return Json("{\"access_token\":\"test-token\",\"expires_in\":600}");
+                return Json(
+                    "{\"access_token\":\"test-token\",\"expires_in\":600}");
             }, request =>
             {
                 Assert.That(request.Method, Is.EqualTo(HttpMethod.Post));
@@ -45,15 +52,21 @@ namespace VrdoPdg.Tests
                 Assert.That(body.RootElement.GetProperty("luaScript")
                     .GetString(), Does.Contain("VoltageControlPoint"));
                 requests.Add(request.RequestUri.ToString());
+
                 return Json("{\"value\":[]}");
             });
             Assert.That(await client.GetVoltageLimitsAsync(),
                 Is.EqualTo("{\"value\":[]}"));
+
             await client.GetVoltageLimitsAsync();
             Assert.That(tokens, Is.EqualTo(1));
             Assert.That(requests.Count, Is.EqualTo(2));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="response"></param>
         [TestCase("{}")]
         [TestCase("{\"access_token\":null}")]
         [TestCase("{\"access_token\":1}")]
@@ -71,6 +84,11 @@ namespace VrdoPdg.Tests
             Assert.That(calls, Is.Zero);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="response"></param>
+        /// <exception cref="AssertionException"></exception>
         [TestCase("garbage")]
         [TestCase("[]")]
         public void Token_MalformedJsonFailsWithoutApi(string response)
@@ -81,6 +99,12 @@ namespace VrdoPdg.Tests
                 await client.GetVoltageLimitsAsync());
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="expiry"></param>
+        /// <param name="count"></param>
+        /// <returns></returns>
         [TestCase("", 1)]
         [TestCase(",\"expires_in\":\"invalid\"", 1)]
         [TestCase(",\"expires_in\":\"NaN\"", 1)]
@@ -95,11 +119,17 @@ namespace VrdoPdg.Tests
                 tokens++;
                 return Json("{\"access_token\":\"test\"" + expiry + "}");
             }, _ => Json("{}"));
+
             await client.GetVoltageLimitsAsync();
             await client.GetVoltageLimitsAsync();
             Assert.That(tokens, Is.EqualTo(count));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="alwaysUnauthorized"></param>
+        /// <returns></returns>
         [TestCase(false)]
         [TestCase(true)]
         public async Task Unauthorized_RefreshesOnce(bool alwaysUnauthorized)
@@ -112,14 +142,16 @@ namespace VrdoPdg.Tests
                 requests++;
                 Assert.That(request.Headers.Authorization!.Parameter,
                     Is.EqualTo("token" + requests));
+
                 return requests == 1 || alwaysUnauthorized
                     ? new HttpResponseMessage(HttpStatusCode.Unauthorized)
                     : Json("success");
             });
             if (alwaysUnauthorized)
             {
-                var error = Assert.ThrowsAsync<HttpRequestException>(async () =>
-                    await client.GetVoltageLimitsAsync())!;
+                var error = Assert.ThrowsAsync<HttpRequestException>(
+                    async () => await client.GetVoltageLimitsAsync())!;
+
                 Assert.That(error.StatusCode,
                     Is.EqualTo(HttpStatusCode.Unauthorized));
             }
@@ -132,6 +164,10 @@ namespace VrdoPdg.Tests
             Assert.That(requests, Is.EqualTo(2));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="auth"></param>
         [TestCase(true)]
         [TestCase(false)]
         public void HttpError_PreservesStatusAndDoesNotExposeResponse(bool auth)
@@ -142,15 +178,22 @@ namespace VrdoPdg.Tests
                 : Json("{\"access_token\":\"private-token\"}"), _ =>
                 new HttpResponseMessage(HttpStatusCode.ServiceUnavailable)
                     { Content = new StringContent("private-response") });
+
             var error = Assert.ThrowsAsync<HttpRequestException>(async () =>
                 await client.GetVoltageLimitsAsync())!;
+
             Assert.That(error.StatusCode, Is.EqualTo(auth
                 ? HttpStatusCode.Forbidden
                 : HttpStatusCode.ServiceUnavailable));
+
             Assert.That(error.Message, Does.Not.Contain("private-response")
                 .And.Not.Contain("private-token"));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <returns></returns>
         [Test]
         public async Task ConcurrentRequests_UseOneCachedToken()
         {
@@ -159,6 +202,7 @@ namespace VrdoPdg.Tests
                 TaskCreationOptions.RunContinuationsAsynchronously);
             var release = new TaskCompletionSource<HttpResponseMessage>(
                 TaskCreationOptions.RunContinuationsAsynchronously);
+
             using var client = new PublicApiClient(new PublicApiSettings(),
                 new HttpClient(new Handler(_ =>
                 {
@@ -166,17 +210,25 @@ namespace VrdoPdg.Tests
                     started.TrySetResult(true);
                     return release.Task;
                 })), new HttpClient(new Handler(_ => Json("{}"))));
+
             Task<string>[] requests = Enumerable.Range(0, 20)
                 .Select(_ => client.GetVoltageLimitsAsync()).ToArray();
+
             await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+
             release.SetResult(Json(
                 "{\"access_token\":\"test\",\"expires_in\":600}"));
+
             var responses = await Task.WhenAll(requests)
                 .WaitAsync(TimeSpan.FromSeconds(10));
+
             Assert.That(tokens, Is.EqualTo(1));
             Assert.That(responses, Is.All.EqualTo("{}"));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Dispose_OwnsBothTransports()
         {
@@ -189,48 +241,75 @@ namespace VrdoPdg.Tests
             using var defaults = new PublicApiClient(new PublicApiSettings());
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="valid"></param>
         [TestCase(false)]
         [TestCase(true)]
         public void Model_ReadsDateFromFileAndRejectsBadDates(bool valid)
         {
             string path = Path.GetTempFileName();
+
             try
             {
                 File.WriteAllText(path, valid ? " 171226 \r\n" : "wrong");
-                var settings = new PublicApiSettings { ScheduleDateFile = path };
-                using var model = new PublicApiCkModel(settings,
-                    new CalculationProtocol());
+
+                var settings = new PublicApiSettings
+                {
+                    ScheduleDateFile = path
+                };
+
+                using var model = new PublicApiCkModel(
+                    settings, new CalculationProtocol());
+
                 if (valid)
+                {
                     Assert.That(model.GetScheduleDate(),
                         Is.EqualTo(new DateTime(2026, 12, 17)));
+                }
                 else
                     Assert.Throws<InvalidDataException>(() =>
                         model.GetScheduleDate());
                 Assert.That(model.UseFallbackBounds, Is.True);
                 Assert.That(model.SourceName, Does.Contain("actual"));
             }
-            finally { File.Delete(path); }
+            finally
+            {
+                File.Delete(path);
+            }
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Model_UsesInjectedTransportForScheduleRequest()
         {
             using var transport = Client(_ => Json(
                 "{\"access_token\":\"test\"}"), _ => Json(
                     "{\"modelVersion\":\"7\",\"value\":[]}"));
+
             using var model = new PublicApiCkModel(new PublicApiSettings(),
                 new CalculationProtocol(), transport);
+
             Assert.That(model.GetVoltageSchedule(Array.Empty<ControlPoint>(),
                 new DateTime(2026, 12, 17)), Is.Empty);
             Assert.That(model.SourceName, Does.EndWith("версия 7"));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Model_ExplicitDateAndInvalidConnectionAreValidated()
         {
-            var settings = new PublicApiSettings { ScheduleDate = "2026-12-17" };
-            using var model = new PublicApiCkModel(settings,
-                new CalculationProtocol());
+            var settings = new PublicApiSettings
+            {
+                ScheduleDate = "2026-12-17"
+            };
+            using var model = new PublicApiCkModel(
+                settings, new CalculationProtocol());
             Assert.That(model.GetScheduleDate(),
                 Is.EqualTo(new DateTime(2026, 12, 17)));
             settings.TimeoutSeconds = 0;
@@ -238,14 +317,24 @@ namespace VrdoPdg.Tests
                 Array.Empty<ControlPoint>(), new DateTime(2026, 12, 17)));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Model_BeforeFirstRequestUsesConfiguredVersion()
         {
-            var settings = new PublicApiSettings { ModelVersion = "configured" };
-            using var model = new PublicApiCkModel(settings, new CalculationProtocol());
+            var settings = new PublicApiSettings
+            {
+                ModelVersion = "configured"
+            };
+            using var model = new PublicApiCkModel(
+                settings, new CalculationProtocol());
             Assert.That(model.SourceName, Does.Contain("configured"));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Model_EmptyDateFileReportsInvalidDate()
         {
@@ -253,12 +342,25 @@ namespace VrdoPdg.Tests
             try
             {
                 using var model = new PublicApiCkModel(new PublicApiSettings
-                    { ScheduleDateFile = path }, new CalculationProtocol());
-                Assert.Throws<InvalidDataException>(() => model.GetScheduleDate());
+                    {
+                    ScheduleDateFile = path
+                }, new CalculationProtocol());
+
+                Assert.Throws<InvalidDataException>(() =>
+                    model.GetScheduleDate());
             }
-            finally { File.Delete(path); }
+            finally
+            {
+                File.Delete(path);
+            }
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="auth"></param>
+        /// <param name="api"></param>
+        /// <returns></returns>
         private static PublicApiClient Client(
             Func<HttpRequestMessage, HttpResponseMessage> auth,
             Func<HttpRequestMessage, HttpResponseMessage> api)
@@ -268,24 +370,68 @@ namespace VrdoPdg.Tests
                 new HttpClient(new Handler(api)));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="content"></param>
+        /// <returns></returns>
         private static HttpResponseMessage Json(string content) =>
             new HttpResponseMessage(HttpStatusCode.OK)
-                { Content = new StringContent(content) };
+            {
+                Content = new StringContent(content)
+            };
 
+        /// <summary>
+        /// 
+        /// </summary>
         private sealed class Handler : HttpMessageHandler
         {
+            /// <summary>
+            /// 
+            /// </summary>
             private readonly Func<HttpRequestMessage,
                 Task<HttpResponseMessage>> _send;
+
+            /// <summary>
+            /// 
+            /// </summary>
             public bool Disposed { get; private set; }
+
+            /// <summary>
+            /// 
+            /// </summary>
+            /// <param name="send"></param>
             public Handler(Func<HttpRequestMessage, HttpResponseMessage> send)
-            { _send = request => Task.FromResult(send(request)); }
+            {
+                _send = request => Task.FromResult(send(request));
+            }
+
+            /// <summary>
+            /// 
+            /// </summary>
+            /// <param name="send"></param>
             public Handler(Func<HttpRequestMessage,
                 Task<HttpResponseMessage>> send) { _send = send; }
+
+            /// <summary>
+            /// 
+            /// </summary>
+            /// <param name="request"></param>
+            /// <param name="token"></param>
+            /// <returns></returns>
             protected override Task<HttpResponseMessage> SendAsync(
                 HttpRequestMessage request, CancellationToken token) =>
                     _send(request);
+
+            /// <summary>
+            /// 
+            /// </summary>
+            /// <param name="disposing"></param>
             protected override void Dispose(bool disposing)
-            { Disposed = true; base.Dispose(disposing); }
+            {
+                Disposed = true;
+                base.Dispose(disposing);
+            }
         }
     }
 }

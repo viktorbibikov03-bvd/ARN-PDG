@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Threading;
-
 using NUnit.Framework;
-
 using VrdoPdg.Infrastructure;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
@@ -16,24 +14,34 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Проверки чтения и контроля итоговой МТ после разделения этапов.
+    /// Проверки чтения и контроля итоговой МТ после разделения этапов
     /// </summary>
     [TestFixture]
     public sealed class FinalActualizationStageTests
     {
-        /// <summary>Рабочий каталог тестового макроса.</summary>
+        /// <summary>
+        /// Рабочий каталог тестового макроса
+        /// </summary>
         private string _directory = string.Empty;
 
-        /// <summary>Модель исходного и актуализированного режима.</summary>
+        /// <summary>
+        /// Модель исходного и актуализированного режима
+        /// </summary>
         private RegulationScenario _scenario = null!;
 
-        /// <summary>Исходный сеанс до запуска макроса.</summary>
+        /// <summary>
+        /// Исходный сеанс до запуска макроса
+        /// </summary>
         private SessionData _session = null!;
 
-        /// <summary>Сервис итоговой актуализации.</summary>
+        /// <summary>
+        /// Сервис итоговой актуализации
+        /// </summary>
         private FinalActualizationService _service = null!;
 
-        /// <summary>Создает тестовый макрос и каталог CSV.</summary>
+        /// <summary>
+        /// Создает тестовый макрос и каталог CSV
+        /// </summary>
         [SetUp]
         public void SetUp()
         {
@@ -42,17 +50,21 @@ namespace VrdoPdg.Tests
             Directory.CreateDirectory(_directory);
             _scenario = new RegulationScenario();
             _session = _scenario.CreateSession();
+
             _scenario.Adapter.ActualizationMacro = (source, voltage, write) =>
             {
                 write(Path.Combine(_directory, "smp_smzu.csv"));
                 return Path.Combine(_directory, "actual.mptsmz");
             };
+
             _service = new FinalActualizationService(_scenario.Adapter,
                 new SmpSmzuCsvWriter(), _scenario.Protocol,
                 RegulationScenario.Observed);
         }
 
-        /// <summary>Удаляет каталог, созданный самим тестом.</summary>
+        /// <summary>
+        /// Удаляет каталог, созданный самим тестом
+        /// </summary>
         [TearDown]
         public void TearDown()
         {
@@ -60,7 +72,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Итог читается без повторных расчетов всех часов.
+        /// Итог читается без повторных расчетов всех часов
         /// </summary>
         [Test]
         public void Complete_ReadsActualVoltagesAndGroupsViolations()
@@ -88,7 +100,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Нарушенное обязательное состояние не подтверждается.
+        /// Нарушенное обязательное состояние не подтверждается
         /// </summary>
         [Test]
         public void Complete_UnexpectedDeviceStateRejectsResult()
@@ -108,7 +120,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Потерянный узел не принимается за нормальное напряжение.
+        /// Потерянный узел не принимается за нормальное напряжение
         /// </summary>
         [Test]
         public void Complete_MissingVoltageRejectsResult()
@@ -125,7 +137,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Ошибка ReadPnt не публикует неполный итоговый режим.
+        /// Ошибка ReadPnt не публикует неполный итоговый режим
         /// </summary>
         [Test]
         public void Complete_UnreadableHourRejectsResult()

@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using NUnit.Framework;
-
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Tests.Fakes;
@@ -11,15 +9,15 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Проверки остановки при ошибке восстановления и новых контрактов БД.
+    /// Проверки остановки при ошибке восстановления и новых контрактов БД
     /// </summary>
     [TestFixture]
     public sealed class RestorationAndRepositoryTests
     {
         /// <summary>
-        /// Все ветви отката требуют сошедшегося исходного режима.
+        /// Все ветви отката требуют сошедшегося исходного режима
         /// </summary>
-        /// <param name="reason">Причина отклонения воздействия.</param>
+        /// <param name="reason">Причина отклонения воздействия</param>
         [TestCase("protected")]
         [TestCase("generator")]
         [TestCase("secondStage")]
@@ -29,11 +27,13 @@ namespace VrdoPdg.Tests
             scenario.Repository.EfficiencyEntries.Clear();
             scenario.SetVoltage(1, reason == "secondStage" ? 527 : 535);
             int limit = reason == "secondStage" ? 4 : 2;
+
             if (reason == "generator")
             {
                 scenario.Repository.EfficiencyEntries.Add(new EfficiencyEntry(
                     RegulationScenario.ControlPointId,
                     RegulationScenario.GeneratorId, 1, 1));
+
                 scenario.Adapter.Generators[
                     RegulationScenario.GeneratorNumber]
                     = new FakeGenerator(RegulationScenario.GeneratorNode,
@@ -44,13 +44,16 @@ namespace VrdoPdg.Tests
             {
                 const int otherNode = 570;
                 scenario.Adapter.SetBaseVoltage(otherNode, 500.5);
+
                 scenario.Repository.ControlPoints.Add(new ControlPoint(2, 1,
                     "Другой КП", new[] { new ControlPointNode(otherNode,
                     true) }));
+
                 scenario.Adapter.SwitchedDevices[
                     RegulationScenario.ReactorNumber] =
                     new FakeSwitchedDevice(false, -6,
                     RegulationScenario.MainNode, otherNode);
+
                 scenario.Repository.EfficiencyEntries.Add(new EfficiencyEntry(
                     RegulationScenario.ControlPointId,
                     RegulationScenario.ReactorId, 1, 1));
@@ -72,7 +75,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Замена основного узла сохраняет дополнительные узлы.
+        /// Замена основного узла сохраняет дополнительные узлы
         /// </summary>
         [Test]
         public void SaveMainNode_ReplacesMainWithoutTurningItIntoAdditional()
@@ -97,7 +100,9 @@ namespace VrdoPdg.Tests
             Assert.That(repository.ControlPoints[0], Is.SameAs(point));
         }
 
-        /// <summary>Ошибка JSON не меняет тестовую БД.</summary>
+        /// <summary>
+        /// Ошибка JSON не меняет тестовую БД
+        /// </summary>
         [Test]
         public void SaveMainNode_LayoutFailureDoesNotCommitPoint()
         {
@@ -112,7 +117,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Новый снимок состояний снимает отсутствующие задания.
+        /// Новый снимок состояний снимает отсутствующие задания
         /// </summary>
         [Test]
         public void SaveMandatoryPositions_ReplacesSnapshot()

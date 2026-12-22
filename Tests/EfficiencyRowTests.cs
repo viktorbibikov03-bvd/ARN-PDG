@@ -1,18 +1,17 @@
 using NUnit.Framework;
-
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Services;
 
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Тесты строки редактируемой таблицы эффективности.
+    /// Тесты строки редактируемой таблицы эффективности
     /// </summary>
     [TestFixture]
     public sealed class EfficiencyRowTests
     {
         /// <summary>
-        /// Копия строки совпадает с исходной и не зависит от нее.
+        /// Копия строки совпадает с исходной и не зависит от нее
         /// </summary>
         [Test]
         public void Clone_Row_ReturnsIndependentEqualCopy()
@@ -28,7 +27,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Строки различаются по приоритету, типу и номеру СКРМ.
+        /// Строки различаются по приоритету, типу и номеру СКРМ
         /// </summary>
         [Test]
         public void IsSameAs_DifferentRows_ReturnsFalse()
@@ -36,8 +35,10 @@ namespace VrdoPdg.Tests
             EfficiencyRow row = new EfficiencyRow(1, DeviceType.Switched, 9);
 
             Assert.That(row.IsSameAs(null), Is.False);
-            Assert.That(row.IsSameAs(new EfficiencyRow(1, DeviceType.Controlled, 9)), Is.False);
-            Assert.That(row.IsSameAs(new EfficiencyRow(1, DeviceType.Switched, 10)), Is.False);
+            Assert.That(row.IsSameAs(new EfficiencyRow(
+                1, DeviceType.Controlled, 9)), Is.False);
+            Assert.That(row.IsSameAs(new EfficiencyRow(
+                1, DeviceType.Switched, 10)), Is.False);
         }
     }
 }

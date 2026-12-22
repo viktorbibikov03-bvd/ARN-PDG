@@ -45,6 +45,7 @@ namespace VrdoPdg.View.Layout
                 ?? throw new ArgumentNullException(nameof(layout));
             Sources = sources?.ToArray()
                 ?? throw new ArgumentNullException(nameof(sources));
+
             for (int index = 0; index < Sources.Count; index++)
             {
                 foreach (ControlPoint point in Sources[index].Session.
@@ -208,8 +209,7 @@ namespace VrdoPdg.View.Layout
         public static HourlyTableModel CreatePreview(HourlyLayout layout,
             SessionData session, RegimeSnapshot regime)
         {
-            return new HourlyTableModel(layout,
-                new[] { (regime, session) });
+            return new HourlyTableModel(layout, new[] { (regime, session) });
         }
 
         /// <summary>

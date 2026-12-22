@@ -1,17 +1,16 @@
 using NUnit.Framework;
-
 using VrdoPdg.Model;
 
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Тесты форматирования значений.
+    /// Тесты форматирования значений
     /// </summary>
     [TestFixture]
     public sealed class ValueFormatTests
     {
         /// <summary>
-        /// Значения выводятся с запятой и заданным числом знаков после нее.
+        /// Значения выводятся с запятой и заданным числом знаков после нее
         /// </summary>
         [Test]
         public void Format_Values_UsesRussianCulture()

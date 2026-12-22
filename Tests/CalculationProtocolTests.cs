@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using NUnit.Framework;
-
 using VrdoPdg.Model.Protocol;
 
 namespace VrdoPdg.Tests
@@ -15,8 +13,8 @@ namespace VrdoPdg.Tests
     public sealed class CalculationProtocolTests
     {
         /// <summary>
-        /// Записи нумеруются по порядку, вложенные записи получают уровень родителя плюс один,
-        /// о каждой записи сообщает событие.
+        /// Записи нумеруются по порядку, вложенные записи получают уровень
+        /// родителя плюс один, о каждой записи сообщает событие
         /// </summary>
         [Test]
         public void Add_NestedEntries_NumbersEntriesAndRaisesEvent()
@@ -26,13 +24,17 @@ namespace VrdoPdg.Tests
             protocol.EntryAdded += (sender, e) => raised.Add(e);
             DateTime startedAt = DateTime.Now;
 
-            ProtocolEntry group = protocol.Add(ProtocolTag.Vrdo, "Барнаульская", "Выход за границы графика!");
-            ProtocolEntry hour = protocol.Add(ProtocolTag.Hour, "Час 12", null, group);
-            ProtocolEntry device = protocol.Add(ProtocolTag.Device, null!, null, hour);
+            ProtocolEntry group = protocol.Add(ProtocolTag.Vrdo,
+                "Барнаульская", "Выход за границы графика!");
+            ProtocolEntry hour = protocol.Add(ProtocolTag.Hour, "Час 12",
+                null, group);
+            ProtocolEntry device = protocol.Add(ProtocolTag.Device, null!,
+                null, hour);
 
             Assert.That(protocol.Count, Is.EqualTo(3));
             Assert.That(raised, Is.EqualTo(new[] { group, hour, device }));
-            Assert.That(protocol.GetEntries(), Is.EqualTo(new[] { group, hour, device }));
+            Assert.That(protocol.GetEntries(), Is.EqualTo(
+                new[] { group, hour, device }));
             Assert.That(device.Id, Is.EqualTo(3));
             Assert.That(device.Level, Is.EqualTo(2));
             Assert.That(device.Parent, Is.SameAs(hour));
@@ -43,7 +45,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Число записей считается по меткам.
+        /// Число записей считается по меткам
         /// </summary>
         [Test]
         public void GetCount_Tags_CountsEntriesByTag()
@@ -59,22 +61,31 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Каждая метка входит в перечень меток протокола и имеет подпись.
+        /// Каждая метка входит в перечень меток протокола и имеет подпись
         /// </summary>
         [Test]
         public void ProtocolTags_AllTags_HaveLabels()
         {
-            ProtocolTag[] tags = (ProtocolTag[])Enum.GetValues(typeof(ProtocolTag));
+            ProtocolTag[] tags =
+                (ProtocolTag[])Enum.GetValues(typeof(ProtocolTag));
 
             Assert.That(ProtocolTags.All, Is.EquivalentTo(tags));
             Assert.That(
-                tags.Select(ProtocolTags.GetLabel),
-                Is.EqualTo(new[] { "ВРДО", "ЧАС", "СКРМ", "УР", "WARN", "INFO", "ERR" }));
+                tags.Select(ProtocolTags.GetLabel), Is.EqualTo(new[]
+                {
+                    "ВРДО",
+                    "ЧАС",
+                    "СКРМ",
+                    "УР",
+                    "WARN",
+                    "INFO",
+                    "ERR"
+                }));
         }
 
         /// <summary>
         /// После очистки подписчики сохраняются, счетчики начинаются заново,
-        /// а идентификаторы не переиспользуются.
+        /// а идентификаторы не переиспользуются
         /// </summary>
         [Test]
         public void Add_AfterClear_PreservesSubscribersAndContinuesNumbering()
@@ -82,10 +93,12 @@ namespace VrdoPdg.Tests
             CalculationProtocol protocol = new CalculationProtocol();
             List<ProtocolEntry> received = new List<ProtocolEntry>();
             protocol.EntryAdded += (_, e) => received.Add(e);
-            ProtocolEntry first = protocol.Add(ProtocolTag.Info, "До очистки");
+            ProtocolEntry first =
+                protocol.Add(ProtocolTag.Info, "До очистки");
 
             protocol.Clear();
-            ProtocolEntry second = protocol.Add(ProtocolTag.Info, "После очистки");
+            ProtocolEntry second =
+                protocol.Add(ProtocolTag.Info, "После очистки");
 
             Assert.That(protocol.Count, Is.EqualTo(1));
             Assert.That(protocol.GetCount(ProtocolTag.Info), Is.EqualTo(1));
@@ -94,12 +107,15 @@ namespace VrdoPdg.Tests
             Assert.That(received, Is.EqualTo(new[] { first, second }));
         }
 
-        /// <summary>Запись не сохраняет ссылку на удаленного при очистке родителя.</summary>
+        /// <summary>
+        /// Запись не сохраняет ссылку на удаленного при очистке родителя
+        /// </summary>
         [Test]
         public void Add_WithClearedParent_CreatesRootEntry()
         {
             CalculationProtocol protocol = new CalculationProtocol();
-            ProtocolEntry oldParent = protocol.Add(ProtocolTag.Vrdo, "Старая группа");
+            ProtocolEntry oldParent = protocol.Add(
+                ProtocolTag.Vrdo, "Старая группа");
             protocol.Clear();
 
             ProtocolEntry entry = protocol.Add(

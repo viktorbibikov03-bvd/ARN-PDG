@@ -3,9 +3,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
-
 using NUnit.Framework;
-
 using VrdoPdg.Infrastructure;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
@@ -15,22 +13,30 @@ using VrdoPdg.Tests.Fakes;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Проверки сохранения принятых заданий без изменения остальных строк.
+    /// Проверки сохранения принятых заданий без изменения остальных строк
     /// </summary>
     [TestFixture]
     public sealed class SmpVzdPersistenceTests
     {
-        /// <summary>Сервис с инфраструктурным модулем записи CSV.</summary>
+        /// <summary>
+        /// Сервис с инфраструктурным модулем записи CSV
+        /// </summary>
         private readonly SmpVzdVoltageService _service =
             new SmpVzdVoltageService(new SmpVzdCsvWriter());
 
-        /// <summary>Рабочий каталог теста.</summary>
+        /// <summary>
+        /// Рабочий каталог теста
+        /// </summary>
         private string _directory = string.Empty;
 
-        /// <summary>Путь к тестовому файлу заданий.</summary>
+        /// <summary>
+        /// Путь к тестовому файлу заданий
+        /// </summary>
         private string _path = string.Empty;
 
-        /// <summary>Создает изолированный каталог входных данных.</summary>
+        /// <summary>
+        /// Создает изолированный каталог входных данных
+        /// </summary>
         [SetUp]
         public void SetUp()
         {
@@ -40,7 +46,9 @@ namespace VrdoPdg.Tests
             _path = Path.Combine(_directory, "smp_vzd.csv");
         }
 
-        /// <summary>Удаляет только каталог текущего теста.</summary>
+        /// <summary>
+        /// Удаляет только каталог текущего теста
+        /// </summary>
         [TearDown]
         public void TearDown()
         {
@@ -53,7 +61,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Разбиение интервала сохраняет остальные поля и строки.
+        /// Разбиение интервала сохраняет остальные поля и строки
         /// </summary>
         [Test]
         public void Save_OneHourPreservesCommentsPriorityAndOtherNodes()
@@ -82,7 +90,9 @@ namespace VrdoPdg.Tests
                 Is.EqualTo(4));
         }
 
-        /// <summary>Отсутствие изменения не переписывает файл.</summary>
+        /// <summary>
+        /// Отсутствие изменения не переписывает файл
+        /// </summary>
         [Test]
         public void Save_SameVoltageKeepsBytesAndTimestamp()
         {
@@ -99,7 +109,9 @@ namespace VrdoPdg.Tests
             Assert.That(File.GetLastWriteTimeUtc(_path), Is.EqualTo(stamp));
         }
 
-        /// <summary>Внешние изменения файла не перезаписываются.</summary>
+        /// <summary>
+        /// Внешние изменения файла не перезаписываются
+        /// </summary>
         [Test]
         public void Save_ExternallyChangedFilePreservesExternalContents()
         {
@@ -116,7 +128,9 @@ namespace VrdoPdg.Tests
             Assert.That(session.SmpVzdDocument, Is.SameAs(document));
         }
 
-        /// <summary>Ошибка записи сохраняет файл и документ сеанса.</summary>
+        /// <summary>
+        /// Ошибка записи сохраняет файл и документ сеанса
+        /// </summary>
         [Test]
         public void Save_ReadOnlyFileDoesNotChangeSessionDocument()
         {
@@ -135,9 +149,9 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// В файл попадают только принятые действия генератора.
+        /// В файл попадают только принятые действия генератора
         /// </summary>
-        /// <param name="reject">Отклонить все пробные действия.</param>
+        /// <param name="reject">Отклонить все пробные действия</param>
         [TestCase(false)]
         [TestCase(true)]
         public void Run_GeneratorUpdatesCsvOnlyWhenAccepted(bool reject)
@@ -154,12 +168,13 @@ namespace VrdoPdg.Tests
                     InvariantCulture) + ";0;0\r\n");
             SessionData session = Session(scenario);
             byte[] original = File.ReadAllBytes(_path);
+
             if (reject)
             {
                 scenario.Adapter.DivergenceCondition = () =>
                     scenario.Adapter.Generators[
                         RegulationScenario.GeneratorNumber].SetVoltage
-                    != initial;
+                            != initial;
             }
 
             var result = scenario.Service.Run(session, null,
@@ -168,8 +183,10 @@ namespace VrdoPdg.Tests
             double target = result.After.GetMode(
                 RegulationScenario.GeneratorId, 1)!.SetVoltage!.Value;
             var records = new SmpSmzuCsvReader().Read(_path).Records;
+
             Assert.That(records.Single(record => record.StartHour <= 1
                 && record.EndHour >= 1).Value1, Is.EqualTo(target));
+
             if (reject)
             {
                 Assert.That(File.ReadAllBytes(_path), Is.EqualTo(original));
@@ -181,10 +198,10 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Дополняет исходный сеанс прочитанным smp_vzd.csv.
+        /// Дополняет исходный сеанс прочитанным smp_vzd.csv
         /// </summary>
-        /// <param name="scenario">Тестовая модель расчета.</param>
-        /// <returns>Сеанс с заданиями напряжения.</returns>
+        /// <param name="scenario">Тестовая модель расчета</param>
+        /// <returns>Сеанс с заданиями напряжения</returns>
         [TestCase("510")]
         [TestCase("510.0")]
         [TestCase("510,0")]
@@ -194,7 +211,8 @@ namespace VrdoPdg.Tests
             SessionData session = Session(new RegulationScenario());
             Assert.That(_service.Save(session, 6000, 12, 520.25), Is.True);
             string saved = File.ReadAllText(_path);
-            Assert.That(saved.EndsWith("\n", StringComparison.Ordinal), Is.False);
+            Assert.That(saved.EndsWith("\n", StringComparison.Ordinal),
+                Is.False);
             var records = new SmpSmzuCsvReader().Read(_path).Records;
             Assert.That(records, Has.Count.EqualTo(3));
             Assert.That(records[0].Value1, Is.EqualTo(510));
@@ -205,6 +223,7 @@ namespace VrdoPdg.Tests
         private SessionData Session(RegulationScenario scenario)
         {
             SessionData source = scenario.CreateSession();
+
             return new SessionData(source.MegapointPath, source.SmpSmzuPath,
                 source.SmpSmzuDocument, source.PowerSystems,
                 source.ControlPoints, source.Devices, source.Schedule,

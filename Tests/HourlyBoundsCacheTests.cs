@@ -1,5 +1,4 @@
 using NUnit.Framework;
-
 using VrdoPdg.Tests.Fakes;
 using VrdoPdg.View.Layout;
 
@@ -12,7 +11,7 @@ namespace VrdoPdg.Tests
     public sealed class HourlyBoundsCacheTests
     {
         /// <summary>
-        /// Резервные границы сохраняют час и диапазон объекта.
+        /// Резервные границы сохраняют час и диапазон объекта
         /// </summary>
         [Test]
         public void GetBounds_ReusesFallbackAndSeparatesHours()
@@ -26,8 +25,7 @@ namespace VrdoPdg.Tests
                 session.InitialRegime);
             var first = model.GetBounds(0, point, 99999, 1);
             var repeated = model.GetBounds(0, point, 99998, 1);
-            var secondHour = model.GetBounds(0, point,
-                99999, 2);
+            var secondHour = model.GetBounds(0, point, 99999, 2);
 
             Assert.That(repeated, Is.SameAs(first));
             Assert.That(first.LowerBound, Is.EqualTo(470));
@@ -37,7 +35,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// График сеанса имеет приоритет над резервом схемы.
+        /// График сеанса имеет приоритет над резервом схемы
         /// </summary>
         [Test]
         public void GetBounds_ScheduleOverridesLayoutFallback()

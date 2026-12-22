@@ -1,9 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-
 using NUnit.Framework;
-
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Services;
@@ -14,13 +12,13 @@ using VrdoPdg.View.Layout;
 namespace VrdoPdg.Tests
 {
     /// <summary>
-    /// Проверки наименований КП и фактических графиков в подсказках.
+    /// Проверки наименований КП и фактических графиков в подсказках
     /// </summary>
     [TestFixture]
     public sealed class HourlyControlPointToolTipTests
     {
         /// <summary>
-        /// Подсказка берет название из МТ и границы сеанса вместо резерва.
+        /// Подсказка берет название из МТ и границы сеанса вместо резерва
         /// </summary>
         [Test]
         public void Description_UsesMegapointNameAndSchedule()
@@ -33,7 +31,7 @@ namespace VrdoPdg.Tests
 
         /// <summary>
         /// Различные диапазоны не объединяются в ложный общий диапазон.
-        /// Последний час и отдельный час сохраняются.
+        /// Последний час и отдельный час сохраняются
         /// </summary>
         [Test]
         public void Description_VariableSchedule_ListsHourIntervals()
@@ -49,7 +47,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Без имени МТ и графика используются имя КП и границы схемы.
+        /// Без имени МТ и графика используются имя КП и границы схемы
         /// </summary>
         [Test]
         public void Description_MissingData_UsesLayoutFallback()
@@ -66,7 +64,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Сравнение сохраняет отличия графиков двух расчетов.
+        /// Сравнение сохраняет отличия графиков двух расчетов
         /// </summary>
         [Test]
         public void Description_Comparison_KeepsDifferentSchedules()
@@ -81,7 +79,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Одинаковые данные двух расчетов выводятся один раз.
+        /// Одинаковые данные двух расчетов выводятся один раз
         /// </summary>
         [Test]
         public void Description_Comparison_DeduplicatesEqualSchedules()
@@ -94,7 +92,7 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// В заголовке КП используются шины, а не первый столбец СКРМ.
+        /// В заголовке КП используются шины, а не первый столбец СКРМ
         /// </summary>
         [Test]
         public void Description_ReactorBeforeBus_UsesBusName()
@@ -115,9 +113,9 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Создает схему с резервными границами, отличными от графика.
+        /// Создает схему с резервными границами, отличными от графика
         /// </summary>
-        /// <returns>Схема таблицы.</returns>
+        /// <returns>Схема таблицы</returns>
         private static HourlyLayout Layout()
         {
             return new HourlyLayout(470, 490,
@@ -125,9 +123,9 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Создает КП схемы с основным узлом тестового сеанса.
+        /// Создает КП схемы с основным узлом тестового сеанса
         /// </summary>
-        /// <returns>КП схемы.</returns>
+        /// <returns>КП схемы</returns>
         private static HourlyLayoutControlPoint Point()
         {
             return new HourlyLayoutControlPoint("Иркутская", new[]
@@ -141,10 +139,10 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Создает модель из одного или двух независимых источников.
+        /// Создает модель из одного или двух независимых источников
         /// </summary>
-        /// <param name="sources">Источники режимов и графиков.</param>
-        /// <returns>Модель таблицы.</returns>
+        /// <param name="sources">Источники режимов и графиков</param>
+        /// <returns>Модель таблицы</returns>
         private static HourlyTableModel Model(
             params (RegimeSnapshot Regime, SessionData Session)[] sources)
         {
@@ -152,31 +150,34 @@ namespace VrdoPdg.Tests
         }
 
         /// <summary>
-        /// Создает источник с именем узла и заданным почасовым графиком.
+        /// Создает источник с именем узла и заданным почасовым графиком
         /// </summary>
-        /// <param name="name">Название узла из МТ.</param>
-        /// <param name="lower">Нижняя граница первых часов.</param>
-        /// <param name="variable">График изменяется в часах 6 и 24.</param>
-        /// <returns>Источник таблицы.</returns>
+        /// <param name="name">Название узла из МТ</param>
+        /// <param name="lower">Нижняя граница первых часов</param>
+        /// <param name="variable">График изменяется в часах 6 и 24</param>
+        /// <returns>Источник таблицы</returns>
         private static (RegimeSnapshot Regime, SessionData Session) Source(
             string name, double lower, bool variable = false)
         {
             SessionData original = new RegulationScenario().CreateSession();
+
             var bounds = Enumerable.Range(1, 24).Select(hour =>
                 new VoltageBounds(RegulationScenario.ControlPointId, hour,
-                    variable && hour == 24 ? 490
-                    : variable && hour >= 6 ? 500 : lower, 525,
-                    DateTime.MinValue));
+                    variable && hour == 24 ? 490 : variable &&
+                    hour >= 6 ? 500 : lower, 525, DateTime.MinValue));
+
             var catalog = new MegapointCatalog(new Dictionary<int, string>
             {
                 [RegulationScenario.MainNode] = name
             }, new Dictionary<int, string>(), new MegapointGenerator[0]);
+
             var session = new SessionData(original.MegapointPath,
                 original.SmpSmzuPath, original.SmpSmzuDocument,
                 original.PowerSystems, original.ControlPoints,
                 original.Devices, new VoltageSchedule(bounds),
                 original.InitialRegime, new Dictionary<int, int>(),
                 original.FixedDeviceHours, original.LoadedAt, catalog);
+
             return (session.InitialRegime, session);
         }
     }

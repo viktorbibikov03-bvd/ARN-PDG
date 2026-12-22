@@ -10,12 +10,17 @@ using VrdoPdg.Tests.Fakes;
 
 namespace VrdoPdg.Tests
 {
-    /// <summary>Владение объектом COM проверяется отдельно от его активации.</summary>
+    /// <summary>
+    /// Владение объектом COM проверяется отдельно от его активации
+    /// </summary>
     [TestFixture]
     [SuppressMessage("Interoperability", "CA1416",
         Justification = "COM создается только в явном Windows-тесте.")]
     public sealed class RastrLifecycleTests
     {
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Constructor_RequiresBothBoundaryOperations()
         {
@@ -25,6 +30,9 @@ namespace VrdoPdg.Tests
                 new RastrAdapter(() => null!, null!));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Open_ReleasesPreviousObjectBeforeCreatingNext()
         {
@@ -36,11 +44,14 @@ namespace VrdoPdg.Tests
             {
                 calls.Add("create");
                 return created++ == 0 ? first : second;
-            }, value => calls.Add(value == first ? "release:first" : "release:second"));
+            }, value => calls.Add(value == first
+                ? "release:first"
+                : "release:second"));
             adapter.Open("first.mptsmz");
             adapter.Open("second.mptsmz");
             adapter.Dispose();
             adapter.Dispose();
+
             Assert.That(calls, Is.EqualTo(new[]
             {
                 "create", "load:first", "release:first", "create",
@@ -48,6 +59,9 @@ namespace VrdoPdg.Tests
             }));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Open_LoadFailureReleasesNewObjectAndKeepsCause()
         {
@@ -59,6 +73,7 @@ namespace VrdoPdg.Tests
                 Assert.That(value, Is.SameAs(rastr));
                 released++;
             });
+
             Assert.That(Assert.Throws<IOException>(() => adapter.Open("bad")),
                 Is.SameAs(cause));
             adapter.Dispose();
@@ -66,6 +81,9 @@ namespace VrdoPdg.Tests
             Assert.Throws<InvalidOperationException>(() => adapter.CalculateRegime());
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Open_CreationFailureDoesNotReleaseUncreatedObject()
         {
@@ -73,6 +91,7 @@ namespace VrdoPdg.Tests
             var cause = new InvalidOperationException("activation failed");
             using var adapter = new RastrAdapter(() => throw cause,
                 _ => released++);
+
             Assert.That(Assert.Throws<InvalidOperationException>(() =>
                 adapter.Open("input")), Is.SameAs(cause));
             Assert.That(released, Is.Zero);
@@ -96,6 +115,7 @@ namespace VrdoPdg.Tests
                 "vrdo_native_" + Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(directory);
             string copy = Path.Combine(directory, "test.mptsmz");
+
             try
             {
                 File.Copy(source!, copy);
@@ -106,20 +126,32 @@ namespace VrdoPdg.Tests
                 Assert.Throws<InvalidOperationException>(() =>
                     adapter.CalculateRegime());
             }
-            finally { Directory.Delete(directory, true); }
+            finally
+            {
+                Directory.Delete(directory, true);
+            }
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="calls"></param>
+        /// <returns></returns>
         private static IRastr Rastr(string name, List<string> calls)
         {
             var tables = DelegateProxy.For<Tables>((_, _) => null);
+
             return DelegateProxy.For<IRastr>((method, _) =>
             {
                 if (method.Name == "get_Tables")
                 {
                     return tables;
                 }
+
                 Assert.That(method.Name, Is.EqualTo("Load"));
                 calls.Add("load:" + name);
+
                 return null;
             });
         }

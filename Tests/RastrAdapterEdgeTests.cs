@@ -10,16 +10,22 @@ using VrdoPdg.Tests.Fakes;
 
 namespace VrdoPdg.Tests
 {
+    /// <summary>
+    /// 
+    /// </summary>
     [TestFixture]
     [SuppressMessage("Interoperability", "CA1416",
         Justification = "COM-интерфейсы заменены управляемыми таблицами.")]
     public sealed class RastrAdapterEdgeTests
     {
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void CatalogAndStates_ReadAllThreeTables()
         {
-            using var adapter = Adapter(out var nodes, out var reactors,
-                out var generators);
+            using var adapter = Adapter(
+                out var nodes, out var reactors, out var generators);
             var catalog = adapter.ReadCatalog();
             Assert.That(catalog.GetNodeName(564), Is.EqualTo("Узел"));
             Assert.That(catalog.GetReactorName(9), Is.EqualTo("Реактор"));
@@ -53,30 +59,45 @@ namespace VrdoPdg.Tests
             Assert.That(reactors["sta"], Is.EqualTo(false));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void MissingTablesAndRowsGiveExplicitResults()
         {
             using var adapter = new RastrAdapter();
-            Assert.Throws<InvalidOperationException>(() => adapter.ReadCatalog());
-            Assert.Throws<InvalidOperationException>(() => adapter.GetNodeVoltage(1));
-            Assert.Throws<InvalidOperationException>(() => adapter.CalculateRegime());
-            Assert.Throws<InvalidOperationException>(() => adapter.SetSwitchedDeviceState(9, true));
-            Assert.Throws<ArgumentOutOfRangeException>(() => adapter.ReadSavedHour(0));
-            Assert.Throws<ArgumentOutOfRangeException>(() => adapter.ReadSavedHour(25));
+            Assert.Throws<InvalidOperationException>(() =>
+                adapter.ReadCatalog());
+            Assert.Throws<InvalidOperationException>(() =>
+                adapter.GetNodeVoltage(1));
+            Assert.Throws<InvalidOperationException>(() =>
+                adapter.CalculateRegime());
+            Assert.Throws<InvalidOperationException>(() =>
+                adapter.SetSwitchedDeviceState(9, true));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                adapter.ReadSavedHour(0));
+            Assert.Throws<ArgumentOutOfRangeException>(() =>
+                adapter.ReadSavedHour(25));
             Assert.That(adapter.GetSwitchedDevice(1), Is.Null);
             using var populated = Adapter(out _, out _, out _);
-            Assert.Throws<InvalidOperationException>(() => populated.SetNodeSetVoltage(999, 510));
-            Assert.Throws<InvalidOperationException>(() => populated.SetSwitchedDeviceState(999, true));
+            Assert.Throws<InvalidOperationException>(() =>
+                populated.SetNodeSetVoltage(999, 510));
+            Assert.Throws<InvalidOperationException>(() =>
+                populated.SetSwitchedDeviceState(999, true));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void ControlledVoltage_PartialWriteIsUndoneOnFailure()
         {
             bool fail = true;
             using var adapter = Adapter(out var nodes, out _, out _,
                 name => name == "vzd" && fail);
-            Assert.Throws<COMException>(() => adapter.SetControlledDeviceVoltage(
-                564, 520, -50, 50));
+
+            Assert.Throws<COMException>(() =>
+                adapter.SetControlledDeviceVoltage(564, 520, -50, 50));
             Assert.That(nodes["qmin"], Is.EqualTo(-100d));
             Assert.That(nodes["qmax"], Is.EqualTo(100d));
             Assert.That(nodes["vzd"], Is.EqualTo(515d));
@@ -86,11 +107,14 @@ namespace VrdoPdg.Tests
             Assert.That(nodes["qmin"], Is.EqualTo(-100d));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void ReadFailuresReturnFalseAndNullableCellsUseDefaults()
         {
-            using var adapter = Adapter(out var nodes, out _, out _,
-                failRead: true);
+            using var adapter =
+                Adapter(out var nodes, out _, out _, failRead: true);
             Assert.That(adapter.ReadSavedHour(1), Is.False);
             nodes["sta"] = DBNull.Value;
             nodes["vras"] = DBNull.Value;
@@ -104,6 +128,10 @@ namespace VrdoPdg.Tests
             Assert.That(missingName.ReadCatalog().GetNodeName(564), Is.Empty);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <exception cref="COMException"></exception>
         [Test]
         public void MissingComTableIsReportedWithoutLosingOriginalFailure()
         {
@@ -113,13 +141,25 @@ namespace VrdoPdg.Tests
             using var adapter = new RastrAdapter();
             typeof(RastrAdapter).GetField("_rastr", BindingFlags.NonPublic |
                 BindingFlags.Instance)!.SetValue(adapter, rastr);
+
             Assert.DoesNotThrow(() => typeof(RastrAdapter).GetMethod(
                 "RefreshTables", BindingFlags.NonPublic | BindingFlags.Instance)!
                     .Invoke(adapter, null));
             Assert.Throws<InvalidOperationException>(() => adapter.ReadCatalog());
         }
 
-        private static RastrAdapter Adapter(out Dictionary<string, object?> nodes,
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="nodes"></param>
+        /// <param name="reactors"></param>
+        /// <param name="generators"></param>
+        /// <param name="failWrite"></param>
+        /// <param name="failRead"></param>
+        /// <returns></returns>
+        /// <exception cref="NotSupportedException"></exception>
+        private static RastrAdapter Adapter(
+            out Dictionary<string, object?> nodes,
             out Dictionary<string, object?> reactors,
             out Dictionary<string, object?> generators,
             Func<string, bool>? failWrite = null, bool failRead = false)
@@ -149,31 +189,51 @@ namespace VrdoPdg.Tests
                 method.Name switch
                 {
                     "get_Tables" => tables,
-                    "ReadPnt" => failRead ? (RastrRetCode)1 : RastrRetCode.AST_OK,
+                    "ReadPnt" => failRead
+                        ? (RastrRetCode)1
+                        : RastrRetCode.AST_OK,
                     _ => throw new NotSupportedException(method.Name)
                 });
             var result = new RastrAdapter();
+
             typeof(RastrAdapter).GetField("_rastr", BindingFlags.NonPublic |
                 BindingFlags.Instance)!.SetValue(result, rastr);
-            typeof(RastrAdapter).GetMethod("RefreshTables", BindingFlags.NonPublic |
-                BindingFlags.Instance)!.Invoke(result, null);
+            typeof(RastrAdapter).GetMethod("RefreshTables",
+                BindingFlags.NonPublic | BindingFlags.Instance)!
+                    .Invoke(result, null);
+
             return result;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="cells"></param>
+        /// <param name="fail"></param>
+        /// <returns></returns>
+        /// <exception cref="COMException"></exception>
         private static ITable Table(Dictionary<string, object?> cells,
             Func<string, bool>? fail)
         {
             var columns = DelegateProxy.For<Cols>((_, args) =>
             {
                 string name = (string)args![0]!;
-                if (!cells.ContainsKey(name)) throw new COMException("Нет столбца");
+
+                if (!cells.ContainsKey(name))
+                {
+                    throw new COMException("Нет столбца");
+                }
+
                 return DelegateProxy.For<ICol>((method, values) =>
                 {
                     if (method.Name == "set_Z")
                     {
                         if (fail?.Invoke(name) == true &&
                             !Equals(cells[name], values![1]))
+                        {
                             throw new COMException("Запись запрещена");
+                        }
+
                         cells[name] = values![1];
                         return null;
                     }

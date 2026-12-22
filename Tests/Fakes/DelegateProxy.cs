@@ -3,7 +3,9 @@ using System.Reflection;
 
 namespace VrdoPdg.Tests.Fakes
 {
-    /// <summary>Управляемая подмена внешнего интерфейса для проверки отказов.</summary>
+    /// <summary>
+    /// Управляемая подмена внешнего интерфейса для проверки отказов
+    /// </summary>
     public class DelegateProxy : DispatchProxy
     {
         private Func<MethodInfo, object?[]?, object?> _handler = null!;

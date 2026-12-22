@@ -16,10 +16,20 @@ using VrdoPdg.Tests.Fakes;
 
 namespace VrdoPdg.Tests
 {
+    /// <summary>
+    /// 
+    /// </summary>
     [TestFixture]
     public sealed class DataLoadVoltageFileTests
     {
+        /// <summary>
+        /// 
+        /// </summary>
         private string _root = string.Empty;
+
+        /// <summary>
+        /// 
+        /// </summary>
         [SetUp]
         public void SetUp()
         {
@@ -27,9 +37,18 @@ namespace VrdoPdg.Tests
                 Guid.NewGuid().ToString("N"));
             Directory.CreateDirectory(_root);
         }
+
+        /// <summary>
+        /// 
+        /// </summary>
         [TearDown]
         public void TearDown() { Directory.Delete(_root, true); }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="voltage"></param>
+        /// <param name="expected"></param>
         [TestCase(524d, 524d)]
         [TestCase(525d, 525d)]
         [TestCase(530.5, 525d)]
@@ -45,11 +64,13 @@ namespace VrdoPdg.Tests
                 " ;0;0;-1\r\n");
             var loader = Loader(scenario, new SmpSmzuCsvReader());
             var result = loader.Load(mt, csv, vzd);
+
             Assert.That(result.SmpVzdDocument!.Records.Single().Value1,
                 Is.EqualTo(expected));
             Assert.That(result.IsSmpVzdNodeFixed(6000, 1), Is.True);
             Assert.That(result.IsSmpVzdNodeFixed(6000, 24), Is.True);
-            Assert.That(new SmpSmzuCsvReader().Read(vzd).Records.Single().Value1,
+            Assert.That(
+                new SmpSmzuCsvReader().Read(vzd).Records.Single().Value1,
                 Is.EqualTo(expected));
             Assert.That(File.ReadAllText(vzd),
                 Does.StartWith("' заметка\r\n").And.EndWith(" ;0;0;-1\r\n"));
@@ -57,6 +78,14 @@ namespace VrdoPdg.Tests
                 Is.EqualTo(new byte[] { 0xEF, 0xBB, 0xBF }));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="type"></param>
+        /// <param name="node"></param>
+        /// <param name="second"></param>
+        /// <param name="third"></param>
+        /// <param name="voltage"></param>
         [TestCase(20, 6000, 0, 0, 510d)]
         [TestCase(1, 0, 0, 0, 510d)]
         [TestCase(1, 6000, 1, 0, 510d)]
@@ -76,11 +105,15 @@ namespace VrdoPdg.Tests
             var reader = DelegateProxy.For<ISmpSmzuCsvReader>((_, _) =>
                 new SmpSmzuDocument(new[] { "sentinel" }, new[] { record },
                     "\n", new UTF8Encoding(false), null));
+
             Assert.Throws<DataFileException>(() => Loader(
                 new RegulationScenario(), reader).Load(mt, csv, vzd));
             Assert.That(File.ReadAllText(vzd), Is.EqualTo("sentinel"));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Load_UnexpectedVoltageReaderFailurePreservesCause()
         {
@@ -89,10 +122,15 @@ namespace VrdoPdg.Tests
                     FilePath("input.mptsmz", ""),
                     FilePath("smp_smzu.csv", ""),
                     FilePath("smp_vzd.csv", "")))!;
+
             Assert.That(error.InnerException,
                 Is.TypeOf<InvalidOperationException>());
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="date"></param>
         [TestCase("2026_12_14")]
         [TestCase(" 171226 ")]
         public void SourcePath_UsesFirstLineAsDirectory(string date)
@@ -100,10 +138,15 @@ namespace VrdoPdg.Tests
             string expected = FilePath(Path.Combine(date.Trim(),
                 "smp_vzd.csv"), "");
             string source = FilePath("tDATE_smzu.txt", date + "\r\nignored");
+
             Assert.That(SourceFileValidator.GetSmpVzdPath(_root, source),
                 Is.EqualTo(expected));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="date"></param>
         [TestCase("")]
         [TestCase(".")]
         [TestCase("..")]
@@ -117,6 +160,9 @@ namespace VrdoPdg.Tests
                 .GetSmpVzdPath(_root, FilePath("tDATE_smzu.txt", date)));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Load_VoltageFileDisappearsBeforeCappingDoesNotPublishSession()
         {
@@ -128,23 +174,39 @@ namespace VrdoPdg.Tests
             {
                 string path = (string)args![0]!;
                 var document = new SmpSmzuCsvReader().Read(path);
+
                 if (path == vzd)
                 {
                     File.Delete(path);
                 }
                 return document;
             });
+
             var error = Assert.Throws<DataFileException>(() => Loader(
                 scenario, reader).Load(mt, csv, vzd))!;
-            Assert.That(error.InnerException, Is.TypeOf<FileNotFoundException>());
+
+            Assert.That(
+                error.InnerException, Is.TypeOf<FileNotFoundException>());
             Assert.That(scenario.Repository.SavedVoltages, Is.Empty);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="scenario"></param>
+        /// <param name="reader"></param>
+        /// <returns></returns>
         private static DataLoadService Loader(RegulationScenario scenario,
             ISmpSmzuCsvReader reader) => new DataLoadService(scenario.Adapter,
                 scenario.Repository, new CkModel(), reader, scenario.Protocol,
                 RegulationScenario.Observed);
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="text"></param>
+        /// <returns></returns>
         private string FilePath(string name, string text)
         {
             string path = Path.Combine(_root, name);

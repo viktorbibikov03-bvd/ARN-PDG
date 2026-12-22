@@ -8,12 +8,17 @@ using VrdoPdg.Tests.Fakes;
 
 namespace VrdoPdg.Tests
 {
-    /// <summary>Отсутствующие таблицы, отключенные узлы и значения COM-ячеек.</summary>
+    /// <summary>
+    /// Отсутствующие таблицы, отключенные узлы и значения COM-ячеек
+    /// </summary>
     [TestFixture]
     [SuppressMessage("Interoperability", "CA1416",
         Justification = "Интерфейсы ASTRALib заменены управляемыми таблицами.")]
     public sealed class RastrTableBoundaryTests
     {
+        /// <summary>
+        /// 
+        /// </summary>
         [Test]
         public void Adapter_OptionalTablesAndDisconnectedNodeAreSupported()
         {
@@ -31,6 +36,7 @@ namespace VrdoPdg.Tests
             using var adapter = new RastrAdapter(() => rastr, _ => { });
             adapter.Open("managed.mptsmz");
             var catalog = adapter.ReadCatalog();
+
             Assert.That(catalog.GetNodeName(564), Is.EqualTo("Узел"));
             Assert.That(catalog.GetGenerator(13), Is.Null);
             Assert.That(adapter.GetGenerator(13), Is.Null);
@@ -39,25 +45,36 @@ namespace VrdoPdg.Tests
             Assert.That(adapter.GetNodeVoltage(999), Is.Null);
             Assert.That(adapter.GetNodeState(564)!.Voltage, Is.Zero);
             Assert.That(adapter.GetNodeState(564)!.IsOn, Is.False);
-            adapter.UndoLastChange(); // Пустой журнал допустим.
+            adapter.UndoLastChange();
             adapter.SetNodeSetVoltage(564, 510);
             Assert.That(cells["vzd"], Is.EqualTo(510));
             adapter.UndoLastChange();
-            Assert.That(cells["vzd"], Is.EqualTo(0)); // Исходный null.
+            Assert.That(cells["vzd"], Is.EqualTo(0));
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="kind"></param>
         [TestCase("null")]
         [TestCase("dbnull")]
         public void Table_NullKeysUseZeroAndDuplicateKeysKeepFirstRow(string kind)
         {
-            object? key = kind == "null" ? null : DBNull.Value;
+            object? key = kind == "null"
+                ? null
+                : DBNull.Value;
             var cells = new Dictionary<string, object?> { ["key"] = key };
             var table = Open(Table(cells, 2));
+
             Assert.That(table.Rows, Has.Count.EqualTo(1));
             Assert.That(table.TryFindRow(0, out int row), Is.True);
             Assert.That(row, Is.Zero);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="kind"></param>
         [TestCase("null")]
         [TestCase("dbnull")]
         [TestCase("null-text")]
@@ -70,26 +87,46 @@ namespace VrdoPdg.Tests
                 _ => new NullText()
             };
             var table = Open(Table(new Dictionary<string, object?>
-                { ["key"] = 1, ["name"] = text }));
+            {
+                ["key"] = 1,
+                ["name"] = text
+            }));
+
             Assert.That(table.ReadString("name", 0), Is.Empty);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="table"></param>
+        /// <returns></returns>
         private static RastrTable Open(ITable table)
         {
             var tables = DelegateProxy.For<Tables>((_, _) => table);
             var rastr = DelegateProxy.For<IRastr>((_, _) => tables);
+
             return RastrTable.TryOpen(rastr, "test", "key")!;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="cells"></param>
+        /// <param name="count"></param>
+        /// <returns></returns>
         private static ITable Table(Dictionary<string, object?> cells,
             int count = 1)
         {
             var columns = DelegateProxy.For<Cols>((_, args) =>
             {
                 string name = (string)args![0]!;
+
                 return DelegateProxy.For<ICol>((method, values) =>
                 {
-                    if (method.Name != "set_Z") return cells[name];
+                    if (method.Name != "set_Z")
+                    {
+                        return cells[name];
+                    }
                     cells[name] = values![1];
                     return null;
                 });
@@ -98,6 +135,9 @@ namespace VrdoPdg.Tests
                 method.Name == "get_Cols" ? (object)columns : count);
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
         private sealed class NullText
         {
             public override string ToString() => null!;
