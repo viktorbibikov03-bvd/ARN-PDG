@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace VrdoPdg.View.Layout
 {
@@ -16,6 +17,9 @@ namespace VrdoPdg.View.Layout
     /// шинах КП, кВ; <c>null</c> — общая</param>
     /// <param name="upperVoltageBound">Верхняя граница напряжения на
     /// шинах КП, кВ; <c>null</c> — общая</param>
+    [SuppressMessage("Performance", "CA1812",
+        Justification = "Объекты настроек создаются System.Text.Json при " +
+            "десериализации JSON.")]
     internal sealed class HourlyLayoutControlPoint(string name,
         IReadOnlyList<HourlyLayoutGroup> groups,
         double? lowerVoltageBound = null, double? upperVoltageBound = null)

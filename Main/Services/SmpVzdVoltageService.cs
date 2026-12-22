@@ -7,20 +7,15 @@ namespace VrdoPdg.Model.Services
     /// Сохраняет принятое задание генератора через файловый адаптер и
     /// обновляет документ сеанса только после успешной записи
     /// </summary>
-    internal sealed class SmpVzdVoltageService
+    /// <remarks>Создает сервис сохранения заданий</remarks>
+    /// <param name="writer">Модуль работы с CSV</param>
+    internal sealed class SmpVzdVoltageService(ISmpVzdCsvWriter writer)
     {
         /// <summary>
         /// Модуль сохранения заданий напряжения
         /// </summary>
-        private readonly ISmpVzdCsvWriter _writer;
-
-        /// <summary>Создает сервис сохранения заданий</summary>
-        /// <param name="writer">Модуль работы с CSV</param>
-        public SmpVzdVoltageService(ISmpVzdCsvWriter writer)
-        {
-            _writer = writer
-                ?? throw new ArgumentNullException(nameof(writer));
-        }
+        private readonly ISmpVzdCsvWriter _writer = writer
+            ?? throw new ArgumentNullException(nameof(writer));
 
         /// <summary>
         /// Сохраняет принятое задание узла в указанном часе

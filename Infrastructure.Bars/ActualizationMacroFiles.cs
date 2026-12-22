@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -10,8 +11,14 @@ namespace VrdoPdg.Infrastructure.Bars
     /// Рабочие пути макроса "Актуализация МТ" и проверка выбранных файлов
     /// перед загрузкой исходных данных.
     /// </summary>
-    public sealed class ActualizationMacroFiles
+    public sealed partial class ActualizationMacroFiles
     {
+        /// <summary>
+        /// Разделители, недопустимые в имени рабочего подкаталога
+        /// </summary>
+        private static readonly SearchValues<char> _dateSeparators =
+            SearchValues.Create("/\\:");
+
         /// <summary>
         /// Создает проверенный набор рабочих путей.
         /// </summary>
@@ -58,8 +65,7 @@ namespace VrdoPdg.Infrastructure.Bars
             string source = File.ReadAllText(macroPath,
                 Encoding.GetEncoding(1251));
 
-            Match match = Regex.Match(source,
-                "(?im)^\\s*PATH_ROOT\\s*=\\s*\"([^\"]+)\"\\s*$");
+            Match match = PathRootRegex().Match(source);
 
             if (!match.Success)
             {
@@ -178,7 +184,7 @@ namespace VrdoPdg.Infrastructure.Bars
             if (string.IsNullOrWhiteSpace(date) || date != date.Trim() ||
                 date == "." || date == ".." ||
                 date.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                date.IndexOfAny(new[] { '/', '\\', ':' }) >= 0)
+                date.AsSpan().IndexOfAny(_dateSeparators) >= 0)
             {
                 throw new VrdoException("Некорректная дата макроса", path);
             }
@@ -197,5 +203,11 @@ namespace VrdoPdg.Infrastructure.Bars
                 throw new VrdoException("Не найден файл для макроса", path);
             }
         }
+
+        /// <summary>
+        /// Находит значение PATH_ROOT в тексте штатного макроса
+        /// </summary>
+        [GeneratedRegex("(?im)^\\s*PATH_ROOT\\s*=\\s*\"([^\"]+)\"\\s*$", RegexOptions.None, "")]
+        private static partial Regex PathRootRegex();
     }
 }

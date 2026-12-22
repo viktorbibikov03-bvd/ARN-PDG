@@ -26,6 +26,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Поле ввода текста
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly TextBox _textBox;
 
         /// <summary>
@@ -314,10 +317,7 @@ namespace VrdoPdg.View.Controls
         {
             base.OnForeColorChanged(e);
 
-            if (_textBox != null)
-            {
-                _textBox.ForeColor = ForeColor;
-            }
+            _textBox?.ForeColor = ForeColor;
         }
 
         /// <summary>

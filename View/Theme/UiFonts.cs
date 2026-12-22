@@ -89,9 +89,8 @@ namespace VrdoPdg.View.Theme
         /// <returns>Шрифт</returns>
         private static Font Get(string family, float size, FontStyle style)
         {
-            Font? font;
 
-            if (!_fonts.TryGetValue((family, size, style), out font))
+            if (!_fonts.TryGetValue((family, size, style), out Font? font))
             {
                 font = new Font(family, size, style, GraphicsUnit.Point);
                 _fonts[(family, size, style)] = font;

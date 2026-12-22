@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.IO;
 using System.Threading;
@@ -42,6 +43,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Источник токена остановки расчета
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Источник отмены освобождается в finally " +
+                "операции расчета.")]
         private CancellationTokenSource? _cancellation;
 
         /// <summary>
@@ -78,16 +82,25 @@ namespace VrdoPdg.View
         /// <summary>
         /// Открытая форма «Напряжение по часам»
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Форма открывается через Show(this) и " +
+                "освобождается владельцем Form.")]
         private HourlyVoltageForm? _previewForm;
 
         /// <summary>
         /// Открытая форма «Архив расчетов»
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Форма открывается через Show(this) и " +
+                "освобождается владельцем Form.")]
         private ArchiveForm? _archiveForm;
 
         /// <summary>
         /// Открытое окно справки
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Форма открывается через Show(this) и " +
+                "освобождается владельцем Form.")]
         private HelpForm? _helpForm;
 
         /// <summary>
@@ -148,7 +161,7 @@ namespace VrdoPdg.View
             int runWidth = LogicalToDeviceUnits(140);
 
             foreach (string text in new[]
-                { "Запустить", "Остановить", "Остановка…" })
+                { UiText.Run, UiText.Stop, UiText.Stopping })
             {
                 runWidth = Math.Max(runWidth,
                     _runButton.GetContentSize(text, UiStyle.IconSize).Width);
@@ -189,7 +202,7 @@ namespace VrdoPdg.View
 
             _progressPanel.Height = _progressPanel.Padding.Vertical
                 + _progressLabel.Height + TextRenderer.MeasureText(
-                "00:00:00", _calculationTimeLabel.Font).Height
+                UiText.EmptyElapsedTime, _calculationTimeLabel.Font).Height
                 + LogicalToDeviceUnits(2);
 
             ArrangeToolbar();
@@ -300,12 +313,12 @@ namespace VrdoPdg.View
         {
             if (isCalculating)
             {
-                _runButton.Text = "Остановить";
+                _runButton.Text = UiText.Stop;
                 UiStyle.ApplyDanger(_runButton, IconFactory.Stop);
             }
             else
             {
-                _runButton.Text = "Запустить";
+                _runButton.Text = UiText.Run;
                 UiStyle.ApplyPrimary(_runButton, IconFactory.Play);
             }
         }
@@ -440,12 +453,12 @@ namespace VrdoPdg.View
                 ("Расчёт будет остановлен после завершения текущего " +
                 "расчёта установившегося режима. ") +
                 ("Результаты незавершённого расчёта в архив не сохраняются."),
-                "Остановить", "Продолжить расчёт", true);
+                UiText.Stop, "Продолжить расчёт", true);
 
             if (isConfirmed && _cancellation != null)
             {
                 _cancellation.Cancel();
-                _runButton.Text = "Остановка…";
+                _runButton.Text = UiText.Stopping;
                 UpdateCommands();
             }
         }
@@ -455,6 +468,9 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="sender">Элемент управления, вызвавший событие</param>
         /// <param name="e">Данные события интерфейса</param>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private void MandatoryButton_Click(object? sender, EventArgs e)
         {
             if (_isLoading || _isCalculating)
@@ -483,6 +499,9 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="sender">Кнопка «Загрузить»</param>
         /// <param name="e">Аргументы события</param>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private async void LoadButton_Click(object? sender, EventArgs e)
         {
             if (_isLoading || _isCalculating)
@@ -523,7 +542,7 @@ namespace VrdoPdg.View
             {
                 SessionData session = await _services.Worker.Run(() =>
                     _services.DataLoad.Load(megapointPath, smpSmzuPath,
-                    smpVzdPath));
+                    smpVzdPath)).ConfigureAwait(true);
                 _session = session;
                 _lastResult = null;
                 _previewForm?.Close();
@@ -551,6 +570,9 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="sender">Кнопка «Запустить» / «Остановить»</param>
         /// <param name="e">Аргументы события</param>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private async void RunButton_Click(object? sender, EventArgs e)
         {
             if (_isCalculating)
@@ -586,7 +608,7 @@ namespace VrdoPdg.View
                 _calculationClock.Restart();
             }
 
-            _calculationTimeLabel.Text = "00:00:00";
+            _calculationTimeLabel.Text = UiText.EmptyElapsedTime;
             _calculationTimer.Start();
 
             try
@@ -602,7 +624,7 @@ namespace VrdoPdg.View
                     {
                         StopCalculationClock();
                     }
-                });
+                }).ConfigureAwait(true);
                 _lastResult = result;
 
                 if (_previewForm != null && !_previewForm.IsDisposed)
@@ -673,7 +695,7 @@ namespace VrdoPdg.View
             using SaveFileDialog dialog = new();
             dialog.Title = "Сохранение результатов расчёта №" +
                 result.Number;
-            dialog.Filter = "Топология сети (*.csv)|*.csv";
+            dialog.Filter = UiText.TopologyFileFilter;
             dialog.DefaultExt = "csv";
             dialog.AddExtension = true;
             dialog.OverwritePrompt = true;
@@ -731,6 +753,9 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="sender">Кнопка «Предпросмотр»</param>
         /// <param name="e">Аргументы события</param>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private void PreviewButton_Click(object? sender, EventArgs e)
         {
             SessionData? session = _session;
@@ -783,6 +808,9 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="sender">Кнопка «Настройка»</param>
         /// <param name="e">Аргументы события</param>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private async void SettingsButton_Click(object? sender, EventArgs e)
         {
             if (_isCalculating || _isLoading)
@@ -821,7 +849,7 @@ namespace VrdoPdg.View
                     _session = await _services.Worker.Run(() =>
                         _services.DataLoad.Load(
                             previous.MegapointPath, previous.SmpSmzuPath,
-                            previous.SmpVzdPath));
+                            previous.SmpVzdPath)).ConfigureAwait(true);
                 }
             }
             catch (VrdoException exception)
@@ -863,7 +891,7 @@ namespace VrdoPdg.View
                 bool isConfirmed = ConfirmationForm.Confirm(this,
                     "Закрыть программу?",
                     ("Идёт расчёт. Расчёт будет остановлен, результаты " +
-                    "незавершённого расчёта не сохранятся."), "Закрыть",
+                    "незавершённого расчёта не сохранятся."), UiText.Close,
                     "Продолжить расчёт", true);
 
                 if (isConfirmed)

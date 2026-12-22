@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using VrdoPdg.Model.Services;
@@ -39,7 +40,7 @@ namespace VrdoPdg.View
         /// Расчеты архива в порядке строк списка
         /// </summary>
         private IReadOnlyList<CalculationResult> _results =
-            Array.Empty<CalculationResult>();
+            [];
 
         /// <summary>
         /// Создает форму «Архив расчетов»
@@ -88,7 +89,8 @@ namespace VrdoPdg.View
             foreach (CalculationResult result in _results)
             {
                 _grid.Rows.Add(string.Empty, "№" + result.Number,
-                    result.StartedAt.ToString("dd.MM | HH:mm"));
+                    result.StartedAt.ToString("dd.MM | HH:mm",
+                        CultureInfo.CurrentCulture));
             }
 
             _grid.ClearSelection();
@@ -201,9 +203,9 @@ namespace VrdoPdg.View
                 return;
             }
 
-            List<CalculationResult> selected = _results.Where(result =>
+            List<CalculationResult> selected = [.. _results.Where(result =>
                 _selection.Contains(result.Number)).OrderBy(result =>
-                result.Number).ToList();
+                result.Number)];
             using ComparisonForm form = new(selected[0],
                 selected[1], _layout);
             form.ShowDialog(this);

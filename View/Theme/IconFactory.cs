@@ -157,9 +157,8 @@ namespace VrdoPdg.View.Theme
                 return null;
             }
 
-            Image? image;
 
-            if (_images.TryGetValue((glyph, color.ToArgb(), size), out image))
+            if (_images.TryGetValue((glyph, color.ToArgb(), size), out Image? image))
             {
                 return image;
             }

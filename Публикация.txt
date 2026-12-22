@@ -3,3 +3,14 @@ dotnet publish .\View\View.csproj -c Release -r win-x86 `
   -p:PublishSingleFile=true `
   -p:PublishTrimmed=false `
   -o .\publish\win-x86
+
+
+
+
+Set-Location C:\Users\Admin\Desktop\Учеба\5 семестр\ВКР\View\artifacts\
+Copy-Item .\integration.settings.example.json .\integration.settings.json
+notepad .\integration.settings.json
+
+
+тестирование
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File ".\Tests\Measure-FreshCoverage.ps1" -Platform x86 -NativeComMegapoint "C:\Users\Admin\Desktop\Учеба\5 семестр\ВКР\Мегаточки\01.12\smzu_mega_act.mptsmz" -OpenReport

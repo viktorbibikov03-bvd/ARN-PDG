@@ -40,6 +40,7 @@ namespace VrdoPdg.View
         /// <param name="value">Значение</param>
         /// <param name="size">Размер значения</param>
         /// <returns>Код результата HRESULT</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [LibraryImport("dwmapi.dll")]
         public static partial int DwmSetWindowAttribute(
             IntPtr hwnd, int attribute, ref int value, int size);
@@ -48,6 +49,7 @@ namespace VrdoPdg.View
         /// Освобождает захват мыши
         /// </summary>
         /// <returns><c>true</c>, если захват освобожден</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [LibraryImport("user32.dll")]
         [return: MarshalAs(UnmanagedType.Bool)]
         public static partial bool ReleaseCapture();
@@ -60,6 +62,7 @@ namespace VrdoPdg.View
         /// <param name="wParam">Первый параметр сообщения</param>
         /// <param name="lParam">Второй параметр сообщения</param>
         /// <returns>Результат обработки сообщения</returns>
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         [LibraryImport("user32.dll", EntryPoint = "SendMessageW")]
         public static partial IntPtr SendMessage(
             IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam);

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace VrdoPdg.Model.Entities
@@ -20,8 +21,9 @@ namespace VrdoPdg.Model.Entities
         /// <param name="bounds">Границы графиков по КП и часам</param>
         public VoltageSchedule(IEnumerable<VoltageBounds> bounds)
         {
-            _bounds = new
-                Dictionary<(int ControlPointId, int Hour), VoltageBounds>();
+            ArgumentNullException.ThrowIfNull(bounds);
+
+            _bounds = [];
 
             foreach (VoltageBounds item in bounds)
             {
@@ -38,9 +40,8 @@ namespace VrdoPdg.Model.Entities
         /// если график не задан</returns>
         public VoltageBounds? GetBounds(int controlPointId, int hour)
         {
-            VoltageBounds? bounds;
 
-            return _bounds.TryGetValue((controlPointId, hour), out bounds)
+            return _bounds.TryGetValue((controlPointId, hour), out VoltageBounds? bounds)
                 ? bounds
                 : null;
         }

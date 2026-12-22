@@ -20,13 +20,13 @@ namespace VrdoPdg.Infrastructure.Bars
         /// Столбцы таблицы по имени
         /// </summary>
         private readonly Dictionary<string, ICol> _columns =
-            new Dictionary<string, ICol>(StringComparer.Ordinal);
+            new(StringComparer.Ordinal);
 
         /// <summary>
         /// Индексы строк по значению ключевого столбца
         /// </summary>
         private readonly Dictionary<int, int> _rows =
-            new Dictionary<int, int>();
+            [];
 
         /// <summary>
         /// Создает таблицу и строит индекс строк
@@ -99,9 +99,8 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <returns>Столбец</returns>
         public ICol GetColumn(string name)
         {
-            ICol? column;
 
-            if (!_columns.TryGetValue(name, out column))
+            if (!_columns.TryGetValue(name, out ICol? column))
             {
                 column = (ICol)_table.Cols.Item(name);
                 _columns[name] = column;
@@ -174,7 +173,7 @@ namespace VrdoPdg.Infrastructure.Bars
         {
             object? value = Read(GetColumn(name), row);
 
-            return value != null && !(value is DBNull) &&
+            return value != null && value is not DBNull &&
                 Convert.ToBoolean(value, CultureInfo.InvariantCulture);
         }
 

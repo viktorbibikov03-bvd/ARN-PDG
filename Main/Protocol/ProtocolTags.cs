@@ -10,8 +10,8 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Все метки в порядке вывода на панели фильтров
         /// </summary>
-        public static IReadOnlyList<ProtocolTag> All { get; } = new[]
-        {
+        public static IReadOnlyList<ProtocolTag> All { get; } =
+        [
             ProtocolTag.Vrdo,
             ProtocolTag.Hour,
             ProtocolTag.Device,
@@ -19,7 +19,7 @@ namespace VrdoPdg.Model.Protocol
             ProtocolTag.Warning,
             ProtocolTag.Info,
             ProtocolTag.Error
-        };
+        ];
 
         /// <summary>
         /// Возвращает подпись метки
@@ -32,33 +32,33 @@ namespace VrdoPdg.Model.Protocol
             switch (tag)
             {
                 case ProtocolTag.Vrdo:
-                {
-                    return "ВРДО";
-                }
+                    {
+                        return "ВРДО";
+                    }
                 case ProtocolTag.Hour:
-                {
-                    return "ЧАС";
-                }
+                    {
+                        return "ЧАС";
+                    }
                 case ProtocolTag.Device:
-                {
-                    return "СКРМ";
-                }
+                    {
+                        return "СКРМ";
+                    }
                 case ProtocolTag.Regime:
-                {
-                    return "УР";
-                }
+                    {
+                        return "УР";
+                    }
                 case ProtocolTag.Warning:
-                {
-                    return "WARN";
-                }
+                    {
+                        return "WARN";
+                    }
                 case ProtocolTag.Info:
-                {
-                    return "INFO";
-                }
+                    {
+                        return "INFO";
+                    }
                 default:
-                {
-                    return "ERR";
-                }
+                    {
+                        return "ERR";
+                    }
             }
         }
     }

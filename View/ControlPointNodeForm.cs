@@ -1,5 +1,7 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
@@ -62,7 +64,7 @@ namespace VrdoPdg.View
             StartPosition = FormStartPosition.CenterParent;
             ShowInTaskbar = false;
             KeyPreview = true;
-            Text = "Основной узел КП";
+            Text = UiText.MainNodeTitle;
 
             var header = new Panel
             {
@@ -78,7 +80,7 @@ namespace VrdoPdg.View
             var close = new RoundedButton
             {
                 Dock = DockStyle.Right, Width = 44,
-                AccessibleName = "Закрыть"
+                AccessibleName = UiText.Close
             };
             UiStyle.ApplyFlat(close, IconFactory.Close);
             close.Click += (_, _) => Close();
@@ -93,7 +95,7 @@ namespace VrdoPdg.View
             };
             var save = new RoundedButton
             {
-                Dock = DockStyle.Right, Width = 170, Text = "Сохранить"
+                Dock = DockStyle.Right, Width = 170, Text = UiText.Save
             };
             UiStyle.ApplyPrimary(save, IconFactory.Save);
             save.Click += (_, _) => SaveNode();
@@ -107,12 +109,12 @@ namespace VrdoPdg.View
             var row = new Panel { Dock = DockStyle.Top, Height = 84 };
             var current = CreateField("Текущий узел", true, out var old);
             current.Dock = DockStyle.Left;
-            old.Text = point.MainNode?.Number.ToString() ?? "Не задан";
+            old.Text = point.MainNode?.Number.ToString(CultureInfo.CurrentCulture) ?? "Не задан";
             var next = CreateField("Новый узел", false, out _number);
             next.Dock = DockStyle.Right;
             var arrow = new Label
             {
-                Dock = DockStyle.Fill, Text = "→",
+                Dock = DockStyle.Fill, Text = UiText.NodeArrow,
                 TextAlign = ContentAlignment.MiddleCenter,
                 Font = UiFonts.Regular(24)
             };
@@ -122,7 +124,7 @@ namespace VrdoPdg.View
             var hint = new Label
             {
                 Dock = DockStyle.Bottom, Height = 44,
-                Text = "Смена основного узла сохраняется сразу.",
+                Text = UiText.MainNodeSaveHint,
                 ForeColor = Palette.TextSecondary,
                 Font = UiFonts.Regular(9.5f)
             };
@@ -214,6 +216,9 @@ namespace VrdoPdg.View
         /// <summary>
         /// Проверяет номер и сохраняет основной узел КП
         /// </summary>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private void SaveNode()
         {
             if (!int.TryParse(_number.Text, out int number) || number <= 0)

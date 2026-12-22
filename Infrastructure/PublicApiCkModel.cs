@@ -12,50 +12,42 @@ namespace VrdoPdg.Infrastructure
     /// Получает границы напряжений через Public API и выбирает графики
     /// для конкретных суток ПДГ и расчетных точек мегаточки.
     /// </summary>
-    public sealed class PublicApiCkModel : ICkModel, IDisposable
+    /// <remarks>
+    /// Создает источник графиков без сетевых обращений при запуске UI
+    /// </remarks>
+    /// <param name="settings">Настройки Public API из
+    /// appsettings.json</param>
+    /// <param name="protocol">Протокол приложения,
+    /// хранящийся в оперативной памяти</param>
+    /// <param name="client">Подменяемый транспорт для тестов;
+    /// null создает штатный клиент</param>
+    public sealed class PublicApiCkModel(PublicApiSettings settings,
+        CalculationProtocol protocol, PublicApiClient? client = null) : ICkModel, IDisposable
     {
         /// <summary>
         /// Настройки подключения, сопоставления КП и календаря
         /// </summary>
-        private readonly PublicApiSettings _settings;
+        private readonly PublicApiSettings _settings = settings;
 
         /// <summary>
         /// Протокол загрузки и предупреждений о графиках отдельных КП
         /// </summary>
-        private readonly CalculationProtocol _protocol;
-
-        /// <summary>
-        /// Разбор JSON и выбор действующих ограничений
-        /// </summary>
-        private readonly PublicApiScheduleReader _reader;
+        private readonly CalculationProtocol _protocol = protocol;
 
         /// <summary>
         /// HTTP-клиент, создаваемый при первом запросе графиков
         /// </summary>
-        private PublicApiClient? _client;
+        private PublicApiClient? _client = client;
+
+        /// <summary>
+        /// Разбор JSON и выбор действующих ограничений
+        /// </summary>
+        private readonly PublicApiScheduleReader _reader = new(settings, protocol);
 
         /// <summary>
         /// Последняя фактическая версия модели в ответе Public API
         /// </summary>
         private string? _modelVersion;
-
-        /// <summary>
-        /// Создает источник графиков без сетевых обращений при запуске UI
-        /// </summary>
-        /// <param name="settings">Настройки Public API из
-        /// appsettings.json</param>
-        /// <param name="protocol">Протокол приложения,
-        /// хранящийся в оперативной памяти</param>
-        /// <param name="client">Подменяемый транспорт для тестов;
-        /// null создает штатный клиент</param>
-        public PublicApiCkModel(PublicApiSettings settings,
-            CalculationProtocol protocol, PublicApiClient? client = null)
-        {
-            _settings = settings;
-            _protocol = protocol;
-            _client = client;
-            _reader = new PublicApiScheduleReader(settings, protocol);
-        }
 
         /// <inheritdoc />
         public string SourceName => "ОИК «СК-11»: Public API; модель " +
@@ -94,7 +86,7 @@ namespace VrdoPdg.Infrastructure
             IReadOnlyList<ControlPoint> controlPoints, DateTime date)
         {
             _protocol.Add(ProtocolTag.Info, "Дата графиков Public API",
-                date.ToString("dd.MM.yyyy"));
+                date.ToString("dd.MM.yyyy", CultureInfo.CurrentCulture));
 
             _client ??= new PublicApiClient(_settings);
 

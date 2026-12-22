@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -16,21 +17,16 @@ namespace VrdoPdg.Infrastructure
     /// Хранение hourly-layout.json с сохранением кодировки и восстановлением
     /// файла при ошибке согласованного изменения узла в БД
     /// </summary>
-    public sealed class HourlyLayoutStorage : IHourlyLayoutStorage
+    /// <remarks>
+    /// Создает хранилище схемы
+    /// </remarks>
+    /// <param name="path">Путь к hourly-layout.json</param>
+    public sealed class HourlyLayoutStorage(string path) : IHourlyLayoutStorage
     {
         /// <summary>
         /// Путь к существующей схеме таблиц
         /// </summary>
-        private readonly string _path;
-
-        /// <summary>
-        /// Создает хранилище схемы
-        /// </summary>
-        /// <param name="path">Путь к hourly-layout.json</param>
-        public HourlyLayoutStorage(string path)
-        {
-            _path = path;
-        }
+        private readonly string _path = path;
 
         /// <summary>
         /// Читает содержимое схемы из существующего файла
@@ -96,10 +92,11 @@ namespace VrdoPdg.Infrastructure
                     UpdateDocument(document, before, after, systems);
                     string json = document.ToJsonString(options);
                     validateLayout(json);
-                    string newline = text.Contains("\r\n") ? "\r\n" : "\n";
+                    string newline = text.Contains("\r\n",
+                        StringComparison.Ordinal) ? "\r\n" : "\n";
 
-                    json = json.Replace("\r\n", "\n").Replace(
-                        "\n", newline) + newline;
+                    json = json.Replace("\r\n", "\n", StringComparison.Ordinal).Replace(
+                        "\n", newline, StringComparison.Ordinal) + newline;
 
                     byte[] bytes = encoding.GetBytes(json);
                     byte[] preamble = encoding.GetPreamble();
@@ -107,7 +104,7 @@ namespace VrdoPdg.Infrastructure
                     if (preamble.Length > 0 &&
                         original.AsSpan().StartsWith(preamble))
                     {
-                        bytes = preamble.Concat(bytes).ToArray();
+                        bytes = [.. preamble, .. bytes];
                     }
 
                     written = true;
@@ -183,9 +180,9 @@ namespace VrdoPdg.Infrastructure
 
             if (matches.Count == 0 && before.MainNode != null)
             {
-                matches = points.Where(point => Columns(point).Any(item =>
+                matches = [.. points.Where(point => Columns(point).Any(item =>
                     item.Column["number"]!.GetValue<int>()
-                        == before.MainNode.Number)).ToList();
+                        == before.MainNode.Number))];
             }
 
             if (matches.Count > 1)
@@ -218,14 +215,16 @@ namespace VrdoPdg.Infrastructure
             {
                 system = new JsonObject
                 {
-                    ["name"] = name, ["blocks"] = new JsonArray()
+                    ["name"] = name,
+                    ["blocks"] = new JsonArray()
                 };
                 powerSystems.Add(system);
             }
 
             target = new JsonObject
             {
-                ["name"] = after.Name, ["groups"] = new JsonArray()
+                ["name"] = after.Name,
+                ["groups"] = new JsonArray()
             };
             system["blocks"]!.AsArray().Add(new JsonObject
             {
@@ -235,6 +234,10 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>Меняет столбцы старого узла без дублирования столбцов нового узла.</summary>
+        [SuppressMessage("Performance", "CA1867",
+            Justification = "Поиск префикса U должен учитывать строчную " +
+                "u; StartsWith(char) не сохраняет " +
+                "OrdinalIgnoreCase.")]
         private static void UpdateVoltageColumns(JsonObject target,
             ControlPoint before, int number)
         {
@@ -272,14 +275,16 @@ namespace VrdoPdg.Infrastructure
                 {
                     group = new JsonObject
                     {
-                        ["caption"] = "U сш", ["columns"] = new JsonArray()
+                        ["caption"] = "U сш",
+                        ["columns"] = new JsonArray()
                     };
                     groups.Insert(0, group);
                 }
 
                 group["columns"]!.AsArray().Add(new JsonObject
                 {
-                    ["kind"] = "BusVoltage", ["number"] = number
+                    ["kind"] = "BusVoltage",
+                    ["number"] = number
                 });
             }
         }
@@ -289,6 +294,10 @@ namespace VrdoPdg.Infrastructure
         /// </summary>
         /// <param name="point">Объект КП в дереве JSON</param>
         /// <returns>Массив-владелец и каждый столбец напряжения КП</returns>
+        [SuppressMessage("Performance", "CA1867",
+            Justification = "Поиск префикса U должен учитывать строчную " +
+                "u; StartsWith(char) не сохраняет " +
+                "OrdinalIgnoreCase.")]
         private static IEnumerable<(JsonArray Columns, JsonObject Column)>
             Columns(JsonObject point)
         {

@@ -639,12 +639,8 @@ namespace VrdoPdg.View.Controls
         /// <param name="e">Аргументы события</param>
         protected override void OnPaint(PaintEventArgs e)
         {
-            Color fillColor;
-            Color foreColor;
-            Color borderColor;
-            Image? image;
-            ResolveAppearance(out fillColor, out foreColor, out borderColor,
-                out image);
+            ResolveAppearance(out Color fillColor, out Color foreColor, out Color borderColor,
+                out Image? image);
             Graphics graphics = e.Graphics;
             SmoothingMode smoothingMode = graphics.SmoothingMode;
             graphics.SmoothingMode = SmoothingMode.AntiAlias;

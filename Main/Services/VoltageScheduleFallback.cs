@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Protocol;
@@ -11,22 +12,17 @@ namespace VrdoPdg.Model.Services
     /// Формирует график с приоритетом API, последних границ БД и класса
     /// напряжения. Резервные значения не выдаются за новый ответ API
     /// </summary>
-    public sealed class VoltageScheduleFallback
+    /// <remarks>
+    /// Создает сервис резервного заполнения графиков
+    /// </remarks>
+    /// <param name="protocol">Протокол загрузки и
+    /// принятых границ напряжений</param>
+    public sealed class VoltageScheduleFallback(CalculationProtocol protocol)
     {
         /// <summary>
         /// Протокол с источником каждого резервного диапазона
         /// </summary>
-        private readonly CalculationProtocol _protocol;
-
-        /// <summary>
-        /// Создает сервис резервного заполнения графиков
-        /// </summary>
-        /// <param name="protocol">Протокол загрузки и
-        /// принятых границ напряжений</param>
-        public VoltageScheduleFallback(CalculationProtocol protocol)
-        {
-            _protocol = protocol;
-        }
+        private readonly CalculationProtocol _protocol = protocol;
 
         /// <summary>
         /// Заполняет недостающие часы из БД независимо от даты сохранения,
@@ -49,6 +45,8 @@ namespace VrdoPdg.Model.Services
             IReadOnlyList<VoltageBounds> saved,
             ProtocolEntry? parent = null)
         {
+            ArgumentNullException.ThrowIfNull(controlPoints);
+
             var api = new VoltageSchedule(current.Where(Valid));
             var cache = new VoltageSchedule(saved.Where(Valid));
             var result = new List<VoltageBounds>();
@@ -61,11 +59,11 @@ namespace VrdoPdg.Model.Services
 
             foreach (ControlPoint cp in controlPoints)
             {
-                var counts = MergePoint(cp, date, api, cache, result, parent,
+                var (Api, Cache, Default) = MergePoint(cp, date, api, cache, result, parent,
                     ref cacheGroup, ref defaultGroup, ref missingGroup);
-                apiHours += counts.Api;
-                cacheHours += counts.Cache;
-                defaultHours += counts.Default;
+                apiHours += Api;
+                cacheHours += Cache;
+                defaultHours += Default;
             }
 
             _protocol.Add(ProtocolTag.Info,
@@ -139,10 +137,12 @@ namespace VrdoPdg.Model.Services
                     fromCache.Select(item => item.Hour)) +
                     "; даты графиков: " + string.Join(", ",
                     fromCache.Select(item => item.ScheduleDate?.
-                        ToString("dd.MM.yyyy") ?? "без даты").Distinct()) +
+                        ToString("dd.MM.yyyy",
+                            CultureInfo.CurrentCulture) ?? "без даты").Distinct()) +
                         "; получены: " + fromCache.Max(item =>
                             item.ReceivedAt).
-                                ToString("dd.MM.yyyy HH:mm:ss"), parent);
+                                ToString("dd.MM.yyyy HH:mm:ss",
+                                    CultureInfo.CurrentCulture), parent);
             }
 
             if (fromDefault.Count > 0)
@@ -159,9 +159,10 @@ namespace VrdoPdg.Model.Services
                     ProtocolTag.Warning,
                     "Не определены границы напряжения КП", cp.Name,
                     "нет данных API/БД; Uном: " +
-                    (nominal?.ToString() ?? "неизвестно") +
+                    (nominal?.ToString(CultureInfo.CurrentCulture) ?? "неизвестно") +
                     "; часы: " + string.Join(", ", missing), parent);
-            }            return (apiHours, cacheHours, defaultHours);
+            }
+            return (apiHours, cacheHours, defaultHours);
         }
 
         /// <summary>Возвращает нижнюю границу только поддерживаемого класса Uном.</summary>

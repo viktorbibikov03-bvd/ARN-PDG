@@ -52,7 +52,8 @@ namespace VrdoPdg.Infrastructure
         /// <param name="upperBound">Верхняя граница графика, кВ</param>
         public CkModel(double lowerBound, double upperBound)
             : this(lowerBound, upperBound,
-                new (string, double, double)[0]) { }
+                [])
+        { }
 
         /// <summary>
         /// Создает модуль с заданными постоянными границами графиков и
@@ -76,10 +77,7 @@ namespace VrdoPdg.Infrastructure
                     "Нижняя граница графика напряжения больше верхней");
             }
 
-            if (controlPointBounds == null)
-            {
-                throw new ArgumentNullException(nameof(controlPointBounds));
-            }
+            ArgumentNullException.ThrowIfNull(controlPointBounds);
 
             _lowerBound = lowerBound;
             _upperBound = upperBound;
@@ -88,13 +86,13 @@ namespace VrdoPdg.Infrastructure
                     double UpperBound)>(StringComparer.OrdinalIgnoreCase);
 
             foreach ((string ControlPointName, double LowerBound,
-                double UpperBound) bounds in controlPointBounds)
+                double UpperBound) in controlPointBounds)
             {
-                CheckControlPointBounds(bounds.ControlPointName,
-                    bounds.LowerBound, bounds.UpperBound);
-                string name = bounds.ControlPointName.Trim();
-                _controlPointBounds[name] = (name, bounds.LowerBound,
-                    bounds.UpperBound);
+                CheckControlPointBounds(ControlPointName,
+                    LowerBound, UpperBound);
+                string name = ControlPointName.Trim();
+                _controlPointBounds[name] = (name, LowerBound,
+                    UpperBound);
             }
         }
 
@@ -121,13 +119,10 @@ namespace VrdoPdg.Infrastructure
         public IReadOnlyList<VoltageBounds> GetVoltageSchedule(
             IReadOnlyList<ControlPoint> controlPoints, DateTime date)
         {
-            if (controlPoints == null)
-            {
-                throw new ArgumentNullException(nameof(controlPoints));
-            }
+            ArgumentNullException.ThrowIfNull(controlPoints);
 
             DateTime receivedAt = DateTime.Now;
-            List<VoltageBounds> result = new List<VoltageBounds>();
+            List<VoltageBounds> result = [];
 
             foreach (ControlPoint controlPoint in controlPoints)
             {

@@ -178,7 +178,7 @@ namespace VrdoPdg.View.Layout
                 }
 
                 string hours = first == hour - 1
-                    ? first.ToString()
+                    ? first.ToString(CultureInfo.CurrentCulture)
                     : first + "–" + (hour - 1);
 
                 string prefix = first == hour - 1

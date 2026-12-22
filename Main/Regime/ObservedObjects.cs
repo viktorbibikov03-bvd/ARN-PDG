@@ -19,20 +19,14 @@ namespace VrdoPdg.Model.Regime
         public ObservedObjects(IEnumerable<int> nodeNumbers,
             IEnumerable<int> reactorNumbers)
         {
-            if (nodeNumbers == null)
-            {
-                throw new ArgumentNullException(nameof(nodeNumbers));
-            }
+            ArgumentNullException.ThrowIfNull(nodeNumbers);
 
-            if (reactorNumbers == null)
-            {
-                throw new ArgumentNullException(nameof(reactorNumbers));
-            }
+            ArgumentNullException.ThrowIfNull(reactorNumbers);
 
-            NodeNumbers = nodeNumbers.Distinct().OrderBy(number =>
-                number).ToList();
-            ReactorNumbers = reactorNumbers.Distinct().OrderBy(number =>
-                number).ToList();
+            NodeNumbers = [.. nodeNumbers.Distinct().OrderBy(number =>
+                number)];
+            ReactorNumbers = [.. reactorNumbers.Distinct().OrderBy(number =>
+                number)];
         }
 
         /// <summary>
@@ -53,8 +47,8 @@ namespace VrdoPdg.Model.Regime
         public void ReplaceWith(ObservedObjects objects)
         {
             ArgumentNullException.ThrowIfNull(objects);
-            NodeNumbers = objects.NodeNumbers.ToArray();
-            ReactorNumbers = objects.ReactorNumbers.ToArray();
+            NodeNumbers = [.. objects.NodeNumbers];
+            ReactorNumbers = [.. objects.ReactorNumbers];
         }
     }
 }

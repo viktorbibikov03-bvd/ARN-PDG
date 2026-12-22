@@ -9,18 +9,26 @@ namespace VrdoPdg.Model.Services
     /// Данные выполняемого расчета: исходные данные, таблицы эффективности,
     /// режим после расчета, невведенные КП и группы записей протокола
     /// </summary>
-    internal sealed class RegulationRun
+    /// <remarks>
+    /// Создает данные расчета
+    /// </remarks>
+    /// <param name="session">Исходные данные сеанса</param>
+    /// <param name="efficiencyTables">Таблицы эффективности
+    /// по коду КП</param>
+    /// <param name="controlPoints">КП, участвующие в расчете:
+    /// с основным узлом и графиком на все часы</param>
+    /// <param name="protocol">Протокол расчета</param>
+    internal sealed class RegulationRun(SessionData session,
+        IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>>
+            efficiencyTables, IReadOnlyList<ControlPoint> controlPoints,
+        CalculationProtocol protocol)
     {
-        /// <summary>
-        /// Протокол расчета
-        /// </summary>
-        private readonly CalculationProtocol _protocol;
 
         /// <summary>
         /// Записи протокола по КП
         /// </summary>
         private readonly Dictionary<int, ProtocolEntry> _controlPointEntries =
-            new Dictionary<int, ProtocolEntry>();
+            [];
 
         /// <summary>
         /// Записи протокола по КП и часам
@@ -28,43 +36,7 @@ namespace VrdoPdg.Model.Services
         private readonly
             Dictionary<(int ControlPointId, int Hour), ProtocolEntry>
             _hourEntries =
-            new Dictionary<(int ControlPointId, int Hour), ProtocolEntry>();
-
-        /// <summary>
-        /// Создает данные расчета
-        /// </summary>
-        /// <param name="session">Исходные данные сеанса</param>
-        /// <param name="efficiencyTables">Таблицы эффективности
-        /// по коду КП</param>
-        /// <param name="controlPoints">КП, участвующие в расчете:
-        /// с основным узлом и графиком на все часы</param>
-        /// <param name="protocol">Протокол расчета</param>
-        public RegulationRun(SessionData session,
-            IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>>
-            efficiencyTables, IReadOnlyList<ControlPoint> controlPoints,
-            CalculationProtocol protocol)
-        {
-            Session = session;
-            EfficiencyTables = efficiencyTables;
-            ControlPoints = controlPoints;
-            _protocol = protocol;
-        }
-
-        /// <summary>
-        /// Исходные данные сеанса
-        /// </summary>
-        public SessionData Session { get; }
-
-        /// <summary>
-        /// Таблицы эффективности по коду КП
-        /// </summary>
-        public IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>>
-            EfficiencyTables { get; }
-
-        /// <summary>
-        /// КП, участвующие в расчете.
-        /// </summary>
-        public IReadOnlyList<ControlPoint> ControlPoints { get; }
+            [];
 
         /// <summary>
         /// Режим после расчета.
@@ -75,19 +47,40 @@ namespace VrdoPdg.Model.Services
         /// Снимок обязательных состояний с приоритетом CSV на текущий расчет.
         /// </summary>
         public IReadOnlyList<MandatoryDeviceState> MandatoryStates
-            { get; set; } = new MandatoryDeviceState[0];
+        { get; set; } = [];
 
         /// <summary>
         /// КП и часы, в которых напряжение не введено в допустимую область
         /// </summary>
         public List<UnresolvedViolation> Unresolved { get; } =
-            new List<UnresolvedViolation>();
+            [];
 
         /// <summary>
         /// СКРМ, добавленные в БД после загрузки данных: их исходный режим
         /// считывается из МТ перед вводом режима в каждом часе
         /// </summary>
-        public List<Device> AddedDevices { get; } = new List<Device>();
+        public List<Device> AddedDevices { get; } = [];
+
+        /// <summary>
+        /// Исходные данные сеанса
+        /// </summary>
+        public SessionData Session { get; } = session;
+
+        /// <summary>
+        /// Таблицы эффективности по коду КП
+        /// </summary>
+        public IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>>
+            EfficiencyTables
+        { get; } = efficiencyTables;
+
+        /// <summary>
+        /// КП, участвующие в расчете.
+        /// </summary>
+        public IReadOnlyList<ControlPoint> ControlPoints { get; } = controlPoints;
+        /// <summary>
+        /// Протокол расчета
+        /// </summary>
+        private readonly CalculationProtocol _protocol = protocol;
 
         /// <summary>
         /// Количество часов КП, в которых напряжение выходило за границы
@@ -104,11 +97,10 @@ namespace VrdoPdg.Model.Services
         public IReadOnlyList<EfficiencyItem> GetEfficiencyTable(
             int controlPointId)
         {
-            IReadOnlyList<EfficiencyItem>? items;
 
-            return EfficiencyTables.TryGetValue(controlPointId, out items)
+            return EfficiencyTables.TryGetValue(controlPointId, out IReadOnlyList<EfficiencyItem>? items)
                 ? items
-                : new EfficiencyItem[0];
+                : [];
         }
 
         /// <summary>
@@ -123,18 +115,16 @@ namespace VrdoPdg.Model.Services
         public ProtocolEntry GetHourEntry(ControlPoint controlPoint, int hour,
             double voltage, VoltageBounds bounds)
         {
-            ProtocolEntry? hourEntry;
 
             if (_hourEntries.TryGetValue((controlPoint.Id, hour),
-                out hourEntry))
+                out ProtocolEntry? hourEntry))
             {
                 return hourEntry;
             }
 
-            ProtocolEntry? controlPointEntry;
 
             if (!_controlPointEntries.TryGetValue(controlPoint.Id,
-                out controlPointEntry))
+                out ProtocolEntry? controlPointEntry))
             {
                 controlPointEntry = _protocol.Add(ProtocolTag.Vrdo,
                     controlPoint.Name + " · узел " +

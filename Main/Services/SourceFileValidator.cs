@@ -1,4 +1,5 @@
 using System;
+using System.Buffers;
 using System.IO;
 
 namespace VrdoPdg.Model.Services
@@ -8,6 +9,12 @@ namespace VrdoPdg.Model.Services
     /// </summary>
     public static class SourceFileValidator
     {
+        /// <summary>
+        /// Недопустимые символы имени подкаталога даты на любой платформе
+        /// </summary>
+        private static readonly SearchValues<char> _invalidDateCharacters =
+            SearchValues.Create("\\/:\"<>|?*");
+
         /// <summary>
         /// Расширение файла МТ в формате СМЗУ
         /// </summary>
@@ -36,10 +43,8 @@ namespace VrdoPdg.Model.Services
 
             try
             {
-                using (StreamReader reader = new StreamReader(dateFilePath))
-                {
-                    date = (reader.ReadLine() ?? string.Empty).Trim();
-                }
+                using StreamReader reader = new(dateFilePath);
+                date = (reader.ReadLine() ?? string.Empty).Trim();
             }
             catch (Exception exception) when (exception is IOException ||
                 exception is UnauthorizedAccessException)
@@ -50,7 +55,7 @@ namespace VrdoPdg.Model.Services
 
             if (date.Length == 0 || date == "." || date == ".." ||
                 date.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-                date.IndexOfAny("\\/:\"<>|?*".ToCharArray()) >= 0)
+                date.AsSpan().IndexOfAny(_invalidDateCharacters) >= 0)
             {
                 throw new DataFileException(DataFileError.InvalidContent,
                     dateFilePath, "первая строка должна содержать имя " +

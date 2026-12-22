@@ -90,8 +90,8 @@ namespace VrdoPdg.View
                     StringComparison.Ordinal))
                 {
                     lines = [];
-                    string title = line.Substring(
-                        SectionPrefix.Length);
+                    string title = line[
+                        SectionPrefix.Length..];
                     _sections.Add(
                         new KeyValuePair<string, List<string>>(title,
                         lines));

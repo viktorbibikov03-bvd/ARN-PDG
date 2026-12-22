@@ -1,9 +1,14 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace VrdoPdg.View
 {
     /// <summary>
     /// Настройка постоянных границ графика напряжения отдельного КП в файле
     /// appsettings.json
     /// </summary>
+    [SuppressMessage("Performance", "CA1812",
+        Justification = "Объекты настроек создаются System.Text.Json при " +
+            "десериализации JSON.")]
     internal sealed class ControlPointBoundsSetting
     {
         /// <summary>

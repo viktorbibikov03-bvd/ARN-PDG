@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using VrdoPdg.Model;
@@ -71,16 +73,25 @@ namespace VrdoPdg.View
         /// <summary>
         /// Таблица редактируемых обязательных состояний СКРМ
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly DataGridView _grid = new();
 
         /// <summary>
         /// Поле фильтрации строк по номеру и наименованию
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly SearchBox _search = new();
 
         /// <summary>
         /// Строка состояния редактора и сообщений о неверном вводе
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly Label _status = new();
 
         /// <summary>
@@ -116,7 +127,7 @@ namespace VrdoPdg.View
             SuspendLayout();
             AutoScaleDimensions = new SizeF(96, 96);
             AutoScaleMode = AutoScaleMode.Dpi;
-            Text = "СКРМ — обязательные состояния";
+            Text = UiText.MandatoryStatesWindowTitle;
             BackColor = Palette.Surface;
             ForeColor = Palette.Text;
             Font = UiFonts.Regular(10f);
@@ -298,7 +309,7 @@ namespace VrdoPdg.View
             {
                 Dock = DockStyle.Top,
                 Height = 28,
-                Text = "Обязательные состояния СКРМ",
+                Text = UiText.MandatoryStatesTitle,
                 Font = UiFonts.Semibold(15),
                 AutoEllipsis = true,
                 TextAlign = ContentAlignment.MiddleLeft
@@ -306,8 +317,7 @@ namespace VrdoPdg.View
             var hint = new Label
             {
                 Dock = DockStyle.Fill,
-                Text = ("Состояние на все 24 часа. Команды состояния " +
-                    "smp_smzu.csv имеют приоритет."),
+                Text = UiText.MandatoryStatesHint,
                 Font = UiFonts.Regular(9.5f),
                 ForeColor = Palette.TextSecondary,
                 AutoEllipsis = true,
@@ -321,7 +331,7 @@ namespace VrdoPdg.View
                 Dock = DockStyle.Right,
                 Size = new Size(46, 46),
                 AutoSize = false,
-                AccessibleName = "Закрыть"
+                AccessibleName = UiText.Close
             };
             UiStyle.ApplyFlat(close, IconFactory.Close);
             close.Click += (_, _) => Close();
@@ -368,7 +378,7 @@ namespace VrdoPdg.View
                 _search.Text = string.Empty;
                 AddRow(new MandatoryPositionRow(DeviceType.Switched, null,
                     MandatoryPosition.Unspecified));
-                var added = _grid.Rows[_grid.Rows.Count - 1];
+                var added = _grid.Rows[^1];
                 _grid.CurrentCell = added.Cells[NumberColumn];
                 _grid.BeginEdit(true);
             };
@@ -401,7 +411,7 @@ namespace VrdoPdg.View
             var cancel = CreateButton("Отмена", 130, 44);
             UiStyle.ApplyOutlined(cancel, null);
             cancel.Click += (_, _) => Close();
-            var save = CreateButton("Сохранить", 170, 44);
+            var save = CreateButton(UiText.Save, 170, 44);
             UiStyle.ApplyPrimary(save, IconFactory.Save);
             save.Click += (_, _) => SaveChanges();
             var spacer = new Panel
@@ -427,13 +437,13 @@ namespace VrdoPdg.View
         private static RoundedButton CreateButton(
             string text, int width, int height) => new()
             {
-            Text = text,
-            AutoSize = false,
-            Dock = DockStyle.Right,
-            Size = new Size(width, height),
-            MinimumSize = Size.Empty,
-            Padding = Padding.Empty
-        };
+                Text = text,
+                AutoSize = false,
+                Dock = DockStyle.Right,
+                Size = new Size(width, height),
+                MinimumSize = Size.Empty,
+                Padding = Padding.Empty
+            };
 
         /// <summary>
         /// Создает горизонтальный разделитель у заданного края окна
@@ -471,7 +481,8 @@ namespace VrdoPdg.View
             _grid.Columns.Add(new DataGridViewComboBoxColumn
             {
                 Name = "Type",
-                HeaderText = "ТИП СКРМ", Width = 200,
+                HeaderText = UiText.DeviceTypeHeader,
+                Width = 200,
                 DataSource = new[]
                 {
                     new KeyValuePair<DeviceType, string>(
@@ -488,7 +499,7 @@ namespace VrdoPdg.View
             _grid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Number",
-                HeaderText = "УЗЕЛ / РЕАКТОР",
+                HeaderText = UiText.NodeReactorHeader,
                 Width = 160,
                 MaxInputLength = 9,
                 DefaultCellStyle = new DataGridViewCellStyle
@@ -500,7 +511,7 @@ namespace VrdoPdg.View
             _grid.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "DeviceName",
-                HeaderText = "НАИМЕНОВАНИЕ",
+                HeaderText = UiText.DeviceNameHeader,
                 ReadOnly = true,
                 AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill,
                 MinimumWidth = 220
@@ -508,7 +519,7 @@ namespace VrdoPdg.View
             _grid.Columns.Add(new DataGridViewComboBoxColumn
             {
                 Name = "Position",
-                HeaderText = "ОБЯЗАТЕЛЬНОЕ СОСТОЯНИЕ",
+                HeaderText = UiText.MandatoryStateHeader,
                 Width = 240,
                 DataSource = new[]
                 {
@@ -531,7 +542,7 @@ namespace VrdoPdg.View
                 HeaderText = "",
                 ReadOnly = true,
                 Width = 44,
-                ToolTipText = "Снять обязательное состояние",
+                ToolTipText = UiText.RemoveMandatoryState,
                 Resizable = DataGridViewTriState.False
             });
 
@@ -546,6 +557,10 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="sender">Элемент управления, вызвавший событие</param>
         /// <param name="e">Данные события интерфейса</param>
+        [SuppressMessage("Usage", "CA2000",
+            Justification = "Изображение принадлежит общему кэшу " +
+                "IconFactory и повторно используется при " +
+                "рисовании.")]
         private void Grid_CellPainting(
             object? sender, DataGridViewCellPaintingEventArgs e)
         {
@@ -750,7 +765,7 @@ namespace VrdoPdg.View
 
             try
             {
-                int index = _grid.Rows.Add(row.Type, row.Number?.ToString()
+                int index = _grid.Rows.Add(row.Type, row.Number?.ToString(CultureInfo.CurrentCulture)
                     ?? "", _resolver.GetName(row.ToEfficiencyRow()),
                     row.Position, "");
                 _grid.Rows[index].Tag = row;
@@ -875,7 +890,7 @@ namespace VrdoPdg.View
 
                 if (int.TryParse(number, out int parsed))
                 {
-                    number = parsed.ToString();
+                    number = parsed.ToString(CultureInfo.CurrentCulture);
                 }
 
                 result.Add((type, number, position));
@@ -943,6 +958,9 @@ namespace VrdoPdg.View
         /// Проверяет и сохраняет состояния, затем закрывает редактор без
         /// нового вопроса
         /// </summary>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private void SaveChanges()
         {
             try

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace VrdoPdg.View.Layout
 {
@@ -11,6 +12,9 @@ namespace VrdoPdg.View.Layout
     /// </remarks>
     /// <param name="caption">Подпись раздела</param>
     /// <param name="columns">Столбцы раздела</param>
+    [SuppressMessage("Performance", "CA1812",
+        Justification = "Объекты настроек создаются System.Text.Json при " +
+            "десериализации JSON.")]
     internal sealed class HourlyLayoutGroup(string caption,
         IReadOnlyList<HourlyLayoutColumn> columns)
     {

@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace VrdoPdg.Model
 {
@@ -6,6 +7,9 @@ namespace VrdoPdg.Model
     /// Ошибка выполнения операции АС «ВРДО ПДГ» Сообщение исключения
     /// предназначено для вывода пользователю
     /// </summary>
+    [SuppressMessage("Design", "CA1032",
+        Justification = "Перегрузка message/Exception конфликтует с существующей " +
+            "message/details при передаче null.")]
     public class VrdoException : Exception
     {
         /// <summary>

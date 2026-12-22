@@ -13,7 +13,13 @@ namespace VrdoPdg.Model.Services
     /// эффективности КП, сохраняет изменения в БД и восстанавливает состав
     /// СКРМ согласно ПУР
     /// </summary>
-    public sealed class EfficiencyTableService
+    /// <remarks>
+    /// Создает сервис таблицы эффективности
+    /// </remarks>
+    /// <param name="repository">Репозиторий БД</param>
+    /// <param name="protocol">Протокол расчета</param>
+    public sealed class EfficiencyTableService(IModelDataRepository repository,
+        CalculationProtocol protocol)
     {
         /// <summary>
         /// Индекс строки для ошибок, относящихся ко всей таблице
@@ -23,26 +29,14 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Репозиторий БД
         /// </summary>
-        private readonly IModelDataRepository _repository;
+        private readonly IModelDataRepository _repository = repository ?? throw new ArgumentNullException(
+                nameof(repository));
 
         /// <summary>
         /// Протокол расчета
         /// </summary>
-        private readonly CalculationProtocol _protocol;
-
-        /// <summary>
-        /// Создает сервис таблицы эффективности
-        /// </summary>
-        /// <param name="repository">Репозиторий БД</param>
-        /// <param name="protocol">Протокол расчета</param>
-        public EfficiencyTableService(IModelDataRepository repository,
-            CalculationProtocol protocol)
-        {
-            _repository = repository ?? throw new ArgumentNullException(
-                nameof(repository));
-            _protocol = protocol ?? throw new ArgumentNullException(
+        private readonly CalculationProtocol _protocol = protocol ?? throw new ArgumentNullException(
                 nameof(protocol));
-        }
 
         /// <summary>
         /// Возвращает КП, хранящиеся в БД
@@ -92,13 +86,13 @@ namespace VrdoPdg.Model.Services
             Dictionary<int, Device> devices =
                 _repository.GetDevices().ToDictionary(device => device.Id);
 
-            return _repository.GetEfficiencyEntries().Where(entry =>
+            return [.. _repository.GetEfficiencyEntries().Where(entry =>
                 entry.ControlPointId == controlPointId &&
                 entry.Priority.HasValue &&
                 devices.ContainsKey(entry.DeviceId)).OrderBy(entry =>
                     entry.Priority).Select(entry =>
                         resolver.CreateRow(entry.Priority,
-                            devices[entry.DeviceId])).ToList();
+                            devices[entry.DeviceId]))];
         }
 
         /// <summary>
@@ -114,13 +108,13 @@ namespace VrdoPdg.Model.Services
             Dictionary<int, Device> devices =
                 _repository.GetDevices().ToDictionary(device => device.Id);
 
-            return _repository.GetEfficiencyEntries().Where(entry =>
+            return [.. _repository.GetEfficiencyEntries().Where(entry =>
                 entry.ControlPointId == controlPointId &&
                 entry.DefaultPriority.HasValue &&
                 devices.ContainsKey(entry.DeviceId)).OrderBy(entry =>
                     entry.DefaultPriority).Select(entry =>
                         resolver.CreateRow(entry.DefaultPriority,
-                            devices[entry.DeviceId])).ToList();
+                            devices[entry.DeviceId]))];
         }
 
         /// <summary>
@@ -137,18 +131,18 @@ namespace VrdoPdg.Model.Services
             Dictionary<int, Device> devicesById =
                 devices.ToDictionary(device => device.Id);
             Dictionary<int, IReadOnlyList<EfficiencyItem>> tables =
-                new Dictionary<int, IReadOnlyList<EfficiencyItem>>();
+                [];
 
             foreach (IGrouping<int, EfficiencyEntry> group in entries.Where(
                 entry => entry.Priority.HasValue &&
                 devicesById.ContainsKey(entry.DeviceId)).GroupBy(entry =>
                     entry.ControlPointId))
             {
-                tables[group.Key] = group.Select(entry =>
+                tables[group.Key] = [.. group.Select(entry =>
                     new EfficiencyItem(devicesById[entry.DeviceId],
                     entry.Priority.GetValueOrDefault(),
                     entry.DefaultPriority)).OrderBy(item =>
-                        item.Priority).ToList();
+                        item.Priority)];
             }
 
             return tables;
@@ -168,8 +162,11 @@ namespace VrdoPdg.Model.Services
             IReadOnlyList<EfficiencyRow> rows,
             EfficiencyDeviceResolver resolver)
         {
+            ArgumentNullException.ThrowIfNull(resolver);
+            ArgumentNullException.ThrowIfNull(rows);
+
             List<(int RowIndex, string Message)> errors =
-                new List<(int RowIndex, string Message)>();
+                [];
 
             for (int index = 0; index < rows.Count; index++)
             {
@@ -205,9 +202,9 @@ namespace VrdoPdg.Model.Services
 
             if (errors.Count == 0)
             {
-                List<int> priorities = rows.Select(row =>
+                List<int> priorities = [.. rows.Select(row =>
                     row.Priority.GetValueOrDefault()).OrderBy(priority =>
-                        priority).ToList();
+                        priority)];
 
                 for (int index = 0; index < priorities.Count; index++)
                 {
@@ -237,15 +234,11 @@ namespace VrdoPdg.Model.Services
             IReadOnlyList<EfficiencyRow> rows,
             EfficiencyDeviceResolver resolver)
         {
-            if (controlPoint == null)
-            {
-                throw new ArgumentNullException(nameof(controlPoint));
-            }
+            ArgumentNullException.ThrowIfNull(rows);
 
-            if (resolver == null)
-            {
-                throw new ArgumentNullException(nameof(resolver));
-            }
+            ArgumentNullException.ThrowIfNull(controlPoint);
+
+            ArgumentNullException.ThrowIfNull(resolver);
 
             IReadOnlyList<(int RowIndex, string Message)> errors =
                 Validate(rows, resolver);
@@ -260,12 +253,12 @@ namespace VrdoPdg.Model.Services
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
                 resolver.Resolve(rows,
-                    new List<(int RowIndex, string Message)>());
+                    []);
 
             List<(int DeviceId, int Priority)> priorities =
-                new List<(int DeviceId, int Priority)>();
+                [];
 
-            List<string> added = new List<string>();
+            List<string> added = [];
 
             for (int index = 0; index < rows.Count; index++)
             {

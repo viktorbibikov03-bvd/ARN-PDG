@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using VrdoPdg.Model;
 using VrdoPdg.Model.Entities;
@@ -223,9 +224,8 @@ namespace VrdoPdg.View.Controls
                 return;
             }
 
-            HourlyColumn? column = Columns[e.ColumnIndex].Tag as HourlyColumn;
 
-            if (column == null)
+            if (Columns[e.ColumnIndex].Tag is not HourlyColumn column)
             {
                 return;
             }
@@ -529,21 +529,21 @@ namespace VrdoPdg.View.Controls
             switch (caption)
             {
                 case "U сш":
-                {
-                    return Palette.Blue;
-                }
+                    {
+                        return Palette.Blue;
+                    }
                 case "СКРМ":
-                {
-                    return Palette.Purple;
-                }
+                    {
+                        return Palette.Purple;
+                    }
                 case "U ген":
-                {
-                    return Palette.Warning;
-                }
+                    {
+                        return Palette.Warning;
+                    }
                 default:
-                {
-                    return Palette.TextSecondary;
-                }
+                    {
+                        return Palette.TextSecondary;
+                    }
             }
         }
 
@@ -560,16 +560,16 @@ namespace VrdoPdg.View.Controls
             DataGridViewTextBoxColumn gridColumn =
                 new()
                 {
-                HeaderText = headerText,
-                Width = width,
-                MinimumWidth = width,
-                FillWeight = 1,
-                Frozen = isFrozen,
-                ReadOnly = true,
-                Resizable = DataGridViewTriState.False,
-                SortMode = DataGridViewColumnSortMode.NotSortable,
-                Tag = column
-            };
+                    HeaderText = headerText,
+                    Width = width,
+                    MinimumWidth = width,
+                    FillWeight = 1,
+                    Frozen = isFrozen,
+                    ReadOnly = true,
+                    Resizable = DataGridViewTriState.False,
+                    SortMode = DataGridViewColumnSortMode.NotSortable,
+                    Tag = column
+                };
             Columns.Add(gridColumn);
         }
 
@@ -671,7 +671,7 @@ namespace VrdoPdg.View.Controls
 
             if (column.IsHour)
             {
-                TextRenderer.DrawText(graphics, hour.ToString(),
+                TextRenderer.DrawText(graphics, hour.ToString(CultureInfo.CurrentCulture),
                     UiFonts.Monospace(9.5f), bounds, Palette.TextSecondary,
                     flags);
             }
@@ -791,32 +791,32 @@ namespace VrdoPdg.View.Controls
             switch (column.Kind)
             {
                 case HourlyLayoutColumnKind.BusVoltage:
-                {
-                    return GetBusVoltageText(gridColumn.ControlPoint!, node,
-                        sourceIndex, hour, numberColor);
-                }
+                    {
+                        return GetBusVoltageText(gridColumn.ControlPoint!, node,
+                            sourceIndex, hour, numberColor);
+                    }
                 case HourlyLayoutColumnKind.SetVoltage:
-                {
-                    return new CellText(
-                        ValueFormat.ShortVoltage(node.SetVoltage),
-                        numberColor, null);
-                }
+                    {
+                        return new CellText(
+                            ValueFormat.ShortVoltage(node.SetVoltage),
+                            numberColor, null);
+                    }
                 case HourlyLayoutColumnKind.ReactivePower:
-                {
-                    Color powerColor = runIndex < 0
-                            ? Palette.Purple
-                            : numberColor;
-                    return new CellText(ValueFormat.ShortPower(
-                        node.MinReactivePower), powerColor, null);
-                }
+                    {
+                        Color powerColor = runIndex < 0
+                                ? Palette.Purple
+                                : numberColor;
+                        return new CellText(ValueFormat.ShortPower(
+                            node.MinReactivePower), powerColor, null);
+                    }
                 default:
-                {
-                    return node.IsOn && node.Voltage != 0
-                        ? new CellText(
-                            ValueFormat.Voltage(node.SetVoltage),
-                            numberColor, null)
-                        : CellText.Off;
-                }
+                    {
+                        return node.IsOn && node.Voltage != 0
+                            ? new CellText(
+                                ValueFormat.Voltage(node.SetVoltage),
+                                numberColor, null)
+                            : CellText.Off;
+                    }
             }
         }
 
@@ -859,96 +859,77 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Диапазон столбцов КП
         /// </summary>
-        private sealed class GroupRange
+        /// <remarks>
+        /// Создает диапазон столбцов
+        /// </remarks>
+        /// <param name="controlPoint">КП</param>
+        /// <param name="first">Индекс первого столбца КП</param>
+        /// <param name="last">Индекс последнего столбца КП</param>
+        /// <param name="sections">Диапазоны разделов КП</param>
+        private sealed class GroupRange(HourlyLayoutControlPoint controlPoint,
+            int first, int last, IReadOnlyList<HourlyGrid.SectionRange> sections)
         {
-            /// <summary>
-            /// Создает диапазон столбцов
-            /// </summary>
-            /// <param name="controlPoint">КП</param>
-            /// <param name="first">Индекс первого столбца КП</param>
-            /// <param name="last">Индекс последнего столбца КП</param>
-            /// <param name="sections">Диапазоны разделов КП</param>
-            public GroupRange(HourlyLayoutControlPoint controlPoint,
-                int first, int last, IReadOnlyList<SectionRange> sections)
-            {
-                ControlPoint = controlPoint;
-                First = first;
-                Last = last;
-                Sections = sections;
-            }
 
             /// <summary>
             /// КП
             /// </summary>
-            public HourlyLayoutControlPoint ControlPoint { get; }
+            public HourlyLayoutControlPoint ControlPoint { get; } = controlPoint;
 
             /// <summary>
             /// Индекс первого столбца КП
             /// </summary>
-            public int First { get; }
+            public int First { get; } = first;
 
             /// <summary>
             /// Индекс последнего столбца КП
             /// </summary>
-            public int Last { get; }
+            public int Last { get; } = last;
 
             /// <summary>
             /// Диапазоны разделов КП
             /// </summary>
-            public IReadOnlyList<SectionRange> Sections { get; }
+            public IReadOnlyList<SectionRange> Sections { get; } = sections;
         }
 
         /// <summary>
         /// Диапазон столбцов раздела КП
         /// </summary>
-        private sealed class SectionRange
+        /// <remarks>
+        /// Создает диапазон столбцов раздела
+        /// </remarks>
+        /// <param name="caption">Подпись раздела</param>
+        /// <param name="first">Индекс первого столбца раздела</param>
+        /// <param name="last">Индекс последнего столбца раздела</param>
+        private sealed class SectionRange(string caption, int first, int last)
         {
-            /// <summary>
-            /// Создает диапазон столбцов раздела
-            /// </summary>
-            /// <param name="caption">Подпись раздела</param>
-            /// <param name="first">Индекс первого столбца раздела</param>
-            /// <param name="last">Индекс последнего столбца раздела</param>
-            public SectionRange(string caption, int first, int last)
-            {
-                Caption = caption;
-                First = first;
-                Last = last;
-            }
 
             /// <summary>
             /// Подпись раздела
             /// </summary>
-            public string Caption { get; }
+            public string Caption { get; } = caption;
 
             /// <summary>
             /// Индекс первого столбца раздела
             /// </summary>
-            public int First { get; }
+            public int First { get; } = first;
 
             /// <summary>
             /// Индекс последнего столбца раздела
             /// </summary>
-            public int Last { get; }
+            public int Last { get; } = last;
         }
 
         /// <summary>
         /// Текст и цвета значения ячейки
         /// </summary>
-        private readonly struct CellText
+        /// <remarks>
+        /// Создает значение ячейки
+        /// </remarks>
+        /// <param name="text">Текст</param>
+        /// <param name="foreColor">Цвет текста</param>
+        /// <param name="backColor">Цвет выделения фона</param>
+        private readonly struct CellText(string text, Color foreColor, Color? backColor)
         {
-            /// <summary>
-            /// Создает значение ячейки
-            /// </summary>
-            /// <param name="text">Текст</param>
-            /// <param name="foreColor">Цвет текста</param>
-            /// <param name="backColor">Цвет выделения фона</param>
-            public CellText(string text, Color foreColor, Color? backColor)
-            {
-                Text = text;
-                ForeColor = foreColor;
-                BackColor = backColor;
-            }
 
             /// <summary>
             /// Значение объекта, не найденного в МТ
@@ -965,17 +946,17 @@ namespace VrdoPdg.View.Controls
             /// <summary>
             /// Текст
             /// </summary>
-            public string Text { get; }
+            public string Text { get; } = text;
 
             /// <summary>
             /// Цвет текста
             /// </summary>
-            public Color ForeColor { get; }
+            public Color ForeColor { get; } = foreColor;
 
             /// <summary>
             /// Цвет выделения фона; <c>null</c> — без выделения
             /// </summary>
-            public Color? BackColor { get; }
+            public Color? BackColor { get; } = backColor;
         }
     }
 }

@@ -3,27 +3,22 @@ namespace VrdoPdg.Model.Regime
     /// <summary>
     /// Состояние коммутируемого СКРМ по данным таблицы «Реакторы» МТ
     /// </summary>
-    public sealed class SwitchedDeviceState
+    /// <remarks>
+    /// Создает состояние коммутируемого СКРМ
+    /// </remarks>
+    /// <param name="isOn">Признак состояния «Включено»</param>
+    /// <param name="reactivePower">Расчетная реактивная мощность</param>
+    public sealed class SwitchedDeviceState(bool isOn, double reactivePower)
     {
-        /// <summary>
-        /// Создает состояние коммутируемого СКРМ
-        /// </summary>
-        /// <param name="isOn">Признак состояния «Включено»</param>
-        /// <param name="reactivePower">Расчетная реактивная мощность</param>
-        public SwitchedDeviceState(bool isOn, double reactivePower)
-        {
-            IsOn = isOn;
-            ReactivePower = reactivePower;
-        }
 
         /// <summary>
         /// Признак состояния «Включено»
         /// </summary>
-        public bool IsOn { get; }
+        public bool IsOn { get; } = isOn;
 
         /// <summary>
         /// Расчетная реактивная мощность, Мвар
         /// </summary>
-        public double ReactivePower { get; }
+        public double ReactivePower { get; } = reactivePower;
     }
 }

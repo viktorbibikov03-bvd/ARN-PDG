@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using VrdoPdg.Model;
@@ -125,8 +127,7 @@ namespace VrdoPdg.View
             if (!_resolver.IsMegapointLoaded)
             {
                 _subtitleLabel.Text =
-                    ("МТ не загружена: СКРМ проверяются по БД, " +
-                    "генераторы указаны номером генератора");
+                    UiText.MegapointNotLoaded;
             }
 
             _controlPoints = service.GetControlPoints();
@@ -182,23 +183,23 @@ namespace VrdoPdg.View
             switch (type)
             {
                 case DeviceType.Controlled:
-                {
-                    foreColor = Palette.Accent;
-                    backColor = Palette.AccentDark;
-                    break;
-                }
+                    {
+                        foreColor = Palette.Accent;
+                        backColor = Palette.AccentDark;
+                        break;
+                    }
                 case DeviceType.Switched:
-                {
-                    foreColor = Palette.Purple;
-                    backColor = Palette.PurpleDark;
-                    break;
-                }
+                    {
+                        foreColor = Palette.Purple;
+                        backColor = Palette.PurpleDark;
+                        break;
+                    }
                 default:
-                {
-                    foreColor = Palette.Warning;
-                    backColor = Palette.WarningDark;
-                    break;
-                }
+                    {
+                        foreColor = Palette.Warning;
+                        backColor = Palette.WarningDark;
+                        break;
+                    }
             }
         }
 
@@ -210,10 +211,9 @@ namespace VrdoPdg.View
         /// если ячейка пуста или содержит не число</returns>
         private static int? ParseInteger(object? value)
         {
-            int number;
 
             return value != null && int.TryParse(value.ToString()?.Trim(),
-                out number)
+                out int number)
                     ? number
                     : (int?)null;
         }
@@ -241,10 +241,10 @@ namespace VrdoPdg.View
 
             _controlPoint = form.UpdatedPoint;
             UpdatedLayout = form.UpdatedLayout;
-            _controlPoints = _controlPoints.Select(point =>
+            _controlPoints = [.. _controlPoints.Select(point =>
                 point.Id == _controlPoint.Id
                     ? _controlPoint
-                    : point).ToList();
+                    : point)];
 
             FillControlPointList();
             _controlPointList.Invalidate();
@@ -294,8 +294,8 @@ namespace VrdoPdg.View
         private void FillControlPointList()
         {
             string filter = _searchBox.Text.Trim();
-            List<ControlPoint> items = _controlPoints.Where(controlPoint =>
-                filter.Length == 0 || controlPoint.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase)).ToList();
+            List<ControlPoint> items = [.. _controlPoints.Where(controlPoint =>
+                filter.Length == 0 || controlPoint.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))];
             _isUpdating = true;
             _controlPointList.BeginUpdate();
             _controlPointList.Items.Clear();
@@ -340,13 +340,13 @@ namespace VrdoPdg.View
             {
                 _original = [];
                 _rows = [];
-                _controlPointLabel.Text = "Объект не выбран";
+                _controlPointLabel.Text = UiText.NoObjectSelected;
             }
             else
             {
-                _original = _service.GetActiveTable(controlPoint.Id,
-                    _resolver).ToList();
-                _rows = _original.Select(row => row.Clone()).ToList();
+                _original = [.. _service.GetActiveTable(controlPoint.Id,
+                    _resolver)];
+                _rows = [.. _original.Select(row => row.Clone())];
                 _controlPointLabel.Text = controlPoint.Name;
             }
 
@@ -369,9 +369,9 @@ namespace VrdoPdg.View
 
             foreach (EfficiencyRow row in _rows)
             {
-                _grid.Rows.Add(string.Empty, row.Priority?.ToString()
+                _grid.Rows.Add(string.Empty, row.Priority?.ToString(CultureInfo.CurrentCulture)
                     ?? string.Empty, Device.GetTypeName(row.DeviceType),
-                    row.DeviceNumber?.ToString()
+                    row.DeviceNumber?.ToString(CultureInfo.CurrentCulture)
                     ?? string.Empty, GetDeviceName(row), string.Empty,
                     string.Empty, string.Empty);
             }
@@ -427,7 +427,7 @@ namespace VrdoPdg.View
             }
             else if (_isSaved)
             {
-                _statusPill.Text = "Изменения сохранены";
+                _statusPill.Text = UiText.ChangesSaved;
                 UiStyle.ApplyPill(_statusPill, Palette.Accent,
                     Palette.AccentDark, IconFactory.CheckMark);
                 _statusPill.Visible = true;
@@ -470,9 +470,7 @@ namespace VrdoPdg.View
 
             EfficiencyRow row = _rows[index];
             EfficiencyRow other = _rows[target];
-            int? priority = row.Priority;
-            row.Priority = other.Priority;
-            other.Priority = priority;
+            (other.Priority, row.Priority) = (row.Priority, other.Priority);
             _rows[index] = other;
             _rows[target] = row;
             RefreshGrid();
@@ -594,8 +592,7 @@ namespace VrdoPdg.View
                 }
 
                 EfficiencyRow row = _rows[error.RowIndex];
-                string? text;
-                _errors[row] = _errors.TryGetValue(row, out text)
+                _errors[row] = _errors.TryGetValue(row, out string? text)
                     ? text + "; " + error.Message
                     : error.Message;
             }
@@ -624,11 +621,14 @@ namespace VrdoPdg.View
         /// <param name="bounds">Границы ячейки</param>
         /// <param name="row">Строка таблицы</param>
         /// <param name="columnIndex">Индекс столбца</param>
+        [SuppressMessage("Usage", "CA2000",
+            Justification = "Изображение принадлежит общему кэшу " +
+                "IconFactory и повторно используется при " +
+                "рисовании.")]
         private void PaintCell(Graphics graphics, Rectangle bounds,
             EfficiencyRow row, int columnIndex)
         {
-            string? error;
-            bool hasError = _errors.TryGetValue(row, out error);
+            bool hasError = _errors.TryGetValue(row, out string? error);
             bool isChanged = IsChanged(row);
             Color background = hasError
                 ? Palette.DangerDark
@@ -670,7 +670,8 @@ namespace VrdoPdg.View
             }
             else if (columnIndex == _priorityColumn.Index)
             {
-                bool isPriorityError = hasError && error!.Contains("Приоритет");
+                bool isPriorityError = hasError && error!.Contains("Приоритет",
+                    StringComparison.Ordinal);
 
                 Rectangle box = new(bounds.Left + 8,
                     bounds.Top + (bounds.Height - 34) / 2, 42, 34);
@@ -680,7 +681,7 @@ namespace VrdoPdg.View
                     : Palette.SurfaceRaised;
 
                 UiDrawing.FillRoundedRectangle(graphics, boxColor, box, 7);
-                TextRenderer.DrawText(graphics, row.Priority?.ToString()
+                TextRenderer.DrawText(graphics, row.Priority?.ToString(CultureInfo.CurrentCulture)
                     ?? "—", UiFonts.MonospaceBold(11f), box,
                     isPriorityError
                         ? Palette.OnAccent
@@ -695,9 +696,7 @@ namespace VrdoPdg.View
             }
             else if (columnIndex == _typeColumn.Index)
             {
-                Color foreColor;
-                Color backColor;
-                GetTypeColors(row.DeviceType, out foreColor, out backColor);
+                GetTypeColors(row.DeviceType, out Color foreColor, out Color backColor);
                 string text = Device.GetTypeName(row.DeviceType);
                 int width = TextRenderer.MeasureText(text,
                     UiFonts.Semibold(10f)).Width + 22;
@@ -712,10 +711,11 @@ namespace VrdoPdg.View
             }
             else if (columnIndex == _numberColumn.Index)
             {
-                bool isNumberError = hasError && error!.Contains("не найден");
+                bool isNumberError = hasError && error!.Contains("не найден",
+                    StringComparison.Ordinal);
                 Rectangle textBounds = new(bounds.Left + 10,
                     bounds.Top, bounds.Width - 10, bounds.Height);
-                TextRenderer.DrawText(graphics, row.DeviceNumber?.ToString()
+                TextRenderer.DrawText(graphics, row.DeviceNumber?.ToString(CultureInfo.CurrentCulture)
                     ?? "—", UiFonts.Monospace(11f), textBounds, isNumberError
                         ? Palette.Danger
                         : Palette.Text,
@@ -855,9 +855,8 @@ namespace VrdoPdg.View
                     e.Graphics, Palette.Accent, card, 10);
             }
 
-            int count;
-            _counts.TryGetValue(controlPoint.Id, out count);
-            string countText = count.ToString();
+            _counts.TryGetValue(controlPoint.Id, out int count);
+            string countText = count.ToString(CultureInfo.CurrentCulture);
 
             Rectangle badge = new(card.Right - 38,
                 card.Top + (card.Height - 26) / 2, 26, 26);
@@ -993,9 +992,8 @@ namespace VrdoPdg.View
             }
             else if (e.ColumnIndex == _typeColumn.Index)
             {
-                DeviceType type;
 
-                if (Device.TryParseType(value?.ToString(), out type))
+                if (Device.TryParseType(value?.ToString(), out DeviceType type))
                 {
                     row.DeviceType = type;
                     row.DeviceId = null;
@@ -1181,8 +1179,8 @@ namespace VrdoPdg.View
                 return;
             }
 
-            _rows = _service.GetDefaultTable(
-                _controlPoint.Id, _resolver).ToList();
+            _rows = [.. _service.GetDefaultTable(
+                _controlPoint.Id, _resolver)];
             RefreshGrid();
             OnTableChanged();
         }
@@ -1192,6 +1190,9 @@ namespace VrdoPdg.View
         /// </summary>
         /// <param name="sender">Кнопка «Сохранить»</param>
         /// <param name="e">Аргументы события</param>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
         private void SaveButton_Click(object? sender, EventArgs e)
         {
             if (_controlPoint == null)

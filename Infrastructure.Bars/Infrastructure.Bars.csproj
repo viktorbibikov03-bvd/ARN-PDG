@@ -9,6 +9,10 @@
     <RootNamespace>VrdoPdg.Infrastructure.Bars</RootNamespace>
     <AssemblyName>Infrastructure.Bars</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+	<EnableNETAnalyzers>true</EnableNETAnalyzers>
+	<AnalysisLevel>latest</AnalysisLevel>
+	<AnalysisMode>All</AnalysisMode>
   </PropertyGroup>
 
   <ItemGroup>

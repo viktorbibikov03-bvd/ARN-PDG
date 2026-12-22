@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace VrdoPdg.View.Layout
 {
@@ -10,6 +11,9 @@ namespace VrdoPdg.View.Layout
     /// </remarks>
     /// <param name="name">Наименование энергосистемы</param>
     /// <param name="blocks">Блоки КП</param>
+    [SuppressMessage("Performance", "CA1812",
+        Justification = "Объекты настроек создаются System.Text.Json при " +
+            "десериализации JSON.")]
     internal sealed class HourlyLayoutPowerSystem(string name,
         IReadOnlyList<IReadOnlyList<HourlyLayoutControlPoint>> blocks)
     {

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using VrdoPdg.Model.Entities;
 
 namespace VrdoPdg.Model.Schedules
@@ -34,6 +35,9 @@ namespace VrdoPdg.Model.Schedules
         /// для которых запрашиваются графики</param>
         /// <param name="date">Дата, на которую запрашиваются графики</param>
         /// <returns>Границы графиков по КП и часам</returns>
+        [SuppressMessage("Naming", "CA1716",
+            Justification = "Имя параметра сохраняется для существующих " +
+                "именованных вызовов интерфейса C#.")]
         IReadOnlyList<VoltageBounds> GetVoltageSchedule(
             IReadOnlyList<ControlPoint> controlPoints, DateTime date);
     }

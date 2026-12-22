@@ -12,30 +12,24 @@ namespace VrdoPdg.Model.Services
     /// Редактирование и применение обязательных состояний с приоритетом
     /// команд состояния CSV
     /// </summary>
-    public sealed class MandatoryPositionService
+    /// <remarks>
+    /// Создает сервис
+    /// </remarks>
+    /// <param name="repository">Репозиторий</param>
+    /// <param name="protocol">Протокол</param>
+    public sealed class MandatoryPositionService(IModelDataRepository repository,
+        CalculationProtocol protocol)
     {
         /// <summary>
         /// Репозиторий справочника устройств и обязательных состояний
         /// </summary>
-        private readonly IModelDataRepository _repository;
+        private readonly IModelDataRepository _repository = repository
+            ?? throw new ArgumentNullException(nameof(repository));
 
         /// <summary>
         /// Протокол уведомлений о сохранении и приоритете команд CSV
         /// </summary>
-        private readonly CalculationProtocol _protocol;
-
-        /// <summary>
-        /// Создает сервис
-        /// </summary>
-        /// <param name="repository">Репозиторий</param>
-        /// <param name="protocol">Протокол</param>
-        public MandatoryPositionService(IModelDataRepository repository,
-            CalculationProtocol protocol)
-        {
-            _repository = repository
-                ?? throw new ArgumentNullException(nameof(repository));
-            _protocol = protocol;
-        }
+        private readonly CalculationProtocol _protocol = protocol;
 
         /// <summary>
         /// Создает сопоставление по БД и загруженной МТ
@@ -45,7 +39,7 @@ namespace VrdoPdg.Model.Services
         /// доступному каталогу МТ</returns>
         public EfficiencyDeviceResolver CreateResolver(
             MegapointCatalog? catalog) =>
-                new EfficiencyDeviceResolver(_repository.GetDevices(), catalog);
+                new(_repository.GetDevices(), catalog);
 
         /// <summary>
         /// Возвращает заданные обязательные состояния
@@ -56,11 +50,11 @@ namespace VrdoPdg.Model.Services
         {
             var positions = _repository.GetMandatoryPositions();
 
-            return _repository.GetDevices().Where(d =>
+            return [.. _repository.GetDevices().Where(d =>
                 d.Type != DeviceType.Generator && positions.ContainsKey(
                     d.Id)).OrderBy(d => d.Type).ThenBy(d => d.Number).Select(
                         d => new MandatoryPositionRow(
-                            d.Type, d.Number, positions[d.Id], d.Id)).ToList();
+                            d.Type, d.Number, positions[d.Id], d.Id))];
         }
 
         /// <summary>
@@ -71,6 +65,9 @@ namespace VrdoPdg.Model.Services
         public void Save(IReadOnlyList<MandatoryPositionRow> rows,
             EfficiencyDeviceResolver resolver)
         {
+            ArgumentNullException.ThrowIfNull(resolver);
+            ArgumentNullException.ThrowIfNull(rows);
+
             foreach (var row in rows)
             {
                 if (!Enum.IsDefined(row.Position) ||
@@ -82,8 +79,8 @@ namespace VrdoPdg.Model.Services
                 }
             }
 
-            rows = rows.Where(row => row.Position != MandatoryPosition.
-                Unspecified).ToList();
+            rows = [.. rows.Where(row => row.Position != MandatoryPosition.
+                Unspecified)];
             var errors = new List<(int RowIndex, string Message)>();
 
             for (int i = 0; i < rows.Count; i++)
@@ -98,8 +95,8 @@ namespace VrdoPdg.Model.Services
                 }
             }
 
-            var matches = resolver.Resolve(rows.Select(r =>
-                r.ToEfficiencyRow()).ToList(), errors);
+            var matches = resolver.Resolve([.. rows.Select(r =>
+                r.ToEfficiencyRow())], errors);
 
             if (errors.Count > 0)
             {
@@ -137,6 +134,8 @@ namespace VrdoPdg.Model.Services
         public IReadOnlyList<MandatoryDeviceState> GetEffectiveStates(
             SessionData session)
         {
+            ArgumentNullException.ThrowIfNull(session);
+
             IReadOnlyDictionary<int, MandatoryPosition> positions;
 
             try

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Threading;
 using VrdoPdg.Model.Entities;
@@ -17,7 +18,25 @@ namespace VrdoPdg.Model.Services
     /// управляемых СКРМ, состояние коммутируемых СКРМ (кроме заданных в файле
     /// smp_smzu.csv) и заданное напряжение генераторов.
     /// </summary>
-    public sealed class VoltageRegulationService
+    /// <remarks>
+    /// Создает сервис ввода режима
+    /// </remarks>
+    /// <param name="rastrAdapter">Модуль взаимодействия с ПО «Барс»</param>
+    /// <param name="repository">Репозиторий БД</param>
+    /// <param name="archiveService">Сеанс и архив расчетов</param>
+    /// <param name="protocol">Протокол расчета</param>
+    /// <param name="observedObjects">Объекты МТ, значения которых
+    /// считываются для форм просмотра режима</param>
+    /// <param name="smpVzdWriter">Модуль сохранения заданий
+    /// напряжения в CSV</param>
+    /// <param name="finalActualization">Итоговая актуализация;
+    /// null оставляет только ВРДО для совместимости</param>
+    public sealed class VoltageRegulationService(IRastrAdapter rastrAdapter,
+        IModelDataRepository repository,
+        CalculationArchiveService archiveService,
+        CalculationProtocol protocol, ObservedObjects observedObjects,
+        ISmpVzdCsvWriter smpVzdWriter,
+        FinalActualizationService? finalActualization = null)
     {
         /// <summary>
         /// Шаг изменения заданного напряжения на шинах генератора, кВ.
@@ -55,71 +74,42 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Модуль взаимодействия с ПО «Барс»
         /// </summary>
-        private readonly IRastrAdapter _rastrAdapter;
+        private readonly IRastrAdapter _rastrAdapter = rastrAdapter
+            ?? throw new ArgumentNullException(nameof(rastrAdapter));
 
         /// <summary>
         /// Репозиторий БД
         /// </summary>
-        private readonly IModelDataRepository _repository;
+        private readonly IModelDataRepository _repository = repository
+            ?? throw new ArgumentNullException(nameof(repository));
 
         /// <summary>
         /// Сеанс и архив расчетов
         /// </summary>
-        private readonly CalculationArchiveService _archiveService;
+        private readonly CalculationArchiveService _archiveService = archiveService
+            ?? throw new ArgumentNullException(nameof(archiveService));
 
         /// <summary>
         /// Протокол расчета
         /// </summary>
-        private readonly CalculationProtocol _protocol;
+        private readonly CalculationProtocol _protocol = protocol
+            ?? throw new ArgumentNullException(nameof(protocol));
 
         /// <summary>
         /// Объекты МТ, значения которых считываются для форм просмотра режима
         /// </summary>
-        private readonly ObservedObjects _observedObjects;
+        private readonly ObservedObjects _observedObjects = observedObjects
+            ?? throw new ArgumentNullException(nameof(observedObjects));
 
         /// <summary>
         /// Сервис сохранения принятых заданий генераторов
         /// </summary>
-        private readonly SmpVzdVoltageService _smpVzdVoltageService;
+        private readonly SmpVzdVoltageService _smpVzdVoltageService = new(smpVzdWriter);
 
         /// <summary>
         /// Итоговая актуализация; задается при создании приложения
         /// </summary>
-        private readonly FinalActualizationService? _finalActualization;
-
-        /// <summary>
-        /// Создает сервис ввода режима
-        /// </summary>
-        /// <param name="rastrAdapter">Модуль взаимодействия с ПО «Барс»</param>
-        /// <param name="repository">Репозиторий БД</param>
-        /// <param name="archiveService">Сеанс и архив расчетов</param>
-        /// <param name="protocol">Протокол расчета</param>
-        /// <param name="observedObjects">Объекты МТ, значения которых
-        /// считываются для форм просмотра режима</param>
-        /// <param name="smpVzdWriter">Модуль сохранения заданий
-        /// напряжения в CSV</param>
-        /// <param name="finalActualization">Итоговая актуализация;
-        /// null оставляет только ВРДО для совместимости</param>
-        public VoltageRegulationService(IRastrAdapter rastrAdapter,
-            IModelDataRepository repository,
-            CalculationArchiveService archiveService,
-            CalculationProtocol protocol, ObservedObjects observedObjects,
-            ISmpVzdCsvWriter smpVzdWriter,
-            FinalActualizationService? finalActualization = null)
-        {
-            _rastrAdapter = rastrAdapter
-                ?? throw new ArgumentNullException(nameof(rastrAdapter));
-            _repository = repository
-                ?? throw new ArgumentNullException(nameof(repository));
-            _archiveService = archiveService
-                ?? throw new ArgumentNullException(nameof(archiveService));
-            _protocol = protocol
-                ?? throw new ArgumentNullException(nameof(protocol));
-            _observedObjects = observedObjects
-                ?? throw new ArgumentNullException(nameof(observedObjects));
-            _smpVzdVoltageService = new SmpVzdVoltageService(smpVzdWriter);
-            _finalActualization = finalActualization;
-        }
+        private readonly FinalActualizationService? _finalActualization = finalActualization;
 
         /// <summary>
         /// Выполняет ввод режима по напряжению в допустимую область для всех
@@ -137,24 +127,20 @@ namespace VrdoPdg.Model.Services
         public CalculationResult Run(SessionData session,
             IProgress<int>? progress, CancellationToken cancellationToken)
         {
-            if (session == null)
-            {
-                throw new ArgumentNullException(nameof(session));
-            }
+            ArgumentNullException.ThrowIfNull(session);
 
             DateTime startedAt = DateTime.Now;
             _protocol.Add(ProtocolTag.Info, "Запуск процесса ВРДО",
                 "МТ: " + session.MegapointPath);
             try
             {
-                IReadOnlyList<Device> addedDevices;
                 IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>> tables
-                    = LoadEfficiencyTables(session, out addedDevices);
+                    = LoadEfficiencyTables(session, out IReadOnlyList<Device> addedDevices);
 
-                IReadOnlyList<ControlPoint> controlPoints =
+                List<ControlPoint> controlPoints =
                     SelectControlPoints(session);
 
-                RegulationRun run = new RegulationRun(session, tables,
+                RegulationRun run = new(session, tables,
                     controlPoints, _protocol);
 
                 run.AddedDevices.AddRange(addedDevices);
@@ -196,7 +182,7 @@ namespace VrdoPdg.Model.Services
 
                 CalculationResult result = _archiveService.Add(session,
                     startedAt, DateTime.Now, finalRegime,
-                    run.Unresolved.ToList(), run.After,
+                    [.. run.Unresolved], run.After,
                     actualization?.MegapointPath, actualization?.CsvPath,
                     run.MandatoryStates);
 
@@ -309,10 +295,10 @@ namespace VrdoPdg.Model.Services
         /// </summary>
         /// <param name="session">Исходные данные сеанса</param>
         /// <returns>КП, участвующие в расчете</returns>
-        private IReadOnlyList<ControlPoint> SelectControlPoints(
+        private List<ControlPoint> SelectControlPoints(
             SessionData session)
         {
-            List<ControlPoint> result = new List<ControlPoint>();
+            List<ControlPoint> result = [];
             ProtocolEntry? excludedGroup = null;
 
             foreach (ControlPoint controlPoint in session.ControlPoints)
@@ -351,7 +337,7 @@ namespace VrdoPdg.Model.Services
             {
                 _rastrAdapter.Open(path);
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception) when (exception is not VrdoException)
             {
                 throw new VrdoException(DataLoadService.BarsErrorMessage,
                     exception.Message, exception);
@@ -389,7 +375,7 @@ namespace VrdoPdg.Model.Services
             }
 
             ReadAddedDeviceModes(run, hour);
-            HourState hourState = new HourState(hour);
+            HourState hourState = new(hour);
 
             try
             {
@@ -477,15 +463,9 @@ namespace VrdoPdg.Model.Services
             MandatoryDeviceState state, int hour)
         {
             DeviceMode? before = RegimeReader.ReadMode(_rastrAdapter,
-                state.Device, hour, run.Session.FixedDeviceHours);
-
-            if (before == null)
-            {
-                throw new VrdoException(
+                state.Device, hour, run.Session.FixedDeviceHours) ?? throw new VrdoException(
                     "СКРМ с обязательным состоянием отсутствует в МТ",
                     state.Device.ToString());
-            }
-
             if (before.IsOn == state.IsOn)
             {
                 return false;
@@ -581,7 +561,7 @@ namespace VrdoPdg.Model.Services
             for (int pass = 1; pass <= MaxPasses; pass++)
             {
                 bool isChanged = false;
-                IReadOnlyList<ControlPoint> controlPoints =
+                List<ControlPoint> controlPoints =
                     OrderByDeviation(run, hourState.Hour);
 
                 for (int index = 0; index < count; index++)
@@ -742,24 +722,24 @@ namespace VrdoPdg.Model.Services
                 switch (device.Type)
                 {
                     case DeviceType.Controlled:
-                    {
-                        change = CreateControlledChange(
-                            run, hourState, controlPoint, device, direction);
-                        break;
-                    }
+                        {
+                            change = CreateControlledChange(
+                                run, hourState, controlPoint, device, direction);
+                            break;
+                        }
                     case DeviceType.Switched:
-                    {
-                        change = run.Session.IsFixed(device.Id, hourState.Hour)
-                            ? null
-                            : CreateSwitchedChange(device, direction);
-                        break;
-                    }
+                        {
+                            change = run.Session.IsFixed(device.Id, hourState.Hour)
+                                ? null
+                                : CreateSwitchedChange(device, direction);
+                            break;
+                        }
                     default:
-                    {
-                        change = CreateGeneratorChange(
-                            hourState, device, direction);
-                        break;
-                    }
+                        {
+                            change = CreateGeneratorChange(
+                                hourState, device, direction);
+                            break;
+                        }
                 }
 
                 if (change != null)
@@ -1058,16 +1038,16 @@ namespace VrdoPdg.Model.Services
         /// <param name="run">Данные расчета</param>
         /// <param name="hour">Час суток</param>
         /// <returns>КП расчета в порядке обработки</returns>
-        private IReadOnlyList<ControlPoint> OrderByDeviation(
+        private List<ControlPoint> OrderByDeviation(
             RegulationRun run, int hour)
         {
-            return run.ControlPoints.Select(controlPoint =>
+            return [.. run.ControlPoints.Select(controlPoint =>
                 new
                 {
                     ControlPoint = controlPoint,
                     Deviation = GetDeviation(run, controlPoint, hour)
                 }).OrderByDescending(item => item.Deviation).
-                    Select(item => item.ControlPoint).ToList();
+                    Select(item => item.ControlPoint)];
         }
 
         /// <summary>
@@ -1100,7 +1080,7 @@ namespace VrdoPdg.Model.Services
         /// <param name="excluded">Регулируемый КП</param>
         /// <param name="deviations">Отклонения для второго этапа</param>
         /// <returns>Другие КП в допустимой области</returns>
-        private IReadOnlyList<ControlPoint> GetControlPointsInBounds(
+        private List<ControlPoint> GetControlPointsInBounds(
             RegulationRun run, HourState hourState, ControlPoint excluded,
             out IReadOnlyDictionary<int, double>? deviations)
         {
@@ -1108,7 +1088,7 @@ namespace VrdoPdg.Model.Services
                 ? new Dictionary<int, double>()
                 : null;
 
-            List<ControlPoint> result = new List<ControlPoint>();
+            List<ControlPoint> result = [];
 
             foreach (ControlPoint controlPoint in run.ControlPoints)
             {
@@ -1465,7 +1445,7 @@ namespace VrdoPdg.Model.Services
         private double GetMaxDeviation(RegulationRun run, int hour,
             IEnumerable<int> controlPointIds)
         {
-            HashSet<int> ids = new HashSet<int>(controlPointIds);
+            HashSet<int> ids = [.. controlPointIds];
             double result = 0;
 
             foreach (ControlPoint controlPoint in run.ControlPoints.Where(
@@ -1566,7 +1546,8 @@ namespace VrdoPdg.Model.Services
 
             _protocol.Add(ProtocolTag.Info,
                 "Расчет №" + result.Number + " сохранен в архив",
-                result.StartedAt.ToString("dd.MM.yyyy HH:mm:ss"));
+                result.StartedAt.ToString("dd.MM.yyyy HH:mm:ss",
+                    CultureInfo.CurrentCulture));
         }
 
         /// <summary>
@@ -1576,7 +1557,7 @@ namespace VrdoPdg.Model.Services
         /// <returns>Строка вида «час 7» или «часы 1, 2, 5»</returns>
         private static string FormatHours(IEnumerable<int> hours)
         {
-            List<int> list = hours.Distinct().OrderBy(hour => hour).ToList();
+            List<int> list = [.. hours.Distinct().OrderBy(hour => hour)];
 
             return (list.Count == 1 ? "час " : "часы ") +
                 string.Join(", ", list);

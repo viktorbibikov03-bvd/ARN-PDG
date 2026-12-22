@@ -47,6 +47,8 @@ namespace VrdoPdg.Infrastructure
         public void Write(string path, SmpSmzuDocument source,
             IReadOnlyList<SmpSmzuRecord> addedRecords)
         {
+            ArgumentNullException.ThrowIfNull(source);
+
             IReadOnlyList<string> lines = ComposeLines(source, addedRecords);
             string text = string.Join(source.NewLine, lines) + source.NewLine;
             File.WriteAllText(path, text, source.Encoding);
@@ -64,7 +66,10 @@ namespace VrdoPdg.Infrastructure
         public IReadOnlyList<string> ComposeLines(SmpSmzuDocument source,
             IReadOnlyList<SmpSmzuRecord> addedRecords)
         {
-            List<string> lines = source.Lines.ToList();
+            ArgumentNullException.ThrowIfNull(addedRecords);
+            ArgumentNullException.ThrowIfNull(source);
+
+            List<string> lines = [.. source.Lines];
 
             if (addedRecords.Count == 0)
             {
@@ -72,7 +77,7 @@ namespace VrdoPdg.Infrastructure
             }
 
             while (lines.Count > 0 && SmpSmzuCsvReader.IsBlank(
-                lines[lines.Count - 1]))
+                lines[^1]))
             {
                 lines.RemoveAt(lines.Count - 1);
             }
@@ -97,8 +102,10 @@ namespace VrdoPdg.Infrastructure
         public static string FormatRecord(SmpSmzuRecord record,
             char decimalSeparator)
         {
+            ArgumentNullException.ThrowIfNull(record);
+
             string[] fields =
-            {
+            [
                 record.TypeCode.ToString("00", CultureInfo.InvariantCulture),
                 record.StartHour.ToString(CultureInfo.InvariantCulture),
                 record.EndHour.ToString(CultureInfo.InvariantCulture),
@@ -108,7 +115,7 @@ namespace VrdoPdg.Infrastructure
                 FormatValue(record.Value1, decimalSeparator),
                 FormatValue(record.Value2, decimalSeparator),
                 FormatValue(record.Value3, decimalSeparator)
-            };
+            ];
             return string.Join(SmpSmzuCsvReader.FieldSeparator.ToString(),
                 fields);
         }

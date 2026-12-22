@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
@@ -17,41 +18,65 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Рамка карточки
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly RoundedPanel _frame;
 
         /// <summary>
         /// Значок карточки
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly RoundedPanel _iconBox;
 
         /// <summary>
         /// Изображение значка
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly PictureBox _icon;
 
         /// <summary>
         /// Наименование файла: «Мегаточка» или «Топология сети»
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly Label _titleLabel;
 
         /// <summary>
         /// Расширение файла
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly Label _extensionLabel;
 
         /// <summary>
         /// Имя файла или «Файл не выбран»
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly Label _nameLabel;
 
         /// <summary>
         /// Путь к файлу или статус загрузки
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly Label _statusLabel;
 
         /// <summary>
         /// Кнопка «Выбрать файл» / «Заменить»
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly RoundedButton _chooseButton;
 
         /// <summary>
@@ -108,7 +133,7 @@ namespace VrdoPdg.View.Controls
                 Size = new Size(180, 36),
                 Location = new Point(276, 20),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                Text = "Выбрать файл"
+                Text = UiText.ChooseFile
             };
             UiStyle.ApplyOutlined(_chooseButton, IconFactory.Upload);
             _chooseButton.Click += ChooseButton_Click;
@@ -269,7 +294,7 @@ namespace VrdoPdg.View.Controls
                 _nameLabel.Text = Path.GetFileName(FilePath);
                 _nameLabel.ForeColor = Palette.Text;
                 _statusLabel.Text = "Загружено · " + FilePath;
-                _chooseButton.Text = "Заменить";
+                _chooseButton.Text = UiText.ReplaceFile;
             }
             else
             {
@@ -280,10 +305,10 @@ namespace VrdoPdg.View.Controls
                 _icon.Image = IconFactory.Create(
                     IconFactory.Document, Palette.TextSecondary, 64);
                 _extensionLabel.ForeColor = Palette.TextSecondary;
-                _nameLabel.Text = "Файл не выбран";
+                _nameLabel.Text = UiText.NoFileSelected;
                 _nameLabel.ForeColor = Palette.TextSecondary;
                 _statusLabel.Text = _hintPath;
-                _chooseButton.Text = "Выбрать файл";
+                _chooseButton.Text = UiText.ChooseFile;
             }
         }
 

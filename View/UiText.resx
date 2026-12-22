@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="MainNodeTitle" xml:space="preserve">
+    <value>Основной узел КП</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Save" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="NodeArrow" xml:space="preserve">
+    <value>→</value>
+  </data>
+  <data name="MainNodeSaveHint" xml:space="preserve">
+    <value>Смена основного узла сохраняется сразу.</value>
+  </data>
+  <data name="MegapointNotLoaded" xml:space="preserve">
+    <value>МТ не загружена: СКРМ проверяются по БД, генераторы указаны номером генератора</value>
+  </data>
+  <data name="NoObjectSelected" xml:space="preserve">
+    <value>Объект не выбран</value>
+  </data>
+  <data name="ChangesSaved" xml:space="preserve">
+    <value>Изменения сохранены</value>
+  </data>
+  <data name="NoEntriesOfSelectedType" xml:space="preserve">
+    <value>Нет записей выбранного типа</value>
+  </data>
+  <data name="ProtocolTitle" xml:space="preserve">
+    <value>›_  ПРОТОКОЛ РАСЧЁТА</value>
+  </data>
+  <data name="ExpandAll" xml:space="preserve">
+    <value>Развернуть всё</value>
+  </data>
+  <data name="Clear" xml:space="preserve">
+    <value>Очистить</value>
+  </data>
+  <data name="AllTagsEmpty" xml:space="preserve">
+    <value>Все 0</value>
+  </data>
+  <data name="Stop" xml:space="preserve">
+    <value>Остановить</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Запустить</value>
+  </data>
+  <data name="MandatoryStatesTitle" xml:space="preserve">
+    <value>Обязательные состояния СКРМ</value>
+  </data>
+  <data name="MandatoryStatesHint" xml:space="preserve">
+    <value>Состояние на все 24 часа. Команды состояния smp_smzu.csv имеют приоритет.</value>
+  </data>
+  <data name="MandatoryStatesWindowTitle" xml:space="preserve">
+    <value>СКРМ — обязательные состояния</value>
+  </data>
+  <data name="ToggleAll" xml:space="preserve">
+    <value>Развернуть всё, Свернуть всё</value>
+  </data>
+  <data name="Stopping" xml:space="preserve">
+    <value>Остановка…</value>
+  </data>
+  <data name="ChooseFile" xml:space="preserve">
+    <value>Выбрать файл</value>
+  </data>
+  <data name="ReplaceFile" xml:space="preserve">
+    <value>Заменить</value>
+  </data>
+  <data name="NoFileSelected" xml:space="preserve">
+    <value>Файл не выбран</value>
+  </data>
+  <data name="DeviceTypeHeader" xml:space="preserve">
+    <value>ТИП СКРМ</value>
+  </data>
+  <data name="NodeReactorHeader" xml:space="preserve">
+    <value>УЗЕЛ / РЕАКТОР</value>
+  </data>
+  <data name="DeviceNameHeader" xml:space="preserve">
+    <value>НАИМЕНОВАНИЕ</value>
+  </data>
+  <data name="MandatoryStateHeader" xml:space="preserve">
+    <value>ОБЯЗАТЕЛЬНОЕ СОСТОЯНИЕ</value>
+  </data>
+  <data name="RemoveMandatoryState" xml:space="preserve">
+    <value>Снять обязательное состояние</value>
+  </data>
+  <data name="EmptyElapsedTime" xml:space="preserve">
+    <value>00:00:00</value>
+  </data>
+  <data name="NoControlPoints" xml:space="preserve">
+    <value>В энергосистеме нет контрольных пунктов</value>
+  </data>
+  <data name="TopologyFileFilter" xml:space="preserve">
+    <value>Топология сети (*.csv)|*.csv</value>
+  </data>
+</root>

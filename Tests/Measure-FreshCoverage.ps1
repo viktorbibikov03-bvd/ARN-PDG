@@ -104,7 +104,7 @@ $sourceBefore = Get-SourceSnapshot
 $sourceBefore | Set-Content -LiteralPath (Join-Path $results 'sources.json') -Encoding UTF8
 
 # Both runs use exactly the same newly built binaries and PDB files.
-& dotnet build $project --configuration $Configuration "-p:Platform=$Platform" -t:Rebuild --nologo
+& dotnet build $project --configuration $Configuration "-p:Platform=$Platform" -p:EmitCompilerGeneratedFiles=true -t:Rebuild --nologo
 if ($LASTEXITCODE -ne 0) { throw 'The current test project could not be rebuilt.' }
 
 Invoke-TestRun 'managed' 'TestCategory!=BarsCom' $settings

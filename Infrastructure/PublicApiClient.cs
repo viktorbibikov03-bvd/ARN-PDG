@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Net;
@@ -36,7 +37,7 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Защита обновления токена от параллельных запросов.
         /// </summary>
-        private readonly SemaphoreSlim _tokenLock = new SemaphoreSlim(1);
+        private readonly SemaphoreSlim _tokenLock = new(1);
 
         /// <summary>
         /// Последний полученный токен доступа.
@@ -55,14 +56,29 @@ namespace VrdoPdg.Infrastructure
         /// <param name="settings">Настройки Public API из
         /// appsettings.json</param>
         public PublicApiClient(PublicApiSettings settings)
-            : this(settings, new HttpClient(new HttpClientHandler
+        {
+            ArgumentNullException.ThrowIfNull(settings);
+            settings.ValidateConnection();
+            HttpClient authentication = CreateHttpClient(true);
+            HttpClient? api = null;
+
+            try
             {
-                UseDefaultCredentials = true,
-                AllowAutoRedirect = false
-            }), new HttpClient(new HttpClientHandler
+                api = CreateHttpClient(false);
+                authentication.Timeout = TimeSpan.FromSeconds(
+                    settings.TimeoutSeconds);
+                api.Timeout = authentication.Timeout;
+                _settings = settings;
+                _authentication = authentication;
+                _api = api;
+            }
+            catch
             {
-                AllowAutoRedirect = false
-            })) { }
+                api?.Dispose();
+                authentication.Dispose();
+                throw;
+            }
+        }
 
         /// <summary>
         /// Создает клиент с подменяемым транспортом для проверки HTTP.
@@ -75,6 +91,10 @@ namespace VrdoPdg.Infrastructure
         public PublicApiClient(PublicApiSettings settings,
             HttpClient authentication, HttpClient api)
         {
+            ArgumentNullException.ThrowIfNull(settings);
+            ArgumentNullException.ThrowIfNull(authentication);
+            ArgumentNullException.ThrowIfNull(api);
+
             settings.ValidateConnection();
             _settings = settings;
             _authentication = authentication;
@@ -82,6 +102,33 @@ namespace VrdoPdg.Infrastructure
             _authentication.Timeout = TimeSpan.FromSeconds(
                 settings.TimeoutSeconds);
             _api.Timeout = _authentication.Timeout;
+        }
+
+        /// <summary>
+        /// Создает HTTP-транспорт с проверкой отзыва сертификатов
+        /// </summary>
+        /// <param name="useDefaultCredentials">Использовать учетную запись
+        /// Windows для получения токена</param>
+        /// <returns>Клиент, владеющий своим обработчиком HTTP</returns>
+        [SuppressMessage("Reliability", "CA2000",
+            Justification = "Обработчиком владеет HttpClient; при отказе " +
+                "создания он освобождается в catch.")]
+        private static HttpClient CreateHttpClient(bool useDefaultCredentials)
+        {
+            HttpClientHandler handler = new();
+
+            try
+            {
+                handler.UseDefaultCredentials = useDefaultCredentials;
+                handler.AllowAutoRedirect = false;
+                handler.CheckCertificateRevocationList = true;
+                return new HttpClient(handler, disposeHandler: true);
+            }
+            catch
+            {
+                handler.Dispose();
+                throw;
+            }
         }
 
         /// <summary>
@@ -158,7 +205,8 @@ namespace VrdoPdg.Infrastructure
                 }
 
                 using HttpResponseMessage response =
-                    await _authentication.PostAsync(_settings.TokenUrl, null).
+                    await _authentication.PostAsync(
+                        new Uri(_settings.TokenUrl, UriKind.RelativeOrAbsolute), null).
                         ConfigureAwait(false);
 
                 RequireSuccess(response, "Windows-аутентификация API");

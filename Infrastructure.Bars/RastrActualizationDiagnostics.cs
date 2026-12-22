@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Threading;
 using ASTRALib;
 using VrdoPdg.Model;
 
@@ -25,12 +27,12 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Последние сообщения вычислителя без записи на диск
         /// </summary>
-        private readonly Queue<string> _messages = new Queue<string>();
+        private readonly Queue<string> _messages = new();
 
         /// <summary>
         /// Защита очереди от одновременных обратных вызовов COM
         /// </summary>
-        private readonly object _sync = new object ();
+        private readonly Lock _sync = new();
 
         /// <summary>
         /// Обработчик структурированных сообщений вычислителя
@@ -66,12 +68,15 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Настройка передачи сообщений Rastr до создания подписки
         /// </summary>
-        private int _oldLogEnable;
+        private readonly int _oldLogEnable;
 
         /// <summary>
         /// Подключает сбор сообщений только на время актуализации
         /// </summary>
         /// <param name="rastr">Объект Rastr из рабочего STA-потока</param>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Сбой диагностики COM не должен прерывать " +
+                "расчет или скрывать исходную ошибку.")]
         internal RastrActualizationDiagnostics(IRastr rastr)
         {
             _rastr = rastr;
@@ -147,6 +152,9 @@ namespace VrdoPdg.Infrastructure.Bars
         /// Снимает подписки и восстанавливает настройку сообщений Rastr.
         /// Ошибка очистки не должна скрывать исходную ошибку расчета.
         /// </summary>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Сбой диагностики COM не должен прерывать " +
+                "расчет или скрывать исходную ошибку.")]
         public void Dispose()
         {
             try

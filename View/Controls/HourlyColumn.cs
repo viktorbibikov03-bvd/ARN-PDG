@@ -1,3 +1,4 @@
+using System.Globalization;
 using VrdoPdg.View.Layout;
 using VrdoPdg.Model.Storage;
 
@@ -7,37 +8,31 @@ namespace VrdoPdg.View.Controls
     /// Столбец таблицы по часам: столбец «Час» или столбец значения КП из
     /// схемы таблиц
     /// </summary>
-    internal sealed class HourlyColumn
+    /// <remarks>
+    /// Создает столбец
+    /// </remarks>
+    /// <param name="controlPoint">КП; <c>null</c> для столбца «Час»</param>
+    /// <param name="group">Раздел КП; <c>null</c> для столбца «Час»</param>
+    /// <param name="source">Столбец схемы таблиц; <c>null</c> для
+    /// столбца «Час»</param>
+    internal sealed class HourlyColumn(HourlyLayoutControlPoint? controlPoint,
+        HourlyLayoutGroup? group, HourlyLayoutColumn? source)
     {
-        /// <summary>
-        /// Создает столбец
-        /// </summary>
-        /// <param name="controlPoint">КП; <c>null</c> для столбца «Час»</param>
-        /// <param name="group">Раздел КП; <c>null</c> для столбца «Час»</param>
-        /// <param name="source">Столбец схемы таблиц; <c>null</c> для
-        /// столбца «Час»</param>
-        public HourlyColumn(HourlyLayoutControlPoint? controlPoint,
-            HourlyLayoutGroup? group, HourlyLayoutColumn? source)
-        {
-            ControlPoint = controlPoint;
-            Group = group;
-            Source = source;
-        }
 
         /// <summary>
         /// КП; <c>null</c> для столбца «Час»
         /// </summary>
-        public HourlyLayoutControlPoint? ControlPoint { get; }
+        public HourlyLayoutControlPoint? ControlPoint { get; } = controlPoint;
 
         /// <summary>
         /// Раздел КП; <c>null</c> для столбца «Час»
         /// </summary>
-        public HourlyLayoutGroup? Group { get; }
+        public HourlyLayoutGroup? Group { get; } = group;
 
         /// <summary>
         /// Столбец схемы таблиц; <c>null</c> для столбца «Час»
         /// </summary>
-        public HourlyLayoutColumn? Source { get; }
+        public HourlyLayoutColumn? Source { get; } = source;
 
         /// <summary>
         /// Признак столбца «Час»
@@ -52,7 +47,7 @@ namespace VrdoPdg.View.Controls
         public string NumberText => Source == null ||
             Source.Kind == HourlyLayoutColumnKind.ReactivePower
                 ? string.Empty
-                : Source.Number.ToString();
+                : Source.Number.ToString(CultureInfo.CurrentCulture);
 
         /// <summary>
         /// Подсказка к столбцу: КП, раздел и объект МТ
@@ -71,30 +66,30 @@ namespace VrdoPdg.View.Controls
                 switch (Source.Kind)
                 {
                     case HourlyLayoutColumnKind.BusVoltage:
-                    {
-                        return prefix + "напряжение узла " +
-                            Source.Number + " (vras)";
-                    }
+                        {
+                            return prefix + "напряжение узла " +
+                                Source.Number + " (vras)";
+                        }
                     case HourlyLayoutColumnKind.SetVoltage:
-                    {
-                        return prefix + "заданное напряжение узла " +
-                            Source.Number + " (vzd)";
-                    }
+                        {
+                            return prefix + "заданное напряжение узла " +
+                                Source.Number + " (vzd)";
+                        }
                     case HourlyLayoutColumnKind.ReactivePower:
-                    {
-                        return prefix + "загрузка узла " +
-                            Source.Number + " (qmin), Мвар";
-                    }
+                        {
+                            return prefix + "загрузка узла " +
+                                Source.Number + " (qmin), Мвар";
+                        }
                     case HourlyLayoutColumnKind.Reactor:
-                    {
-                        return prefix + "реактор " + Source.Number;
-                    }
+                        {
+                            return prefix + "реактор " + Source.Number;
+                        }
                     default:
-                    {
-                        return prefix +
-                            "заданное напряжение генератора, узел " +
-                            Source.Number + " (vzd)";
-                    }
+                        {
+                            return prefix +
+                                "заданное напряжение генератора, узел " +
+                                Source.Number + " (vzd)";
+                        }
                 }
             }
         }

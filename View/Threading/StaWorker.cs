@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Concurrent;
+using System.Diagnostics.CodeAnalysis;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -44,6 +45,9 @@ namespace VrdoPdg.View.Threading
         /// <typeparam name="T">Тип результата</typeparam>
         /// <param name="function">Функция</param>
         /// <returns>Задача с результатом функции</returns>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Исключение передается вызывающему коду через " +
+                "TaskCompletionSource.")]
         public Task<T> Run<T>(Func<T> function)
         {
             TaskCompletionSource<T> completion = new(

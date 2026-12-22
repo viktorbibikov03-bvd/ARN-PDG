@@ -71,7 +71,7 @@ namespace VrdoPdg.Model.Services
             Schedule = schedule;
             InitialRegime = initialRegime;
             LoadedAt = loadedAt;
-            _deviceList = devices.ToList();
+            _deviceList = [.. devices];
             _devices = devices.ToDictionary(device => device.Id);
             _generatorNodes = new Dictionary<int, int>(generatorNodes);
             FixedDeviceHours = new HashSet<(int DeviceId, int Hour)>(
@@ -80,7 +80,7 @@ namespace VrdoPdg.Model.Services
             SmpVzdPath = smpVzdPath;
             SmpVzdDocument = smpVzdDocument;
             HashSet<(int NodeNumber, int Hour)> fixedNodeHours =
-                new HashSet<(int NodeNumber, int Hour)>();
+                [];
 
             if (smpVzdDocument != null)
             {
@@ -215,11 +215,10 @@ namespace VrdoPdg.Model.Services
         /// если генератор не найден в МТ</returns>
         public int? GetGeneratorNode(int deviceId)
         {
-            int nodeNumber;
 
-            return _generatorNodes.TryGetValue(deviceId, out nodeNumber)
+            return _generatorNodes.TryGetValue(deviceId, out int nodeNumber)
                 ? nodeNumber
-                : (int? )null;
+                : (int?)null;
         }
 
         /// <summary>
@@ -232,7 +231,7 @@ namespace VrdoPdg.Model.Services
         /// <returns>СКРМ, которых не было в справочнике сеанса</returns>
         public IReadOnlyList<Device> AddDevices(IEnumerable<Device> devices)
         {
-            List<Device> added = new List<Device>();
+            List<Device> added = [];
 
             foreach (Device device in devices.Where(item =>
                 !_devices.ContainsKey(item.Id)))

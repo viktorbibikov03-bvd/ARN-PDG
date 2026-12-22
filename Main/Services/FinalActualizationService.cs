@@ -13,55 +13,46 @@ namespace VrdoPdg.Model.Services
     /// Запуск штатного макроса после ВРДО и чтение сохраненной МТ.
     /// Вызывается в рабочем STA-потоке Rastr
     /// </summary>
-    public sealed class FinalActualizationService
+    /// <remarks>
+    /// Создает сервис итоговой актуализации
+    /// </remarks>
+    /// <param name="adapter">Адаптер взаимодействия с ПО «Барс»</param>
+    /// <param name="writer">Модуль записи команд ВРДО в CSV,
+    /// который читает макрос</param>
+    /// <param name="protocol">Протокол</param>
+    /// <param name="observed">Объекты итоговых таблиц</param>
+    public sealed class FinalActualizationService(IRastrAdapter adapter,
+        ISmpSmzuCsvWriter writer, CalculationProtocol protocol,
+        ObservedObjects observed)
     {
         /// <summary>
         /// Адаптер открытия МТ, запуска макроса и чтения расчетных значений
         /// </summary>
-        private readonly IRastrAdapter _adapter;
-
-        /// <summary>
-        /// Сервис формирования списка принятых воздействий без записи CSV
-        /// </summary>
-        private readonly ResultExportService _export;
-
-        /// <summary>
-        /// Записывает рабочий CSV перед запуском штатного макроса
-        /// </summary>
-        private readonly ISmpSmzuCsvWriter _writer;
+        private readonly IRastrAdapter _adapter = adapter
+            ?? throw new ArgumentNullException(nameof(adapter));
 
         /// <summary>
         /// Протокол текущего расчета, отображаемый в интерфейсе
         /// </summary>
-        private readonly CalculationProtocol _protocol;
+        private readonly CalculationProtocol _protocol = protocol
+            ?? throw new ArgumentNullException(nameof(protocol));
 
         /// <summary>
         /// Набор наблюдаемых узлов и реакторов итоговых таблиц
         /// </summary>
-        private readonly ObservedObjects _observed;
+        private readonly ObservedObjects _observed = observed
+            ?? throw new ArgumentNullException(nameof(observed));
 
         /// <summary>
-        /// Создает сервис итоговой актуализации
+        /// Записывает рабочий CSV перед запуском штатного макроса
         /// </summary>
-        /// <param name="adapter">Адаптер взаимодействия с ПО «Барс»</param>
-        /// <param name="writer">Модуль записи команд ВРДО в CSV,
-        /// который читает макрос</param>
-        /// <param name="protocol">Протокол</param>
-        /// <param name="observed">Объекты итоговых таблиц</param>
-        public FinalActualizationService(IRastrAdapter adapter,
-            ISmpSmzuCsvWriter writer, CalculationProtocol protocol,
-            ObservedObjects observed)
-        {
-            _adapter = adapter
-                ?? throw new ArgumentNullException(nameof(adapter));
-            _protocol = protocol
-                ?? throw new ArgumentNullException(nameof(protocol));
-            _observed = observed
-                ?? throw new ArgumentNullException(nameof(observed));
-            _writer = writer
-                ?? throw new ArgumentNullException(nameof(writer));
-            _export = new ResultExportService(writer, protocol);
-        }
+        private readonly ISmpSmzuCsvWriter _writer = writer
+            ?? throw new ArgumentNullException(nameof(writer));
+
+        /// <summary>
+        /// Сервис формирования списка принятых воздействий без записи CSV
+        /// </summary>
+        private readonly ResultExportService _export = new(writer, protocol);
 
         /// <summary>
         /// Запускает макрос, читает 24 часа его МТ и проверяет графики
@@ -81,6 +72,8 @@ namespace VrdoPdg.Model.Services
             CancellationToken cancellationToken,
             IReadOnlyList<MandatoryDeviceState>? mandatoryStates = null)
         {
+            ArgumentNullException.ThrowIfNull(session);
+
             cancellationToken.ThrowIfCancellationRequested();
             ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
                 "Начало итоговой актуализации МТ",
@@ -89,7 +82,7 @@ namespace VrdoPdg.Model.Services
             {
                 var provisional = new CalculationResult(0, DateTime.Now,
                     DateTime.Now, session, regulated,
-                    Array.Empty<UnresolvedViolation>(),
+                    [],
                     mandatoryStates: mandatoryStates);
 
                 IReadOnlyList<SmpSmzuRecord> changes =
@@ -138,7 +131,7 @@ namespace VrdoPdg.Model.Services
                         session.FixedDeviceHours, _observed, actual);
 
                     var required = (mandatoryStates
-                        ?? Array.Empty<MandatoryDeviceState>()).Where(state =>
+                        ?? []).Where(state =>
                             state.Hour == hour).ToArray();
 
                     CheckMandatoryStates(actual, required, hour);

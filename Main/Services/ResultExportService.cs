@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using VrdoPdg.Model.Entities;
@@ -13,7 +14,13 @@ namespace VrdoPdg.Model.Services
     /// Сервис сохранения результатов: формирует записи об изменении состояния
     /// и загрузки СКРМ согласно инструкции и дополняет ими файл smp_smzu.csv
     /// </summary>
-    public sealed class ResultExportService
+    /// <remarks>
+    /// Создает сервис сохранения результатов
+    /// </remarks>
+    /// <param name="writer">Модуль формирования файла smp_smzu.csv</param>
+    /// <param name="protocol">Протокол расчета</param>
+    public sealed class ResultExportService(ISmpSmzuCsvWriter writer,
+        CalculationProtocol protocol)
     {
         /// <summary>
         /// Точность сравнения значений режима до и после расчета
@@ -23,26 +30,14 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Модуль формирования файла smp_smzu.csv
         /// </summary>
-        private readonly ISmpSmzuCsvWriter _writer;
+        private readonly ISmpSmzuCsvWriter _writer = writer
+            ?? throw new ArgumentNullException(nameof(writer));
 
         /// <summary>
         /// Протокол расчета
         /// </summary>
-        private readonly CalculationProtocol _protocol;
-
-        /// <summary>
-        /// Создает сервис сохранения результатов
-        /// </summary>
-        /// <param name="writer">Модуль формирования файла smp_smzu.csv</param>
-        /// <param name="protocol">Протокол расчета</param>
-        public ResultExportService(ISmpSmzuCsvWriter writer,
-            CalculationProtocol protocol)
-        {
-            _writer = writer
-                ?? throw new ArgumentNullException(nameof(writer));
-            _protocol = protocol
-                ?? throw new ArgumentNullException(nameof(protocol));
-        }
+        private readonly CalculationProtocol _protocol = protocol
+            ?? throw new ArgumentNullException(nameof(protocol));
 
         /// <summary>
         /// Возвращает путь сохранения результатов по умолчанию: путь к
@@ -53,6 +48,8 @@ namespace VrdoPdg.Model.Services
         /// <returns>Путь к файлу</returns>
         public static string GetDefaultPath(CalculationResult result)
         {
+            ArgumentNullException.ThrowIfNull(result);
+
             return result.Session.SmpSmzuPath;
         }
 
@@ -67,10 +64,7 @@ namespace VrdoPdg.Model.Services
         /// <exception cref="DataFileException">Нет доступа к файлу</exception>
         public int Export(CalculationResult result, string path)
         {
-            if (result == null)
-            {
-                throw new ArgumentNullException(nameof(result));
-            }
+            ArgumentNullException.ThrowIfNull(result);
 
             IReadOnlyList<SmpSmzuRecord> records = CreateRecords(result);
 
@@ -78,10 +72,10 @@ namespace VrdoPdg.Model.Services
             {
                 _writer.Write(path, result.Session.SmpSmzuDocument, records);
             }
-            catch (Exception exception)when (exception is IOException ||
+            catch (Exception exception) when (exception is IOException ||
                 exception is UnauthorizedAccessException)
             {
-                DataFileException error = new DataFileException(
+                DataFileException error = new(
                     DataFileError.AccessDenied, path, exception.Message,
                     exception);
 
@@ -107,15 +101,15 @@ namespace VrdoPdg.Model.Services
         /// <returns>Записи об изменении управляемых СКРМ (код 03),
         /// коммутируемых СКРМ (код 20) и заданного напряжения генераторов и
         /// управляемых СКРМ (код 01)</returns>
+        [SuppressMessage("Performance", "CA1822",
+            Justification = "Сохраняется публичный метод экземпляра " +
+                "используемого прикладного модуля.")]
         public IReadOnlyList<SmpSmzuRecord> CreateRecords(
             CalculationResult result)
         {
-            if (result == null)
-            {
-                throw new ArgumentNullException(nameof(result));
-            }
+            ArgumentNullException.ThrowIfNull(result);
 
-            List<SmpSmzuRecord> records = new List<SmpSmzuRecord>();
+            List<SmpSmzuRecord> records = [];
             IEnumerable<Device> devices = result.Session.Devices.OrderBy(
                 device => device.Type).ThenBy(device => device.Number);
 
@@ -128,14 +122,14 @@ namespace VrdoPdg.Model.Services
                     continue;
                 }
 
-                double? [] values =
-                    new double? [RegimeSnapshot.HourCount + 1];
-                double? [] secondValues =
-                    new double? [RegimeSnapshot.HourCount + 1];
-                double? [] voltageValues =
-                    new double? [RegimeSnapshot.HourCount + 1];
-                double? [] voltageSecondValues =
-                    new double? [RegimeSnapshot.HourCount + 1];
+                double?[] values =
+                    new double?[RegimeSnapshot.HourCount + 1];
+                double?[] secondValues =
+                    new double?[RegimeSnapshot.HourCount + 1];
+                double?[] voltageValues =
+                    new double?[RegimeSnapshot.HourCount + 1];
+                double?[] voltageSecondValues =
+                    new double?[RegimeSnapshot.HourCount + 1];
 
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
                 {
@@ -177,12 +171,12 @@ namespace VrdoPdg.Model.Services
 
             AddMandatoryRecords(records, result.MandatoryStates);
 
-            return records.GroupBy(record => new
+            return [.. records.GroupBy(record => new
             {
                 record.TypeCode,
                 record.StartHour, record.EndHour, record.Address1,
                 record.Value1, record.Value2
-            }).Select(group => group.First()).ToList();
+            }).Select(group => group.First())];
         }
 
         /// <summary>Добавляет команды обязательных положений БД, не дублируя команды CSV.</summary>
@@ -193,9 +187,9 @@ namespace VrdoPdg.Model.Services
                 !s.FromCsv).GroupBy(s => s.Device.Id))
             {
                 var device = group.First().Device;
-                double? [] positions =
-                    new double? [RegimeSnapshot.HourCount + 1];
-                double? [] zeros = new double? [RegimeSnapshot.HourCount + 1];
+                double?[] positions =
+                    new double?[RegimeSnapshot.HourCount + 1];
+                double?[] zeros = new double?[RegimeSnapshot.HourCount + 1];
 
                 foreach (var state in group)
                 {
@@ -236,17 +230,17 @@ namespace VrdoPdg.Model.Services
             switch (type)
             {
                 case DeviceType.Controlled:
-                {
-                    return SmpSmzuRecordType.NodeReactivePowerLimits;
-                }
+                    {
+                        return SmpSmzuRecordType.NodeReactivePowerLimits;
+                    }
                 case DeviceType.Switched:
-                {
-                    return SmpSmzuRecordType.Reactor;
-                }
+                    {
+                        return SmpSmzuRecordType.Reactor;
+                    }
                 default:
-                {
-                    return SmpSmzuRecordType.NodeVoltage;
-                }
+                    {
+                        return SmpSmzuRecordType.NodeVoltage;
+                    }
             }
         }
 
@@ -260,46 +254,46 @@ namespace VrdoPdg.Model.Services
         /// <param name="values">Значения 1 по часам</param>
         /// <param name="secondValues">Значения 2 по часам</param>
         private static void SetChangedValues(DeviceType type,
-            DeviceMode before, DeviceMode after, int hour, double? [] values,
-            double? [] secondValues)
+            DeviceMode before, DeviceMode after, int hour, double?[] values,
+            double?[] secondValues)
         {
             switch (type)
             {
                 case DeviceType.Controlled:
-                {
-                    if (!AreEqual(before.MaxReactivePower,
-                        after.MaxReactivePower) ||
-                        !AreEqual(before.MinReactivePower,
-                        after.MinReactivePower))
                     {
-                        values[hour] = Round(after.MaxReactivePower);
-                        secondValues[hour] = Round(after.MinReactivePower);
-                    }
+                        if (!AreEqual(before.MaxReactivePower,
+                            after.MaxReactivePower) ||
+                            !AreEqual(before.MinReactivePower,
+                            after.MinReactivePower))
+                        {
+                            values[hour] = Round(after.MaxReactivePower);
+                            secondValues[hour] = Round(after.MinReactivePower);
+                        }
 
-                    break;
-                }
+                        break;
+                    }
                 case DeviceType.Switched:
-                {
-                    if (before.IsOn != after.IsOn)
                     {
-                        values[hour] = after.IsOn
-                            ? 1
-                            : 0;
-                        secondValues[hour] = 0;
-                    }
+                        if (before.IsOn != after.IsOn)
+                        {
+                            values[hour] = after.IsOn
+                                ? 1
+                                : 0;
+                            secondValues[hour] = 0;
+                        }
 
-                    break;
-                }
+                        break;
+                    }
                 default:
-                {
-                    if (!AreEqual(before.SetVoltage, after.SetVoltage))
                     {
-                        values[hour] = Round(after.SetVoltage);
-                        secondValues[hour] = 0;
-                    }
+                        if (!AreEqual(before.SetVoltage, after.SetVoltage))
+                        {
+                            values[hour] = Round(after.SetVoltage);
+                            secondValues[hour] = 0;
+                        }
 
-                    break;
-                }
+                        break;
+                    }
             }
         }
 
@@ -312,8 +306,8 @@ namespace VrdoPdg.Model.Services
         /// <param name="values">Значения 1 по часам</param>
         /// <param name="secondValues">Значения 2 по часам</param>
         private static void AddRecords(List<SmpSmzuRecord> records,
-            SmpSmzuRecordType type, int address, double? [] values,
-            double? [] secondValues)
+            SmpSmzuRecordType type, int address, double?[] values,
+            double?[] secondValues)
         {
             int hour = 1;
 
@@ -368,7 +362,7 @@ namespace VrdoPdg.Model.Services
         {
             return value.HasValue
                 ? Math.Round(value.Value, ComparisonDigits)
-                : (double? )null;
+                : (double?)null;
         }
     }
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using VrdoPdg.Model.Regime;
 using VrdoPdg.Model.Entities;
+using System.Threading;
 
 namespace VrdoPdg.Model.Services
 {
@@ -15,13 +16,13 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Объект синхронизации доступа к архиву
         /// </summary>
-        private readonly object _syncRoot = new object ();
+        private readonly Lock _syncRoot = new();
 
         /// <summary>
         /// Завершенные расчеты в порядке выполнения
         /// </summary>
         private readonly List<CalculationResult> _results =
-            new List<CalculationResult>();
+            [];
 
         /// <summary>
         /// Возвращает завершенные расчеты в порядке выполнения
@@ -31,7 +32,7 @@ namespace VrdoPdg.Model.Services
         {
             lock (_syncRoot)
             {
-                return _results.ToList();
+                return _results.GetRange(0, _results.Count);
             }
         }
 
@@ -63,7 +64,7 @@ namespace VrdoPdg.Model.Services
         {
             lock (_syncRoot)
             {
-                CalculationResult result = new CalculationResult(
+                CalculationResult result = new(
                     _results.Count + 1, startedAt, finishedAt, session, after,
                     unresolvedViolations, regulationAfter,
                     actualizedMegapointPath, actualizationCsvPath,

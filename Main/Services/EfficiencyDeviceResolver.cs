@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using VrdoPdg.Model.Entities;
 using VrdoPdg.Model.Regime;
@@ -14,7 +15,14 @@ namespace VrdoPdg.Model.Services
     /// в БД при сохранении. Если МТ не загружена, СКРМ проверяются по БД, а
     /// генераторы указываются номером генератора
     /// </summary>
-    public sealed class EfficiencyDeviceResolver
+    /// <remarks>
+    /// Создает сопоставление строк таблицы со СКРМ
+    /// </remarks>
+    /// <param name="devices">Справочник СКРМ из БД</param>
+    /// <param name="catalog">Перечень объектов загруженной МТ;
+    /// <c>null</c> — МТ не загружена</param>
+    public sealed class EfficiencyDeviceResolver(IReadOnlyList<Device> devices,
+        MegapointCatalog? catalog)
     {
         /// <summary>
         /// Признак вида «БСК» в наименовании коммутируемого СКРМ МТ
@@ -22,34 +30,20 @@ namespace VrdoPdg.Model.Services
         private const string CapacitorBankMarker = "БСК";
 
         /// <summary>
-        /// СКРМ из БД по коду
-        /// </summary>
-        private readonly Dictionary<int, Device> _devicesById;
-
-        /// <summary>
         /// СКРМ из БД
         /// </summary>
-        private readonly IReadOnlyList<Device> _devices;
+        private readonly IReadOnlyList<Device> _devices = devices ?? throw new ArgumentNullException(
+                nameof(devices));
+
+        /// <summary>
+        /// СКРМ из БД по коду
+        /// </summary>
+        private readonly Dictionary<int, Device> _devicesById = devices.ToDictionary(device => device.Id);
 
         /// <summary>
         /// Перечень объектов загруженной МТ; <c>null</c> — МТ не загружена
         /// </summary>
-        private readonly MegapointCatalog? _catalog;
-
-        /// <summary>
-        /// Создает сопоставление строк таблицы со СКРМ
-        /// </summary>
-        /// <param name="devices">Справочник СКРМ из БД</param>
-        /// <param name="catalog">Перечень объектов загруженной МТ;
-        /// <c>null</c> — МТ не загружена</param>
-        public EfficiencyDeviceResolver(IReadOnlyList<Device> devices,
-            MegapointCatalog? catalog)
-        {
-            _devices = devices ?? throw new ArgumentNullException(
-                nameof(devices));
-            _devicesById = devices.ToDictionary(device => device.Id);
-            _catalog = catalog;
-        }
+        private readonly MegapointCatalog? _catalog = catalog;
 
         /// <summary>
         /// Признак загруженной МТ: СКРМ проверяются по МТ, генераторы
@@ -74,6 +68,8 @@ namespace VrdoPdg.Model.Services
         /// — номер генератора</returns>
         public int GetDisplayNumber(Device device)
         {
+            ArgumentNullException.ThrowIfNull(device);
+
             if (device.Type != DeviceType.Generator || _catalog == null)
             {
                 return device.Number;
@@ -91,6 +87,8 @@ namespace VrdoPdg.Model.Services
         /// <returns>Строка таблицы</returns>
         public EfficiencyRow CreateRow(int? priority, Device device)
         {
+            ArgumentNullException.ThrowIfNull(device);
+
             return new EfficiencyRow(priority, device.Type,
                 GetDisplayNumber(device), device.Id);
         }
@@ -103,9 +101,10 @@ namespace VrdoPdg.Model.Services
         /// если СКРМ не найдено</returns>
         public string GetName(EfficiencyRow row)
         {
-            string? error;
-            IReadOnlyList<EfficiencyDeviceMatch> candidates =
-                GetCandidates(row, out error);
+            ArgumentNullException.ThrowIfNull(row);
+
+            List<EfficiencyDeviceMatch> candidates =
+                GetCandidates(row, out _);
 
             return candidates.Count == 0
                 ? string.Empty
@@ -121,14 +120,21 @@ namespace VrdoPdg.Model.Services
         /// <param name="errors">Ошибки сопоставления</param>
         /// <returns>СКРМ по индексу строки; <c>null</c> для строк с ошибкой
         /// или без номера</returns>
+        [SuppressMessage("Design", "CA1002",
+            Justification = "Параметр заполняет список ошибок вызывающей " +
+                "стороны; сохраняется публичная сигнатура " +
+                "метода.")]
         public IReadOnlyList<EfficiencyDeviceMatch?> Resolve(
             IReadOnlyList<EfficiencyRow> rows,
             List<(int RowIndex, string Message)> errors)
         {
+            ArgumentNullException.ThrowIfNull(errors);
+            ArgumentNullException.ThrowIfNull(rows);
+
             List<EfficiencyDeviceMatch?> result =
-                new List<EfficiencyDeviceMatch?>();
+                [];
             Dictionary<(DeviceType Type, int Number), int> usedRows =
-                new Dictionary<(DeviceType Type, int Number), int>();
+                [];
 
             for (int index = 0; index < rows.Count; index++)
             {
@@ -140,9 +146,8 @@ namespace VrdoPdg.Model.Services
                     continue;
                 }
 
-                string? error;
-                IReadOnlyList<EfficiencyDeviceMatch> candidates =
-                    GetCandidates(row, out error);
+                List<EfficiencyDeviceMatch> candidates =
+                    GetCandidates(row, out string? error);
 
                 if (candidates.Count == 0)
                 {
@@ -182,8 +187,7 @@ namespace VrdoPdg.Model.Services
         /// иначе «Реактор»</returns>
         private static SwitchedDeviceKind GetSwitchedKind(string name)
         {
-            return name.IndexOf(CapacitorBankMarker,
-                StringComparison.OrdinalIgnoreCase) >= 0
+            return name.Contains(CapacitorBankMarker, StringComparison.OrdinalIgnoreCase)
                     ? SwitchedDeviceKind.CapacitorBank
                     : SwitchedDeviceKind.Reactor;
         }
@@ -196,12 +200,12 @@ namespace VrdoPdg.Model.Services
         /// <param name="row">Строка таблицы</param>
         /// <param name="error">Описание ошибки, если СКРМ не найдено</param>
         /// <returns>СКРМ, которые могут соответствовать строке</returns>
-        private IReadOnlyList<EfficiencyDeviceMatch> GetCandidates(
+        private List<EfficiencyDeviceMatch> GetCandidates(
             EfficiencyRow row, out string? error)
         {
             error = null;
             List<EfficiencyDeviceMatch> result =
-                new List<EfficiencyDeviceMatch>();
+                [];
 
             if (!row.DeviceNumber.HasValue)
             {
@@ -209,10 +213,9 @@ namespace VrdoPdg.Model.Services
             }
 
             int number = row.DeviceNumber.Value;
-            Device? own;
 
             if (row.DeviceId.HasValue && _devicesById.TryGetValue(
-                row.DeviceId.Value, out own) && own.Type == row.DeviceType
+                row.DeviceId.Value, out Device? own) && own.Type == row.DeviceType
                 && GetDisplayNumber(own) == number && IsInMegapoint(own))
             {
                 result.Add(new EfficiencyDeviceMatch(own));
@@ -221,27 +224,27 @@ namespace VrdoPdg.Model.Services
             switch (row.DeviceType)
             {
                 case DeviceType.Controlled:
-                {
-                    AddNumberedCandidates(result, DeviceType.Controlled,
-                        number, _catalog?.GetNodeName(number));
-                    error = "Узел " + number + " не найден в " + SourceName;
-                    break;
-                }
+                    {
+                        AddNumberedCandidates(result, DeviceType.Controlled,
+                            number, _catalog?.GetNodeName(number));
+                        error = "Узел " + number + " не найден в " + SourceName;
+                        break;
+                    }
                 case DeviceType.Switched:
-                {
-                    AddNumberedCandidates(result, DeviceType.Switched,
-                        number, _catalog?.GetReactorName(number));
-                    error = "Реактор " + number + " не найден в " + SourceName;
-                    break;
-                }
+                    {
+                        AddNumberedCandidates(result, DeviceType.Switched,
+                            number, _catalog?.GetReactorName(number));
+                        error = "Реактор " + number + " не найден в " + SourceName;
+                        break;
+                    }
                 default:
-                {
-                    AddGeneratorCandidates(result, number);
-                    error = _catalog == null
-                        ? "Генератор " + number + " не найден в БД"
-                        : "Генератор в узле " + number + " не найден в МТ";
-                    break;
-                }
+                    {
+                        AddGeneratorCandidates(result, number);
+                        error = _catalog == null
+                            ? "Генератор " + number + " не найден в БД"
+                            : "Генератор в узле " + number + " не найден в МТ";
+                        break;
+                    }
             }
 
             if (result.Count > 0)
@@ -285,7 +288,7 @@ namespace VrdoPdg.Model.Services
 
                 SwitchedDeviceKind? kind = type == DeviceType.Switched
                     ? GetSwitchedKind(name)
-                    : (SwitchedDeviceKind? )null;
+                    : (SwitchedDeviceKind?)null;
 
                 AddUnique(result, new EfficiencyDeviceMatch(type, number,
                     name, kind));
@@ -364,17 +367,17 @@ namespace VrdoPdg.Model.Services
             switch (device.Type)
             {
                 case DeviceType.Controlled:
-                {
-                    return _catalog.GetNodeName(device.Number) != null;
-                }
+                    {
+                        return _catalog.GetNodeName(device.Number) != null;
+                    }
                 case DeviceType.Switched:
-                {
-                    return _catalog.GetReactorName(device.Number) != null;
-                }
+                    {
+                        return _catalog.GetReactorName(device.Number) != null;
+                    }
                 default:
-                {
-                    return _catalog.GetGenerator(device.Number) != null;
-                }
+                    {
+                        return _catalog.GetGenerator(device.Number) != null;
+                    }
             }
         }
 

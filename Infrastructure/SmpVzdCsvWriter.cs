@@ -13,12 +13,14 @@ namespace VrdoPdg.Infrastructure
     /// Сохраняет принятое задание генератора в существующем smp_vzd.csv.
     /// Меняет только его узел и час, сохраняя остальные поля и кодировку
     /// </summary>
-    public sealed class SmpVzdCsvWriter : ISmpVzdCsvWriter
+    public sealed partial class SmpVzdCsvWriter : ISmpVzdCsvWriter
     {
         /// <inheritdoc />
         public SmpSmzuDocument WriteVoltage(string path,
             SmpSmzuDocument source, int nodeNumber, int hour, double voltage)
         {
+            ArgumentNullException.ThrowIfNull(path);
+
             ArgumentNullException.ThrowIfNull(source);
 
             if (path.Length == 0)
@@ -36,7 +38,7 @@ namespace VrdoPdg.Infrastructure
             try
             {
                 string text = File.ReadAllText(path, source.Encoding);
-                string[] original = Regex.Split(text, "(\r?\n)");
+                string[] original = LineEndingRegex().Split(text);
                 List<string> originalLines = GetLines(original);
 
                 if (!originalLines.SequenceEqual(source.Lines))
@@ -46,15 +48,15 @@ namespace VrdoPdg.Infrastructure
                         "Повторно загрузите исходные данные.");
                 }
 
-                var update = BuildVoltageUpdate(original, source, nodeNumber,
+                var (Document, Text) = BuildVoltageUpdate(original, source, nodeNumber,
                     hour, voltage);
-                if (update.Text != null)
+                if (Text != null)
                 {
-                    SaveFile(path, update.Text, source);
+                    SaveFile(path, Text, source);
                 }
-                return update.Document;
+                return Document;
             }
-            catch (Exception exception)when (exception is IOException ||
+            catch (Exception exception) when (exception is IOException ||
                 exception is UnauthorizedAccessException)
             {
                 throw new DataFileException(DataFileError.AccessDenied, path,
@@ -171,10 +173,10 @@ namespace VrdoPdg.Infrastructure
         /// <returns>Строки в формате загруженного документа CSV</returns>
         private static List<string> GetLines(IReadOnlyList<string> parts)
         {
-            List<string> lines = parts.Where((part, index) =>
-                index % 2 == 0).ToList();
+            List<string> lines = [.. parts.Where((part, index) =>
+                index % 2 == 0)];
 
-            if (lines.Count > 0 && lines[lines.Count - 1].Length == 0)
+            if (lines.Count > 0 && lines[^1].Length == 0)
             {
                 lines.RemoveAt(lines.Count - 1);
             }
@@ -220,8 +222,9 @@ namespace VrdoPdg.Infrastructure
                 string value = voltage.Value.ToString("R",
                     CultureInfo.InvariantCulture);
 
-                bool comma = fields[6].Contains(',') ||
-                    !fields[6].Contains('.') && separator == ',';
+                bool comma = fields[6].Contains(',', StringComparison.Ordinal) ||
+                    !fields[6].Contains('.',
+                        StringComparison.Ordinal) && separator == ',';
 
                 updated[6] = ReplaceValue(fields[6], comma
                     ? value.Replace('.', ',')
@@ -242,7 +245,7 @@ namespace VrdoPdg.Infrastructure
         /// <returns>Поле с новым числом и исходными пробелами</returns>
         private static string ReplaceValue(string field, string value)
         {
-            return field.Replace(field.Trim(), value);
+            return field.Replace(field.Trim(), value, StringComparison.Ordinal);
         }
 
         /// <summary>
@@ -276,5 +279,11 @@ namespace VrdoPdg.Infrastructure
                 }
             }
         }
+
+        /// <summary>
+        /// Разделяет текст CSV с сохранением переводов строк в группах
+        /// </summary>
+        [GeneratedRegex("(\r?\n)")]
+        private static partial Regex LineEndingRegex();
     }
 }

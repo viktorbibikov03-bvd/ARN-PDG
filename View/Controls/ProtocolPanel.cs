@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
+using System.Globalization;
 using System.Windows.Forms;
 using VrdoPdg.Model.Protocol;
 using VrdoPdg.View.Theme;
@@ -91,6 +93,9 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Рамка панели
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly RoundedPanel _frame;
 
         /// <summary>
@@ -106,11 +111,17 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Дерево записей
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly ProtocolTreeView _tree;
 
         /// <summary>
         /// Сообщение об отсутствии записей выбранного типа
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly Label _emptyLabel;
 
         /// <summary>
@@ -168,7 +179,7 @@ namespace VrdoPdg.View.Controls
             {
                 Dock = DockStyle.Top,
                 Height = 48,
-                Text = "Нет записей выбранного типа",
+                Text = UiText.NoEntriesOfSelectedType,
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = Palette.TextSecondary,
                 BackColor = Palette.SurfaceSunken,
@@ -267,7 +278,7 @@ namespace VrdoPdg.View.Controls
                 Dock = DockStyle.Left,
                 AutoSize = false,
                 Width = 320,
-                Text = "›_  ПРОТОКОЛ РАСЧЁТА",
+                Text = UiText.ProtocolTitle,
                 TextAlign = ContentAlignment.MiddleLeft,
                 ForeColor = Palette.TextSecondary,
                 Font = UiFonts.Monospace(10.5f)
@@ -276,7 +287,7 @@ namespace VrdoPdg.View.Controls
             {
                 Dock = DockStyle.Right,
                 Width = 220,
-                Text = "Развернуть всё"
+                Text = UiText.ExpandAll
             };
             UiStyle.ApplyFlat(expandButton, null);
             expandButton.Click += ExpandButton_Click;
@@ -284,7 +295,7 @@ namespace VrdoPdg.View.Controls
             {
                 Dock = DockStyle.Left,
                 Width = 140,
-                Text = "Очистить"
+                Text = UiText.Clear
             };
             UiStyle.ApplyFlat(clearButton, null);
             clearButton.Click += ClearButton_Click;
@@ -306,6 +317,9 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         /// <param name="allButton">Кнопка «Все»</param>
         /// <returns>Панель фильтров</returns>
+        [SuppressMessage("Usage", "CA2000",
+            Justification = "Кнопка передается панели через Controls.Add; " +
+                "панель освобождает дочерние элементы.")]
         private FlowLayoutPanel CreateFilterPanel(out RoundedButton allButton)
         {
             FlowLayoutPanel panel = new()
@@ -323,7 +337,7 @@ namespace VrdoPdg.View.Controls
                 AutoSize = true,
                 Size = new Size(170, 50),
                 Margin = new Padding(0, 0, 10, 0),
-                Text = "Все 0"
+                Text = UiText.AllTagsEmpty
             };
             UiStyle.ApplyPill(allButton, Palette.Text, Palette.SurfaceRaised,
                 null);
@@ -381,11 +395,8 @@ namespace VrdoPdg.View.Controls
         /// </summary>
         private void Detach()
         {
-            if (_protocol != null)
-            {
-                _protocol.EntryAdded -= Protocol_EntryAdded;
-                _protocol = null;
-            }
+            _protocol?.EntryAdded -= Protocol_EntryAdded;
+            _protocol = null;
         }
 
         /// <summary>
@@ -453,8 +464,7 @@ namespace VrdoPdg.View.Controls
             for (ProtocolEntry? parent = entry.Parent; parent != null; parent
                 = parent.Parent)
             {
-                int count;
-                _descendantCounts.TryGetValue(parent, out count);
+                _descendantCounts.TryGetValue(parent, out int count);
                 _descendantCounts[parent] = count + 1;
             }
 
@@ -472,9 +482,8 @@ namespace VrdoPdg.View.Controls
         /// <returns>Узел дерева</returns>
         private TreeNode EnsureNode(ProtocolEntry entry)
         {
-            TreeNode? node;
 
-            if (_nodes.TryGetValue(entry, out node))
+            if (_nodes.TryGetValue(entry, out TreeNode? node))
             {
                 return node;
             }
@@ -562,11 +571,10 @@ namespace VrdoPdg.View.Controls
 
             try
             {
-                ProtocolEntry? entry;
                 int count = 0;
 
                 while (count < MaxEntriesPerFlush &&
-                    _pending.TryDequeue(out entry))
+                    _pending.TryDequeue(out ProtocolEntry? entry))
                 {
                     AddEntry(entry);
                     count++;
@@ -582,7 +590,7 @@ namespace VrdoPdg.View.Controls
             if (_tree.Nodes.Count > 0 && !_isExpandAllMode
                 && _tree.SelectedNode == null)
             {
-                _tree.Nodes[_tree.Nodes.Count - 1].EnsureVisible();
+                _tree.Nodes[^1].EnsureVisible();
             }
 
             _tree.Invalidate();
@@ -603,7 +611,7 @@ namespace VrdoPdg.View.Controls
             _clearedThroughId = _protocol.Clear();
             _expanded.Clear();
             _isExpandAllMode = false;
-            _expandButton.Text = "Развернуть всё";
+            _expandButton.Text = UiText.ExpandAll;
             Rebuild();
         }
 
@@ -630,7 +638,7 @@ namespace VrdoPdg.View.Controls
             _tree.EndUpdate();
             _expandButton.Text = _isExpandAllMode
                 ? "Свернуть всё"
-                : "Развернуть всё";
+                : UiText.ExpandAll;
         }
 
         /// <summary>
@@ -655,9 +663,7 @@ namespace VrdoPdg.View.Controls
         /// <param name="e">Аргументы события</param>
         private void TagButton_Click(object? sender, EventArgs e)
         {
-            RoundedButton? button = sender as RoundedButton;
-
-            if (button == null || !(button.Tag is ProtocolTag))
+            if (sender is not RoundedButton button || button.Tag is not ProtocolTag)
             {
                 return;
             }
@@ -727,9 +733,8 @@ namespace VrdoPdg.View.Controls
         /// <param name="e">Аргументы события</param>
         private void Tree_DrawNode(object? sender, DrawTreeNodeEventArgs e)
         {
-            ProtocolEntry? entry = e.Node?.Tag as ProtocolEntry;
-
-            if (e.Node == null || entry == null || e.Bounds.Height <= 0)
+            if (e.Node?.Tag is not ProtocolEntry entry ||
+                e.Bounds.Height <= 0)
             {
                 return;
             }
@@ -765,7 +770,7 @@ namespace VrdoPdg.View.Controls
                 NoPrefix | TextFormatFlags.NoPadding;
 
             Font timeFont = UiFonts.Monospace(9.5f);
-            string time = entry.Time.ToString("HH:mm:ss");
+            string time = entry.Time.ToString("HH:mm:ss", CultureInfo.CurrentCulture);
             Size timeSize = TextRenderer.MeasureText(
                 graphics, time, timeFont, Size.Empty, flags);
             TextRenderer.DrawText(graphics, time, timeFont, new Rectangle(x,
@@ -792,13 +797,10 @@ namespace VrdoPdg.View.Controls
 
             x = badge.Right + 12;
             int rightReserve = 16;
-            string countText = string.Empty;
-            int count;
-
             if (hasChildren && !e.Node.IsExpanded
-                && _descendantCounts.TryGetValue(entry, out count))
+                && _descendantCounts.TryGetValue(entry, out int count))
             {
-                countText = FormatRecordCount(count);
+                string countText = FormatRecordCount(count);
                 rightReserve = TextRenderer.MeasureText(graphics, countText,
                     UiFonts.Regular(9.5f)).Width + 28;
 

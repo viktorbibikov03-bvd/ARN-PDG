@@ -25,7 +25,7 @@ namespace VrdoPdg.Model.Entities
             Id = id;
             PowerSystemId = powerSystemId;
             Name = name ?? string.Empty;
-            Nodes = nodes.OrderBy(node => node.Number).ToList();
+            Nodes = [.. nodes.OrderBy(node => node.Number)];
             MainNode = Nodes.FirstOrDefault(node => node.IsMain);
             NominalVoltage = nominalVoltage;
         }

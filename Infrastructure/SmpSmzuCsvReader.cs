@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -17,6 +18,12 @@ namespace VrdoPdg.Infrastructure
     /// </summary>
     public sealed class SmpSmzuCsvReader : ISmpSmzuCsvReader
     {
+        /// <summary>
+        /// Поддерживаемые разделители строк входного CSV
+        /// </summary>
+        private static readonly string[] _lineSeparators =
+            ["\r\n", "\n"];
+
         /// <summary>
         /// Разделитель полей записи.
         /// </summary>
@@ -83,25 +90,29 @@ namespace VrdoPdg.Infrastructure
         /// <param name="path">Путь к файлу для сообщений об ошибках</param>
         /// <returns>Содержимое файла</returns>
         /// <exception cref="DataFileException">Файл неправильно заполнен</exception>
+        [SuppressMessage("Performance", "CA1822",
+            Justification = "Сохраняется публичный метод экземпляра " +
+                "используемого прикладного модуля.")]
         public SmpSmzuDocument Parse(byte[] bytes, string path)
         {
-            Encoding encoding;
-            string text = Decode(bytes, out encoding);
-            string newLine = text.Contains("\r\n")
+            ArgumentNullException.ThrowIfNull(bytes);
+
+            string text = Decode(bytes, out Encoding encoding);
+            string newLine = text.Contains("\r\n", StringComparison.Ordinal)
                 ? "\r\n"
-                : text.Contains("\n")
+                : text.Contains('\n', StringComparison.Ordinal)
                     ? "\n"
                     : "\r\n";
-            List<string> lines = text.Split(new[] { "\r\n", "\n" },
-                StringSplitOptions.None).ToList();
+            List<string> lines = [.. text.Split(_lineSeparators,
+                StringSplitOptions.None)];
 
-            if (lines[lines.Count - 1].Length == 0)
+            if (lines[^1].Length == 0)
             {
                 lines.RemoveAt(lines.Count - 1);
             }
 
-            List<SmpSmzuRecord> records = new List<SmpSmzuRecord>();
-            List<string> errors = new List<string>();
+            List<SmpSmzuRecord> records = [];
+            List<string> errors = [];
             char? decimalSeparator = null;
             bool isFirstContentLine = true;
 
@@ -124,9 +135,8 @@ namespace VrdoPdg.Infrastructure
                     continue;
                 }
 
-                string? error;
                 SmpSmzuRecord? record = ParseRecord(fields, index + 1,
-                    ref decimalSeparator, out error);
+                    ref decimalSeparator, out string? error);
 
                 if (record == null)
                 {
@@ -185,7 +195,7 @@ namespace VrdoPdg.Infrastructure
 
             try
             {
-                UTF8Encoding strictEncoding = new UTF8Encoding(false, true);
+                UTF8Encoding strictEncoding = new(false, true);
                 string text = strictEncoding.GetString(bytes);
                 encoding = new UTF8Encoding(false);
                 return text;
@@ -220,22 +230,17 @@ namespace VrdoPdg.Infrastructure
                 return null;
             }
 
-            int priority;
 
             if (fields.Length == 10 && !TryParseOptionalInteger(GetField(
-                fields, 9), out priority))
+                fields, 9), out _))
             {
                 error = "приоритет должен быть целым числом";
                 return null;
             }
 
-            int typeCode;
-            int startHour;
-            int endHour;
-            int address1;
 
-            if (!TryParseHeader(fields, out typeCode, out startHour,
-                out endHour, out address1))
+            if (!TryParseHeader(fields, out int typeCode, out int startHour,
+                out int endHour, out int address1))
             {
                 error = ("тип записи, часы и номер элемента должны быть " +
                     "целыми числами");
@@ -250,26 +255,21 @@ namespace VrdoPdg.Infrastructure
                 return null;
             }
 
-            int address2;
-            int address3;
 
             if (!TryParseOptionalInteger(GetField(fields, 4),
-                out address2) || !TryParseOptionalInteger(GetField(fields, 5),
-                out address3))
+                out int address2) || !TryParseOptionalInteger(GetField(fields, 5),
+                out int address3))
             {
                 error = "адреса элемента должны быть целыми числами";
                 return null;
             }
 
-            double? value1;
-            double? value2;
-            double? value3;
 
             if (!TryParseValue(GetField(fields, 6), ref decimalSeparator,
-                out value1) || !TryParseValue(GetField(fields, 7),
-                ref decimalSeparator, out value2) ||
+                out double? value1) || !TryParseValue(GetField(fields, 7),
+                ref decimalSeparator, out double? value2) ||
                 !TryParseValue(GetField(fields, 8), ref decimalSeparator,
-                out value3))
+                out double? value3))
             {
                 error = "значения параметров должны быть числами";
                 return null;
@@ -355,20 +355,19 @@ namespace VrdoPdg.Infrastructure
 
             if (!decimalSeparator.HasValue)
             {
-                if (text.Contains(','))
+                if (text.Contains(',', StringComparison.Ordinal))
                 {
                     decimalSeparator = ',';
                 }
-                else if (text.Contains('.'))
+                else if (text.Contains('.', StringComparison.Ordinal))
                 {
                     decimalSeparator = '.';
                 }
             }
 
-            double result;
 
             if (!double.TryParse(text.Replace(',', '.'), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out result))
+                CultureInfo.InvariantCulture, out double result))
             {
                 return false;
             }

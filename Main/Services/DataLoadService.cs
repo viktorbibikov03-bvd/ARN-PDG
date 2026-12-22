@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
@@ -18,7 +20,21 @@ namespace VrdoPdg.Model.Services
     /// smp_smzu.csv и smp_vzd.csv, получает границы графиков напряжений,
     /// сохраняет данные в БД и передает исходные данные в сеанс
     /// </summary>
-    public sealed class DataLoadService
+    /// <remarks>
+    /// Создает сервис загрузки данных
+    /// </remarks>
+    /// <param name="rastrAdapter">Модуль взаимодействия с
+    /// ПО «Барс-МДП»</param>
+    /// <param name="repository">Репозиторий БД</param>
+    /// <param name="ckModel">Модуль взаимодействия с ОИК «СК-11»</param>
+    /// <param name="smpSmzuReader">Модуль чтения файла smp_smzu.csv</param>
+    /// <param name="protocol">Протокол расчета</param>
+    /// <param name="observedObjects">Объекты МТ, значения которых
+    /// считываются для форм просмотра режима</param>
+    public sealed partial class DataLoadService(IRastrAdapter rastrAdapter,
+        IModelDataRepository repository, ICkModel ckModel,
+        ISmpSmzuCsvReader smpSmzuReader, CalculationProtocol protocol,
+        ObservedObjects observedObjects)
     {
         /// <summary>
         /// Сообщение об ошибке обращения к ПО «Барс»
@@ -45,63 +61,39 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Модуль взаимодействия с ПО «Барс-МДП»
         /// </summary>
-        private readonly IRastrAdapter _rastrAdapter;
+        private readonly IRastrAdapter _rastrAdapter = rastrAdapter
+            ?? throw new ArgumentNullException(nameof(rastrAdapter));
 
         /// <summary>
         /// Репозиторий БД
         /// </summary>
-        private readonly IModelDataRepository _repository;
+        private readonly IModelDataRepository _repository = repository
+            ?? throw new ArgumentNullException(nameof(repository));
 
         /// <summary>
         /// Модуль взаимодействия с ОИК «СК-11»
         /// </summary>
-        private readonly ICkModel _ckModel;
+        private readonly ICkModel _ckModel = ckModel
+            ?? throw new ArgumentNullException(nameof(ckModel));
 
         /// <summary>
         /// Модуль чтения файла smp_smzu.csv
         /// </summary>
-        private readonly ISmpSmzuCsvReader _smpSmzuReader;
+        private readonly ISmpSmzuCsvReader _smpSmzuReader = smpSmzuReader
+            ?? throw new ArgumentNullException(nameof(smpSmzuReader));
 
         /// <summary>
         /// Протокол расчета
         /// </summary>
-        private readonly CalculationProtocol _protocol;
+        private readonly CalculationProtocol _protocol = protocol
+            ?? throw new ArgumentNullException(nameof(protocol));
 
         /// <summary>
         /// Объекты МТ, значения которых считываются для форм просмотра
         /// режима
         /// </summary>
-        private readonly ObservedObjects _observedObjects;
-
-        /// <summary>
-        /// Создает сервис загрузки данных
-        /// </summary>
-        /// <param name="rastrAdapter">Модуль взаимодействия с
-        /// ПО «Барс-МДП»</param>
-        /// <param name="repository">Репозиторий БД</param>
-        /// <param name="ckModel">Модуль взаимодействия с ОИК «СК-11»</param>
-        /// <param name="smpSmzuReader">Модуль чтения файла smp_smzu.csv</param>
-        /// <param name="protocol">Протокол расчета</param>
-        /// <param name="observedObjects">Объекты МТ, значения которых
-        /// считываются для форм просмотра режима</param>
-        public DataLoadService(IRastrAdapter rastrAdapter,
-            IModelDataRepository repository, ICkModel ckModel,
-            ISmpSmzuCsvReader smpSmzuReader, CalculationProtocol protocol,
-            ObservedObjects observedObjects)
-        {
-            _rastrAdapter = rastrAdapter
-                ?? throw new ArgumentNullException(nameof(rastrAdapter));
-            _repository = repository
-                ?? throw new ArgumentNullException(nameof(repository));
-            _ckModel = ckModel
-                ?? throw new ArgumentNullException(nameof(ckModel));
-            _smpSmzuReader = smpSmzuReader
-                ?? throw new ArgumentNullException(nameof(smpSmzuReader));
-            _protocol = protocol
-                ?? throw new ArgumentNullException(nameof(protocol));
-            _observedObjects = observedObjects
-                ?? throw new ArgumentNullException(nameof(observedObjects));
-        }
+        private readonly ObservedObjects _observedObjects = observedObjects
+            ?? throw new ArgumentNullException(nameof(observedObjects));
 
         /// <summary>
         /// Загружает исходные данные для ввода режима по напряжению в
@@ -157,7 +149,7 @@ namespace VrdoPdg.Model.Services
                     ReadVoltageSchedule(controlPoints, group);
                 SaveRegime(megapoint.Regime, group);
 
-                SessionData session = new SessionData(megapointPath,
+                SessionData session = new(megapointPath,
                     smpSmzuPath, document, reference.PowerSystems,
                     controlPoints, reference.Devices, schedule,
                     megapoint.Regime, megapoint.GeneratorNodes,
@@ -189,7 +181,7 @@ namespace VrdoPdg.Model.Services
         internal static HashSet<(int DeviceId, int Hour)> GetFixedDeviceHours(
             SmpSmzuDocument document, IReadOnlyList<Device> devices)
         {
-            Dictionary<int, Device> reactors = new Dictionary<int, Device>();
+            Dictionary<int, Device> reactors = [];
 
             foreach (Device device in devices.Where(item =>
                 item.Type == DeviceType.Switched))
@@ -198,14 +190,13 @@ namespace VrdoPdg.Model.Services
             }
 
             HashSet<(int DeviceId, int Hour)> result =
-                new HashSet<(int DeviceId, int Hour)>();
+                [];
 
             foreach (SmpSmzuRecord record in document.Records.Where(item =>
                 item.Type == SmpSmzuRecordType.Reactor))
             {
-                Device? device;
 
-                if (!reactors.TryGetValue(record.Address1, out device))
+                if (!reactors.TryGetValue(record.Address1, out Device? device))
                 {
                     continue;
                 }
@@ -239,7 +230,7 @@ namespace VrdoPdg.Model.Services
             {
                 document = _smpSmzuReader.Read(path);
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception) when (exception is not VrdoException)
             {
                 throw new DataFileException(DataFileError.InvalidContent,
                     path, exception.Message, exception);
@@ -285,8 +276,8 @@ namespace VrdoPdg.Model.Services
         private SmpSmzuDocument LimitSmpVzdVoltage(string path,
             SmpSmzuDocument document, ProtocolEntry group)
         {
-            List<SmpSmzuRecord> records = document.Records.Where(record =>
-                record.Value1 > MaxSmpVzdVoltage).ToList();
+            List<SmpSmzuRecord> records = [.. document.Records.Where(record =>
+                record.Value1 > MaxSmpVzdVoltage)];
 
             if (records.Count == 0)
             {
@@ -296,13 +287,14 @@ namespace VrdoPdg.Model.Services
             try
             {
                 string text = File.ReadAllText(path, document.Encoding);
-                string[] lines = Regex.Split(text, "(\r?\n)");
+                string[] lines = MyRegex().Split(text);
 
                 foreach (SmpSmzuRecord record in records)
                 {
                     int index = (record.LineNumber - 1) * 2;
                     string[] fields = lines[index].Split(';');
-                    fields[6] = fields[6].Replace(fields[6].Trim(), "525");
+                    fields[6] = fields[6].Replace(fields[6].Trim(), "525",
+                        StringComparison.Ordinal);
                     lines[index] = string.Join(";", fields);
                 }
 
@@ -362,7 +354,7 @@ namespace VrdoPdg.Model.Services
             try
             {
                 ReferenceData reference =
-                    new ReferenceData(_repository.GetPowerSystems(),
+                    new(_repository.GetPowerSystems(),
                     _repository.GetControlPoints(), _repository.GetDevices());
 
                 if (reference.ControlPoints.Count == 0)
@@ -374,7 +366,7 @@ namespace VrdoPdg.Model.Services
 
                 return reference;
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception) when (exception is not VrdoException)
             {
                 throw new VrdoException(DatabaseErrorMessage,
                     exception.Message, exception);
@@ -389,16 +381,16 @@ namespace VrdoPdg.Model.Services
         /// считанные из БД</param>
         /// <returns>Те же КП с классом напряжения для
         /// резервных диапазонов</returns>
-        private IReadOnlyList<ControlPoint> ReadNominalVoltages(
+        private List<ControlPoint> ReadNominalVoltages(
             IReadOnlyList<ControlPoint> controlPoints)
         {
-            return controlPoints.Select(cp => new ControlPoint(cp.Id,
+            return [.. controlPoints.Select(cp => new ControlPoint(cp.Id,
                 cp.PowerSystemId, cp.Name, cp.Nodes,
                 cp.MainNode == null
                     ? cp.NominalVoltage
                     : _rastrAdapter.GetNodeState(
                         cp.MainNode.Number)?.NominalVoltage ??
-                        cp.NominalVoltage)).ToList();
+                        cp.NominalVoltage))];
         }
 
         /// <summary>
@@ -417,7 +409,7 @@ namespace VrdoPdg.Model.Services
             {
                 document = _smpSmzuReader.Read(path);
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception) when (exception is not VrdoException)
             {
                 throw new DataFileException(DataFileError.InvalidContent,
                     path, exception.Message, exception);
@@ -457,9 +449,9 @@ namespace VrdoPdg.Model.Services
             {
                 _rastrAdapter.Open(path);
                 MegapointCatalog catalog = _rastrAdapter.ReadCatalog();
-                RegimeSnapshot regime = new RegimeSnapshot();
+                RegimeSnapshot regime = new();
                 Dictionary<int, int> generatorNodes =
-                    new Dictionary<int, int>();
+                    [];
                 ProtocolEntry? failedHoursGroup = null;
 
                 for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
@@ -490,7 +482,7 @@ namespace VrdoPdg.Model.Services
 
                 return (regime, generatorNodes, catalog);
             }
-            catch (Exception exception) when (!(exception is VrdoException))
+            catch (Exception exception) when (exception is not VrdoException)
             {
                 throw new VrdoException(BarsErrorMessage, exception.Message,
                     exception);
@@ -541,22 +533,22 @@ namespace VrdoPdg.Model.Services
                 switch (device.Type)
                 {
                     case DeviceType.Controlled:
-                    {
-                        isFound = _rastrAdapter.GetControlledDevice(
-                            device.Number) != null;
-                        break;
-                    }
+                        {
+                            isFound = _rastrAdapter.GetControlledDevice(
+                                device.Number) != null;
+                            break;
+                        }
                     case DeviceType.Switched:
-                    {
-                        isFound = _rastrAdapter.GetSwitchedDevice(
-                            device.Number) != null;
-                        break;
-                    }
+                        {
+                            isFound = _rastrAdapter.GetSwitchedDevice(
+                                device.Number) != null;
+                            break;
+                        }
                     default:
-                    {
-                        isFound = ReadGenerator(device, generatorNodes);
-                        break;
-                    }
+                        {
+                            isFound = ReadGenerator(device, generatorNodes);
+                            break;
+                        }
                 }
 
                 if (!isFound)
@@ -598,6 +590,9 @@ namespace VrdoPdg.Model.Services
         /// <param name="controlPoints">КП</param>
         /// <param name="group">Запись протокола о загрузке</param>
         /// <returns>Графики напряжений в КП</returns>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "При отказе источника графиков используется " +
+                "предусмотренный резервный источник.")]
         private VoltageSchedule ReadVoltageSchedule(
             IReadOnlyList<ControlPoint> controlPoints, ProtocolEntry group)
         {
@@ -663,14 +658,14 @@ namespace VrdoPdg.Model.Services
 
                     if (requiresDate)
                     {
-                        bounds = bounds.Where(item => item.ScheduleDate
-                            == date.Date).ToList();
+                        bounds = [.. bounds.Where(item => item.ScheduleDate
+                            == date.Date)];
                     }
 
                     string receivedAt = bounds.Count == 0
                         ? "сохраненных границ нет"
                         : "получены " + bounds.Max(item => item.ReceivedAt).
-                            ToString("dd.MM.yyyy HH:mm:ss");
+                            ToString("dd.MM.yyyy HH:mm:ss", CultureInfo.CurrentCulture);
 
                     _protocol.Add(ProtocolTag.Info,
                         "Использованы границы графиков, сохраненные в БД",
@@ -683,14 +678,14 @@ namespace VrdoPdg.Model.Services
                     exception.Message, exception);
             }
 
-            VoltageSchedule schedule = new VoltageSchedule(bounds);
+            VoltageSchedule schedule = new(bounds);
 
             if (requiresDate && !controlPoints.Any(cp =>
                 schedule.IsComplete(cp.Id, RegimeSnapshot.HourCount)))
             {
                 throw new VrdoException(
                     "Нет полных графиков напряжения для суток ПДГ",
-                    date.ToString("dd.MM.yyyy") +
+                    date.ToString("dd.MM.yyyy", CultureInfo.CurrentCulture) +
                     "; проверьте доступ API, соответствие КП и календарь.");
             }
 
@@ -728,7 +723,7 @@ namespace VrdoPdg.Model.Services
                 IReadOnlyList<VoltageBounds> saved =
                     _repository.GetVoltageSchedule();
                 IReadOnlyList<VoltageBounds> current = received
-                    ?? Array.Empty<VoltageBounds>();
+                    ?? [];
                 IReadOnlyList<VoltageBounds> combined =
                     new VoltageScheduleFallback(_protocol).Merge(
                     controlPoints, date, current, saved, group);
@@ -785,37 +780,34 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Справочные данные БД
         /// </summary>
-        private sealed class ReferenceData
+        /// <remarks>
+        /// Создает справочные данные
+        /// </remarks>
+        /// <param name="powerSystems">Энергосистемы</param>
+        /// <param name="controlPoints">КП</param>
+        /// <param name="devices">СКРМ</param>
+        private sealed class ReferenceData(IReadOnlyList<PowerSystem> powerSystems,
+            IReadOnlyList<ControlPoint> controlPoints,
+            IReadOnlyList<Device> devices)
         {
-            /// <summary>
-            /// Создает справочные данные
-            /// </summary>
-            /// <param name="powerSystems">Энергосистемы</param>
-            /// <param name="controlPoints">КП</param>
-            /// <param name="devices">СКРМ</param>
-            public ReferenceData(IReadOnlyList<PowerSystem> powerSystems,
-                IReadOnlyList<ControlPoint> controlPoints,
-                IReadOnlyList<Device> devices)
-            {
-                PowerSystems = powerSystems;
-                ControlPoints = controlPoints;
-                Devices = devices;
-            }
 
             /// <summary>
             /// Энергосистемы
             /// </summary>
-            public IReadOnlyList<PowerSystem> PowerSystems { get; }
+            public IReadOnlyList<PowerSystem> PowerSystems { get; } = powerSystems;
 
             /// <summary>
             /// КП
             /// </summary>
-            public IReadOnlyList<ControlPoint> ControlPoints { get; }
+            public IReadOnlyList<ControlPoint> ControlPoints { get; } = controlPoints;
 
             /// <summary>
             /// СКРМ
             /// </summary>
-            public IReadOnlyList<Device> Devices { get; }
+            public IReadOnlyList<Device> Devices { get; } = devices;
         }
+
+        [GeneratedRegex("(\r?\n)")]
+        private static partial Regex MyRegex();
     }
 }

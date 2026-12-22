@@ -35,14 +35,14 @@ namespace VrdoPdg.Infrastructure.Bars
         /// Изменения параметров МТ после выбора часа
         /// </summary>
         private readonly Stack<List<(ICol Column, int Row, object Value)>>
-            _changes = new Stack<List<(ICol Column, int Row, object Value)>>();
+            _changes = new();
 
         /// <summary>
         /// Напряжения текущего состояния МТ; сбрасываются перед изменением
         /// параметров, расчетом, откатом, сменой часа и открытием МТ
         /// </summary>
         private readonly Dictionary<int, double?> _voltages =
-            new Dictionary<int, double?>();
+            [];
 
         /// <summary>
         /// Объект ASTRALib с открытой МТ
@@ -118,7 +118,7 @@ namespace VrdoPdg.Infrastructure.Bars
         public MegapointCatalog ReadCatalog()
         {
             RastrTable nodes = GetNodes();
-            Dictionary<int, string> nodeNames = new Dictionary<int, string>();
+            Dictionary<int, string> nodeNames = [];
 
             foreach (KeyValuePair<int, int> pair in nodes.Rows)
             {
@@ -126,7 +126,7 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             Dictionary<int, string> reactorNames =
-                new Dictionary<int, string>();
+                [];
 
             if (_reactors != null)
             {
@@ -138,7 +138,7 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             List<MegapointGenerator> generators =
-                new List<MegapointGenerator>();
+                [];
 
             if (_generators != null)
             {
@@ -219,8 +219,7 @@ namespace VrdoPdg.Infrastructure.Bars
             }
 
             RastrTable nodes = GetNodes();
-            int row;
-            voltage = nodes.TryFindRow(nodeNumber, out row) &&
+            voltage = nodes.TryFindRow(nodeNumber, out int row) &&
                 !nodes.ReadBoolean("sta", row)
                     ? nodes.ReadDouble("vras", row)
                     : null;
@@ -233,9 +232,8 @@ namespace VrdoPdg.Infrastructure.Bars
         public NodeState? GetNodeState(int nodeNumber)
         {
             RastrTable nodes = GetNodes();
-            int row;
 
-            if (!nodes.TryFindRow(nodeNumber, out row))
+            if (!nodes.TryFindRow(nodeNumber, out int row))
             {
                 return null;
             }
@@ -255,9 +253,8 @@ namespace VrdoPdg.Infrastructure.Bars
         public ControlledDeviceState? GetControlledDevice(int nodeNumber)
         {
             RastrTable nodes = GetNodes();
-            int row;
 
-            if (!nodes.TryFindRow(nodeNumber, out row))
+            if (!nodes.TryFindRow(nodeNumber, out int row))
             {
                 return null;
             }
@@ -274,10 +271,9 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <inheritdoc />
         public SwitchedDeviceState? GetSwitchedDevice(int reactorNumber)
         {
-            int row;
 
             if (_reactors == null || !_reactors.TryFindRow(reactorNumber,
-                out row))
+                out int row))
             {
                 return null;
             }
@@ -290,18 +286,16 @@ namespace VrdoPdg.Infrastructure.Bars
         public GeneratorState? GetGenerator(int generatorNumber)
         {
             RastrTable nodes = GetNodes();
-            int row;
 
             if (_generators == null || !_generators.TryFindRow(
-                generatorNumber, out row))
+                generatorNumber, out int row))
             {
                 return null;
             }
 
             int nodeNumber = _generators.ReadInteger("Node", row);
-            int nodeRow;
 
-            if (!nodes.TryFindRow(nodeNumber, out nodeRow))
+            if (!nodes.TryFindRow(nodeNumber, out int nodeRow))
             {
                 return null;
             }
@@ -323,7 +317,7 @@ namespace VrdoPdg.Infrastructure.Bars
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел");
             List<(ICol Column, int Row, object Value)> change =
-                new List<(ICol Column, int Row, object Value)>();
+                [];
             SetValue(change, nodes.GetColumn("qmin"), row, reactivePower);
             SetValue(change, nodes.GetColumn("qmax"), row, reactivePower);
             _changes.Push(change);
@@ -336,7 +330,7 @@ namespace VrdoPdg.Infrastructure.Bars
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел");
             List<(ICol Column, int Row, object Value)> change =
-                new List<(ICol Column, int Row, object Value)>();
+                [];
 
             try
             {
@@ -361,7 +355,7 @@ namespace VrdoPdg.Infrastructure.Bars
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел управляемого СКРМ");
             List<(ICol Column, int Row, object Value)> change =
-                new List<(ICol Column, int Row, object Value)>();
+                [];
             SetValue(change, nodes.GetColumn("sta"), row, !isOn);
             _changes.Push(change);
         }
@@ -377,7 +371,7 @@ namespace VrdoPdg.Infrastructure.Bars
 
             int row = FindRow(_reactors, reactorNumber, "Реактор");
             List<(ICol Column, int Row, object Value)> change =
-                new List<(ICol Column, int Row, object Value)>();
+                [];
             SetValue(change, _reactors.GetColumn("sta"), row, !isOn);
             _changes.Push(change);
         }
@@ -388,7 +382,7 @@ namespace VrdoPdg.Infrastructure.Bars
             RastrTable nodes = GetNodes();
             int row = FindRow(nodes, nodeNumber, "Узел");
             List<(ICol Column, int Row, object Value)> change =
-                new List<(ICol Column, int Row, object Value)>();
+                [];
             SetValue(change, nodes.GetColumn("vzd"), row, voltage);
             _changes.Push(change);
         }
@@ -446,9 +440,8 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <returns>Индекс строки</returns>
         private static int FindRow(RastrTable table, int key, string caption)
         {
-            int row;
 
-            if (!table.TryFindRow(key, out row))
+            if (!table.TryFindRow(key, out int row))
             {
                 throw new InvalidOperationException(caption + " " + key +
                     " не найден в МТ");
@@ -485,8 +478,8 @@ namespace VrdoPdg.Infrastructure.Bars
 
             for (int index = change.Count - 1; index >= 0; index--)
             {
-                (ICol Column, int Row, object Value) cell = change[index];
-                RastrTable.Write(cell.Column, cell.Row, cell.Value);
+                (ICol Column, int Row, object Value) = change[index];
+                RastrTable.Write(Column, Row, Value);
             }
         }
 

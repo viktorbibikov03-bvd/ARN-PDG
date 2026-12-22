@@ -32,12 +32,14 @@ namespace VrdoPdg.View
             UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
             _subtitleLabel.Text = GetDayText(first) + "Расчёт №" +
                 first.Number + " (" + first.StartedAt.ToString(
-                    "dd.MM HH:mm") + ") и расчёт №" + second.Number + " (" +
-                second.StartedAt.ToString("dd.MM HH:mm") + ")";
+                    "dd.MM HH:mm",
+                        CultureInfo.CurrentCulture) + ") и расчёт №" + second.Number + " (" +
+                second.StartedAt.ToString("dd.MM HH:mm",
+                    CultureInfo.CurrentCulture) + ")";
 
             _tableView.Display(HourlyTableModel.CreateComparison(layout,
-                first, second), new[] { "расчёт №" + first.Number,
-                "расчёт №" + second.Number });
+                first, second), [ "расчёт №" + first.Number,
+                "расчёт №" + second.Number ]);
         }
 
         /// <summary>
@@ -60,12 +62,12 @@ namespace VrdoPdg.View
         {
             string? directory = Path.GetFileName(Path.GetDirectoryName(
                 result.Session.MegapointPath));
-            DateTime day;
 
             return directory != null && DateTime.TryParseExact(directory,
                 "ddMMyy", CultureInfo.InvariantCulture, DateTimeStyles.None,
-                out day)
-                    ? "Сутки " + day.ToString("dd.MM.yyyy") + " · "
+                out DateTime day)
+                    ? "Сутки " + day.ToString("dd.MM.yyyy",
+                        CultureInfo.CurrentCulture) + " · "
                     : string.Empty;
         }
 

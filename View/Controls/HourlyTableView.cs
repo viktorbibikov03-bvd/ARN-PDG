@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -24,21 +25,33 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Панель переключателя энергосистем
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly FlowLayoutPanel _powerSystemPanel;
 
         /// <summary>
         /// Панель легенды
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly FlowLayoutPanel _legendPanel;
 
         /// <summary>
         /// Панель блоков КП с вертикальной прокруткой
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly StableScrollPanel _blocksPanel;
 
         /// <summary>
         /// Сообщение об отсутствии КП в энергосистеме
         /// </summary>
+        [SuppressMessage("Usage", "CA2213",
+            Justification = "Дочерний элемент освобождается родительским " +
+                "Control.Dispose через Controls.")]
         private readonly Label _emptyLabel;
 
         /// <summary>
@@ -109,7 +122,7 @@ namespace VrdoPdg.View.Controls
             {
                 Dock = DockStyle.Top,
                 Height = 56,
-                Text = "В энергосистеме нет контрольных пунктов",
+                Text = UiText.NoControlPoints,
                 TextAlign = ContentAlignment.MiddleCenter,
                 ForeColor = Palette.TextSecondary,
                 Font = UiFonts.Regular(10.5f),
@@ -263,13 +276,17 @@ namespace VrdoPdg.View.Controls
             IReadOnlyList<IReadOnlyList<HourlyLayoutControlPoint>> blocks =
                 _model != null && index < _model.PowerSystems.Count
                     ? _model.PowerSystems[index].Blocks
-                    : Array.Empty<IReadOnlyList<HourlyLayoutControlPoint>>();
+                    : [];
 
             for (int blockIndex = blocks.Count - 1; blockIndex >= 0;
                 blockIndex--)
             {
-                _blocksPanel.Controls.Add(new Panel { Dock = DockStyle.Top,
-                    Height = BlockSpacing, BackColor = Palette.Background });
+                _blocksPanel.Controls.Add(new Panel
+                {
+                    Dock = DockStyle.Top,
+                    Height = BlockSpacing,
+                    BackColor = Palette.Background
+                });
                 HourlyGrid grid = new()
                 {
                     Dock = DockStyle.Top

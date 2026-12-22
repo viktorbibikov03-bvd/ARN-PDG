@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -31,7 +32,7 @@ namespace VrdoPdg.Model.Regime
         /// </summary>
         public static MegapointCatalog Empty { get; } =
             new MegapointCatalog(new Dictionary<int, string>(),
-            new Dictionary<int, string>(), new MegapointGenerator[0]);
+            new Dictionary<int, string>(), []);
 
         /// <summary>
         /// Создает перечень объектов МТ
@@ -44,11 +45,13 @@ namespace VrdoPdg.Model.Regime
             IReadOnlyDictionary<int, string> reactors,
             IEnumerable<MegapointGenerator> generators)
         {
+            ArgumentNullException.ThrowIfNull(generators);
+
             _nodes = nodes.ToDictionary(pair => pair.Key, pair => pair.Value
                 ?? string.Empty);
             _reactors = reactors.ToDictionary(pair => pair.Key,
                 pair => pair.Value ?? string.Empty);
-            _generators = new Dictionary<int, MegapointGenerator>();
+            _generators = [];
 
             foreach (MegapointGenerator generator in generators)
             {
@@ -65,8 +68,7 @@ namespace VrdoPdg.Model.Regime
         /// </returns>
         public string? GetNodeName(int nodeNumber)
         {
-            string? name;
-            return _nodes.TryGetValue(nodeNumber, out name)
+            return _nodes.TryGetValue(nodeNumber, out string? name)
                 ? name
                 : null;
         }
@@ -78,8 +80,7 @@ namespace VrdoPdg.Model.Regime
         /// <returns>Наименование или <c>null</c>, если реактора нет</returns>
         public string? GetReactorName(int reactorNumber)
         {
-            string? name;
-            return _reactors.TryGetValue(reactorNumber, out name)
+            return _reactors.TryGetValue(reactorNumber, out string? name)
                 ? name
                 : null;
         }
@@ -91,8 +92,7 @@ namespace VrdoPdg.Model.Regime
         /// <returns>Генератор или <c>null</c>, если генератора нет</returns>
         public MegapointGenerator? GetGenerator(int generatorNumber)
         {
-            MegapointGenerator? generator;
-            return _generators.TryGetValue(generatorNumber, out generator)
+            return _generators.TryGetValue(generatorNumber, out MegapointGenerator? generator)
                 ? generator
                 : null;
         }
@@ -105,9 +105,9 @@ namespace VrdoPdg.Model.Regime
         public IReadOnlyList<MegapointGenerator> GetGeneratorsAtNode(
             int nodeNumber)
         {
-            return _generators.Values.Where(generator =>
+            return [.. _generators.Values.Where(generator =>
                 generator.NodeNumber == nodeNumber).OrderBy(generator =>
-                    generator.Number).ToList();
+                    generator.Number)];
         }
     }
 }

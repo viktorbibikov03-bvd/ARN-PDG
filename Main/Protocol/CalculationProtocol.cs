@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
+using System.Threading;
 
 namespace VrdoPdg.Model.Protocol
 {
@@ -12,19 +14,19 @@ namespace VrdoPdg.Model.Protocol
         /// <summary>
         /// Объект синхронизации доступа к записям
         /// </summary>
-        private readonly object _syncRoot = new object ();
+        private readonly Lock _syncRoot = new();
 
         /// <summary>
         /// Записи в хронологическом порядке
         /// </summary>
         private readonly List<ProtocolEntry> _entries =
-            new List<ProtocolEntry>();
+            [];
 
         /// <summary>
         /// Количество записей по меткам
         /// </summary>
         private readonly Dictionary<ProtocolTag, int> _counts =
-            new Dictionary<ProtocolTag, int>();
+            [];
 
         /// <summary>
         /// Последний выданный номер записи. При очистке не сбрасывается
@@ -40,11 +42,19 @@ namespace VrdoPdg.Model.Protocol
         /// Возникает при добавлении записи в протокол. Обработчик вызывается
         /// в потоке, добавившем запись
         /// </summary>
+        [SuppressMessage("Design", "CA1003",
+            Justification = "Событие передает существующую запись " +
+                "протокола; тип аргумента сохраняет контракт " +
+                "подписчиков.")]
         public event EventHandler<ProtocolEntry>? EntryAdded;
 
         /// <summary>
         /// Общее количество записей
         /// </summary>
+        [SuppressMessage("Naming", "CA1721",
+            Justification = "Count возвращает общее число записей, " +
+                "GetCount(tag) — число записей указанного " +
+                "типа.")]
         public int Count
         {
             get
@@ -134,12 +144,11 @@ namespace VrdoPdg.Model.Protocol
                 parent = null;
             }
 
-            ProtocolEntry entry = new ProtocolEntry(++_lastEntryId,
+            ProtocolEntry entry = new(++_lastEntryId,
                 DateTime.Now, tag, message ?? string.Empty,
                 details ?? string.Empty, parent);
             _entries.Add(entry);
-            int count;
-            _counts.TryGetValue(tag, out count);
+            _counts.TryGetValue(tag, out int count);
             _counts[tag] = count + 1;
             return entry;
         }
@@ -152,7 +161,7 @@ namespace VrdoPdg.Model.Protocol
         {
             lock (_syncRoot)
             {
-                return _entries.ToList();
+                return _entries.GetRange(0, _entries.Count);
             }
         }
 
@@ -165,8 +174,7 @@ namespace VrdoPdg.Model.Protocol
         {
             lock (_syncRoot)
             {
-                int count;
-                return _counts.TryGetValue(tag, out count)
+                return _counts.TryGetValue(tag, out int count)
                     ? count
                     : 0;
             }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Windows.Forms;
 using VrdoPdg.Infrastructure;
@@ -30,6 +31,12 @@ namespace VrdoPdg.View
         /// <summary>
         /// Запускает приложение
         /// </summary>
+        [SuppressMessage("Design", "CA1031",
+            Justification = "Граница интерфейса сообщает об отказе " +
+                "операции и восстанавливает состояние формы.")]
+        [SuppressMessage("Usage", "CA2000",
+            Justification = "RastrAdapter освобождается в finally через " +
+                "StaWorker в потоке STA.")]
         [STAThread]
         private static void Main()
         {
@@ -100,7 +107,8 @@ namespace VrdoPdg.View
                         layoutStorage, protocol),
                     observedObjects);
 
-                Application.Run(new MainForm(services));
+                using MainForm mainForm = new(services);
+                Application.Run(mainForm);
             }
             finally
             {

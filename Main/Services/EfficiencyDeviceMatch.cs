@@ -1,3 +1,4 @@
+using System;
 using VrdoPdg.Model.Entities;
 
 namespace VrdoPdg.Model.Services
@@ -14,6 +15,8 @@ namespace VrdoPdg.Model.Services
         /// <param name="device">СКРМ из БД</param>
         public EfficiencyDeviceMatch(Device device)
         {
+            ArgumentNullException.ThrowIfNull(device);
+
             Device = device;
             Type = device.Type;
             Number = device.Number;

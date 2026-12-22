@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Linq;
 
@@ -19,12 +20,20 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Адрес получения Bearer-токена через Windows Negotiate
         /// </summary>
+        [SuppressMessage("Design", "CA1056",
+            Justification = "Строка является частью формата " +
+                "appsettings.json; адрес проверяется в " +
+                "ValidateConnection.")]
         public string TokenUrl { get; set; } =
             "https://web-epok-ido.odusb.so:9443/auth/nego/token";
 
         /// <summary>
         /// Корневой адрес API моделей из примера подключения в отчете
         /// </summary>
+        [SuppressMessage("Design", "CA1056",
+            Justification = "Строка является частью формата " +
+                "appsettings.json; адрес проверяется в " +
+                "ValidateConnection.")]
         public string ModelsUrl { get; set; } =
             "https://web-epok-ido.odusb.so/api/public/object-models/v2.3/";
 
@@ -79,24 +88,36 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Типы дня, обозначающие график для любых дней недели.
         /// </summary>
-        public string[] AllDayTypes { get; set; } = new[]
-        {
+        [SuppressMessage("Performance", "CA1819",
+            Justification = "Свойство заменяется при десериализации " +
+                "настроек; сохраняется формат JSON и " +
+                "публичный контракт.")]
+        public string[] AllDayTypes { get; set; } =
+        [
             "Все дни",
             "Все",
             "Любой"
-        };
+        ];
 
         /// <summary>
         /// Праздники и переносы: дата yyyy-MM-dd и точное имя типа дня API.
         /// </summary>
+        [SuppressMessage("Usage", "CA2227",
+            Justification = "Свойство заменяется при десериализации " +
+                "настроек; сохраняется формат JSON и " +
+                "публичный контракт.")]
         public Dictionary<string, string> DayTypeOverrides { get; set; } =
-            new Dictionary<string, string>();
+            [];
 
         /// <summary>
         /// Имя КП из БД и UID VoltageControlPoint из appsettings.json.
         /// </summary>
+        [SuppressMessage("Usage", "CA2227",
+            Justification = "Свойство заменяется при десериализации " +
+                "настроек; сохраняется формат JSON и " +
+                "публичный контракт.")]
         public Dictionary<string, string> ControlPointMap { get; set; } =
-            new Dictionary<string, string>();
+            [];
 
         /// <summary>
         /// Сопоставлять КП только по UID. Для неизвестных UID применяются

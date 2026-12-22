@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics.CodeAnalysis;
 
 namespace VrdoPdg.Model
 {
@@ -6,6 +7,9 @@ namespace VrdoPdg.Model
     /// Ошибка файла исходных данных: файл не найден, формат не распознан, нет
     /// доступа к файлу или файл неправильно заполнен
     /// </summary>
+    [SuppressMessage("Design", "CA1032",
+        Justification = "Исключению нужны вид ошибки и путь к файлу; стандартные " +
+            "конструкторы теряют обязательный контекст.")]
     public sealed class DataFileException : VrdoException
     {
         /// <summary>

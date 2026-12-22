@@ -9,6 +9,10 @@
     <RootNamespace>VrdoPdg.Model</RootNamespace>
     <AssemblyName>Model</AssemblyName>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+
+	<EnableNETAnalyzers>true</EnableNETAnalyzers>
+	<AnalysisLevel>latest</AnalysisLevel>
+	<AnalysisMode>All</AnalysisMode>
   </PropertyGroup>
 
   <ItemGroup>

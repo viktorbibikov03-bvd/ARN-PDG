@@ -7,47 +7,42 @@ namespace VrdoPdg.Model.Services
     /// исчерпанные СКРМ, отложенные изменения, направления выполненных
     /// изменений и число шагов генераторов
     /// </summary>
-    internal sealed class HourState
+    /// <remarks>
+    /// Создает состояние часа
+    /// </remarks>
+    /// <param name="hour">Час суток</param>
+    internal sealed class HourState(int hour)
     {
         /// <summary>
         /// СКРМ, исключенные из перебора для КП: режим не сошелся или
         /// изменение не подействовало
         /// </summary>
         private readonly HashSet<(int ControlPointId, int DeviceId)>
-            _exhausted = new HashSet<(int ControlPointId, int DeviceId)>();
+            _exhausted = [];
 
         /// <summary>
         /// СКРМ, изменение которых на первом этапе вывело за границы графика
         /// другой КП: изменение отложено до второго этапа
         /// </summary>
         private readonly HashSet<(int ControlPointId, int DeviceId)> _deferred
-            = new HashSet<(int ControlPointId, int DeviceId)>();
+            = [];
 
         /// <summary>
         /// Направления изменений СКРМ, выполненных в этом часе
         /// </summary>
         private readonly Dictionary<int, RegulationDirection> _directions =
-            new Dictionary<int, RegulationDirection>();
+            [];
 
         /// <summary>
         /// Число шагов изменения заданного напряжения генераторов в этом часе
         /// </summary>
         private readonly Dictionary<int, int> _generatorSteps =
-            new Dictionary<int, int>();
-
-        /// <summary>
-        /// Создает состояние часа
-        /// </summary>
-        /// <param name="hour">Час суток</param>
-        public HourState(int hour)
-        {
-            Hour = hour;
-        }
+            [];
 
         /// <summary>
         /// Час суток
         /// </summary>
-        public int Hour { get; }
+        public int Hour { get; } = hour;
 
         /// <summary>
         /// Признак второго этапа ввода режима: изменение СКРМ допускается,
@@ -117,9 +112,8 @@ namespace VrdoPdg.Model.Services
         /// противоположном направлении</returns>
         public bool IsLocked(int deviceId, RegulationDirection direction)
         {
-            RegulationDirection previous;
 
-            return _directions.TryGetValue(deviceId, out previous) &&
+            return _directions.TryGetValue(deviceId, out RegulationDirection previous) &&
                 previous != direction;
         }
 
@@ -139,9 +133,8 @@ namespace VrdoPdg.Model.Services
         /// <returns>Число шагов</returns>
         public int GetGeneratorSteps(int deviceId)
         {
-            int steps;
 
-            return _generatorSteps.TryGetValue(deviceId, out steps)
+            return _generatorSteps.TryGetValue(deviceId, out int steps)
                 ? steps
                 : 0;
         }

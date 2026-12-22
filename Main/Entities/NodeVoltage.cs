@@ -3,34 +3,28 @@ namespace VrdoPdg.Model.Entities
     /// <summary>
     /// Напряжение в узле КП в определенном часе суток
     /// </summary>
-    public sealed class NodeVoltage
+    /// <remarks>
+    /// Создает значение напряжения в узле
+    /// </remarks>
+    /// <param name="nodeNumber">Номер узла</param>
+    /// <param name="hour">Час суток</param>
+    /// <param name="voltage">Напряжение, кВ</param>
+    public sealed class NodeVoltage(int nodeNumber, int hour, double voltage)
     {
-        /// <summary>
-        /// Создает значение напряжения в узле
-        /// </summary>
-        /// <param name="nodeNumber">Номер узла</param>
-        /// <param name="hour">Час суток</param>
-        /// <param name="voltage">Напряжение, кВ</param>
-        public NodeVoltage(int nodeNumber, int hour, double voltage)
-        {
-            NodeNumber = nodeNumber;
-            Hour = hour;
-            Voltage = voltage;
-        }
 
         /// <summary>
         /// Номер узла
         /// </summary>
-        public int NodeNumber { get; }
+        public int NodeNumber { get; } = nodeNumber;
 
         /// <summary>
         /// Час суток
         /// </summary>
-        public int Hour { get; }
+        public int Hour { get; } = hour;
 
         /// <summary>
         /// Напряжение, кВ
         /// </summary>
-        public double Voltage { get; }
+        public double Voltage { get; } = voltage;
     }
 }

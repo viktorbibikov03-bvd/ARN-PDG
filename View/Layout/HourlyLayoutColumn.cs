@@ -1,3 +1,5 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace VrdoPdg.View.Layout
 {
     /// <summary>
@@ -8,6 +10,9 @@ namespace VrdoPdg.View.Layout
     /// </remarks>
     /// <param name="kind">Вид значения</param>
     /// <param name="number">Номер узла (ny) или реактора (Id)</param>
+    [SuppressMessage("Performance", "CA1812",
+        Justification = "Объекты настроек создаются System.Text.Json при " +
+            "десериализации JSON.")]
     internal sealed class HourlyLayoutColumn(
         Model.Storage.HourlyLayoutColumnKind kind, int number)
     {
