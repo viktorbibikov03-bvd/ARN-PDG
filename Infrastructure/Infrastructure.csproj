@@ -24,6 +24,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <EmbeddedResource Include="Scripts\VoltageLimits.lua"
       LogicalName="VrdoPdg.Infrastructure.VoltageLimits.lua" />
   </ItemGroup>

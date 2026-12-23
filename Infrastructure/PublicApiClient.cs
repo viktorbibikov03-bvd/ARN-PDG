@@ -56,15 +56,30 @@ namespace VrdoPdg.Infrastructure
         /// <param name="settings">Настройки Public API из
         /// appsettings.json</param>
         public PublicApiClient(PublicApiSettings settings)
+            : this(settings, useDefaultCredentials =>
+                CreateHttpClient(useDefaultCredentials))
+        {
+        }
+
+        /// <summary>
+        /// Создает клиент с фабрикой принадлежащих ему транспортов.
+        /// При отказе освобождает уже созданные клиенты
+        /// </summary>
+        /// <param name="settings">Настройки Public API</param>
+        /// <param name="createClient">Фабрика транспорта: true для
+        /// Windows-аутентификации, false для Bearer-запросов</param>
+        internal PublicApiClient(PublicApiSettings settings,
+            Func<bool, HttpClient> createClient)
         {
             ArgumentNullException.ThrowIfNull(settings);
+            ArgumentNullException.ThrowIfNull(createClient);
             settings.ValidateConnection();
-            HttpClient authentication = CreateHttpClient(true);
+            HttpClient authentication = createClient(true);
             HttpClient? api = null;
 
             try
             {
-                api = CreateHttpClient(false);
+                api = createClient(false);
                 authentication.Timeout = TimeSpan.FromSeconds(
                     settings.TimeoutSeconds);
                 api.Timeout = authentication.Timeout;
@@ -109,13 +124,16 @@ namespace VrdoPdg.Infrastructure
         /// </summary>
         /// <param name="useDefaultCredentials">Использовать учетную запись
         /// Windows для получения токена</param>
+        /// <param name="handler">Обработчик HTTP; null создает штатный.
+        /// После передачи обработчиком владеет создаваемый клиент</param>
         /// <returns>Клиент, владеющий своим обработчиком HTTP</returns>
         [SuppressMessage("Reliability", "CA2000",
             Justification = "Обработчиком владеет HttpClient; при отказе " +
                 "создания он освобождается в catch.")]
-        private static HttpClient CreateHttpClient(bool useDefaultCredentials)
+        internal static HttpClient CreateHttpClient(bool useDefaultCredentials,
+            HttpClientHandler? handler = null)
         {
-            HttpClientHandler handler = new();
+            handler ??= new();
 
             try
             {

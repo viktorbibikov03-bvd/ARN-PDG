@@ -13,12 +13,12 @@ namespace VrdoPdg.Infrastructure
 {
     /// <summary>
     /// Репозиторий базы данных SQLite: доступ к данным системы с помощью
-    /// параметризованных SQL-запросов. Работает с существующим файлом БД.
+    /// параметризованных SQL-запросов. Работает с существующим файлом БД
     /// </summary>
     public sealed class ModelDataRepository : IModelDataRepository
     {
         /// <summary>
-        /// Сообщение об отсутствии файла БД.
+        /// Сообщение об отсутствии файла БД
         /// </summary>
         private const string MissingDatabaseMessage =
             "Не найден файл базы данных";
@@ -58,12 +58,12 @@ namespace VrdoPdg.Infrastructure
         ];
 
         /// <summary>
-        /// Строка подключения к БД.
+        /// Строка подключения к БД
         /// </summary>
         private readonly string _connectionString;
 
         /// <summary>
-        /// Создает репозиторий.
+        /// Создает репозиторий
         /// </summary>
         /// <param name="databasePath">Путь к файлу БД</param>
         public ModelDataRepository(string databasePath)
@@ -219,6 +219,7 @@ namespace VrdoPdg.Infrastructure
                     "FROM Efficiency_table " +
                     "ORDER BY id_cp, priority, priority_pur";
                 using SqliteDataReader reader = command.ExecuteReader();
+
                 while (reader.Read())
                 {
                     result.Add(new EfficiencyEntry(reader.GetInt32(0),
@@ -257,27 +258,28 @@ namespace VrdoPdg.Infrastructure
             }
 
             string sql;
+
             switch (type)
             {
                 case DeviceType.Controlled:
-                    {
-                        sql = ("INSERT INTO Controlled_device " +
-                            "(id_dev, num_node) VALUES ($id, $number)");
-                        break;
-                    }
+                {
+                    sql = ("INSERT INTO Controlled_device " +
+                        "(id_dev, num_node) VALUES ($id, $number)");
+                    break;
+                }
                 case DeviceType.Switched:
-                    {
-                        sql = ("INSERT INTO Switched_device " +
-                            "(id_dev, num_reactor, kind_sd) VALUES " +
-                            "($id, $number, $kind)");
-                        break;
-                    }
+                {
+                    sql = ("INSERT INTO Switched_device " +
+                        "(id_dev, num_reactor, kind_sd) VALUES " +
+                        "($id, $number, $kind)");
+                    break;
+                }
                 default:
-                    {
-                        sql = ("INSERT INTO Generator (id_dev, num_node) " +
-                                "VALUES ($id, $number)");
-                        break;
-                    }
+                {
+                    sql = ("INSERT INTO Generator (id_dev, num_node) " +
+                            "VALUES ($id, $number)");
+                    break;
+                }
             }
 
             using (SqliteCommand subtype = CreateCommand(connection,
@@ -297,6 +299,7 @@ namespace VrdoPdg.Infrastructure
             }
 
             transaction.Commit();
+
             return new Device((int)id, type, template.Name, number,
                 template.SwitchedKind);
         }
@@ -337,6 +340,7 @@ namespace VrdoPdg.Infrastructure
 
             HashSet<int> kept = [.. priorities.Select(
                 item => item.DeviceId)];
+
             foreach (KeyValuePair<int, bool> pair in existing.Where(
                 item => !kept.Contains(item.Key)))
             {
@@ -367,6 +371,7 @@ namespace VrdoPdg.Infrastructure
                     "$dev", SqliteType.Integer);
                 SqliteParameter priority = upsert.Parameters.Add(
                     "$priority", SqliteType.Integer);
+
                 foreach ((int DeviceId, int Priority) in priorities)
                 {
                     cp.Value = controlPointId;
@@ -390,6 +395,7 @@ namespace VrdoPdg.Infrastructure
                     "u_high, received_at, schedule_date " +
                     "FROM Voltage_schedule ORDER BY id_cp, hour");
                 using SqliteDataReader reader = command.ExecuteReader();
+
                 while (reader.Read())
                 {
                     result.Add(
@@ -621,6 +627,7 @@ namespace VrdoPdg.Infrastructure
                 before.Id, before.PowerSystemId, before.Name, nodes);
             saveLayout(before, after);
             transaction.Commit();
+
             return after;
         }
 
@@ -693,7 +700,8 @@ namespace VrdoPdg.Infrastructure
                     {
                         return reader.IsDBNull(3)
                             ? null
-                            : new Device(id, type, name, reader.GetInt32(3), null);
+                            : new Device(
+                                id, type, name, reader.GetInt32(3), null);
                     }
                 case DeviceType.Switched:
                     {
@@ -704,13 +712,15 @@ namespace VrdoPdg.Infrastructure
                             return null;
                         }
 
-                        return new Device(id, type, name, reader.GetInt32(4), kind);
+                        return new Device(
+                            id, type, name, reader.GetInt32(4), kind);
                     }
                 default:
                     {
                         return reader.IsDBNull(6)
                             ? null
-                            : new Device(id, type, name, reader.GetInt32(6), null);
+                            : new Device(
+                                id, type, name, reader.GetInt32(6), null);
                     }
             }
         }
@@ -752,9 +762,10 @@ namespace VrdoPdg.Infrastructure
         {
 
             if (DateTime.TryParseExact(text, DateTimeFormat,
-                CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime value)
-                || DateTime.TryParse(text, CultureInfo.InvariantCulture,
-                DateTimeStyles.None, out value))
+                CultureInfo.InvariantCulture, DateTimeStyles.None,
+                out DateTime value) || DateTime.TryParse(text,
+                    CultureInfo.InvariantCulture, DateTimeStyles.None,
+                    out value))
             {
                 return value;
             }
@@ -762,7 +773,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Преобразует необязательное значение в значение параметра запроса.
+        /// Преобразует необязательное значение в значение параметра запроса
         /// </summary>
         /// <param name="value">Значение</param>
         /// <returns>Значение или <see cref="DBNull.Value" /></returns>
