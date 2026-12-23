@@ -421,8 +421,8 @@ namespace VrdoPdg.View
             else if (changeCount > 0)
             {
                 _statusPill.Text = TextFormat.Plural(changeCount,
-                    "несохранённое изменение", "несохранённых изменения",
-                    "несохранённых изменений");
+                    "несохраненное изменение", "несохраненных изменения",
+                    "несохраненных изменений");
                 UiStyle.ApplyPill(_statusPill, Palette.Warning,
                     Palette.WarningDark, IconFactory.Edit);
                 _statusPill.Visible = true;
@@ -564,8 +564,8 @@ namespace VrdoPdg.View
             }
 
             string changes = TextFormat.Plural(count,
-                "несохранённое изменение", "несохранённых изменения",
-                "несохранённых изменений");
+                "несохраненное изменение", "несохраненных изменения",
+                "несохраненных изменений");
 
             return ConfirmationForm.Confirm(this, "Отменить изменения?",
                 "В таблице эффективности СКРМ для объекта «" +

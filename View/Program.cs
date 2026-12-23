@@ -192,7 +192,7 @@ namespace VrdoPdg.View
                     + path + Environment.NewLine + exception.Message
                     + Environment.NewLine + Environment.NewLine
                     + ("Таблицы форм «Напряжение по часам» и «Сравнение "
-                    + "расчётов» будут пустыми."), "АС «ВРДО ПДГ»",
+                    + "расчетов» будут пустыми."), "АС «ВРДО ПДГ»",
                     MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return HourlyLayout.Empty;
             }

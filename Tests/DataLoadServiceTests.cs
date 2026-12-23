@@ -245,8 +245,8 @@ namespace VrdoPdg.Tests
 
             var entries = scenario.Protocol.GetEntries();
 
-            AssertWarning(entries, "Не задан основной узел КП",
-                "Рубцовская", "КП не участвует в расчете");
+            AssertWarning(entries, "Не задан контролируемый узел объекта",
+                "Рубцовская", "объект не участвует в расчете");
 
             AssertWarning(entries,
                 "Узел контролируемого объекта отключен или не найден",
@@ -265,7 +265,7 @@ namespace VrdoPdg.Tests
                 "значения напряжений часа могут быть недостоверны");
 
             AssertWarning(entries, "Не задан график напряжения КП",
-                "Барнаульская", "КП не участвует в расчете");
+                "Барнаульская", "объект не участвует в расчете");
 
             ProtocolEntry savedBounds = scenario.Protocol.GetEntries()
                 .Single(entry => entry.Message == "Использованы границы " +

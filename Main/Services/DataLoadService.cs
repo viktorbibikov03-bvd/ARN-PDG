@@ -508,9 +508,9 @@ namespace VrdoPdg.Model.Services
                 if (controlPoint.MainNode == null)
                 {
                     _protocol.AddGrouped(ref missingMainNodeGroup,
-                        ProtocolTag.Warning, "Не задан основной узел КП",
-                        controlPoint.Name, "КП не участвует в расчете",
-                        group);
+                        ProtocolTag.Warning, "Не задан контролируемый узел " +
+                        "объекта", controlPoint.Name, "объект не участвует" +
+                        " в расчете", group);
                 }
 
                 foreach (ControlPointNode node in controlPoint.Nodes)
@@ -700,7 +700,7 @@ namespace VrdoPdg.Model.Services
                     _protocol.AddGrouped(ref missingScheduleGroup,
                         ProtocolTag.Warning,
                         "Не задан график напряжения КП", controlPoint.Name,
-                        "КП не участвует в расчете", group);
+                        "объект не участвует в расчете", group);
                 }
             }
 

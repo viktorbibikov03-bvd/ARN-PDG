@@ -633,7 +633,7 @@ namespace VrdoPdg.View.Controls
 
             _tree.EndUpdate();
             _expandButton.Text = _isExpandAllMode
-                ? "Свернуть всё"
+                ? "Свернуть все"
                 : UiText.ExpandAll;
         }
 

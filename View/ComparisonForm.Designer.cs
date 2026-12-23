@@ -97,7 +97,7 @@ namespace VrdoPdg.View
             _titleLabel.Name = "_titleLabel";
             _titleLabel.Size = new System.Drawing.Size(1575, 51);
             _titleLabel.TabIndex = 0;
-            _titleLabel.Text = "Сравнение расчётов";
+            _titleLabel.Text = "Сравнение расчетов";
             //
             // _backButton
             //
@@ -164,7 +164,7 @@ namespace VrdoPdg.View
             ShowInTaskbar = false;
             StartPosition =
                 System.Windows.Forms.FormStartPosition.CenterParent;
-            Text = "ВРДО ПДГ — Сравнение расчётов";
+            Text = "ВРДО ПДГ — Сравнение расчетов";
             KeyDown += ComparisonForm_KeyDown;
             _headerPanel.ResumeLayout(false);
             _titlePanel.ResumeLayout(false);

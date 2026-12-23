@@ -90,7 +90,7 @@ namespace VrdoPdg.View
                 new System.Windows.Forms.Padding(21, 0, 21, 0);
             _backButton.Size = new System.Drawing.Size(225, 66);
             _backButton.TabIndex = 0;
-            _backButton.Text = "К расчёту";
+            _backButton.Text = "К расчету";
             _backButton.Click += BackButton_Click;
             //
             // _modePanel
@@ -118,7 +118,7 @@ namespace VrdoPdg.View
                 new System.Windows.Forms.Padding(21, 0, 21, 0);
             _afterButton.Size = new System.Drawing.Size(228, 54);
             _afterButton.TabIndex = 1;
-            _afterButton.Text = "После расчёта";
+            _afterButton.Text = "После расчета";
             _afterButton.Click += AfterButton_Click;
             //
             // _beforeButton
@@ -133,7 +133,7 @@ namespace VrdoPdg.View
                 new System.Windows.Forms.Padding(21, 0, 21, 0);
             _beforeButton.Size = new System.Drawing.Size(210, 54);
             _beforeButton.TabIndex = 0;
-            _beforeButton.Text = "До расчёта";
+            _beforeButton.Text = "До расчета";
             _beforeButton.Click += BeforeButton_Click;
             //
             // _headerLine

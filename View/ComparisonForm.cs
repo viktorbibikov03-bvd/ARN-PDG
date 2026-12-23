@@ -30,16 +30,16 @@ namespace VrdoPdg.View
             ArgumentNullException.ThrowIfNull(second);
 
             UiStyle.ApplyOutlined(_backButton, IconFactory.Back);
-            _subtitleLabel.Text = GetDayText(first) + "Расчёт №" +
+            _subtitleLabel.Text = GetDayText(first) + "Расчет №" +
                 first.Number + " (" + first.StartedAt.ToString(
                     "dd.MM HH:mm",
-                        CultureInfo.CurrentCulture) + ") и расчёт №" +
+                        CultureInfo.CurrentCulture) + ") и расчет №" +
                         second.Number + " (" + second.StartedAt.ToString(
                             "dd.MM HH:mm", CultureInfo.CurrentCulture) + ")";
 
             _tableView.Display(HourlyTableModel.CreateComparison(layout,
-                first, second), [ "расчёт №" + first.Number,
-                "расчёт №" + second.Number ]);
+                first, second), [ "расчет №" + first.Number,
+                "расчет №" + second.Number ]);
         }
 
         /// <summary>

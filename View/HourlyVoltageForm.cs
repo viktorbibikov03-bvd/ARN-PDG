@@ -108,7 +108,7 @@ namespace VrdoPdg.View
             _afterButton.Enabled = _result != null;
             Text = _result == null
                 ? "ВРДО ПДГ — Напряжение по часам"
-                : $"ВРДО ПДГ — Напряжение по часам (расчёт №" +
+                : $"ВРДО ПДГ — Напряжение по часам (расчет №" +
                     _result.Number + ")";
         }
 

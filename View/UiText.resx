@@ -32,10 +32,10 @@
     <value>Нет записей выбранного типа</value>
   </data>
   <data name="ProtocolTitle" xml:space="preserve">
-    <value>›_  ПРОТОКОЛ РАСЧЁТА</value>
+    <value>›_  ПРОТОКОЛ РАСЧЕТА</value>
   </data>
   <data name="ExpandAll" xml:space="preserve">
-    <value>Развернуть всё</value>
+    <value>Развернуть все</value>
   </data>
   <data name="Clear" xml:space="preserve">
     <value>Очистить</value>
@@ -59,7 +59,7 @@
     <value>СКРМ — обязательные состояния</value>
   </data>
   <data name="ToggleAll" xml:space="preserve">
-    <value>Развернуть всё, Свернуть всё</value>
+    <value>Развернуть все, Свернуть все</value>
   </data>
   <data name="Stopping" xml:space="preserve">
     <value>Остановка…</value>

@@ -352,7 +352,7 @@ namespace VrdoPdg.View
             _progressLabel.Name = "_progressLabel";
             _progressLabel.Size = new System.Drawing.Size(225, 33);
             _progressLabel.TabIndex = 2;
-            _progressLabel.Text = "Идёт расчёт…";
+            _progressLabel.Text = "Идет расчет…";
             _progressLabel.TextAlign =
                 System.Drawing.ContentAlignment.MiddleLeft;
             //

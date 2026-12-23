@@ -84,7 +84,7 @@ namespace VrdoPdg.View
             _titleLabel.Padding = new System.Windows.Forms.Padding(24, 0, 0, 0);
             _titleLabel.Size = new System.Drawing.Size(1203, 66);
             _titleLabel.TabIndex = 1;
-            _titleLabel.Text = "Архив расчётов";
+            _titleLabel.Text = "Архив расчетов";
             _titleLabel.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // _backButton
@@ -99,7 +99,7 @@ namespace VrdoPdg.View
                 new System.Windows.Forms.Padding(21, 0, 21, 0);
             _backButton.Size = new System.Drawing.Size(225, 66);
             _backButton.TabIndex = 0;
-            _backButton.Text = "К расчёту";
+            _backButton.Text = "К расчету";
             _backButton.Click += BackButton_Click;
             //
             // _headerLine
@@ -176,7 +176,7 @@ namespace VrdoPdg.View
             //
             _numberColumn.AutoSizeMode =
                 System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
-            _numberColumn.HeaderText = "№ РАСЧЁТА";
+            _numberColumn.HeaderText = "№ РАСЧЕТА";
             _numberColumn.MinimumWidth = 8;
             _numberColumn.Name = "_numberColumn";
             _numberColumn.ReadOnly = true;
@@ -200,7 +200,7 @@ namespace VrdoPdg.View
             _emptyLabel.Name = "_emptyLabel";
             _emptyLabel.Size = new System.Drawing.Size(1392, 84);
             _emptyLabel.TabIndex = 1;
-            _emptyLabel.Text = "Расчёты в текущей сессии не выполнялись";
+            _emptyLabel.Text = "Расчеты в текущей сессии не выполнялись";
             _emptyLabel.TextAlign =
                 System.Drawing.ContentAlignment.MiddleCenter;
             _emptyLabel.Visible = false;
@@ -269,7 +269,7 @@ namespace VrdoPdg.View
             Name = "ArchiveForm";
             StartPosition =
                 System.Windows.Forms.FormStartPosition.CenterParent;
-            Text = "ВРДО ПДГ — Архив расчётов";
+            Text = "ВРДО ПДГ — Архив расчетов";
             KeyDown += ArchiveForm_KeyDown;
             _headerPanel.ResumeLayout(false);
             _bodyPanel.ResumeLayout(false);

@@ -449,11 +449,11 @@ namespace VrdoPdg.View
             }
 
             bool isConfirmed = ConfirmationForm.Confirm(this,
-                "Остановить расчёт?",
-                ("Расчёт будет остановлен после завершения текущего " +
-                "расчёта установившегося режима. ") +
-                ("Результаты незавершённого расчёта в архив не сохраняются."),
-                UiText.Stop, "Продолжить расчёт", true);
+                "Остановить расчет?",
+                ("Расчет будет остановлен после завершения текущего " +
+                "расчета установившегося режима. ") +
+                ("Результаты незавершенного расчета в архив не сохраняются."),
+                UiText.Stop, "Продолжить расчет", true);
 
             if (isConfirmed && _cancellation != null)
             {
@@ -685,7 +685,7 @@ namespace VrdoPdg.View
             if (result == null)
             {
                 MessageBox.Show(this,
-                    ("Результаты для сохранения отсутствуют: расчёт" +
+                    ("Результаты для сохранения отсутствуют: расчет" +
                     " не выполнялся."), MessageCaption, MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
                 return;
@@ -693,7 +693,7 @@ namespace VrdoPdg.View
 
             string defaultPath = ResultExportService.GetDefaultPath(result);
             using SaveFileDialog dialog = new();
-            dialog.Title = "Сохранение результатов расчёта №" +
+            dialog.Title = "Сохранение результатов расчета №" +
                 result.Number;
             dialog.Filter = UiText.TopologyFileFilter;
             dialog.DefaultExt = "csv";
@@ -715,7 +715,7 @@ namespace VrdoPdg.View
                 {
                     int count = _services.ResultExport.Export(result,
                         dialog.FileName);
-                    MessageBox.Show(this, "Результаты расчёта №" +
+                    MessageBox.Show(this, "Результаты расчета №" +
                         result.Number + " сохранены." +
                         Environment.NewLine + dialog.FileName +
                         Environment.NewLine + "Добавлено записей: " +
@@ -890,9 +890,9 @@ namespace VrdoPdg.View
             {
                 bool isConfirmed = ConfirmationForm.Confirm(this,
                     "Закрыть программу?",
-                    ("Идёт расчёт. Расчёт будет остановлен, результаты " +
-                    "незавершённого расчёта не сохранятся."), UiText.Close,
-                    "Продолжить расчёт", true);
+                    ("Идет расчет. Расчет будет остановлен, результаты " +
+                    "незавершенного расчета не сохранятся."), UiText.Close,
+                    "Продолжить расчет", true);
 
                 if (isConfirmed)
                 {

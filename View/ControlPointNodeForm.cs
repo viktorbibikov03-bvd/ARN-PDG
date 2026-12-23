@@ -156,7 +156,7 @@ namespace VrdoPdg.View
 
                 e.Cancel = !ConfirmationForm.Confirm(
                     this, "Отменить изменения?",
-                    "Новый номер узла не сохранён. Закрыть окно?",
+                    "Новый номер узла не сохранен. Закрыть окно?",
                     "Отменить", "Продолжить редактирование", true);
             };
             ResumeLayout(false);
