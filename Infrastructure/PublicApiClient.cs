@@ -15,43 +15,42 @@ namespace VrdoPdg.Infrastructure
 {
     /// <summary>
     /// Windows Negotiate, кэш Bearer-токена и выполнение Lua в Public API.
-    /// Токены и учетные данные не записываются в протокол или файлы.
+    /// Токены и учетные данные не записываются в протокол или файлы
     /// </summary>
     public sealed class PublicApiClient : IDisposable
     {
         /// <summary>
-        /// Настройки адресов и модели SCADA.
+        /// Настройки адресов и модели SCADA
         /// </summary>
         private readonly PublicApiSettings _settings;
 
         /// <summary>
-        /// Клиент Windows-аутентификации для запроса токена.
+        /// Клиент Windows-аутентификации для запроса токена
         /// </summary>
         private readonly HttpClient _authentication;
 
         /// <summary>
-        /// Клиент API, использующий только Bearer-токен.
+        /// Клиент API, использующий только Bearer-токен
         /// </summary>
         private readonly HttpClient _api;
 
         /// <summary>
-        /// Защита обновления токена от параллельных запросов.
+        /// Защита обновления токена от параллельных запросов
         /// </summary>
         private readonly SemaphoreSlim _tokenLock = new(1);
 
         /// <summary>
-        /// Последний полученный токен доступа.
+        /// Последний полученный токен доступа
         /// </summary>
         private string? _token;
 
         /// <summary>
-        /// Время безопасного истечения токена с запасом на запрос.
+        /// Время безопасного истечения токена с запасом на запрос
         /// </summary>
         private DateTimeOffset _expiresAt;
 
         /// <summary>
-        /// Создает клиент с учетными данными текущего пользователя Windows.
-        /// Проверка сертификатов HTTPS остается штатной.
+        /// Создает клиент с учетными данными текущего пользователя Windows
         /// </summary>
         /// <param name="settings">Настройки Public API из
         /// appsettings.json</param>
@@ -97,7 +96,7 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Создает клиент с подменяемым транспортом для проверки HTTP.
-        /// Переданные клиенты освобождаются вместе с этим объектом.
+        /// Переданные клиенты освобождаются вместе с этим объектом
         /// </summary>
         /// <param name="settings">Настройки серверов и версии SCADA</param>
         /// <param name="authentication">Транспорт получения токена
@@ -151,7 +150,7 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Получает графики Lua-скриптом из ресурсов сборки.
-        /// При HTTP 401 один раз обновляет токен и повторяет запрос.
+        /// При HTTP 401 один раз обновляет токен и повторяет запрос
         /// </summary>
         /// <returns>JSON с версией модели и массивом VoltageControlPoint</returns>
         public async Task<string> GetVoltageLimitsAsync()
@@ -206,7 +205,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Получает токен, учитывая expires_in и принудительное обновление.
+        /// Получает токен, учитывая expires_in и принудительное обновление
         /// </summary>
         /// <param name="refresh">Обновить токен после отказа HTTP 401</param>
         /// <returns>Непустой токен доступа без записи в протокол</returns>
@@ -223,9 +222,8 @@ namespace VrdoPdg.Infrastructure
                 }
 
                 using HttpResponseMessage response =
-                    await _authentication.PostAsync(
-                        new Uri(_settings.TokenUrl, UriKind.RelativeOrAbsolute), null).
-                        ConfigureAwait(false);
+                    await _authentication.PostAsync(new Uri(_settings.TokenUrl,
+                        UriKind.RelativeOrAbsolute), null).ConfigureAwait(false);
 
                 RequireSuccess(response, "Windows-аутентификация API");
                 string content = await response.Content.ReadAsStringAsync().
@@ -262,7 +260,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Проверяет HTTP-статус без вывода токенов или тела авторизации.
+        /// Проверяет HTTP-статус без вывода токенов или тела авторизации
         /// </summary>
         /// <param name="response">Ответ сервера авторизации
         /// или Public API</param>
@@ -280,7 +278,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Освобождает HTTP-транспорты и блокировку обновления токена.
+        /// Освобождает HTTP-транспорты и блокировку обновления токена
         /// </summary>
         public void Dispose()
         {

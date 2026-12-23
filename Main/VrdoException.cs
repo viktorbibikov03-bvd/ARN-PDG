@@ -8,8 +8,8 @@ namespace VrdoPdg.Model
     /// предназначено для вывода пользователю
     /// </summary>
     [SuppressMessage("Design", "CA1032",
-        Justification = "Перегрузка message/Exception конфликтует с существующей " +
-            "message/details при передаче null.")]
+        Justification = "Перегрузка message/Exception конфликтует с " +
+        "существующей message/details при передаче null.")]
     public class VrdoException : Exception
     {
         /// <summary>

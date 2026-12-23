@@ -104,12 +104,14 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Сервис сохранения принятых заданий генераторов
         /// </summary>
-        private readonly SmpVzdVoltageService _smpVzdVoltageService = new(smpVzdWriter);
+        private readonly SmpVzdVoltageService _smpVzdVoltageService =
+            new(smpVzdWriter);
 
         /// <summary>
         /// Итоговая актуализация; задается при создании приложения
         /// </summary>
-        private readonly FinalActualizationService? _finalActualization = finalActualization;
+        private readonly FinalActualizationService? _finalActualization =
+            finalActualization;
 
         /// <summary>
         /// Выполняет ввод режима по напряжению в допустимую область для всех
@@ -132,10 +134,12 @@ namespace VrdoPdg.Model.Services
             DateTime startedAt = DateTime.Now;
             _protocol.Add(ProtocolTag.Info, "Запуск процесса ВРДО",
                 "МТ: " + session.MegapointPath);
+
             try
             {
                 IReadOnlyDictionary<int, IReadOnlyList<EfficiencyItem>> tables
-                    = LoadEfficiencyTables(session, out IReadOnlyList<Device> addedDevices);
+                    = LoadEfficiencyTables(
+                        session, out IReadOnlyList<Device> addedDevices);
 
                 List<ControlPoint> controlPoints =
                     SelectControlPoints(session);
@@ -458,14 +462,19 @@ namespace VrdoPdg.Model.Services
             }
         }
 
-        /// <summary>Применяет одно обязательное состояние и сообщает, была ли запись в МТ.</summary>
+        /// <summary>
+        /// Применяет одно обязательное состояние и сообщает,
+        /// была ли запись в МТ
+        /// </summary>
         private bool ApplyMandatoryState(RegulationRun run,
             MandatoryDeviceState state, int hour)
         {
             DeviceMode? before = RegimeReader.ReadMode(_rastrAdapter,
-                state.Device, hour, run.Session.FixedDeviceHours) ?? throw new VrdoException(
-                    "СКРМ с обязательным состоянием отсутствует в МТ",
-                    state.Device.ToString());
+                state.Device, hour, run.Session.FixedDeviceHours)
+                    ?? throw new VrdoException(
+                        "СКРМ с обязательным состоянием отсутствует в МТ",
+                        state.Device.ToString());
+
             if (before.IsOn == state.IsOn)
             {
                 return false;
@@ -492,15 +501,15 @@ namespace VrdoPdg.Model.Services
             return true;
         }
 
-        /// <summary>Проверяет напряжение КП после общего расчета обязательных состояний.</summary>
+        /// <summary>
+        /// Проверяет напряжение КП после общего расчета обязательных состояний
+        /// </summary>
         private void CheckVoltageAfterMandatoryState(RegulationRun run,
             ControlPoint cp, int hour)
         {
-            if (cp.MainNode != null &&
-                run.Session.InitialRegime.GetVoltage(
-                    cp.MainNode.Number, hour).HasValue &&
-                !_rastrAdapter.GetNodeVoltage(
-                    cp.MainNode.Number).HasValue)
+            if (cp.MainNode != null && run.Session.InitialRegime.GetVoltage(
+                cp.MainNode.Number, hour).HasValue &&
+                !_rastrAdapter.GetNodeVoltage(cp.MainNode.Number).HasValue)
             {
                 if (run.MandatoryStates.Any(s =>
                         s.Hour == hour && s.Device.Type == DeviceType.
@@ -722,24 +731,24 @@ namespace VrdoPdg.Model.Services
                 switch (device.Type)
                 {
                     case DeviceType.Controlled:
-                        {
-                            change = CreateControlledChange(
-                                run, hourState, controlPoint, device, direction);
-                            break;
-                        }
+                    {
+                        change = CreateControlledChange(
+                            run, hourState, controlPoint, device, direction);
+                        break;
+                    }
                     case DeviceType.Switched:
-                        {
-                            change = run.Session.IsFixed(device.Id, hourState.Hour)
-                                ? null
-                                : CreateSwitchedChange(device, direction);
-                            break;
-                        }
+                    {
+                        change = run.Session.IsFixed(device.Id, hourState.Hour)
+                            ? null
+                            : CreateSwitchedChange(device, direction);
+                        break;
+                    }
                     default:
-                        {
-                            change = CreateGeneratorChange(
-                                hourState, device, direction);
-                            break;
-                        }
+                    {
+                        change = CreateGeneratorChange(
+                            hourState, device, direction);
+                        break;
+                    }
                 }
 
                 if (change != null)
@@ -796,7 +805,9 @@ namespace VrdoPdg.Model.Services
             return CreateControlledLimitChange(device, direction, state);
         }
 
-        /// <summary>Для крупного СКРМ в собственном КП задает середину графика напряжения.</summary>
+        /// <summary>
+        /// Для крупного СКРМ в собственном КП задает середину графика напряжения
+        /// </summary>
         private DeviceChange? CreateControlledVoltageChange(RegulationRun run,
             HourState hourState, ControlPoint controlPoint, Device device,
             RegulationDirection direction, ControlledDeviceState state,
@@ -829,7 +840,9 @@ namespace VrdoPdg.Model.Services
                     originalMax), null);
         }
 
-        /// <summary>Для крупного СКРМ другого КП ограничивает изменение Q одним шагом.</summary>
+        /// <summary>
+        /// Для крупного СКРМ другого КП ограничивает изменение Q одним шагом
+        /// </summary>
         private DeviceChange? CreateControlledStepChange(Device device,
             RegulationDirection direction, ControlledDeviceState state,
             double originalMin, double originalMax)
@@ -861,7 +874,9 @@ namespace VrdoPdg.Model.Services
                     device.Number, stepTarget), null);
         }
 
-        /// <summary>Для обычного СКРМ выбирает доступный предел реактивной мощности.</summary>
+        /// <summary>
+        /// Для обычного СКРМ выбирает доступный предел реактивной мощности
+        /// </summary>
         private DeviceChange? CreateControlledLimitChange(Device device,
             RegulationDirection direction, ControlledDeviceState state)
         {
@@ -984,8 +999,8 @@ namespace VrdoPdg.Model.Services
                 return null;
             }
 
-            ReactivePowerLimits limits = RegimeReader.GetGeneratorLimits(
-                state);
+            ReactivePowerLimits limits =
+                RegimeReader.GetGeneratorLimits(state);
 
             if (limits.Range <= ReactivePowerTolerance)
             {
@@ -1272,8 +1287,11 @@ namespace VrdoPdg.Model.Services
             return true;
         }
 
-        /// <summary>Откатывает воздействие управляемого СКРМ, не изменившее ни Q, ни U.</summary>
-        private bool RejectUnchangedControlled(HourState hourState, ControlPoint controlPoint, Device device,
+        /// <summary>
+        /// Откатывает воздействие управляемого СКРМ, не изменившее ни Q, ни U
+        /// </summary>
+        private bool RejectUnchangedControlled(HourState hourState,
+            ControlPoint controlPoint, Device device,
             ControlledDeviceState? controlledBefore, double? voltageBefore,
             int mainNodeNumber, ProtocolEntry hourEntry)
         {
@@ -1323,8 +1341,7 @@ namespace VrdoPdg.Model.Services
         /// <param name="hourEntry">Родительская запись протокола</param>
         private void SaveGeneratorVoltage(RegulationRun run,
             HourState hourState, Device device,
-            GeneratorState? generatorAfter,
-            ProtocolEntry hourEntry)
+            GeneratorState? generatorAfter, ProtocolEntry hourEntry)
         {
             if (generatorAfter != null && run.Session.IsSmpVzdNodeFixed(
                 generatorAfter.NodeNumber, hourState.Hour))

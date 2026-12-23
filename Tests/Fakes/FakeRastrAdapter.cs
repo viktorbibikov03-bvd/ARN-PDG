@@ -29,8 +29,7 @@ namespace VrdoPdg.Tests.Fakes
         /// <summary>
         /// Базовые напряжения узлов по часам (индекс массива — час)
         /// </summary>
-        public Dictionary<int, double[]> BaseVoltages { get; } =
-            [];
+        public Dictionary<int, double[]> BaseVoltages { get; } = [];
 
         /// <summary>
         /// Управляемые СКРМ по номеру узла.
@@ -47,8 +46,7 @@ namespace VrdoPdg.Tests.Fakes
         /// <summary>
         /// Генераторы по номеру генератора
         /// </summary>
-        public Dictionary<int, FakeGenerator> Generators { get; } =
-            [];
+        public Dictionary<int, FakeGenerator> Generators { get; } = [];
 
         /// <summary>
         /// Условие, при котором расчет режима не сходится
@@ -119,8 +117,7 @@ namespace VrdoPdg.Tests.Fakes
         /// Наименования узлов МТ, не входящих в КП и не
         /// являющихся узлами СКРМ
         /// </summary>
-        public Dictionary<int, string> ExtraNodes { get; } =
-            [];
+        public Dictionary<int, string> ExtraNodes { get; } = [];
 
         /// <inheritdoc/>
         public MegapointCatalog ReadCatalog()
@@ -234,7 +231,8 @@ namespace VrdoPdg.Tests.Fakes
         {
             double? voltage = GetNodeVoltage(nodeNumber);
 
-            if (ControlledDevices.TryGetValue(nodeNumber, out FakeControlledDevice? device))
+            if (ControlledDevices.TryGetValue(
+                nodeNumber, out FakeControlledDevice? device))
             {
                 return new NodeState(voltage.HasValue, voltage ?? 0,
                     device.SetVoltage, device.MinReactivePower);
@@ -249,21 +247,23 @@ namespace VrdoPdg.Tests.Fakes
         public ControlledDeviceState? GetControlledDevice(int nodeNumber)
         {
 
-            return ControlledDevices.TryGetValue(nodeNumber, out FakeControlledDevice? device)
-                ? new ControlledDeviceState(device.IsOn, device.ReactivePower,
-                    device.MinReactivePower, device.MaxReactivePower,
-                    device.SetVoltage)
-                : null;
+            return ControlledDevices.TryGetValue(
+                nodeNumber, out FakeControlledDevice? device)
+                    ? new ControlledDeviceState(device.IsOn, device.ReactivePower,
+                        device.MinReactivePower, device.MaxReactivePower,
+                        device.SetVoltage)
+                    : null;
         }
 
         /// <inheritdoc/>
         public SwitchedDeviceState? GetSwitchedDevice(int reactorNumber)
         {
-            return SwitchedDevices.TryGetValue(reactorNumber, out FakeSwitchedDevice? device)
-                ? new SwitchedDeviceState(device.IsOn, device.IsOn
-                    ? device.NominalPower
-                    : 0)
-                : null;
+            return SwitchedDevices.TryGetValue(
+                reactorNumber, out FakeSwitchedDevice? device)
+                    ? new SwitchedDeviceState(device.IsOn, device.IsOn
+                        ? device.NominalPower
+                        : 0)
+                    : null;
         }
 
         /// <inheritdoc/>
@@ -342,7 +342,8 @@ namespace VrdoPdg.Tests.Fakes
             List<FakeGenerator> generators = [.. Generators.Values.Where(
                 generator => generator.NodeNumber == nodeNumber)];
 
-            List<double> previous = [.. generators.Select(generator => generator.SetVoltage)];
+            List<double> previous = [.. generators.Select(
+                generator => generator.SetVoltage)];
 
             _undo.Push(() =>
             {

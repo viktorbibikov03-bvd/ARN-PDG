@@ -79,8 +79,7 @@ namespace VrdoPdg.Model.Services
             Catalog = catalog ?? MegapointCatalog.Empty;
             SmpVzdPath = smpVzdPath;
             SmpVzdDocument = smpVzdDocument;
-            HashSet<(int NodeNumber, int Hour)> fixedNodeHours =
-                [];
+            HashSet<(int NodeNumber, int Hour)> fixedNodeHours = [];
 
             if (smpVzdDocument != null)
             {

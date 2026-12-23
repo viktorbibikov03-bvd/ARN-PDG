@@ -30,14 +30,12 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Направления изменений СКРМ, выполненных в этом часе
         /// </summary>
-        private readonly Dictionary<int, RegulationDirection> _directions =
-            [];
+        private readonly Dictionary<int, RegulationDirection> _directions = [];
 
         /// <summary>
         /// Число шагов изменения заданного напряжения генераторов в этом часе
         /// </summary>
-        private readonly Dictionary<int, int> _generatorSteps =
-            [];
+        private readonly Dictionary<int, int> _generatorSteps = [];
 
         /// <summary>
         /// Час суток
@@ -113,7 +111,8 @@ namespace VrdoPdg.Model.Services
         public bool IsLocked(int deviceId, RegulationDirection direction)
         {
 
-            return _directions.TryGetValue(deviceId, out RegulationDirection previous) &&
+            return _directions.TryGetValue(
+                deviceId, out RegulationDirection previous) &&
                 previous != direction;
         }
 

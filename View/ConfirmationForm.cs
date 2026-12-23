@@ -67,6 +67,7 @@ namespace VrdoPdg.View
         {
             using ConfirmationForm form = new(title,
                 message, confirmText, cancelText, isDangerous);
+
             return form.ShowDialog(owner) == DialogResult.OK;
         }
 

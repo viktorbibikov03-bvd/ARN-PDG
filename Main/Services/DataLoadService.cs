@@ -189,8 +189,7 @@ namespace VrdoPdg.Model.Services
                 reactors[device.Number] = device;
             }
 
-            HashSet<(int DeviceId, int Hour)> result =
-                [];
+            HashSet<(int DeviceId, int Hour)> result = [];
 
             foreach (SmpSmzuRecord record in document.Records.Where(item =>
                 item.Type == SmpSmzuRecordType.Reactor))
@@ -530,25 +529,26 @@ namespace VrdoPdg.Model.Services
             foreach (Device device in reference.Devices)
             {
                 bool isFound;
+
                 switch (device.Type)
                 {
                     case DeviceType.Controlled:
-                        {
-                            isFound = _rastrAdapter.GetControlledDevice(
-                                device.Number) != null;
-                            break;
-                        }
+                    {
+                        isFound = _rastrAdapter.GetControlledDevice(
+                            device.Number) != null;
+                        break;
+                    }
                     case DeviceType.Switched:
-                        {
-                            isFound = _rastrAdapter.GetSwitchedDevice(
-                                device.Number) != null;
-                            break;
-                        }
+                    {
+                        isFound = _rastrAdapter.GetSwitchedDevice(
+                            device.Number) != null;
+                        break;
+                    }
                     default:
-                        {
-                            isFound = ReadGenerator(device, generatorNodes);
-                            break;
-                        }
+                    {
+                        isFound = ReadGenerator(device, generatorNodes);
+                        break;
+                    }
                 }
 
                 if (!isFound)
@@ -598,6 +598,7 @@ namespace VrdoPdg.Model.Services
         {
             DateTime date;
             bool requiresDate;
+
             try
             {
                 DateTime? scheduleDate = _ckModel.GetScheduleDate();
@@ -786,7 +787,8 @@ namespace VrdoPdg.Model.Services
         /// <param name="powerSystems">Энергосистемы</param>
         /// <param name="controlPoints">КП</param>
         /// <param name="devices">СКРМ</param>
-        private sealed class ReferenceData(IReadOnlyList<PowerSystem> powerSystems,
+        private sealed class ReferenceData(
+            IReadOnlyList<PowerSystem> powerSystems,
             IReadOnlyList<ControlPoint> controlPoints,
             IReadOnlyList<Device> devices)
         {
@@ -794,12 +796,14 @@ namespace VrdoPdg.Model.Services
             /// <summary>
             /// Энергосистемы
             /// </summary>
-            public IReadOnlyList<PowerSystem> PowerSystems { get; } = powerSystems;
+            public IReadOnlyList<PowerSystem> PowerSystems { get; } =
+                powerSystems;
 
             /// <summary>
             /// КП
             /// </summary>
-            public IReadOnlyList<ControlPoint> ControlPoints { get; } = controlPoints;
+            public IReadOnlyList<ControlPoint> ControlPoints { get; } =
+                controlPoints;
 
             /// <summary>
             /// СКРМ
@@ -807,6 +811,12 @@ namespace VrdoPdg.Model.Services
             public IReadOnlyList<Device> Devices { get; } = devices;
         }
 
+        /// <summary>
+        /// Возвращает сгенерированное регулярное выражение для разделения
+        /// текста на строки с сохранением переводов строк
+        /// </summary>
+        /// <returns>Регулярное выражение для поиска LF и CRLF
+        /// с захватом разделителя в отдельную группу</returns>
         [GeneratedRegex("(\r?\n)")]
         private static partial Regex MyRegex();
     }

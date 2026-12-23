@@ -12,7 +12,8 @@ namespace VrdoPdg.Model.SmpSmzu
     /// <param name="lines">Исходные строки файла без
     /// символов перевода строки</param>
     /// <param name="records">Разобранные записи</param>
-    /// <param name="newLine">Последовательность перевода строки, используемая в файле</param>
+    /// <param name="newLine">Последовательность перевода строки,
+    /// используемая в файле</param>
     /// <param name="encoding">Кодировка файла</param>
     /// <param name="decimalSeparator">Десятичный разделитель значений;
     /// <c>null</c>, если не определен</param>

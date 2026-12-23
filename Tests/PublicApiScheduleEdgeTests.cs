@@ -28,8 +28,7 @@ namespace VrdoPdg.Tests
         /// границы из тестового ответа API
         /// </summary>
         private static readonly ControlPoint Point =
-            new(1, 1, "КП",
-                [new ControlPointNode(564, true)]);
+            new(1, 1, "КП", [new ControlPointNode(564, true)]);
 
         /// <summary>
         /// Проверяет отклонение некорректного календаря и

@@ -81,10 +81,10 @@ namespace VrdoPdg.Tests
             _repository.SaveRegime([ new NodeVoltage(
                 point.MainNode!.Number, 1, 512.5) ],
                 [
-                    new DeviceMode(controlled.Id, 1, true, 10, -100, 100,
-                        515, true),
-                    new DeviceMode(switched.Id, 1, false, null, null, null,
-                        null, false)
+                    new DeviceMode(
+                        controlled.Id, 1, true, 10, -100, 100, 515, true),
+                    new DeviceMode(
+                        switched.Id, 1, false, null, null, null, null, false)
                 ]);
 
             var positions = _repository.GetMandatoryPositions();

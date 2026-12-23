@@ -57,7 +57,7 @@ namespace VrdoPdg.Model.Entities
 
         /// <summary>
         /// Основной узел КП, в котором осуществляется ввод режима; <c>null
-        ///</c>, если основной узел не задан.
+        ///</c>, если основной узел не задан
         /// </summary>
         public ControlPointNode? MainNode { get; }
     }

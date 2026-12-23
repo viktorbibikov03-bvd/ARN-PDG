@@ -48,8 +48,8 @@ namespace VrdoPdg.Model.Services
         /// <returns>Копия строки</returns>
         public EfficiencyRow Clone()
         {
-            return new EfficiencyRow(Priority, DeviceType, DeviceNumber,
-                DeviceId);
+            return new EfficiencyRow(
+                Priority, DeviceType, DeviceNumber, DeviceId);
         }
 
         /// <summary>

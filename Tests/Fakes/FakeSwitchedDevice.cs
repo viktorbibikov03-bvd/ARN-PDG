@@ -13,7 +13,8 @@ namespace VrdoPdg.Tests.Fakes
     /// <param name="switchOnEffect">Изменение напряжения при
     /// включении, кВ</param>
     /// <param name="nodes">Узлы, напряжение в которых зависит от СКРМ</param>
-    internal sealed class FakeSwitchedDevice(bool isOn, double switchOnEffect, params int[] nodes)
+    internal sealed class FakeSwitchedDevice(
+        bool isOn, double switchOnEffect, params int[] nodes)
     {
         /// <summary>
         /// Узлы, напряжение в которых зависит от СКРМ

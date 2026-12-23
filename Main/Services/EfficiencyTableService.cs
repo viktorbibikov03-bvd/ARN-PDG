@@ -29,14 +29,14 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Репозиторий БД
         /// </summary>
-        private readonly IModelDataRepository _repository = repository ?? throw new ArgumentNullException(
-                nameof(repository));
+        private readonly IModelDataRepository _repository = repository
+            ?? throw new ArgumentNullException(nameof(repository));
 
         /// <summary>
         /// Протокол расчета
         /// </summary>
-        private readonly CalculationProtocol _protocol = protocol ?? throw new ArgumentNullException(
-                nameof(protocol));
+        private readonly CalculationProtocol _protocol = protocol ??
+            throw new ArgumentNullException(nameof(protocol));
 
         /// <summary>
         /// Возвращает КП, хранящиеся в БД
@@ -57,8 +57,8 @@ namespace VrdoPdg.Model.Services
         public EfficiencyDeviceResolver CreateResolver(
             MegapointCatalog? catalog)
         {
-            return new EfficiencyDeviceResolver(_repository.GetDevices(),
-                catalog);
+            return new EfficiencyDeviceResolver(
+                _repository.GetDevices(), catalog);
         }
 
         /// <summary>
@@ -165,8 +165,7 @@ namespace VrdoPdg.Model.Services
             ArgumentNullException.ThrowIfNull(resolver);
             ArgumentNullException.ThrowIfNull(rows);
 
-            List<(int RowIndex, string Message)> errors =
-                [];
+            List<(int RowIndex, string Message)> errors = [];
 
             for (int index = 0; index < rows.Count; index++)
             {
@@ -252,11 +251,9 @@ namespace VrdoPdg.Model.Services
             }
 
             IReadOnlyList<EfficiencyDeviceMatch?> matches =
-                resolver.Resolve(rows,
-                    []);
+                resolver.Resolve(rows, []);
 
-            List<(int DeviceId, int Priority)> priorities =
-                [];
+            List<(int DeviceId, int Priority)> priorities = [];
 
             List<string> added = [];
 

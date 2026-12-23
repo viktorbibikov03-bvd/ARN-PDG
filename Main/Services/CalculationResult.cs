@@ -69,13 +69,15 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// КП и часы, в которых напряжение не введено в допустимую область
         /// </summary>
-        public IReadOnlyList<UnresolvedViolation> UnresolvedViolations { get; } = unresolvedViolations;
+        public IReadOnlyList<UnresolvedViolation> UnresolvedViolations
+            { get; } = unresolvedViolations;
 
         /// <summary>
         /// Режим воздействий ВРДО до запуска макроса; используется при
         /// формировании CSV.
         /// </summary>
-        public RegimeSnapshot RegulationAfter { get; } = regulationAfter ?? after;
+        public RegimeSnapshot RegulationAfter { get; } =
+            regulationAfter ?? after;
 
         /// <summary>
         /// Путь к МТ макроса или null без итоговой актуализации
@@ -91,7 +93,7 @@ namespace VrdoPdg.Model.Services
         /// Эффективные состояния на момент запуска, независимые от будущих
         /// правок БД
         /// </summary>
-        public IReadOnlyList<MandatoryDeviceState> MandatoryStates { get; } = mandatoryStates?.ToArray()
-                ?? [];
+        public IReadOnlyList<MandatoryDeviceState> MandatoryStates { get; } =
+            mandatoryStates?.ToArray() ?? [];
     }
 }

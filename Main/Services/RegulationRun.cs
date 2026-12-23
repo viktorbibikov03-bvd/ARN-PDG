@@ -39,12 +39,12 @@ namespace VrdoPdg.Model.Services
             [];
 
         /// <summary>
-        /// Режим после расчета.
+        /// Режим после расчета
         /// </summary>
         public RegimeSnapshot After { get; } = new RegimeSnapshot();
 
         /// <summary>
-        /// Снимок обязательных состояний с приоритетом CSV на текущий расчет.
+        /// Снимок обязательных состояний с приоритетом CSV на текущий расчет
         /// </summary>
         public IReadOnlyList<MandatoryDeviceState> MandatoryStates
         { get; set; } = [];
@@ -98,9 +98,10 @@ namespace VrdoPdg.Model.Services
             int controlPointId)
         {
 
-            return EfficiencyTables.TryGetValue(controlPointId, out IReadOnlyList<EfficiencyItem>? items)
-                ? items
-                : [];
+            return EfficiencyTables.TryGetValue(
+                controlPointId, out IReadOnlyList<EfficiencyItem>? items)
+                    ? items
+                    : [];
         }
 
         /// <summary>

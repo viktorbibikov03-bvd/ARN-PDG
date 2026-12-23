@@ -9,7 +9,7 @@ namespace VrdoPdg.Infrastructure.Bars
 {
     /// <summary>
     /// Рабочие пути макроса "Актуализация МТ" и проверка выбранных файлов
-    /// перед загрузкой исходных данных.
+    /// перед загрузкой исходных данных
     /// </summary>
     public sealed partial class ActualizationMacroFiles
     {
@@ -20,7 +20,7 @@ namespace VrdoPdg.Infrastructure.Bars
             SearchValues.Create("/\\:");
 
         /// <summary>
-        /// Создает проверенный набор рабочих путей.
+        /// Создает проверенный набор рабочих путей
         /// </summary>
         /// <param name="topologyPath">CSV команды в рабочем
         /// каталоге расчета Барс-МДП</param>
@@ -112,12 +112,11 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Проверяет МТ и CSV при подтверждении выбора исходных данных.
         /// МТ должна быть итоговой мегаточкой актуализации текущих суток,
-        /// CSV — рабочими файлами того же макроса.
+        /// CSV — рабочими файлами того же макроса
         /// </summary>
-        /// <param name="megapointPath">Выбранная мегаточка.</param>
-        /// <param name="topologyPath">Выбранный smp_smzu.csv.</param>
-        /// <param name="voltagePath">Автоматически найденный smp_vzd.csv.
-        /// </param>
+        /// <param name="megapointPath">Выбранная мегаточка</param>
+        /// <param name="topologyPath">Выбранный smp_smzu.csv</param>
+        /// <param name="voltagePath">Автоматически найденный smp_vzd.csv</param>
         public void ValidateSelection(string megapointPath,
             string topologyPath, string? voltagePath)
         {
@@ -128,7 +127,7 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Проверяет, что выбранные CSV совпадают с входами макроса.
+        /// Проверяет, что выбранные CSV совпадают с входами макроса
         /// </summary>
         /// <param name="topologyPath">smp_smzu.csv</param>
         /// <param name="voltagePath">smp_vzd.csv</param>
@@ -150,12 +149,12 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Сравнивает полные пути, исключая выбор файлов других суток.
+        /// Сравнивает полные пути, исключая выбор файлов других суток
         /// </summary>
         /// <param name="selected">Путь, выбранный
         /// пользователем при загрузке</param>
         /// <param name="expected">Путь, который определяет макрос</param>
-        /// <param name="message">Сообщение при несовпадении путей.</param>
+        /// <param name="message">Сообщение при несовпадении путей</param>
         private static void RequireSamePath(string selected,
             string expected, string message =
                 "Загруженный CSV отличается от входа макроса")
@@ -171,7 +170,7 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Читает первую строку даты как имя рабочего подкаталога.
+        /// Читает первую строку даты как имя рабочего подкаталога
         /// </summary>
         /// <param name="path">Файл даты, используемый макросом Барс-МДП</param>
         /// <returns>Непустое имя подкаталога без разделителей пути</returns>
@@ -207,7 +206,8 @@ namespace VrdoPdg.Infrastructure.Bars
         /// <summary>
         /// Находит значение PATH_ROOT в тексте штатного макроса
         /// </summary>
-        [GeneratedRegex("(?im)^\\s*PATH_ROOT\\s*=\\s*\"([^\"]+)\"\\s*$", RegexOptions.None, "")]
+        [GeneratedRegex("(?im)^\\s*PATH_ROOT\\s*=\\s*\"([^\"]+)\"\\s*$",
+            RegexOptions.None, "")]
         private static partial Regex PathRootRegex();
     }
 }

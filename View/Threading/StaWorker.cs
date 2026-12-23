@@ -17,8 +17,7 @@ namespace VrdoPdg.View.Threading
         /// <summary>
         /// Очередь операций рабочего потока
         /// </summary>
-        private readonly BlockingCollection<Action> _queue =
-            [];
+        private readonly BlockingCollection<Action> _queue = [];
 
         /// <summary>
         /// Рабочий поток

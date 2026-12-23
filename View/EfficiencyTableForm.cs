@@ -177,29 +177,29 @@ namespace VrdoPdg.View
         /// <param name="type">Тип СКРМ</param>
         /// <param name="foreColor">Цвет текста</param>
         /// <param name="backColor">Цвет фона</param>
-        private static void GetTypeColors(DeviceType type,
-            out Color foreColor, out Color backColor)
+        private static void GetTypeColors(
+            DeviceType type, out Color foreColor, out Color backColor)
         {
             switch (type)
             {
                 case DeviceType.Controlled:
-                    {
-                        foreColor = Palette.Accent;
-                        backColor = Palette.AccentDark;
-                        break;
-                    }
+                {
+                    foreColor = Palette.Accent;
+                    backColor = Palette.AccentDark;
+                    break;
+                }
                 case DeviceType.Switched:
-                    {
-                        foreColor = Palette.Purple;
-                        backColor = Palette.PurpleDark;
-                        break;
-                    }
+                {
+                    foreColor = Palette.Purple;
+                    backColor = Palette.PurpleDark;
+                    break;
+                }
                 default:
-                    {
-                        foreColor = Palette.Warning;
-                        backColor = Palette.WarningDark;
-                        break;
-                    }
+                {
+                    foreColor = Palette.Warning;
+                    backColor = Palette.WarningDark;
+                    break;
+                }
             }
         }
 
@@ -295,7 +295,8 @@ namespace VrdoPdg.View
         {
             string filter = _searchBox.Text.Trim();
             List<ControlPoint> items = [.. _controlPoints.Where(controlPoint =>
-                filter.Length == 0 || controlPoint.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))];
+                filter.Length == 0 || controlPoint.Name.Contains(
+                    filter, StringComparison.CurrentCultureIgnoreCase))];
             _isUpdating = true;
             _controlPointList.BeginUpdate();
             _controlPointList.Items.Clear();
@@ -369,11 +370,12 @@ namespace VrdoPdg.View
 
             foreach (EfficiencyRow row in _rows)
             {
-                _grid.Rows.Add(string.Empty, row.Priority?.ToString(CultureInfo.CurrentCulture)
-                    ?? string.Empty, Device.GetTypeName(row.DeviceType),
+                _grid.Rows.Add(string.Empty, row.Priority?.ToString(
+                    CultureInfo.CurrentCulture)
+                        ?? string.Empty, Device.GetTypeName(row.DeviceType),
                     row.DeviceNumber?.ToString(CultureInfo.CurrentCulture)
-                    ?? string.Empty, GetDeviceName(row), string.Empty,
-                    string.Empty, string.Empty);
+                        ?? string.Empty, GetDeviceName(row), string.Empty,
+                        string.Empty, string.Empty);
             }
 
             _isUpdating = false;
@@ -681,9 +683,9 @@ namespace VrdoPdg.View
                     : Palette.SurfaceRaised;
 
                 UiDrawing.FillRoundedRectangle(graphics, boxColor, box, 7);
-                TextRenderer.DrawText(graphics, row.Priority?.ToString(CultureInfo.CurrentCulture)
-                    ?? "—", UiFonts.MonospaceBold(11f), box,
-                    isPriorityError
+                TextRenderer.DrawText(graphics, row.Priority?.ToString(
+                    CultureInfo.CurrentCulture)
+                        ?? "—", UiFonts.MonospaceBold(11f), box, isPriorityError
                         ? Palette.OnAccent
                         : Palette.Text, centered);
 
@@ -696,7 +698,8 @@ namespace VrdoPdg.View
             }
             else if (columnIndex == _typeColumn.Index)
             {
-                GetTypeColors(row.DeviceType, out Color foreColor, out Color backColor);
+                GetTypeColors(
+                    row.DeviceType, out Color foreColor, out Color backColor);
                 string text = Device.GetTypeName(row.DeviceType);
                 int width = TextRenderer.MeasureText(text,
                     UiFonts.Semibold(10f)).Width + 22;
@@ -715,10 +718,12 @@ namespace VrdoPdg.View
                     StringComparison.Ordinal);
                 Rectangle textBounds = new(bounds.Left + 10,
                     bounds.Top, bounds.Width - 10, bounds.Height);
-                TextRenderer.DrawText(graphics, row.DeviceNumber?.ToString(CultureInfo.CurrentCulture)
-                    ?? "—", UiFonts.Monospace(11f), textBounds, isNumberError
-                        ? Palette.Danger
-                        : Palette.Text,
+                TextRenderer.DrawText(graphics, row.DeviceNumber?.ToString(
+                    CultureInfo.CurrentCulture)
+                        ?? "—", UiFonts.Monospace(11f), textBounds,
+                        isNumberError
+                            ? Palette.Danger
+                            : Palette.Text,
                     TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
                     TextFormatFlags.SingleLine);
             }

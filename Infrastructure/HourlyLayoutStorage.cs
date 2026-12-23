@@ -164,7 +164,10 @@ namespace VrdoPdg.Infrastructure
             UpdateVoltageColumns(target, before, after.MainNode!.Number);
         }
 
-        /// <summary>Ищет КП по имени, затем по старому основному узлу; неоднозначность запрещена.</summary>
+        /// <summary>
+        /// Ищет КП по имени, затем по старому основному узлу;
+        /// неоднозначность запрещена
+        /// </summary>
         private static JsonObject? FindLayoutPoint(JsonArray powerSystems,
             ControlPoint before)
         {
@@ -195,7 +198,9 @@ namespace VrdoPdg.Infrastructure
             return matches.Count == 0 ? null : matches[0];
         }
 
-        /// <summary>Добавляет отсутствующий КП в существующую либо новую энергосистему.</summary>
+        /// <summary>
+        /// Добавляет отсутствующий КП в существующую либо новую энергосистему
+        /// </summary>
         private static JsonObject CreateLayoutPoint(JsonArray powerSystems,
             ControlPoint after, IReadOnlyDictionary<int, string> systems)
         {
@@ -233,7 +238,9 @@ namespace VrdoPdg.Infrastructure
             return target;
         }
 
-        /// <summary>Меняет столбцы старого узла без дублирования столбцов нового узла.</summary>
+        /// <summary>
+        /// Меняет столбцы старого узла без дублирования столбцов нового узла
+        /// </summary>
         [SuppressMessage("Performance", "CA1867",
             Justification = "Поиск префикса U должен учитывать строчную " +
                 "u; StartsWith(char) не сохраняет " +

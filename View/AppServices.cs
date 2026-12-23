@@ -49,7 +49,8 @@ namespace VrdoPdg.View
         /// <summary>
         /// Сервис обязательных состояний СКРМ
         /// </summary>
-        public MandatoryPositionService MandatoryPositions { get; } = mandatoryPositions
+        public MandatoryPositionService MandatoryPositions { get; } =
+            mandatoryPositions
                 ?? throw new ArgumentNullException(nameof(mandatoryPositions));
 
         /// <summary>

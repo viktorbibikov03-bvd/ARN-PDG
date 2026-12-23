@@ -14,7 +14,7 @@ namespace VrdoPdg.Infrastructure
     /// <summary>
     /// Модуль чтения файла smp_smzu.csv: разбирает строки файла в записи.
     /// Поля записи разделены точкой с запятой; блоки записей разделены
-    /// пустыми строками.
+    /// пустыми строками
     /// </summary>
     public sealed class SmpSmzuCsvReader : ISmpSmzuCsvReader
     {
@@ -25,7 +25,7 @@ namespace VrdoPdg.Infrastructure
             ["\r\n", "\n"];
 
         /// <summary>
-        /// Разделитель полей записи.
+        /// Разделитель полей записи
         /// </summary>
         public const char FieldSeparator = ';';
 
@@ -279,7 +279,9 @@ namespace VrdoPdg.Infrastructure
                 address2, address3, value1, value2, value3, lineNumber);
         }
 
-        /// <summary>Читает обязательные целочисленные поля записи слева направо.</summary>
+        /// <summary>
+        /// Читает обязательные целочисленные поля записи слева направо
+        /// </summary>
         private static bool TryParseHeader(string[] fields, out int typeCode,
             out int startHour, out int endHour, out int address1)
         {
@@ -336,7 +338,7 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Разбирает значение параметра с десятичной точкой или запятой;
-        /// пустое поле — значение не задано.
+        /// пустое поле — значение не задано
         /// </summary>
         /// <param name="text">Текст поля</param>
         /// <param name="decimalSeparator">Десятичный разделитель,

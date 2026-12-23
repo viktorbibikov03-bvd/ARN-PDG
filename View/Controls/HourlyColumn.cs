@@ -66,30 +66,30 @@ namespace VrdoPdg.View.Controls
                 switch (Source.Kind)
                 {
                     case HourlyLayoutColumnKind.BusVoltage:
-                        {
-                            return prefix + "напряжение узла " +
-                                Source.Number + " (vras)";
-                        }
+                    {
+                        return prefix + "напряжение узла " +
+                            Source.Number + " (vras)";
+                    }
                     case HourlyLayoutColumnKind.SetVoltage:
-                        {
-                            return prefix + "заданное напряжение узла " +
-                                Source.Number + " (vzd)";
-                        }
+                    {
+                        return prefix + "заданное напряжение узла " +
+                            Source.Number + " (vzd)";
+                    }
                     case HourlyLayoutColumnKind.ReactivePower:
-                        {
-                            return prefix + "загрузка узла " +
-                                Source.Number + " (qmin), Мвар";
-                        }
+                    {
+                        return prefix + "загрузка узла " +
+                            Source.Number + " (qmin), Мвар";
+                    }
                     case HourlyLayoutColumnKind.Reactor:
-                        {
-                            return prefix + "реактор " + Source.Number;
-                        }
+                    {
+                        return prefix + "реактор " + Source.Number;
+                    }
                     default:
-                        {
-                            return prefix +
-                                "заданное напряжение генератора, узел " +
-                                Source.Number + " (vzd)";
-                        }
+                    {
+                        return prefix +
+                            "заданное напряжение генератора, узел " +
+                            Source.Number + " (vzd)";
+                    }
                 }
             }
         }

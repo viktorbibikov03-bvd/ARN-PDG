@@ -28,8 +28,7 @@ namespace VrdoPdg.View.Layout
         /// независимы, даже если номера узлов совпадают
         /// </summary>
         private readonly Dictionary<(int Source, int Node), int>
-            _controlPointByNode =
-                [];
+            _controlPointByNode = [];
 
         /// <summary>
         /// Создает данные таблиц

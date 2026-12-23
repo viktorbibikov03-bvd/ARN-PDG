@@ -78,6 +78,7 @@ namespace VrdoPdg.Model.Services
             ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
                 "Начало итоговой актуализации МТ",
                 "Выполение макроса «Актуализация МТ»");
+
             try
             {
                 var provisional = new CalculationResult(0, DateTime.Now,
@@ -150,8 +151,8 @@ namespace VrdoPdg.Model.Services
 
                 progress?.Invoke(100);
 
-                return new FinalActualizationOutcome(actual, violations,
-                    actualizedPath, session.SmpSmzuPath);
+                return new FinalActualizationOutcome(
+                    actual, violations, actualizedPath, session.SmpSmzuPath);
             }
             catch (OperationCanceledException)
             {

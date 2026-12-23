@@ -96,7 +96,7 @@ namespace VrdoPdg.Model.Entities
         public string TypeName => GetTypeName(Type);
 
         /// <summary>
-        /// Подпись номера с номером, например «узел 6269» или «реактор 7».
+        /// Подпись номера с номером, например «узел 6269» или «реактор 7»
         /// </summary>
         public string NumberText => GetNumberCaption(Type) + " "
             + Number;
@@ -142,7 +142,7 @@ namespace VrdoPdg.Model.Entities
         }
 
         /// <summary>
-        /// Определяет тип СКРМ по наименованию.
+        /// Определяет тип СКРМ по наименованию
         /// </summary>
         /// <param name="name">Наименование типа СКРМ</param>
         /// <param name="type">Тип СКРМ</param>
@@ -176,7 +176,7 @@ namespace VrdoPdg.Model.Entities
         }
 
         /// <summary>
-        /// Определяет вид коммутируемого СКРМ по наименованию.
+        /// Определяет вид коммутируемого СКРМ по наименованию
         /// </summary>
         /// <param name="name">Наименование вида</param>
         /// <param name="kind">Вид коммутируемого СКРМ</param>
@@ -206,7 +206,7 @@ namespace VrdoPdg.Model.Entities
 
         /// <summary>
         /// Возвращает подпись номера СКРМ в МТ: «узел», «реактор» или
-        /// «генератор».
+        /// «генератор»
         /// </summary>
         /// <param name="type">Тип СКРМ</param>
         /// <returns>Подпись номера</returns>

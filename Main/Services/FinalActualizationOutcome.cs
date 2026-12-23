@@ -9,8 +9,7 @@ namespace VrdoPdg.Model.Services
     /// <remarks>
     /// Создает результат актуализации
     /// </remarks>
-    /// <param name="regime">Сохраненные точки после
-    /// запуска макроса</param>
+    /// <param name="regime">Сохраненные точки после запуска макроса</param>
     /// <param name="violations">Выходы за границы графиков
     /// после актуализации</param>
     /// <param name="megapointPath">Путь к МТ штатного макроса или
@@ -30,7 +29,8 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Нарушения после актуализации
         /// </summary>
-        public IReadOnlyList<UnresolvedViolation> Violations { get; } = violations;
+        public IReadOnlyList<UnresolvedViolation> Violations { get; } =
+            violations;
 
         /// <summary>
         /// Путь к МТ, сохраненной макросом, или null без этого этапа

@@ -32,13 +32,14 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// СКРМ из БД
         /// </summary>
-        private readonly IReadOnlyList<Device> _devices = devices ?? throw new ArgumentNullException(
-                nameof(devices));
+        private readonly IReadOnlyList<Device> _devices = devices
+            ?? throw new ArgumentNullException(nameof(devices));
 
         /// <summary>
         /// СКРМ из БД по коду
         /// </summary>
-        private readonly Dictionary<int, Device> _devicesById = devices.ToDictionary(device => device.Id);
+        private readonly Dictionary<int, Device> _devicesById =
+            devices.ToDictionary(device => device.Id);
 
         /// <summary>
         /// Перечень объектов загруженной МТ; <c>null</c> — МТ не загружена
@@ -103,8 +104,7 @@ namespace VrdoPdg.Model.Services
         {
             ArgumentNullException.ThrowIfNull(row);
 
-            List<EfficiencyDeviceMatch> candidates =
-                GetCandidates(row, out _);
+            List<EfficiencyDeviceMatch> candidates = GetCandidates(row, out _);
 
             return candidates.Count == 0
                 ? string.Empty
@@ -131,10 +131,8 @@ namespace VrdoPdg.Model.Services
             ArgumentNullException.ThrowIfNull(errors);
             ArgumentNullException.ThrowIfNull(rows);
 
-            List<EfficiencyDeviceMatch?> result =
-                [];
-            Dictionary<(DeviceType Type, int Number), int> usedRows =
-                [];
+            List<EfficiencyDeviceMatch?> result = [];
+            Dictionary<(DeviceType Type, int Number), int> usedRows = [];
 
             for (int index = 0; index < rows.Count; index++)
             {
@@ -224,27 +222,27 @@ namespace VrdoPdg.Model.Services
             switch (row.DeviceType)
             {
                 case DeviceType.Controlled:
-                    {
-                        AddNumberedCandidates(result, DeviceType.Controlled,
-                            number, _catalog?.GetNodeName(number));
-                        error = "Узел " + number + " не найден в " + SourceName;
-                        break;
-                    }
+                {
+                    AddNumberedCandidates(result, DeviceType.Controlled,
+                        number, _catalog?.GetNodeName(number));
+                    error = "Узел " + number + " не найден в " + SourceName;
+                    break;
+                }
                 case DeviceType.Switched:
-                    {
-                        AddNumberedCandidates(result, DeviceType.Switched,
-                            number, _catalog?.GetReactorName(number));
-                        error = "Реактор " + number + " не найден в " + SourceName;
-                        break;
-                    }
+                {
+                    AddNumberedCandidates(result, DeviceType.Switched,
+                        number, _catalog?.GetReactorName(number));
+                    error = "Реактор " + number + " не найден в " + SourceName;
+                    break;
+                }
                 default:
-                    {
-                        AddGeneratorCandidates(result, number);
-                        error = _catalog == null
-                            ? "Генератор " + number + " не найден в БД"
-                            : "Генератор в узле " + number + " не найден в МТ";
-                        break;
-                    }
+                {
+                    AddGeneratorCandidates(result, number);
+                    error = _catalog == null
+                        ? "Генератор " + number + " не найден в БД"
+                        : "Генератор в узле " + number + " не найден в МТ";
+                    break;
+                }
             }
 
             if (result.Count > 0)
@@ -367,17 +365,17 @@ namespace VrdoPdg.Model.Services
             switch (device.Type)
             {
                 case DeviceType.Controlled:
-                    {
-                        return _catalog.GetNodeName(device.Number) != null;
-                    }
+                {
+                    return _catalog.GetNodeName(device.Number) != null;
+                }
                 case DeviceType.Switched:
-                    {
-                        return _catalog.GetReactorName(device.Number) != null;
-                    }
+                {
+                    return _catalog.GetReactorName(device.Number) != null;
+                }
                 default:
-                    {
-                        return _catalog.GetGenerator(device.Number) != null;
-                    }
+                {
+                    return _catalog.GetGenerator(device.Number) != null;
+                }
             }
         }
 

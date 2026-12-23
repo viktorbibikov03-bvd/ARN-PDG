@@ -10,7 +10,8 @@ namespace VrdoPdg.Model.Regime
     /// <param name="nodeNumber">Номер узла подключения (Node) —
     /// номер узла ny таблицы «Узлы»</param>
     /// <param name="name">Наименование генератора</param>
-    public sealed class MegapointGenerator(int number, int nodeNumber, string name)
+    public sealed class MegapointGenerator(
+        int number, int nodeNumber, string name)
     {
 
         /// <summary>

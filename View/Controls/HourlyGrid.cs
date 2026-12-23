@@ -53,20 +53,20 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Цвет напряжения выше верхней границы графика
         /// </summary>
-        private static readonly Color _aboveText = Color.FromArgb(156, 203,
-            255);
+        private static readonly Color _aboveText =
+            Color.FromArgb(156, 203, 255);
 
         /// <summary>
         /// Цвет напряжения ниже нижней границы графика
         /// </summary>
-        private static readonly Color _belowText = Color.FromArgb(255, 154,
-            162);
+        private static readonly Color _belowText =
+            Color.FromArgb(255, 154, 162);
 
         /// <summary>
         /// Фон четных строк
         /// </summary>
-        private static readonly Color _alternateBack = Color.FromArgb(21, 21,
-            21);
+        private static readonly Color _alternateBack =
+            Color.FromArgb(21, 21, 21);
 
         /// <summary>
         /// Диапазоны столбцов КП
@@ -218,12 +218,12 @@ namespace VrdoPdg.View.Controls
             DataGridViewCellPaintingEventArgs e)
         {
             base.OnCellPainting(e);
+
             if (e.Handled || e.Graphics == null || e.ColumnIndex < 0
                 || _model == null)
             {
                 return;
             }
-
 
             if (Columns[e.ColumnIndex].Tag is not HourlyColumn column)
             {
@@ -529,21 +529,21 @@ namespace VrdoPdg.View.Controls
             switch (caption)
             {
                 case "U сш":
-                    {
-                        return Palette.Blue;
-                    }
+                {
+                    return Palette.Blue;
+                }
                 case "СКРМ":
-                    {
-                        return Palette.Purple;
-                    }
+                {
+                    return Palette.Purple;
+                }
                 case "U ген":
-                    {
-                        return Palette.Warning;
-                    }
+                {
+                    return Palette.Warning;
+                }
                 default:
-                    {
-                        return Palette.TextSecondary;
-                    }
+                {
+                    return Palette.TextSecondary;
+                }
             }
         }
 
@@ -671,7 +671,8 @@ namespace VrdoPdg.View.Controls
 
             if (column.IsHour)
             {
-                TextRenderer.DrawText(graphics, hour.ToString(CultureInfo.CurrentCulture),
+                TextRenderer.DrawText(graphics,
+                    hour.ToString(CultureInfo.CurrentCulture),
                     UiFonts.Monospace(9.5f), bounds, Palette.TextSecondary,
                     flags);
             }
@@ -791,32 +792,32 @@ namespace VrdoPdg.View.Controls
             switch (column.Kind)
             {
                 case HourlyLayoutColumnKind.BusVoltage:
-                    {
-                        return GetBusVoltageText(gridColumn.ControlPoint!, node,
-                            sourceIndex, hour, numberColor);
-                    }
+                {
+                    return GetBusVoltageText(gridColumn.ControlPoint!, node,
+                        sourceIndex, hour, numberColor);
+                }
                 case HourlyLayoutColumnKind.SetVoltage:
-                    {
-                        return new CellText(
-                            ValueFormat.ShortVoltage(node.SetVoltage),
-                            numberColor, null);
-                    }
+                {
+                    return new CellText(
+                        ValueFormat.ShortVoltage(node.SetVoltage),
+                        numberColor, null);
+                }
                 case HourlyLayoutColumnKind.ReactivePower:
-                    {
-                        Color powerColor = runIndex < 0
-                                ? Palette.Purple
-                                : numberColor;
-                        return new CellText(ValueFormat.ShortPower(
-                            node.MinReactivePower), powerColor, null);
-                    }
+                {
+                    Color powerColor = runIndex < 0
+                            ? Palette.Purple
+                            : numberColor;
+                    return new CellText(ValueFormat.ShortPower(
+                        node.MinReactivePower), powerColor, null);
+                }
                 default:
-                    {
-                        return node.IsOn && node.Voltage != 0
-                            ? new CellText(
-                                ValueFormat.Voltage(node.SetVoltage),
-                                numberColor, null)
-                            : CellText.Off;
-                    }
+                {
+                    return node.IsOn && node.Voltage != 0
+                        ? new CellText(
+                            ValueFormat.Voltage(node.SetVoltage),
+                            numberColor, null)
+                        : CellText.Off;
+                }
             }
         }
 

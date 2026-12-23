@@ -11,8 +11,8 @@ namespace VrdoPdg.Model.Entities
     /// <param name="isOn">Включенное состояние</param>
     /// <param name="fromCsv">Приоритетная команда
     /// состояния из smp_smzu.csv</param>
-    public sealed class MandatoryDeviceState(Device device, int hour, bool isOn,
-        bool fromCsv)
+    public sealed class MandatoryDeviceState(
+        Device device, int hour, bool isOn, bool fromCsv)
     {
 
         /// <summary>

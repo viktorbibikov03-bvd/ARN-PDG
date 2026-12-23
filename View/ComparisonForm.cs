@@ -33,9 +33,9 @@ namespace VrdoPdg.View
             _subtitleLabel.Text = GetDayText(first) + "Расчёт №" +
                 first.Number + " (" + first.StartedAt.ToString(
                     "dd.MM HH:mm",
-                        CultureInfo.CurrentCulture) + ") и расчёт №" + second.Number + " (" +
-                second.StartedAt.ToString("dd.MM HH:mm",
-                    CultureInfo.CurrentCulture) + ")";
+                        CultureInfo.CurrentCulture) + ") и расчёт №" +
+                        second.Number + " (" + second.StartedAt.ToString(
+                            "dd.MM HH:mm", CultureInfo.CurrentCulture) + ")";
 
             _tableView.Display(HourlyTableModel.CreateComparison(layout,
                 first, second), [ "расчёт №" + first.Number,

@@ -35,6 +35,7 @@ namespace VrdoPdg.Tests
         {
             var scenario = new RegulationScenario();
             scenario.Repository.MandatoryPositions[5] = MandatoryPosition.On;
+
             if (lost)
             {
                 scenario.Adapter.NodeLossCondition = node =>

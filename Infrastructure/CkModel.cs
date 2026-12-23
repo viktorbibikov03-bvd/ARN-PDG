@@ -10,27 +10,27 @@ namespace VrdoPdg.Infrastructure
 {
     /// <summary>
     /// Модуль взаимодействия с ОИК «СК-11»: получение границ графиков
-    /// напряжений в КП.
+    /// напряжений в КП
     /// </summary>
     public sealed class CkModel : ICkModel
     {
         /// <summary>
-        /// Нижняя граница графика напряжения по умолчанию, кВ.
+        /// Нижняя граница графика напряжения по умолчанию, кВ
         /// </summary>
         public const double DefaultLowerBound = 500;
 
         /// <summary>
-        /// Верхняя граница графика напряжения по умолчанию, кВ.
+        /// Верхняя граница графика напряжения по умолчанию, кВ
         /// </summary>
         public const double DefaultUpperBound = 525;
 
         /// <summary>
-        /// Нижняя граница графика напряжения, кВ.
+        /// Нижняя граница графика напряжения, кВ
         /// </summary>
         private readonly double _lowerBound;
 
         /// <summary>
-        /// Верхняя граница графика напряжения, кВ.
+        /// Верхняя граница графика напряжения, кВ
         /// </summary>
         private readonly double _upperBound;
 
@@ -41,12 +41,12 @@ namespace VrdoPdg.Infrastructure
             double LowerBound, double UpperBound)> _controlPointBounds;
 
         /// <summary>
-        /// Создает модуль с границами графиков по умолчанию (500–525 кВ).
+        /// Создает модуль с границами графиков по умолчанию (500–525 кВ)
         /// </summary>
         public CkModel() : this(DefaultLowerBound, DefaultUpperBound) { }
 
         /// <summary>
-        /// Создает модуль с заданными постоянными границами графиков.
+        /// Создает модуль с заданными постоянными границами графиков
         /// </summary>
         /// <param name="lowerBound">Нижняя граница графика, кВ</param>
         /// <param name="upperBound">Верхняя граница графика, кВ</param>

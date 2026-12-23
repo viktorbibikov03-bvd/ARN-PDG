@@ -183,17 +183,17 @@ namespace VrdoPdg.View.Theme
             {
                 Point[] points = isExpanded
                     ?
-                    [
-                        new Point(center.X - 4, center.Y - 2),
-                        new Point(center.X, center.Y + 2),
-                        new Point(center.X + 4, center.Y - 2)
-                    ]
+                        [
+                            new Point(center.X - 4, center.Y - 2),
+                            new Point(center.X, center.Y + 2),
+                            new Point(center.X + 4, center.Y - 2)
+                        ]
                     :
-                    [
-                        new Point(center.X - 2, center.Y - 4),
-                        new Point(center.X + 2, center.Y),
-                        new Point(center.X - 2, center.Y + 4)
-                    ];
+                        [
+                            new Point(center.X - 2, center.Y - 4),
+                            new Point(center.X + 2, center.Y),
+                            new Point(center.X - 2, center.Y + 4)
+                        ];
                 graphics.DrawLines(pen, points);
             }
 

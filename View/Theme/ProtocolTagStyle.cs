@@ -11,8 +11,7 @@ namespace VrdoPdg.View.Theme
         /// <summary>
         /// Серый цвет меток ЧАС и INFO
         /// </summary>
-        private static readonly Color _grayText =
-            Color.FromArgb(200, 200, 200);
+        private static readonly Color _grayText = Color.FromArgb(200, 200, 200);
 
         /// <summary>
         /// Серый фон меток ЧАС и INFO

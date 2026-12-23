@@ -32,7 +32,9 @@ namespace VrdoPdg.View
         private void InitializeComponent()
         {
             components = new System.ComponentModel.Container();
-            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
+            System.ComponentModel.ComponentResourceManager resources =
+                new System.ComponentModel.ComponentResourceManager(
+                    typeof(MainForm));
             _toolbarPanel = new System.Windows.Forms.Panel();
             _rightToolbar = new System.Windows.Forms.FlowLayoutPanel();
             _megapointIndicator = new VrdoPdg.View.Controls.RoundedButton();

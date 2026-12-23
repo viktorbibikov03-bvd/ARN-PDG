@@ -125,20 +125,18 @@ namespace VrdoPdg.Infrastructure.Bars
                 nodeNames[pair.Key] = nodes.ReadString("name", pair.Value);
             }
 
-            Dictionary<int, string> reactorNames =
-                [];
+            Dictionary<int, string> reactorNames = [];
 
             if (_reactors != null)
             {
                 foreach (KeyValuePair<int, int> pair in _reactors.Rows)
                 {
-                    reactorNames[pair.Key] = _reactors.ReadString("Name",
-                        pair.Value);
+                    reactorNames[pair.Key] =
+                        _reactors.ReadString("Name", pair.Value);
                 }
             }
 
-            List<MegapointGenerator> generators =
-                [];
+            List<MegapointGenerator> generators = [];
 
             if (_generators != null)
             {

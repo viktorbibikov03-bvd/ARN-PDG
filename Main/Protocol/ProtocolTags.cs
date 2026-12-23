@@ -32,33 +32,33 @@ namespace VrdoPdg.Model.Protocol
             switch (tag)
             {
                 case ProtocolTag.Vrdo:
-                    {
-                        return "ВРДО";
-                    }
+                {
+                    return "ВРДО";
+                }
                 case ProtocolTag.Hour:
-                    {
-                        return "ЧАС";
-                    }
+                {
+                    return "ЧАС";
+                }
                 case ProtocolTag.Device:
-                    {
-                        return "СКРМ";
-                    }
+                {
+                    return "СКРМ";
+                }
                 case ProtocolTag.Regime:
-                    {
-                        return "УР";
-                    }
+                {
+                    return "УР";
+                }
                 case ProtocolTag.Warning:
-                    {
-                        return "WARN";
-                    }
+                {
+                    return "WARN";
+                }
                 case ProtocolTag.Info:
-                    {
-                        return "INFO";
-                    }
+                {
+                    return "INFO";
+                }
                 default:
-                    {
-                        return "ERR";
-                    }
+                {
+                    return "ERR";
+                }
             }
         }
     }

@@ -92,9 +92,10 @@ namespace VrdoPdg.Model.Regime
         /// <returns>Генератор или <c>null</c>, если генератора нет</returns>
         public MegapointGenerator? GetGenerator(int generatorNumber)
         {
-            return _generators.TryGetValue(generatorNumber, out MegapointGenerator? generator)
-                ? generator
-                : null;
+            return _generators.TryGetValue(
+                generatorNumber, out MegapointGenerator? generator)
+                    ? generator
+                    : null;
         }
 
         /// <summary>

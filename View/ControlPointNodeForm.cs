@@ -109,7 +109,9 @@ namespace VrdoPdg.View
             var row = new Panel { Dock = DockStyle.Top, Height = 84 };
             var current = CreateField("Текущий узел", true, out var old);
             current.Dock = DockStyle.Left;
-            old.Text = point.MainNode?.Number.ToString(CultureInfo.CurrentCulture) ?? "Не задан";
+            old.Text =
+                point.MainNode?.Number.ToString(CultureInfo.CurrentCulture)
+                    ?? "Не задан";
             var next = CreateField("Новый узел", false, out _number);
             next.Dock = DockStyle.Right;
             var arrow = new Label

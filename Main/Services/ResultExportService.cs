@@ -179,7 +179,10 @@ namespace VrdoPdg.Model.Services
             }).Select(group => group.First())];
         }
 
-        /// <summary>Добавляет команды обязательных положений БД, не дублируя команды CSV.</summary>
+        /// <summary>
+        /// Добавляет команды обязательных положений БД,
+        /// не дублируя команды CSV
+        /// </summary>
         private static void AddMandatoryRecords(List<SmpSmzuRecord> records,
             IReadOnlyList<MandatoryDeviceState> states)
         {
@@ -230,17 +233,17 @@ namespace VrdoPdg.Model.Services
             switch (type)
             {
                 case DeviceType.Controlled:
-                    {
-                        return SmpSmzuRecordType.NodeReactivePowerLimits;
-                    }
+                {
+                    return SmpSmzuRecordType.NodeReactivePowerLimits;
+                }
                 case DeviceType.Switched:
-                    {
-                        return SmpSmzuRecordType.Reactor;
-                    }
+                {
+                    return SmpSmzuRecordType.Reactor;
+                }
                 default:
-                    {
-                        return SmpSmzuRecordType.NodeVoltage;
-                    }
+                {
+                    return SmpSmzuRecordType.NodeVoltage;
+                }
             }
         }
 
@@ -260,40 +263,40 @@ namespace VrdoPdg.Model.Services
             switch (type)
             {
                 case DeviceType.Controlled:
+                {
+                    if (!AreEqual(before.MaxReactivePower,
+                        after.MaxReactivePower) ||
+                        !AreEqual(before.MinReactivePower,
+                        after.MinReactivePower))
                     {
-                        if (!AreEqual(before.MaxReactivePower,
-                            after.MaxReactivePower) ||
-                            !AreEqual(before.MinReactivePower,
-                            after.MinReactivePower))
-                        {
-                            values[hour] = Round(after.MaxReactivePower);
-                            secondValues[hour] = Round(after.MinReactivePower);
-                        }
-
-                        break;
+                        values[hour] = Round(after.MaxReactivePower);
+                        secondValues[hour] = Round(after.MinReactivePower);
                     }
+
+                    break;
+                }
                 case DeviceType.Switched:
+                {
+                    if (before.IsOn != after.IsOn)
                     {
-                        if (before.IsOn != after.IsOn)
-                        {
-                            values[hour] = after.IsOn
-                                ? 1
-                                : 0;
-                            secondValues[hour] = 0;
-                        }
-
-                        break;
+                        values[hour] = after.IsOn
+                            ? 1
+                            : 0;
+                        secondValues[hour] = 0;
                     }
+
+                    break;
+                }
                 default:
+                {
+                    if (!AreEqual(before.SetVoltage, after.SetVoltage))
                     {
-                        if (!AreEqual(before.SetVoltage, after.SetVoltage))
-                        {
-                            values[hour] = Round(after.SetVoltage);
-                            secondValues[hour] = 0;
-                        }
-
-                        break;
+                        values[hour] = Round(after.SetVoltage);
+                        secondValues[hour] = 0;
                     }
+
+                    break;
+                }
             }
         }
 

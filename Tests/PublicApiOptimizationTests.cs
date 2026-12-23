@@ -26,8 +26,7 @@ namespace VrdoPdg.Tests
         /// КП с именем, отличающимся от имени API
         /// </summary>
         private static readonly ControlPoint _point =
-            new(1, 1, "КП теста",
-                [new ControlPointNode(564, true)], 500);
+            new(1, 1, "КП теста", [new ControlPointNode(564, true)], 500);
 
         /// <summary>
         /// Переход суток использует календарь следующего дня

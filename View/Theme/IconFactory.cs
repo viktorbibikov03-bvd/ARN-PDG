@@ -134,8 +134,7 @@ namespace VrdoPdg.View.Theme
         /// Созданные изображения по значку, цвету и размеру
         /// </summary>
         private static readonly
-            Dictionary<(char Glyph, int Color, int Size), Image> _images =
-                [];
+            Dictionary<(char Glyph, int Color, int Size), Image> _images = [];
 
         /// <summary>
         /// Признак наличия шрифта значков
@@ -158,7 +157,8 @@ namespace VrdoPdg.View.Theme
             }
 
 
-            if (_images.TryGetValue((glyph, color.ToArgb(), size), out Image? image))
+            if (_images.TryGetValue(
+                (glyph, color.ToArgb(), size), out Image? image))
             {
                 return image;
             }

@@ -27,7 +27,9 @@ namespace VrdoPdg.View.Layout
         IReadOnlyList<HourlyLayoutPowerSystem> powerSystems)
     {
 
-        /// <summary>Общие неизменяемые настройки разбора схемы.</summary>
+        /// <summary>
+        /// Общие неизменяемые настройки разбора схемы
+        /// </summary>
         private static readonly JsonSerializerOptions SerializerOptions =
             CreateSerializerOptions();
 
@@ -48,8 +50,8 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Пустая схема: таблицы не содержат объектов
         /// </summary>
-        public static HourlyLayout Empty { get; } = new HourlyLayout(500, 525,
-            []);
+        public static HourlyLayout Empty { get; } =
+            new HourlyLayout(500, 525, []);
 
         /// <summary>
         /// Нижняя граница напряжения на шинах КП, не заданных в БД, кВ
@@ -64,7 +66,8 @@ namespace VrdoPdg.View.Layout
         /// <summary>
         /// Энергосистемы
         /// </summary>
-        public IReadOnlyList<HourlyLayoutPowerSystem> PowerSystems { get; } = powerSystems;
+        public IReadOnlyList<HourlyLayoutPowerSystem> PowerSystems { get; } =
+            powerSystems;
 
         /// <summary>
         /// Разбирает и проверяет схему таблиц в тексте JSON

@@ -13,38 +13,35 @@ namespace VrdoPdg.Infrastructure
 {
     /// <summary>
     /// Разбирает ответ Lua и выбирает однозначные действующие границы
-    /// по UID КП, календарю, периоду действия и времени расчетной точки.
+    /// по UID КП, календарю, периоду действия и времени расчетной точки
     /// </summary>
     /// <remarks>
-    /// Создает разборщик ответа Public API.
+    /// Создает разборщик ответа Public API
     /// </remarks>
-    /// <param name="settings">
-    /// Настройки соответствия КП и часов графикам API.
-    /// </param>
-    /// <param name="protocol">
-    /// Протокол загрузки данных.
-    /// </param>
-    public sealed partial class PublicApiScheduleReader(PublicApiSettings settings,
-        CalculationProtocol protocol)
+    /// <param name="settings">Настройки соответствия КП и
+    /// часов графикам API</param>
+    /// <param name="protocol">Протокол загрузки данных</param>
+    public sealed partial class PublicApiScheduleReader(
+        PublicApiSettings settings, CalculationProtocol protocol)
     {
         /// <summary>
-        /// Правила сопоставления объектов и выбора календарных графиков.
+        /// Правила сопоставления объектов и выбора календарных графиков
         /// </summary>
         private readonly PublicApiSettings _settings = settings;
 
         /// <summary>
-        /// Протокол предупреждений без файлов журналов.
+        /// Протокол предупреждений без файлов журналов
         /// </summary>
         private readonly CalculationProtocol _protocol = protocol;
 
         /// <summary>
-        /// Фактическая версия модели из последнего корректного ответа.
+        /// Фактическая версия модели из последнего корректного ответа
         /// </summary>
         public string? ModelVersion { get; private set; }
 
         /// <summary>
         /// Выбирает почасовые границы однозначно сопоставленных по UID КП.
-        /// При allowMissing пропуски остаются для заполнения из БД.
+        /// При allowMissing пропуски остаются для заполнения из БД
         /// </summary>
         /// <param name="json">Ответ execute-script с оболочкой
         /// modelVersion/value</param>
@@ -74,7 +71,8 @@ namespace VrdoPdg.Infrastructure
                 ? model.ToString()
                 : null;
 
-            List<JsonElement> points = [.. Array(root.GetProperty("value")).SelectMany(row => Array(row.GetProperty("vcp")))];
+            List<JsonElement> points = [.. Array(root.GetProperty("value"))
+                .SelectMany(row => Array(row.GetProperty("vcp")))];
 
             ProtocolEntry group = _protocol.Add(ProtocolTag.Info,
                 "Графики напряжения Public API",
@@ -137,7 +135,9 @@ namespace VrdoPdg.Infrastructure
             return result;
         }
 
-        /// <summary>Строит индексы объектов API по UID и нормализованному имени.</summary>
+        /// <summary>
+        /// Строит индексы объектов API по UID и нормализованному имени
+        /// </summary>
         private void IndexPoints(IEnumerable<JsonElement> points,
             Dictionary<Guid, List<JsonElement>> byUid,
             Dictionary<string, List<JsonElement>> byName)
@@ -161,7 +161,10 @@ namespace VrdoPdg.Infrastructure
 
         }
 
-        /// <summary>Выбирает границы одного КП; неполный результат при ошибке не публикуется.</summary>
+        /// <summary>
+        /// Выбирает границы одного КП; неполный результат
+        /// при ошибке не публикуется
+        /// </summary>
         private List<VoltageBounds> ReadPointBounds(JsonElement point,
             int controlPointId, DateTime[] instants, DateTime date,
             DateTime receivedAt, bool allowMissing)
@@ -190,8 +193,7 @@ namespace VrdoPdg.Infrastructure
 
             var complete = new List<VoltageBounds>();
 
-            for (int hour = 1; hour <= RegimeSnapshot.HourCount;
-                hour++)
+            for (int hour = 1; hour <= RegimeSnapshot.HourCount; hour++)
             {
                 var limits = hourly[hour - 1].Distinct().ToArray();
 
@@ -217,12 +219,12 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Добавляет объект в индекс, сохраняя неоднозначные ключи.
+        /// Добавляет объект в индекс, сохраняя неоднозначные ключи
         /// </summary>
-        /// <typeparam name="TKey">Тип ключа индекса.</typeparam>
-        /// <param name="index">Объекты по ключам.</param>
-        /// <param name="key">UID или нормализованное имя.</param>
-        /// <param name="point">Объект API.</param>
+        /// <typeparam name="TKey">Тип ключа индекса</typeparam>
+        /// <param name="index">Объекты по ключам</param>
+        /// <param name="key">UID или нормализованное имя</param>
+        /// <param name="point">Объект API</param>
         private static void AddPoint<TKey>(
             Dictionary<TKey, List<JsonElement>> index, TKey key,
             JsonElement point) where TKey : notnull
@@ -237,14 +239,14 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Находит единственный объект по UID или точному имени.
+        /// Находит единственный объект по UID или точному имени
         /// </summary>
-        /// <param name="byUid">Индекс объектов по UID.</param>
-        /// <param name="byName">Индекс нормализованных имен.</param>
-        /// <param name="bindings">Привязки КП из настроек.</param>
-        /// <param name="name">Наименование КП.</param>
-        /// <param name="allowMissing">Разрешение пропусков.</param>
-        /// <returns>Объект API либо null при разрешенном пропуске.</returns>
+        /// <param name="byUid">Индекс объектов по UID</param>
+        /// <param name="byName">Индекс нормализованных имен</param>
+        /// <param name="bindings">Привязки КП из настроек</param>
+        /// <param name="name">Наименование КП</param>
+        /// <param name="allowMissing">Разрешение пропусков</param>
+        /// <returns>Объект API либо null при разрешенном пропуске</returns>
         private JsonElement? FindPoint(
             Dictionary<Guid, List<JsonElement>> byUid,
             Dictionary<string, List<JsonElement>> byName,
@@ -309,11 +311,11 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Разбирает календарь набора один раз и выбирает расчетные часы.
-        /// Границы неактуального набора не считываются.
+        /// Границы неактуального набора не считываются
         /// </summary>
-        /// <param name="rule">Набор ограничений API.</param>
-        /// <param name="instants">Время расчетных точек.</param>
-        /// <returns>Индексы точек, попавших в интервал.</returns>
+        /// <param name="rule">Набор ограничений API</param>
+        /// <param name="instants">Время расчетных точек</param>
+        /// <returns>Индексы точек, попавших в интервал</returns>
         private int[] GetHours(JsonElement rule, DateTime[] instants)
         {
             int[] hours = GetCalendarHours(rule, instants);
@@ -346,7 +348,9 @@ namespace VrdoPdg.Infrastructure
                 instants[index].TimeOfDay, start, end))];
         }
 
-        /// <summary>Отбирает расчетные точки по году, месяцу и типу дня.</summary>
+        /// <summary>
+        /// Отбирает расчетные точки по году, месяцу и типу дня
+        /// </summary>
         private int[] GetCalendarHours(JsonElement rule, DateTime[] instants)
         {
             int year = Integer(rule, "year");
@@ -375,7 +379,9 @@ namespace VrdoPdg.Infrastructure
             return hours;
         }
 
-        /// <summary>Отбирает точки по открытым или закрытым датам действия графика.</summary>
+        /// <summary>
+        /// Отбирает точки по открытым или закрытым датам действия графика
+        /// </summary>
         private static int[] FilterValidityPeriod(JsonElement span,
             int[] hours, DateTime[] instants)
         {
@@ -399,7 +405,9 @@ namespace VrdoPdg.Infrastructure
             return hours;
         }
 
-        /// <summary>Проверяет полуоткрытый дневной или ночной интервал.</summary>
+        /// <summary>
+        /// Проверяет полуоткрытый дневной или ночной интервал
+        /// </summary>
         private static bool IsWithinTimeWindow(TimeSpan time,
             TimeSpan start, TimeSpan end)
         {
@@ -444,7 +452,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Читает массив Lua, включая пустую таблицу, представленную {}.
+        /// Читает массив Lua, включая пустую таблицу, представленную {}
         /// </summary>
         /// <param name="value">Массив JSON</param>
         /// <returns>Элементы массива</returns>
@@ -501,7 +509,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Читает обязательное целое календарное значение.
+        /// Читает обязательное целое календарное значение
         /// </summary>
         /// <param name="value">Набор ограничений JSON</param>
         /// <param name="name">Имя календарного поля year или month</param>
@@ -520,7 +528,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Читает календарную дату периода, не преобразуя ее часовой пояс.
+        /// Читает календарную дату периода, не преобразуя ее часовой пояс
         /// </summary>
         /// <param name="value">Объект validityPeriod</param>
         /// <param name="name">Поле startDate или endDate</param>
@@ -592,6 +600,12 @@ namespace VrdoPdg.Infrastructure
                 Replace('ё', 'е').Replace('Ё', 'Е');
         }
 
+        /// <summary>
+        /// Возвращает сгенерированное регулярное выражение для поиска
+        /// последовательностей пробельных символов
+        /// </summary>
+        /// <returns>Регулярное выражение, сопоставляющее один или несколько
+        /// пробельных символов подряд</returns>
         [GeneratedRegex(@"\s+")]
         private static partial Regex MyRegex();
     }

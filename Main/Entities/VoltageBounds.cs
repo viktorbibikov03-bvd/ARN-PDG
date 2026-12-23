@@ -22,8 +22,7 @@ namespace VrdoPdg.Model.Entities
         /// <param name="receivedAt">Дата и время получения границ</param>
         /// <param name="scheduleDate">Дата суток ПДГ</param>
         public VoltageBounds(int controlPointId, int hour, double lowerBound,
-            double upperBound, DateTime receivedAt,
-            DateTime? scheduleDate = null)
+            double upperBound, DateTime receivedAt, DateTime? scheduleDate = null)
         {
             if (lowerBound > upperBound)
             {

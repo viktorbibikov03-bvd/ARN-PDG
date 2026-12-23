@@ -10,24 +10,24 @@ namespace VrdoPdg.Infrastructure
     /// <summary>
     /// Модуль формирования файла smp_smzu.csv: формирует строки записей
     /// согласно инструкции и дополняет ими второй блок файла (записи о ручных
-    /// изменениях состояния СКРМ).
+    /// изменениях состояния СКРМ)
     /// </summary>
     public sealed class SmpSmzuCsvWriter : ISmpSmzuCsvWriter
     {
         /// <summary>
         /// Десятичный разделитель, используемый, если его нельзя определить
-        /// по исходному файлу.
+        /// по исходному файлу
         /// </summary>
         private readonly char _defaultDecimalSeparator;
 
         /// <summary>
         /// Создает модуль формирования файла с десятичной точкой по
-        /// умолчанию.
+        /// умолчанию
         /// </summary>
         public SmpSmzuCsvWriter() : this('.') { }
 
         /// <summary>
-        /// Создает модуль формирования файла.
+        /// Создает модуль формирования файла
         /// </summary>
         /// <param name="defaultDecimalSeparator">Десятичный разделитель
         /// по умолчанию: точка</param>
@@ -58,7 +58,7 @@ namespace VrdoPdg.Infrastructure
         /// Формирует строки дополненного файла: строки исходного файла
         /// сохраняются без изменений, новые записи добавляются в конец
         /// второго блока. Если в файле один блок, перед новыми записями
-        /// добавляется пустая строка-разделитель.
+        /// добавляется пустая строка-разделитель
         /// </summary>
         /// <param name="source">Содержимое исходного файла</param>
         /// <param name="addedRecords">Добавляемые записи</param>
@@ -122,13 +122,12 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Форматирует значение параметра: целые числа без дробной части,
-        /// дробные — не более трех знаков после разделителя.
+        /// дробные — не более трех знаков после разделителя
         /// </summary>
         /// <param name="value">Значение</param>
         /// <param name="decimalSeparator">Десятичный разделитель</param>
         /// <returns>Текст поля</returns>
-        private static string FormatValue(double? value,
-            char decimalSeparator)
+        private static string FormatValue(double? value, char decimalSeparator)
         {
             if (!value.HasValue)
             {
@@ -144,13 +143,14 @@ namespace VrdoPdg.Infrastructure
 
             string text = rounded.ToString("0.###",
                 CultureInfo.InvariantCulture);
+
             return decimalSeparator == '.' ? text : text.Replace('.',
                 decimalSeparator);
         }
 
         /// <summary>
         /// Проверяет, есть ли в файле второй блок: непустая строка после
-        /// пустой строки-разделителя.
+        /// пустой строки-разделителя
         /// </summary>
         /// <param name="lines">Строки файла без завершающих пустых строк</param>
         /// <returns><c>true</c>, если второй блок есть</returns>

@@ -41,9 +41,10 @@ namespace VrdoPdg.Model.Entities
         public VoltageBounds? GetBounds(int controlPointId, int hour)
         {
 
-            return _bounds.TryGetValue((controlPointId, hour), out VoltageBounds? bounds)
-                ? bounds
-                : null;
+            return _bounds.TryGetValue(
+                (controlPointId, hour), out VoltageBounds? bounds)
+                    ? bounds
+                    : null;
         }
 
         /// <summary>

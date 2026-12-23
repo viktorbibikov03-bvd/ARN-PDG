@@ -8,7 +8,7 @@ namespace VrdoPdg.Infrastructure
 {
     /// <summary>
     /// Адреса Public API и правила выбора почасовых границ напряжения.
-    /// Windows-аутентификация использует учетную запись процесса.
+    /// Windows-аутентификация использует учетную запись процесса
     /// </summary>
     public sealed class PublicApiSettings
     {
@@ -86,7 +86,7 @@ namespace VrdoPdg.Infrastructure
         public string WeekendType { get; set; } = "Выходной";
 
         /// <summary>
-        /// Типы дня, обозначающие график для любых дней недели.
+        /// Типы дня, обозначающие график для любых дней недели
         /// </summary>
         [SuppressMessage("Performance", "CA1819",
             Justification = "Свойство заменяется при десериализации " +
@@ -100,7 +100,7 @@ namespace VrdoPdg.Infrastructure
         ];
 
         /// <summary>
-        /// Праздники и переносы: дата yyyy-MM-dd и точное имя типа дня API.
+        /// Праздники и переносы: дата yyyy-MM-dd и точное имя типа дня API
         /// </summary>
         [SuppressMessage("Usage", "CA2227",
             Justification = "Свойство заменяется при десериализации " +
@@ -110,7 +110,7 @@ namespace VrdoPdg.Infrastructure
             [];
 
         /// <summary>
-        /// Имя КП из БД и UID VoltageControlPoint из appsettings.json.
+        /// Имя КП из БД и UID VoltageControlPoint из appsettings.json
         /// </summary>
         [SuppressMessage("Usage", "CA2227",
             Justification = "Свойство заменяется при десериализации " +
@@ -121,18 +121,18 @@ namespace VrdoPdg.Infrastructure
 
         /// <summary>
         /// Сопоставлять КП только по UID. Для неизвестных UID применяются
-        /// последние границы БД, затем диапазон по классу узла МТ.
+        /// последние границы БД, затем диапазон по классу узла МТ
         /// </summary>
         public bool RequireUidMapping { get; set; } = true;
 
         /// <summary>
         /// Необязательное точное имя группы VCTimeZone для отбора графика.
-        /// Это имя объекта API, а не идентификатор часового пояса ОС.
+        /// Это имя объекта API, а не идентификатор часового пояса ОС
         /// </summary>
         public string TimeZoneName { get; set; } = string.Empty;
 
         /// <summary>
-        /// Проверяет адреса и ограничения настроек перед первым запросом.
+        /// Проверяет адреса и ограничения настроек перед первым запросом
         /// </summary>
         public void Validate()
         {
@@ -161,7 +161,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Проверяет адреса, модель, версию и таймаут подключения к API.
+        /// Проверяет адреса, модель, версию и таймаут подключения к API
         /// </summary>
         public void ValidateConnection()
         {

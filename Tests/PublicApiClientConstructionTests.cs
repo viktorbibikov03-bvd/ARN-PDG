@@ -186,7 +186,8 @@ namespace VrdoPdg.Tests
                 HttpRequestMessage request, CancellationToken cancellationToken)
             {
                 Requests++;
-                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK));
+                return Task.FromResult(
+                    new HttpResponseMessage(HttpStatusCode.OK));
             }
 
             /// <inheritdoc />

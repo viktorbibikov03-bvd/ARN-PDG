@@ -47,20 +47,17 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Записи, полученные от сервисов и еще не выведенные на панель
         /// </summary>
-        private readonly ConcurrentQueue<ProtocolEntry> _pending =
-            new();
+        private readonly ConcurrentQueue<ProtocolEntry> _pending = new();
 
         /// <summary>
         /// Узлы дерева по записям протокола
         /// </summary>
-        private readonly Dictionary<ProtocolEntry, TreeNode> _nodes =
-            [];
+        private readonly Dictionary<ProtocolEntry, TreeNode> _nodes = [];
 
         /// <summary>
         /// Количество вложенных записей групп
         /// </summary>
-        private readonly Dictionary<ProtocolEntry, int> _descendantCounts =
-            [];
+        private readonly Dictionary<ProtocolEntry, int> _descendantCounts = [];
 
         /// <summary>
         /// Номера обработанных записей
@@ -70,8 +67,7 @@ namespace VrdoPdg.View.Controls
         /// <summary>
         /// Развернутые группы
         /// </summary>
-        private readonly HashSet<ProtocolEntry> _expanded =
-            [];
+        private readonly HashSet<ProtocolEntry> _expanded = [];
 
         /// <summary>
         /// Отображаемые метки
@@ -797,6 +793,7 @@ namespace VrdoPdg.View.Controls
 
             x = badge.Right + 12;
             int rightReserve = 16;
+
             if (hasChildren && !e.Node.IsExpanded
                 && _descendantCounts.TryGetValue(entry, out int count))
             {

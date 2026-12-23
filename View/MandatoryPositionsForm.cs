@@ -765,8 +765,9 @@ namespace VrdoPdg.View
 
             try
             {
-                int index = _grid.Rows.Add(row.Type, row.Number?.ToString(CultureInfo.CurrentCulture)
-                    ?? "", _resolver.GetName(row.ToEfficiencyRow()),
+                int index = _grid.Rows.Add(row.Type, row.Number?.ToString(
+                    CultureInfo.CurrentCulture)
+                        ?? "", _resolver.GetName(row.ToEfficiencyRow()),
                     row.Position, "");
                 _grid.Rows[index].Tag = row;
             }

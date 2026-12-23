@@ -31,22 +31,22 @@ namespace VrdoPdg.Model.Regime
         public int NodeNumber { get; } = nodeNumber;
 
         /// <summary>
-        /// Реактивная мощность, Мвар.
+        /// Реактивная мощность, Мвар
         /// </summary>
         public double ReactivePower { get; } = reactivePower;
 
         /// <summary>
-        /// Заданное напряжение на шинах генератора, кВ.
+        /// Заданное напряжение на шинах генератора, кВ
         /// </summary>
         public double SetVoltage { get; } = setVoltage;
 
         /// <summary>
-        /// Минимальная генерация Q узла подключения (qmin), Мвар.
+        /// Минимальная генерация Q узла подключения (qmin), Мвар
         /// </summary>
         public double MinReactivePower { get; } = minReactivePower;
 
         /// <summary>
-        /// Максимальная генерация Q узла подключения (qmax), Мвар.
+        /// Максимальная генерация Q узла подключения (qmax), Мвар
         /// </summary>
         public double MaxReactivePower { get; } = maxReactivePower;
     }

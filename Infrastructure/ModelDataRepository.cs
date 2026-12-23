@@ -128,6 +128,7 @@ namespace VrdoPdg.Infrastructure
                 command.CommandText = ("SELECT id_ps, name_ps FROM " +
                     "Power_system ORDER BY id_ps");
                 using SqliteDataReader reader = command.ExecuteReader();
+
                 while (reader.Read())
                 {
                     result.Add(new PowerSystem(reader.GetInt32(0),
@@ -154,11 +155,13 @@ namespace VrdoPdg.Infrastructure
                     "FROM Control_point cp LEFT JOIN Node n " +
                     "ON n.id_cp = cp.id_cp ORDER BY cp.id_cp, n.id_node";
                 using SqliteDataReader reader = command.ExecuteReader();
+
                 while (reader.Read())
                 {
                     int id = reader.GetInt32(0);
 
-                    if (!nodes.TryGetValue(id, out List<ControlPointNode>? list))
+                    if (!nodes.TryGetValue(
+                        id, out List<ControlPointNode>? list))
                     {
                         list = [];
                         nodes[id] = list;
@@ -195,6 +198,7 @@ namespace VrdoPdg.Infrastructure
                     "ON s.id_dev = d.id_dev LEFT JOIN Generator g " +
                     "ON g.id_dev = d.id_dev ORDER BY d.id_dev";
                 using SqliteDataReader reader = command.ExecuteReader();
+
                 while (reader.Read())
                 {
                     Device? device = ReadDevice(reader);
@@ -311,8 +315,7 @@ namespace VrdoPdg.Infrastructure
             ArgumentNullException.ThrowIfNull(priorities);
 
             using SqliteConnection connection = OpenConnection();
-            using SqliteTransaction transaction =
-                connection.BeginTransaction();
+            using SqliteTransaction transaction = connection.BeginTransaction();
             Dictionary<int, bool> existing =
                 [];
             using (SqliteCommand select = CreateCommand(connection,
@@ -320,8 +323,8 @@ namespace VrdoPdg.Infrastructure
                     "FROM Efficiency_table WHERE id_cp = $cp")))
             {
                 select.Parameters.AddWithValue("$cp", controlPointId);
-                using SqliteDataReader reader =
-                    select.ExecuteReader();
+                using SqliteDataReader reader = select.ExecuteReader();
+
                 while (reader.Read())
                 {
                     existing[reader.GetInt32(0)] =
@@ -634,13 +637,12 @@ namespace VrdoPdg.Infrastructure
         /// <summary>
         /// Считывает КП и его узлы внутри транзакции смены основного узла
         /// </summary>
-        /// <param name="connection">Соединение с БД.</param>
-        /// <param name="transaction">Транзакция изменения узла.</param>
-        /// <param name="controlPointId">Идентификатор КП.</param>
-        /// <returns>Текущие данные КП из БД.</returns>
+        /// <param name="connection">Соединение с БД</param>
+        /// <param name="transaction">Транзакция изменения узла</param>
+        /// <param name="controlPointId">Идентификатор КП</param>
+        /// <returns>Текущие данные КП из БД</returns>
         private static ControlPoint ReadControlPoint(
-            SqliteConnection connection,
-            SqliteTransaction transaction,
+            SqliteConnection connection, SqliteTransaction transaction,
             int controlPointId)
         {
             int systemId;
@@ -678,7 +680,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Создает СКРМ по строке результата запроса.
+        /// Создает СКРМ по строке результата запроса
         /// </summary>
         /// <param name="reader">Строка результата запроса
         /// справочника СКРМ</param>
@@ -694,34 +696,35 @@ namespace VrdoPdg.Infrastructure
 
             int id = reader.GetInt32(0);
             string name = reader.GetString(2);
+
             switch (type)
             {
                 case DeviceType.Controlled:
-                    {
-                        return reader.IsDBNull(3)
-                            ? null
-                            : new Device(
-                                id, type, name, reader.GetInt32(3), null);
-                    }
+                {
+                    return reader.IsDBNull(3)
+                        ? null
+                        : new Device(
+                            id, type, name, reader.GetInt32(3), null);
+                }
                 case DeviceType.Switched:
+                {
+
+                    if (reader.IsDBNull(4) || !Device.TryParseKind(
+                        reader.GetString(5), out SwitchedDeviceKind kind))
                     {
-
-                        if (reader.IsDBNull(4) || !Device.TryParseKind(
-                            reader.GetString(5), out SwitchedDeviceKind kind))
-                        {
-                            return null;
-                        }
-
-                        return new Device(
-                            id, type, name, reader.GetInt32(4), kind);
+                        return null;
                     }
+
+                    return new Device(
+                        id, type, name, reader.GetInt32(4), kind);
+                }
                 default:
-                    {
-                        return reader.IsDBNull(6)
-                            ? null
-                            : new Device(
-                                id, type, name, reader.GetInt32(6), null);
-                    }
+                {
+                    return reader.IsDBNull(6)
+                        ? null
+                        : new Device(
+                            id, type, name, reader.GetInt32(6), null);
+                }
             }
         }
 
@@ -924,7 +927,8 @@ namespace VrdoPdg.Infrastructure
                     CultureInfo.CurrentCulture) != 1)
                 {
                     throw new VrdoException("Не удалось сохранить состояния",
-                        "СКРМ не найдено или имеет тип генератора: " + pair.Key);
+                        "СКРМ не найдено или имеет тип генератора: " +
+                        pair.Key);
                 }
             }
 

@@ -220,8 +220,7 @@ namespace VrdoPdg.Tests
 
             DeviceMode firstMode = result.After.GetMode(
                 RegulationScenario.GeneratorId, 1)!;
-            Assert.That(firstMode.ReactivePower,
-                Is.EqualTo(-2).Within(Tolerance));
+            Assert.That(firstMode.ReactivePower, Is.EqualTo(-2).Within(Tolerance));
             Assert.That(firstMode.SetVoltage,
                 Is.EqualTo(RegulationScenario.GeneratorSetVoltage - 0.6)
                     .Within(Tolerance));
@@ -777,8 +776,8 @@ namespace VrdoPdg.Tests
 
             CalculationResult result = scenario.Run();
 
-            Assert.That(result.After.GetMode(
-                42, 1)!.SetVoltage, Is.EqualTo(236));
+            Assert.That(result.After.GetMode(42, 1)!.SetVoltage,
+                Is.EqualTo(236));
             Assert.That(result.After.GetMode(
                 RegulationScenario.GeneratorId, 1)!.SetVoltage,
                 Is.EqualTo(RegulationScenario.GeneratorSetVoltage + 0.9)
@@ -858,8 +857,7 @@ namespace VrdoPdg.Tests
                     false, -6, RegulationScenario.MainNode, otherNode);
 
             scenario.Repository.ControlPoints.Add(new ControlPoint(
-                2, 1, "Рубцовская",
-                [new ControlPointNode(otherNode, true)]));
+                2, 1, "Рубцовская", [new ControlPointNode(otherNode, true)]));
 
             CalculationResult result = scenario.Run();
 
@@ -879,8 +877,7 @@ namespace VrdoPdg.Tests
                 scenario.Protocol.GetEntries().Any(
                     entry => entry.Message == "Час 1: второй этап ввода режима"),
                 Is.False);
-            Assert.That(
-                warning.Details,
+            Assert.That(warning.Details,
                 Is.EqualTo("Р-1 ПС 500 кВ Барнаульская (реактор 9); " +
                 "Рубцовская: U = 496,00 кВ, ниже нижней границы 500,00 кВ"));
         }

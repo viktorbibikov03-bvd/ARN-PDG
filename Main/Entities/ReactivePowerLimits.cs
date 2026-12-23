@@ -6,7 +6,7 @@ namespace VrdoPdg.Model.Entities
     /// Пределы реактивной мощности, Мвар
     /// </summary>
     /// <remarks>
-    /// Создает пределы реактивной мощности.
+    /// Создает пределы реактивной мощности
     /// </remarks>
     /// <param name="min">Нижний предел, Мвар</param>
     /// <param name="max">Верхний предел, Мвар</param>

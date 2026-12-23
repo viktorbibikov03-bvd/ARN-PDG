@@ -19,8 +19,7 @@ namespace VrdoPdg.Model.Regime
         /// Напряжения по номеру узла и часу
         /// </summary>
         private readonly Dictionary<(int NodeNumber, int Hour), NodeVoltage>
-            _voltages =
-                [];
+            _voltages = [];
 
         /// <summary>
         /// Режимы СКРМ по коду СКРМ и часу
@@ -33,30 +32,28 @@ namespace VrdoPdg.Model.Regime
         /// </summary>
         private readonly
             Dictionary<(int NodeNumber, int Hour),
-                ObservedNodeState> _observedNodes =
-                    [];
+                ObservedNodeState> _observedNodes = [];
 
         /// <summary>
         /// Состояния наблюдаемых реакторов по номеру реактора и часу
         /// </summary>
         private readonly
             Dictionary<(int ReactorNumber, int Hour),
-                ObservedReactorState> _observedReactors =
-                    [];
+                ObservedReactorState> _observedReactors = [];
 
         /// <summary>
         /// Напряжения в узлах, упорядоченные по номеру узла и часу
         /// </summary>
         public IReadOnlyList<NodeVoltage> Voltages =>
-            [.. _voltages.Values.OrderBy(item => item.NodeNumber).ThenBy(item =>
-                item.Hour)];
+            [.. _voltages.Values.OrderBy(
+                item => item.NodeNumber).ThenBy(item => item.Hour)];
 
         /// <summary>
         /// Режимы СКРМ, упорядоченные по коду СКРМ и часу
         /// </summary>
         public IReadOnlyList<DeviceMode> Modes =>
-            [.. _modes.Values.OrderBy(item => item.DeviceId).ThenBy(item =>
-                item.Hour)];
+            [.. _modes.Values.OrderBy(
+                item => item.DeviceId).ThenBy(item => item.Hour)];
 
         /// <summary>
         /// Добавляет или заменяет напряжение в узле
@@ -81,7 +78,7 @@ namespace VrdoPdg.Model.Regime
         }
 
         /// <summary>
-        /// Возвращает напряжение в узле.
+        /// Возвращает напряжение в узле
         /// </summary>
         /// <param name="nodeNumber">Номер узла</param>
         /// <param name="hour">Час суток</param>
@@ -89,9 +86,10 @@ namespace VrdoPdg.Model.Regime
         /// если значение отсутствует</returns>
         public double? GetVoltage(int nodeNumber, int hour)
         {
-            return _voltages.TryGetValue((nodeNumber, hour), out NodeVoltage? voltage)
-                ? voltage.Voltage
-                : (double?)null;
+            return _voltages.TryGetValue(
+                (nodeNumber, hour), out NodeVoltage? voltage)
+                    ? voltage.Voltage
+                    : (double?)null;
         }
 
         /// <summary>
@@ -140,9 +138,10 @@ namespace VrdoPdg.Model.Regime
         /// если узел не найден в МТ</returns>
         public ObservedNodeState? GetObservedNode(int nodeNumber, int hour)
         {
-            return _observedNodes.TryGetValue((nodeNumber, hour), out ObservedNodeState? state)
-                ? state
-                : null;
+            return _observedNodes.TryGetValue(
+                (nodeNumber, hour), out ObservedNodeState? state)
+                    ? state
+                    : null;
         }
 
         /// <summary>

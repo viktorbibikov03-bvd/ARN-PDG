@@ -10,7 +10,7 @@ namespace VrdoPdg.Infrastructure.Bars
 {
     /// <summary>
     /// Собирает сообщения Rastr в памяти для пояснения ошибки актуализации.
-    /// Файлы протокола, снимки МТ и каталоги не создаются.
+    /// Файлы протокола, снимки МТ и каталоги не создаются
     /// </summary>
     internal sealed class RastrActualizationDiagnostics : IDisposable
     {
@@ -127,7 +127,7 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Дополняет ошибку макроса последними сообщениями Rastr.
+        /// Дополняет ошибку макроса последними сообщениями Rastr
         /// </summary>
         /// <param name="details">Описание ошибки запуска или
         /// завершения макроса</param>
@@ -150,7 +150,7 @@ namespace VrdoPdg.Infrastructure.Bars
 
         /// <summary>
         /// Снимает подписки и восстанавливает настройку сообщений Rastr.
-        /// Ошибка очистки не должна скрывать исходную ошибку расчета.
+        /// Ошибка очистки не должна скрывать исходную ошибку расчета
         /// </summary>
         [SuppressMessage("Design", "CA1031",
             Justification = "Сбой диагностики COM не должен прерывать " +

@@ -59,8 +59,10 @@ namespace VrdoPdg.Model.Services
 
             foreach (ControlPoint cp in controlPoints)
             {
-                var (Api, Cache, Default) = MergePoint(cp, date, api, cache, result, parent,
-                    ref cacheGroup, ref defaultGroup, ref missingGroup);
+                var (Api, Cache, Default) = MergePoint(cp, date, api, cache,
+                    result, parent, ref cacheGroup, ref defaultGroup,
+                    ref missingGroup);
+
                 apiHours += Api;
                 cacheHours += Cache;
                 defaultHours += Default;
@@ -74,7 +76,9 @@ namespace VrdoPdg.Model.Services
             return result;
         }
 
-        /// <summary>Заполняет часы одного КП и сохраняет происхождение границ в протоколе.</summary>
+        /// <summary>
+        /// Заполняет часы одного КП и сохраняет происхождение границ в протоколе
+        /// </summary>
         private (int Api, int Cache, int Default) MergePoint(ControlPoint cp,
             DateTime date, VoltageSchedule api, VoltageSchedule cache,
             List<VoltageBounds> result, ProtocolEntry? parent,
@@ -165,7 +169,9 @@ namespace VrdoPdg.Model.Services
             return (apiHours, cacheHours, defaultHours);
         }
 
-        /// <summary>Возвращает нижнюю границу только поддерживаемого класса Uном.</summary>
+        /// <summary>
+        /// Возвращает нижнюю границу только поддерживаемого класса Uном
+        /// </summary>
         private static double? GetDefaultLowerBound(double? nominal)
         {
             return nominal.HasValue &&

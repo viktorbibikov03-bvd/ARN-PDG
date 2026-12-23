@@ -9,8 +9,8 @@ namespace VrdoPdg.Model.Entities
     /// <param name="device">СКРМ</param>
     /// <param name="priority">Действующий приоритет</param>
     /// <param name="defaultPriority">Приоритет согласно ПУР</param>
-    public sealed class EfficiencyItem(Device device, int priority,
-        int? defaultPriority)
+    public sealed class EfficiencyItem(
+        Device device, int priority, int? defaultPriority)
     {
 
         /// <summary>

@@ -21,8 +21,7 @@ namespace VrdoPdg.Model.Services
         /// <summary>
         /// Завершенные расчеты в порядке выполнения
         /// </summary>
-        private readonly List<CalculationResult> _results =
-            [];
+        private readonly List<CalculationResult> _results = [];
 
         /// <summary>
         /// Возвращает завершенные расчеты в порядке выполнения

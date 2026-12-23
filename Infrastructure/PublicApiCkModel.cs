@@ -10,7 +10,7 @@ namespace VrdoPdg.Infrastructure
 {
     /// <summary>
     /// Получает границы напряжений через Public API и выбирает графики
-    /// для конкретных суток ПДГ и расчетных точек мегаточки.
+    /// для конкретных суток ПДГ и расчетных точек мегаточки
     /// </summary>
     /// <remarks>
     /// Создает источник графиков без сетевых обращений при запуске UI
@@ -22,7 +22,8 @@ namespace VrdoPdg.Infrastructure
     /// <param name="client">Подменяемый транспорт для тестов;
     /// null создает штатный клиент</param>
     public sealed class PublicApiCkModel(PublicApiSettings settings,
-        CalculationProtocol protocol, PublicApiClient? client = null) : ICkModel, IDisposable
+        CalculationProtocol protocol, PublicApiClient? client = null) :
+        ICkModel, IDisposable
     {
         /// <summary>
         /// Настройки подключения, сопоставления КП и календаря
@@ -101,7 +102,7 @@ namespace VrdoPdg.Infrastructure
         }
 
         /// <summary>
-        /// Освобождает HTTP-соединения при закрытии приложения.
+        /// Освобождает HTTP-соединения при закрытии приложения
         /// </summary>
         public void Dispose()
         {

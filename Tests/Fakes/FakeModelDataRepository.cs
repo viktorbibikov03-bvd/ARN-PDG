@@ -147,7 +147,8 @@ namespace VrdoPdg.Tests.Fakes
         public void SaveEfficiencyTable(int controlPointId,
             IReadOnlyList<(int DeviceId, int Priority)> priorities)
         {
-            List<EfficiencyEntry> others = [.. EfficiencyEntries.Where(entry => entry.ControlPointId != controlPointId)];
+            List<EfficiencyEntry> others = [.. EfficiencyEntries.Where(
+                entry => entry.ControlPointId != controlPointId)];
 
             Dictionary<int, int?> defaults = EfficiencyEntries
                 .Where(entry => entry.ControlPointId == controlPointId)

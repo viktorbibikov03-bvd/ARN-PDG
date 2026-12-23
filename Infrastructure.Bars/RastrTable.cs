@@ -93,7 +93,7 @@ namespace VrdoPdg.Infrastructure.Bars
         }
 
         /// <summary>
-        /// Возвращает столбец таблицы.
+        /// Возвращает столбец таблицы
         /// </summary>
         /// <param name="name">Имя столбца</param>
         /// <returns>Столбец</returns>

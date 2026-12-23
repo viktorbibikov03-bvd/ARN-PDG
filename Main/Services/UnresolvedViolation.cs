@@ -12,8 +12,8 @@ namespace VrdoPdg.Model.Services
     /// <param name="hour">Час суток</param>
     /// <param name="voltage">Напряжение после расчета, кВ</param>
     /// <param name="bounds">Границы графика напряжения</param>
-    public sealed class UnresolvedViolation(ControlPoint controlPoint, int hour,
-        double voltage, VoltageBounds bounds)
+    public sealed class UnresolvedViolation(ControlPoint controlPoint,
+        int hour, double voltage, VoltageBounds bounds)
     {
 
         /// <summary>

@@ -20,7 +20,6 @@ namespace VrdoPdg.Infrastructure
             SmpSmzuDocument source, int nodeNumber, int hour, double voltage)
         {
             ArgumentNullException.ThrowIfNull(path);
-
             ArgumentNullException.ThrowIfNull(source);
 
             if (path.Length == 0)
@@ -48,8 +47,9 @@ namespace VrdoPdg.Infrastructure
                         "Повторно загрузите исходные данные.");
                 }
 
-                var (Document, Text) = BuildVoltageUpdate(original, source, nodeNumber,
-                    hour, voltage);
+                var (Document, Text) = BuildVoltageUpdate(
+                    original, source, nodeNumber, hour, voltage);
+
                 if (Text != null)
                 {
                     SaveFile(path, Text, source);
@@ -65,7 +65,10 @@ namespace VrdoPdg.Infrastructure
             }
         }
 
-        /// <summary>Преобразует записи в памяти; null Text означает отсутствие изменения.</summary>
+        /// <summary>
+        /// Преобразует записи в памяти;
+        /// null Text означает отсутствие изменения
+        /// </summary>
         private static (SmpSmzuDocument Document, string? Text) BuildVoltageUpdate(
             string[] original, SmpSmzuDocument source, int nodeNumber,
             int hour, double voltage)
@@ -124,7 +127,9 @@ namespace VrdoPdg.Infrastructure
             return (document, string.Concat(parts));
         }
 
-        /// <summary>Выбирает только отличающееся задание нужного узла и часа.</summary>
+        /// <summary>
+        /// Выбирает только отличающееся задание нужного узла и часа
+        /// </summary>
         private static bool NeedsVoltageChange(SmpSmzuRecord record,
             int nodeNumber, int hour, double voltage)
         {
@@ -135,7 +140,9 @@ namespace VrdoPdg.Infrastructure
                 record.Value1 != voltage;
         }
 
-        /// <summary>Разбивает интервал на неизмененные части и одно принятое задание.</summary>
+        /// <summary>
+        /// Разбивает интервал на неизмененные части и одно принятое задание
+        /// </summary>
         private static void AppendVoltageChange(List<string> parts,
             List<SmpSmzuRecord> records, string line, string newline,
             SmpSmzuDocument source, SmpSmzuRecord record, int hour,
@@ -239,7 +246,9 @@ namespace VrdoPdg.Infrastructure
             parts.Add(newline);
         }
 
-        /// <summary>Заменяет число, сохраняя пробелы вокруг поля</summary>
+        /// <summary>
+        /// Заменяет число, сохраняя пробелы вокруг поля
+        /// </summary>
         /// <param name="field">Поле с исходным числом</param>
         /// <param name="value">Новое текстовое значение</param>
         /// <returns>Поле с новым числом и исходными пробелами</returns>

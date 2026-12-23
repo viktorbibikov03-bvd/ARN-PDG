@@ -242,19 +242,15 @@ namespace VrdoPdg.Tests
             RegimeSnapshot before,
             RegimeSnapshot after)
         {
-            SmpSmzuDocument document = new(
-                [], [], "\r\n",
+            SmpSmzuDocument document = new([], [], "\r\n",
                 new UTF8Encoding(false), null);
 
             SessionData session = new("smzu_mega_act.mptsmz",
-                "smp_smzu.csv", document, [],
-                [], devices, new VoltageSchedule(
-                    []), before, new Dictionary<int, int>(),
-                [], DateTime.Now);
+                "smp_smzu.csv", document, [], [], devices, new VoltageSchedule(
+                    []), before, new Dictionary<int, int>(), [], DateTime.Now);
 
             return new CalculationResult(
-                1, DateTime.Now, DateTime.Now, session, after,
-                []);
+                1, DateTime.Now, DateTime.Now, session, after, []);
         }
     }
 }

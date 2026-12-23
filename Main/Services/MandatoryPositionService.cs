@@ -38,8 +38,7 @@ namespace VrdoPdg.Model.Services
         /// <returns>Сопоставление устройств по БД и
         /// доступному каталогу МТ</returns>
         public EfficiencyDeviceResolver CreateResolver(
-            MegapointCatalog? catalog) =>
-                new(_repository.GetDevices(), catalog);
+            MegapointCatalog? catalog) => new(_repository.GetDevices(), catalog);
 
         /// <summary>
         /// Возвращает заданные обязательные состояния
@@ -95,8 +94,8 @@ namespace VrdoPdg.Model.Services
                 }
             }
 
-            var matches = resolver.Resolve([.. rows.Select(r =>
-                r.ToEfficiencyRow())], errors);
+            var matches = resolver.Resolve([.. rows.Select(
+                r => r.ToEfficiencyRow())], errors);
 
             if (errors.Count > 0)
             {
@@ -176,15 +175,17 @@ namespace VrdoPdg.Model.Services
             return result;
         }
 
-        /// <summary>Разрешает команды CSV одного часа с приоритетом над положением БД.</summary>
+        /// <summary>
+        /// Разрешает команды CSV одного часа с приоритетом над положением БД
+        /// </summary>
         private MandatoryDeviceState ReadEffectiveState(SessionData session,
             Device device, int hour, bool required)
         {
-            var commands = session.SmpSmzuDocument.Records.Where(r =>
-                r.TypeCode == (device.Type == DeviceType.Switched
+            var commands = session.SmpSmzuDocument.Records.Where(
+                r => r.TypeCode == (device.Type == DeviceType.Switched
                     ? 20
                     : 0) && r.Address1 == device.Number &&
-                    r.StartHour <= hour && r.EndHour >= hour).ToList();
+                        r.StartHour <= hour && r.EndHour >= hour).ToList();
 
             if (commands.Any(r => r.Value1 != 0 && r.Value1 != 1) ||
                 commands.Select(r => r.Value1).Distinct().Count() > 1)
