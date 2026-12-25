@@ -80,8 +80,7 @@ namespace VrdoPdg.View
             {
                 CalculationProtocol protocol = new();
 
-                CalculationArchiveService archive =
-                    new();
+                CalculationArchiveService archive = new();
 
                 SmpSmzuCsvWriter csvWriter =
                     new(settings.GetCsvDecimalSeparator());
